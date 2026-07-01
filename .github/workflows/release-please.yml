@@ -1,0 +1,27 @@
+name: Release Please
+
+# Versionamento 100% automático a partir dos Conventional Commits:
+#   feat:  -> sobe minor   |   fix: -> sobe patch   |   feat!/BREAKING -> major
+# A action abre/atualiza um "Release PR" com o bump da versão (pubspec.yaml) +
+# CHANGELOG. Ao dar MERGE nesse PR, ela cria a tag vX.Y.Z + o GitHub Release.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Release Please
+    runs-on: ubuntu-latest
+    steps:
+      # Lê release-please-config.json + .release-please-manifest.json.
+      - uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}

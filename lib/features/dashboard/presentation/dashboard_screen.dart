@@ -5,6 +5,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/version/app_version.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../../profile/data/profile_repository.dart';
@@ -62,8 +63,28 @@ class DashboardScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.lg),
               const _BudgetProgressSection(),
             ],
+            const SizedBox(height: AppSpacing.lg),
+            const _VersionFooter(),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _VersionFooter extends ConsumerWidget {
+  const _VersionFooter();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final version = ref.watch(appVersionProvider).asData?.value ?? '';
+    if (version.isEmpty) return const SizedBox.shrink();
+    return Center(
+      child: Text(
+        'SaldoCerto $version',
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
       ),
     );
   }
