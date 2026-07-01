@@ -60,6 +60,19 @@ jobs:
             echo "GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}"
           } > .env
 
+      # Assina o APK com a MESMA keystore de release usada localmente, para que a
+      # SHA-1 (cadastrada no Google Cloud) bata e o login Google funcione nos
+      # aparelhos dos testers. A keystore vem como base64 em secret.
+      - name: Configure release signing
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android/app/saldocerto-release.keystore
+          {
+            echo "storeFile=saldocerto-release.keystore"
+            echo "storePassword=${{ secrets.ANDROID_STORE_PASSWORD }}"
+            echo "keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}"
+            echo "keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}"
+          } > android/key.properties
+
       - run: flutter pub get
       - run: flutter build apk --release
 

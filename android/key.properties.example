@@ -1,0 +1,14 @@
+# Copie para `android/key.properties` (gitignored) e preencha com os dados da sua
+# keystore de RELEASE. Sem este arquivo, o build de release usa a chave de debug.
+#
+# Gerar a keystore (uma vez):
+#   keytool -genkey -v -keystore android/app/saldocerto-release.keystore \
+#     -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias saldocerto
+#
+# Ver a SHA-1 (cadastre no cliente OAuth Android no Google Cloud):
+#   keytool -list -v -keystore android/app/saldocerto-release.keystore -alias saldocerto
+
+storeFile=saldocerto-release.keystore
+storePassword=SUA_SENHA_DA_KEYSTORE
+keyAlias=saldocerto
+keyPassword=SUA_SENHA_DA_CHAVE
