@@ -83,6 +83,7 @@ class AppDrawer extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
+                const _SectionLabel('Conta'),
                 _DrawerItem(
                   icon: Icons.person_outline,
                   label: 'Perfil',
@@ -98,11 +99,13 @@ class AppDrawer extends ConsumerWidget {
                   label: 'Metas de economia',
                   onTap: () => _open(context, const GoalsScreen()),
                 ),
+                const _SectionLabel('Análise'),
                 _DrawerItem(
                   icon: Icons.bar_chart_outlined,
                   label: 'Relatórios',
                   onTap: () => _open(context, const ReportsScreen()),
                 ),
+                const _SectionLabel('App'),
                 _DrawerItem(
                   icon: Icons.settings_outlined,
                   label: 'Configurações',
@@ -120,6 +123,7 @@ class AppDrawer extends ConsumerWidget {
           _DrawerItem(
             icon: Icons.logout,
             label: 'Sair',
+            danger: true,
             onTap: () {
               Navigator.pop(context);
               ref.read(authControllerProvider.notifier).signOut();
@@ -149,27 +153,63 @@ class AppDrawer extends ConsumerWidget {
   }
 }
 
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+      child: Text(label.toUpperCase(),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.8,
+          )),
+    );
+  }
+}
+
 class _DrawerItem extends StatelessWidget {
   const _DrawerItem({
     required this.icon,
     required this.label,
     required this.onTap,
+    this.danger = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(label),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
+    final scheme = Theme.of(context).colorScheme;
+    final tint = danger ? scheme.error : scheme.primary;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: ListTile(
+        leading: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: tint.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 20, color: tint),
+        ),
+        title: Text(label,
+            style: TextStyle(
+                fontWeight: FontWeight.w500,
+                color: danger ? scheme.error : null)),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+        ),
+        onTap: onTap,
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-      onTap: onTap,
     );
   }
 }
