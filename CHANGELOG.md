@@ -8,6 +8,18 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.2.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.1.0...v1.2.0) (2026-07-01)
+
+
+### Features
+
+* budget counts fixed bills per category; weekly/daily spending ([eab8902](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/eab8902dd7e7a1ec0be918b49e0f89e95e1fdc4b))
+* editable salary, subtract fixed bills from balance, show all budget categories ([dfe9dbc](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/dfe9dbcb410347b97cc6f82216d07ad6ee68e121))
+* hamburger menu with Perfil, Configurações (tema), Sobre ([e2c3892](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e2c3892a53d74e4db30079d73bc2c807788e291b))
+* installment purchases (parcelamento) spread across months ([746caa2](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/746caa293307503a7514d8442bd071f47a80caf6))
+* native Google sign-in on mobile (no leftover browser tab) ([b049ef1](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b049ef19e32e3a6d65353117159b6b716f8b2dfe))
+* savings goals (metas de economia) ([915304d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/915304df8c7d00cf55615e91a07353e4bb4435a9))
+
 ## [1.1.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.0.0...v1.1.0) (2026-07-01)
 
 
