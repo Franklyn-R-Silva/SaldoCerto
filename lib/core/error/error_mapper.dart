@@ -3,22 +3,29 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../logging/app_logger.dart';
 import 'failure.dart';
 
 /// Translates low-level exceptions from Supabase / networking into a [Failure]
-/// carrying a pt-BR message suitable for display.
-Failure mapError(Object error) {
+/// carrying a pt-BR message suitable for display. Logs the root cause so we can
+/// diagnose issues that the user only sees as a friendly message.
+Failure mapError(Object error, [StackTrace? stackTrace]) {
   if (error is Failure) return error;
+
+  final Failure failure;
   if (error is AuthException) {
-    return AuthFailure(_authMessage(error.message));
+    failure = AuthFailure(_authMessage(error.message));
+  } else if (error is PostgrestException) {
+    failure = DataFailure(error.message);
+  } else if (error is SocketException || error is TimeoutException) {
+    failure = const NetworkFailure();
+  } else {
+    failure = const UnknownFailure();
   }
-  if (error is PostgrestException) {
-    return DataFailure(error.message);
-  }
-  if (error is SocketException || error is TimeoutException) {
-    return const NetworkFailure();
-  }
-  return const UnknownFailure();
+
+  log.e('${failure.runtimeType}: ${failure.message}',
+      error: error, stackTrace: stackTrace);
+  return failure;
 }
 
 String _authMessage(String raw) {
