@@ -11,21 +11,27 @@ Supabase (auth + Postgres with Row Level Security). All user-facing copy is pt-B
 
 ## Commands
 
-Everything that touches Supabase needs the env file, passed at compile time:
-
 ```bash
 flutter pub get
-flutter run   --dart-define-from-file=env.json      # run on device/emulator
-flutter build web --dart-define-from-file=env.json  # fastest full-tree compile check
+flutter run                                         # run on device/emulator (reads .env)
+flutter run -d chrome --web-port=8080               # web with fixed port (Google OAuth test)
+flutter build web                                   # fastest full-tree compile check
 flutter analyze                                     # must be clean before committing
 flutter test                                        # all unit tests
 flutter test test/features/auth/auth_controller_test.dart   # a single test file
 flutter test --name "over budget"                   # a single test by name
+dart run scripts/gen_version.dart                   # write version.json (git metadata)
 ```
 
-`env.json` is gitignored. Copy `env.example.json` → `env.json` and fill in the
-Supabase URL + **publishable/anon** key. Running without it shows a "Configuração
-ausente" screen (see `main.dart`) instead of crashing.
+Config is read at runtime by `Env` (`core/config/env.dart`): from a bundled `.env`
+first (via flutter_dotenv), falling back to `--dart-define`. So both `flutter run`
+and `flutter run --dart-define-from-file=env.json` work. `.env` and `env.json` are
+gitignored — copy `.env.example` → `.env` (or `env.example.json` → `env.json`) and
+fill in the Supabase URL + **publishable/anon** key. Without config, the app shows a
+"Configuração ausente" screen (see `main.dart`) instead of crashing.
+
+Note: `.env` is declared as an asset in `pubspec.yaml`, so it must exist at build
+time (copy from `.env.example`); a fresh clone without it fails the asset bundling.
 
 ## Secrets — hard rules
 
@@ -91,7 +97,26 @@ router).
 - Semantic colors: `AppColors.income` (green), `AppColors.expense` (red),
   `AppColors.warning` (amber) from `app/theme/app_theme.dart`. Spacing via `AppSpacing`.
 - Keep analyze at zero issues (repo uses `flutter_lints`). Note the wildcard-param
-  lint: use `(_, _)` for unused two-arg callbacks, not `(_, __)`.
+  lint: use `(_, _)` for unused two-arg callbacks, not `(_, __)`; and `await` (or
+  `unawaited`) futures inside async callbacks (`unawaited_futures`).
+- **Logging:** use `log` from `core/logging/app_logger.dart` (the `logger` package),
+  never `print`. `mapError` already logs the root cause of every `Failure`, so
+  repositories don't need extra logging. Logger is verbose in debug, warnings+ only
+  in release.
+- **Bottom-sheet forms** (`show*FormSheet`, add-transaction) wrap their content in a
+  `SingleChildScrollView` with `EdgeInsets.fromLTRB(..., viewInsets.bottom)` so the
+  keyboard never overflows them. Keep this when adding fields.
+
+## Versioning
+
+Automatic via **Release Please** (`.github/workflows/release-please.yml`) driven by
+**Conventional Commits**: `feat:` → minor, `fix:` → patch, `feat!:`/`BREAKING CHANGE:`
+→ major; `chore/docs/refactor/test/ci` don't bump. Source of truth is `version:` in
+`pubspec.yaml` — never hardcode a version. The app displays it via `package_info_plus`
+(`core/version/app_version.dart`, shown in the dashboard footer). `CHANGELOG.md` is
+written by Release Please — don't edit by hand. `scripts/gen_version.dart` emits a
+gitignored `version.json` (git metadata) for builds/CI. Because bumps are commit-driven,
+**write commits in Conventional Commit format.**
 
 ## Google sign-in
 
