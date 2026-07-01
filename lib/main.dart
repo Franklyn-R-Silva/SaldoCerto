@@ -1,18 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
 import 'core/config/env.dart';
+import 'core/logging/app_logger.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Load .env if present. It's optional: values can also come from
+  // --dart-define-from-file, so a missing file is not fatal.
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (_) {
+    log.w('.env não encontrado — usando --dart-define (se houver).');
+  }
 
   // pt-BR date symbols for intl formatting.
   await initializeDateFormatting('pt_BR');
 
   if (!Env.isConfigured) {
+    log.e('Configuração ausente: SUPABASE_URL / SUPABASE_ANON_KEY.');
     runApp(const _MisconfiguredApp());
     return;
   }
@@ -22,6 +33,7 @@ Future<void> main() async {
     // Our key is a publishable (sb_publishable_...) key.
     publishableKey: Env.supabaseAnonKey,
   );
+  log.i('SaldoCerto iniciado.');
 
   runApp(const ProviderScope(child: SaldoCertoApp()));
 }
