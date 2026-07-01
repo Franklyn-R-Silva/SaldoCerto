@@ -63,6 +63,7 @@ class TransactionRepository {
     required String description,
     required DateTime occurredOn,
     TxType type = TxType.expense,
+    String? accountId,
   }) async {
     try {
       await _client.from('transactions').insert(Tx.insertMap(
@@ -72,6 +73,7 @@ class TransactionRepository {
             description: description,
             occurredOn: occurredOn,
             type: type,
+            accountId: accountId,
           ));
     } catch (e) {
       throw mapError(e);
@@ -86,6 +88,7 @@ class TransactionRepository {
     required String description,
     required DateTime firstDate,
     required int count,
+    String? accountId,
   }) async {
     try {
       final groupId = const Uuid().v4();
@@ -105,6 +108,7 @@ class TransactionRepository {
             occurredOn:
                 DateTime(firstDate.year, firstDate.month + i, firstDate.day),
             type: TxType.expense,
+            accountId: accountId,
             installmentGroup: groupId,
             installmentNumber: i + 1,
             installmentTotal: count,

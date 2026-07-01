@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../features/about/presentation/about_screen.dart';
+import '../../features/accounts/presentation/accounts_screen.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/goals/presentation/goals_screen.dart';
 import '../../features/profile/data/profile_repository.dart';
@@ -48,6 +49,11 @@ class AppDrawer extends ConsumerWidget {
               leading: const Icon(Icons.person_outline),
               title: const Text('Perfil'),
               onTap: () => _open(context, const ProfileScreen()),
+            ),
+            ListTile(
+              leading: const Icon(Icons.account_balance_wallet_outlined),
+              title: const Text('Carteiras'),
+              onTap: () => _open(context, const AccountsScreen()),
             ),
             ListTile(
               leading: const Icon(Icons.savings_outlined),

@@ -1,0 +1,43 @@
+// Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+// Project imports:
+import '../data/accounts_repository.dart';
+import '../domain/account.dart';
+
+final accountsControllerProvider =
+    AsyncNotifierProvider<AccountsController, List<Account>>(
+        AccountsController.new);
+
+class AccountsController extends AsyncNotifier<List<Account>> {
+  AccountsRepository get _repo => ref.read(accountsRepositoryProvider);
+
+  @override
+  Future<List<Account>> build() => _repo.fetchAll();
+
+  Future<void> add(Account account) async {
+    await _repo.create(account);
+    await _reload();
+  }
+
+  Future<void> edit(Account account) async {
+    await _repo.update(account);
+    await _reload();
+  }
+
+  Future<void> remove(String id) async {
+    await _repo.delete(id);
+    await _reload();
+  }
+
+  Future<void> _reload() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(_repo.fetchAll);
+  }
+}
+
+/// Fast id -> Account lookup for labeling transactions.
+final accountLookupProvider = Provider<Map<String, Account>>((ref) {
+  final accounts = ref.watch(accountsControllerProvider).asData?.value ?? const [];
+  return {for (final a in accounts) a.id: a};
+});

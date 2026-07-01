@@ -41,6 +41,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
     required String description,
     required DateTime occurredOn,
     TxType type = TxType.expense,
+    String? accountId,
   }) async {
     await _repo.add(
       categoryId: categoryId,
@@ -48,6 +49,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
       description: description,
       occurredOn: occurredOn,
       type: type,
+      accountId: accountId,
     );
     await _reload();
   }
@@ -59,6 +61,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
     required String description,
     required DateTime firstDate,
     required int count,
+    String? accountId,
   }) async {
     await _repo.addInstallments(
       categoryId: categoryId,
@@ -66,6 +69,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
       description: description,
       firstDate: firstDate,
       count: count,
+      accountId: accountId,
     );
     await _reload();
   }

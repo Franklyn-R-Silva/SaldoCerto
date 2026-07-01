@@ -9,6 +9,8 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/money_field.dart';
+import '../../accounts/domain/account.dart';
+import '../../accounts/presentation/accounts_controller.dart';
 import '../../budget/domain/category.dart';
 import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
@@ -40,6 +42,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
   final _description = TextEditingController();
   TxType _type = TxType.expense;
   String? _categoryId;
+  String? _accountId;
   DateTime _date = DateTime.now();
   int _installments = 1;
   bool _saving = false;
@@ -76,6 +79,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
           description: _description.text.trim(),
           firstDate: _date,
           count: _installments,
+          accountId: _accountId,
         );
       } else {
         await controller.add(
@@ -84,6 +88,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
           description: _description.text.trim(),
           occurredOn: _date,
           type: _type,
+          accountId: _accountId,
         );
       }
       if (mounted) Navigator.of(context).pop();
@@ -98,6 +103,8 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
   Widget build(BuildContext context) {
     final categories =
         ref.watch(categoriesControllerProvider).asData?.value ?? const <Category>[];
+    final accounts =
+        ref.watch(accountsControllerProvider).asData?.value ?? const <Account>[];
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return SingleChildScrollView(
@@ -137,6 +144,28 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(labelText: 'Descrição'),
             ),
+            if (accounts.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              DropdownButtonFormField<String?>(
+                initialValue: _accountId,
+                decoration: const InputDecoration(labelText: 'Conta / Cartão'),
+                items: [
+                  const DropdownMenuItem(value: null, child: Text('Nenhuma')),
+                  for (final a in accounts)
+                    DropdownMenuItem(
+                      value: a.id,
+                      child: Row(
+                        children: [
+                          Icon(a.type.icon, size: 20, color: Color(a.colorValue)),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(a.name),
+                        ],
+                      ),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _accountId = v),
+              ),
+            ],
             if (_type == TxType.expense) ...[
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<String?>(

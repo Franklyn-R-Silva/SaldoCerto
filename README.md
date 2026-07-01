@@ -63,6 +63,7 @@ conteúdo de:
 supabase/migrations/0001_init.sql   # tabelas base + RLS + trigger de perfil
 supabase/migrations/0002_installments_and_goals.sql   # parcelas + metas de economia
 supabase/migrations/0003_recurring_period.sql   # contas fixas por período
+supabase/migrations/0004_accounts.sql   # contas/carteiras + cartões
 ```
 
 A `0001` cria as tabelas (`profiles`, `categories`, `transactions`, `recurring_bills`),
