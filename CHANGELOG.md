@@ -8,6 +8,13 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.7.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.6.0...v1.7.0) (2026-07-01)
+
+
+### Features
+
+* card closing-cycle invoice, edit transaction, password recovery ([beb4da0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/beb4da05035c35d8efe029ec5dcbc48ece445b6c))
+
 ## [1.6.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.5.0...v1.6.0) (2026-07-01)
 
 
