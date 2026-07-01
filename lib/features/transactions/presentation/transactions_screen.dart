@@ -12,6 +12,8 @@ import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../accounts/domain/account.dart';
+import '../../accounts/presentation/accounts_controller.dart';
 import '../../budget/domain/category.dart';
 import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
@@ -25,6 +27,7 @@ class TransactionsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final txsAsync = ref.watch(transactionsControllerProvider);
     final lookup = ref.watch(categoryLookupProvider);
+    final accounts = ref.watch(accountLookupProvider);
 
     return Scaffold(
       drawer: const AppDrawer(),
@@ -61,6 +64,7 @@ class TransactionsScreen extends ConsumerWidget {
                   itemBuilder: (context, i) => _TxTile(
                     tx: txs[i],
                     category: lookup[txs[i].categoryId],
+                    account: accounts[txs[i].accountId],
                   ),
                 );
               },
@@ -73,9 +77,10 @@ class TransactionsScreen extends ConsumerWidget {
 }
 
 class _TxTile extends ConsumerWidget {
-  const _TxTile({required this.tx, required this.category});
+  const _TxTile({required this.tx, required this.category, this.account});
   final Tx tx;
   final Category? category;
+  final Account? account;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -87,6 +92,7 @@ class _TxTile extends ConsumerWidget {
     final subtitle = [
       category?.name ?? (isExpense ? 'Sem categoria' : 'Receita'),
       Formatters.date(tx.occurredOn),
+      if (account != null) account!.name,
       if (tx.installmentLabel != null) 'parcela ${tx.installmentLabel}',
     ].join(' • ');
 
@@ -145,7 +151,7 @@ class _TxTile extends ConsumerWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          subtitle: Text(subtitle),
+          subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: Text(
             '${isExpense ? '-' : '+'} ${Formatters.money(tx.amount)}',
             style: theme.textTheme.titleMedium

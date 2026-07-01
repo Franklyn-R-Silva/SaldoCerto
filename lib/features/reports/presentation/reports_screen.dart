@@ -65,7 +65,8 @@ class ReportsScreen extends ConsumerWidget {
             FilledButton.tonalIcon(
               onPressed: () => _export(context, ref),
               icon: const Icon(Icons.ios_share),
-              label: const Text('Exportar lançamentos (CSV)'),
+              label: Text(
+                  'Exportar ${Formatters.monthYear(ref.watch(selectedMonthProvider))} (CSV)'),
             ),
           ],
         ),

@@ -11,6 +11,10 @@ import '../../../core/version/app_version.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../accounts/domain/account.dart';
+import '../../accounts/presentation/account_form_sheet.dart';
+import '../../accounts/presentation/accounts_controller.dart';
+import '../../accounts/presentation/accounts_providers.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../profile/presentation/edit_salary_sheet.dart';
@@ -39,6 +43,7 @@ class DashboardScreen extends ConsumerWidget {
           ref.invalidate(profileProvider);
           ref.invalidate(categoriesControllerProvider);
           ref.invalidate(recurringControllerProvider);
+          ref.invalidate(accountsControllerProvider);
           ref.invalidate(transactionsControllerProvider);
         },
         child: ListView(
@@ -56,6 +61,7 @@ class DashboardScreen extends ConsumerWidget {
               const _BalanceSection(),
               const SizedBox(height: AppSpacing.md),
               const _PeriodSpending(),
+              const _CardsSection(),
               const SizedBox(height: AppSpacing.lg),
               const SpendingPie(),
               const SizedBox(height: AppSpacing.lg),
@@ -172,6 +178,105 @@ class _PeriodCard extends StatelessWidget {
                 style: theme.textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.w700)),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Credit cards with their month invoice and limit usage.
+class _CardsSection extends ConsumerWidget {
+  const _CardsSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final accounts = ref.watch(accountsControllerProvider).asData?.value ?? [];
+    final cards = accounts.where((a) => a.isCard).toList();
+    if (cards.isEmpty) return const SizedBox.shrink();
+
+    final movement = ref.watch(accountMonthProvider);
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Cartões',
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600)),
+          const SizedBox(height: AppSpacing.sm),
+          for (final card in cards)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: _CardTile(
+                card: card,
+                invoice: movement[card.id]?.expense ?? 0,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CardTile extends StatelessWidget {
+  const _CardTile({required this.card, required this.invoice});
+  final Account card;
+  final double invoice;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = Color(card.colorValue);
+    final limit = card.creditLimit ?? 0;
+    final progress =
+        limit <= 0 ? 0.0 : (invoice / limit).clamp(0.0, 1.0).toDouble();
+    final over = limit > 0 && invoice > limit;
+
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => showAccountFormSheet(context, existing: card),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.credit_card, color: color, size: 20),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(card.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w600)),
+                  ),
+                  Text('Fatura ${Formatters.money(invoice)}',
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(fontWeight: FontWeight.w700)),
+                ],
+              ),
+              if (limit > 0) ...[
+                const SizedBox(height: AppSpacing.sm),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 8,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                    color: over ? AppColors.expense : color,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text('Limite ${Formatters.money(limit)}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant)),
+              ],
+            ],
+          ),
         ),
       ),
     );

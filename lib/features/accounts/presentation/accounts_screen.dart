@@ -144,8 +144,15 @@ class _WalletMovement extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text('Mês: +${Formatters.money(income)} / -${Formatters.money(expense)}',
-            style: theme.textTheme.bodySmall),
+        Expanded(
+          child: Text(
+            'Mês: +${Formatters.money(income)} / -${Formatters.money(expense)}',
+            style: theme.textTheme.bodySmall,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
         Text(Formatters.money(net),
             style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
