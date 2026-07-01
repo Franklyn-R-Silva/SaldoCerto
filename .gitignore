@@ -52,3 +52,5 @@ android/app/google-services.json
 android/key.properties
 *.keystore
 *.jks
+client_secret*.json
+GoogleService-Info.plist

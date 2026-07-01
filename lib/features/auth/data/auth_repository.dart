@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -51,7 +52,9 @@ class AuthRepository {
     try {
       await _client.auth.signInWithOAuth(
         OAuthProvider.google,
-        redirectTo: 'com.franklyn.saldocerto://login-callback',
+        // On web, let Supabase redirect back to the current origin. On mobile,
+        // use the registered deep link so the browser returns to the app.
+        redirectTo: kIsWeb ? null : 'com.franklyn.saldocerto://login-callback',
       );
     } catch (e) {
       throw mapError(e);
