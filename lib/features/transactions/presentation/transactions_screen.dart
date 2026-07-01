@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/theme/app_theme.dart';
+import '../../../core/error/error_mapper.dart';
+import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/month_switcher.dart';
+import '../../../core/widgets/money_field.dart';
+import '../../../core/widgets/state_views.dart';
+import '../../budget/domain/category.dart';
+import '../../budget/domain/category_icons.dart';
+import '../../budget/presentation/categories_controller.dart';
+import '../domain/transaction.dart';
+import 'transactions_controller.dart';
+
+class TransactionsScreen extends ConsumerWidget {
+  const TransactionsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final txsAsync = ref.watch(transactionsControllerProvider);
+    final lookup = ref.watch(categoryLookupProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Lançamentos')),
+      body: Column(
+        children: [
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: MonthSwitcher(),
+          ),
+          const Divider(height: 1),
+          Expanded(
+            child: txsAsync.when(
+              loading: () => const LoadingView(),
+              error: (e, _) => ErrorView(
+                message: mapError(e).message,
+                onRetry: () =>
+                    ref.invalidate(transactionsControllerProvider),
+              ),
+              data: (txs) {
+                if (txs.isEmpty) {
+                  return const EmptyView(
+                    icon: Icons.receipt_long_outlined,
+                    message: 'Nenhum lançamento neste mês.\n'
+                        'Toque em "Lançar" para adicionar.',
+                  );
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md, AppSpacing.sm, AppSpacing.md, 96),
+                  itemCount: txs.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpacing.xs),
+                  itemBuilder: (context, i) => _TxTile(
+                    tx: txs[i],
+                    category: lookup[txs[i].categoryId],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TxTile extends ConsumerWidget {
+  const _TxTile({required this.tx, required this.category});
+  final Tx tx;
+  final Category? category;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final isExpense = tx.type == TxType.expense;
+    final color = isExpense ? AppColors.expense : AppColors.income;
+    final iconColor =
+        category != null ? Color(category!.colorValue) : color;
+    final subtitle = [
+      category?.name ?? (isExpense ? 'Sem categoria' : 'Receita'),
+      Formatters.date(tx.occurredOn),
+    ].join(' • ');
+
+    return Dismissible(
+      key: ValueKey(tx.id),
+      direction: DismissDirection.endToStart,
+      confirmDismiss: (_) => _confirmDelete(context),
+      onDismissed: (_) async {
+        try {
+          await ref
+              .read(transactionsControllerProvider.notifier)
+              .remove(tx.id);
+        } catch (e) {
+          if (context.mounted) showErrorSnackBar(context, mapError(e).message);
+        }
+      },
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: AppSpacing.lg),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.errorContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(Icons.delete_outline,
+            color: theme.colorScheme.onErrorContainer),
+      ),
+      child: Card(
+        child: ListTile(
+          leading: CircleAvatar(
+            backgroundColor: iconColor.withValues(alpha: 0.15),
+            child: Icon(
+              category != null
+                  ? CategoryIcons.resolve(category!.iconKey)
+                  : (isExpense ? Icons.south_west : Icons.north_east),
+              color: iconColor,
+            ),
+          ),
+          title: Text(
+            tx.description.isEmpty ? subtitle.split(' • ').first : tx.description,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          subtitle: Text(subtitle),
+          trailing: Text(
+            '${isExpense ? '-' : '+'} ${Formatters.money(tx.amount)}',
+            style: theme.textTheme.titleMedium
+                ?.copyWith(color: color, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<bool> _confirmDelete(BuildContext context) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Excluir lançamento'),
+      content: const Text('Deseja excluir este lançamento?'),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar')),
+        FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Excluir')),
+      ],
+    ),
+  );
+  return ok ?? false;
+}

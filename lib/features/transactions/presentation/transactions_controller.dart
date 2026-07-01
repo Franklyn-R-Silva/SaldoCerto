@@ -1,0 +1,63 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/formatting/month_range.dart';
+import '../data/transaction_repository.dart';
+import '../domain/transaction.dart';
+
+/// The month currently in focus across the app (dashboard + lists).
+final selectedMonthProvider =
+    NotifierProvider<SelectedMonth, DateTime>(SelectedMonth.new);
+
+class SelectedMonth extends Notifier<DateTime> {
+  @override
+  DateTime build() {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, 1);
+  }
+
+  void next() => state = DateTime(state.year, state.month + 1, 1);
+  void previous() => state = DateTime(state.year, state.month - 1, 1);
+}
+
+/// Transactions for the selected month.
+final transactionsControllerProvider =
+    AsyncNotifierProvider<TransactionsController, List<Tx>>(
+        TransactionsController.new);
+
+class TransactionsController extends AsyncNotifier<List<Tx>> {
+  TransactionRepository get _repo => ref.read(transactionRepositoryProvider);
+
+  @override
+  Future<List<Tx>> build() {
+    final month = ref.watch(selectedMonthProvider);
+    return _repo.fetchForMonth(MonthRange(month));
+  }
+
+  Future<void> add({
+    required String? categoryId,
+    required double amount,
+    required String description,
+    required DateTime occurredOn,
+    TxType type = TxType.expense,
+  }) async {
+    await _repo.add(
+      categoryId: categoryId,
+      amount: amount,
+      description: description,
+      occurredOn: occurredOn,
+      type: type,
+    );
+    await _reload();
+  }
+
+  Future<void> remove(String id) async {
+    await _repo.delete(id);
+    await _reload();
+  }
+
+  Future<void> _reload() async {
+    final month = ref.read(selectedMonthProvider);
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() => _repo.fetchForMonth(MonthRange(month)));
+  }
+}

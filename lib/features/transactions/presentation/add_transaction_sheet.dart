@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/theme/app_theme.dart';
+import '../../../core/error/error_mapper.dart';
+import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/money_field.dart';
+import '../../budget/domain/category.dart';
+import '../../budget/domain/category_icons.dart';
+import '../../budget/presentation/categories_controller.dart';
+import '../domain/transaction.dart';
+import 'transactions_controller.dart';
+
+/// Opens the "new transaction" sheet (expense by default).
+Future<void> showAddTransactionSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => const _AddTransactionForm(),
+  );
+}
+
+class _AddTransactionForm extends ConsumerStatefulWidget {
+  const _AddTransactionForm();
+
+  @override
+  ConsumerState<_AddTransactionForm> createState() =>
+      _AddTransactionFormState();
+}
+
+class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _amount = TextEditingController();
+  final _description = TextEditingController();
+  TxType _type = TxType.expense;
+  String? _categoryId;
+  DateTime _date = DateTime.now();
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(DateTime.now().year + 1, 12, 31),
+      locale: const Locale('pt', 'BR'),
+    );
+    if (picked != null) setState(() => _date = picked);
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    final amount = Formatters.parseAmount(_amount.text)!;
+
+    setState(() => _saving = true);
+    try {
+      await ref.read(transactionsControllerProvider.notifier).add(
+            categoryId: _type == TxType.expense ? _categoryId : null,
+            amount: amount,
+            description: _description.text.trim(),
+            occurredOn: _date,
+            type: _type,
+          );
+      if (mounted) Navigator.of(context).pop();
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, mapError(e).message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final categories =
+        ref.watch(categoriesControllerProvider).asData?.value ?? const <Category>[];
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+          AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg + bottomInset),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Novo lançamento',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w600)),
+            const SizedBox(height: AppSpacing.md),
+            SegmentedButton<TxType>(
+              segments: const [
+                ButtonSegment(
+                    value: TxType.expense,
+                    icon: Icon(Icons.south_west),
+                    label: Text('Despesa')),
+                ButtonSegment(
+                    value: TxType.income,
+                    icon: Icon(Icons.north_east),
+                    label: Text('Receita')),
+              ],
+              selected: {_type},
+              onSelectionChanged: (s) => setState(() => _type = s.first),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            MoneyField(controller: _amount, autofocus: true),
+            const SizedBox(height: AppSpacing.md),
+            TextFormField(
+              controller: _description,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(labelText: 'Descrição'),
+            ),
+            if (_type == TxType.expense) ...[
+              const SizedBox(height: AppSpacing.md),
+              DropdownButtonFormField<String?>(
+                initialValue: _categoryId,
+                decoration: const InputDecoration(labelText: 'Categoria'),
+                items: [
+                  const DropdownMenuItem(value: null, child: Text('Sem categoria')),
+                  for (final c in categories)
+                    DropdownMenuItem(
+                      value: c.id,
+                      child: Row(
+                        children: [
+                          Icon(CategoryIcons.resolve(c.iconKey),
+                              size: 20, color: Color(c.colorValue)),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(c.name),
+                        ],
+                      ),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _categoryId = v),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            OutlinedButton.icon(
+              onPressed: _pickDate,
+              icon: const Icon(Icons.calendar_today_outlined),
+              label: Text('Data: ${Formatters.date(_date)}'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                alignment: Alignment.centerLeft,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            FilledButton(
+              onPressed: _saving ? null : _save,
+              child: _saving
+                  ? const SizedBox(
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Text('Salvar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
