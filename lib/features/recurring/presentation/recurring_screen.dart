@@ -1,9 +1,14 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+// Project imports:
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../budget/domain/category_icons.dart';
@@ -22,6 +27,7 @@ class RecurringScreen extends ConsumerWidget {
     final lookup = ref.watch(categoryLookupProvider);
 
     return Scaffold(
+      drawer: const AppDrawer(),
       appBar: AppBar(
         title: const Text('Contas fixas'),
         actions: [
