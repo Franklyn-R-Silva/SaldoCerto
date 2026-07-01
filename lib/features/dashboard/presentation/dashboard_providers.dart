@@ -14,9 +14,13 @@ final salaryProvider = Provider<double>((ref) {
   return ref.watch(profileProvider).asData?.value.monthlySalary ?? 0;
 });
 
-/// Fixed monthly bills (active recurring) — a committed outflow.
+/// Fixed bills committed in the selected month (respects pause + period).
 final fixedBillsProvider = Provider<double>((ref) {
-  return ref.watch(monthlyBillsTotalProvider);
+  final month = ref.watch(selectedMonthProvider);
+  final bills = ref.watch(recurringControllerProvider).asData?.value ?? [];
+  return bills
+      .where((b) => b.isActiveInMonth(month))
+      .fold<double>(0, (sum, b) => sum + b.amount);
 });
 
 /// Variable spending: expense transactions in the selected month.
@@ -103,11 +107,12 @@ final spentByCategoryProvider = Provider<Map<String?, double>>((ref) {
   return map;
 });
 
-/// Active fixed-bill total per category id (null key = uncategorized).
+/// Fixed-bill total per category id for the selected month (null = uncategorized).
 final billsByCategoryProvider = Provider<Map<String?, double>>((ref) {
+  final month = ref.watch(selectedMonthProvider);
   final bills = ref.watch(recurringControllerProvider).asData?.value ?? [];
   final map = <String?, double>{};
-  for (final b in bills.where((b) => b.active)) {
+  for (final b in bills.where((b) => b.isActiveInMonth(month))) {
     map[b.categoryId] = (map[b.categoryId] ?? 0) + b.amount;
   }
   return map;

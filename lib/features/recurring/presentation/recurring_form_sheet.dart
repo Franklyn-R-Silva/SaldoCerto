@@ -41,6 +41,9 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
   late final TextEditingController _amount;
   late int _dueDay;
   String? _categoryId;
+  bool _isPeriod = false;
+  late DateTime _startMonth;
+  int _months = 12;
   bool _saving = false;
 
   bool get _isEdit => widget.existing != null;
@@ -56,6 +59,10 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
             : e.amount.toStringAsFixed(2).replaceAll('.', ','));
     _dueDay = e?.dueDay ?? 5;
     _categoryId = e?.categoryId;
+    _isPeriod = e?.isPeriod ?? false;
+    final now = DateTime.now();
+    _startMonth = e?.startMonth ?? DateTime(now.year, now.month, 1);
+    _months = e?.totalMonths ?? 12;
   }
 
   @override
@@ -65,30 +72,80 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
     super.dispose();
   }
 
-  Future<void> _save() async {
+  DateTime get _endMonth =>
+      DateTime(_startMonth.year, _startMonth.month + _months - 1, 1);
+
+  Future<void> _pickStartMonth() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _startMonth,
+      firstDate: DateTime(now.year - 2),
+      lastDate: DateTime(now.year + 5, 12),
+      locale: const Locale('pt', 'BR'),
+      helpText: 'Mês inicial',
+    );
+    if (picked != null) {
+      setState(() => _startMonth = DateTime(picked.year, picked.month, 1));
+    }
+  }
+
+  RecurringBill _buildBill({bool? activeOverride}) {
+    return RecurringBill(
+      id: widget.existing?.id ?? '',
+      categoryId: _categoryId,
+      name: _name.text.trim(),
+      amount: Formatters.parseAmount(_amount.text)!,
+      dueDay: _dueDay,
+      active: activeOverride ?? (widget.existing?.active ?? true),
+      startMonth: _isPeriod ? _startMonth : null,
+      totalMonths: _isPeriod ? _months : null,
+    );
+  }
+
+  Future<void> _persist({bool? activeOverride}) async {
     if (!_formKey.currentState!.validate()) return;
-    final amount = Formatters.parseAmount(_amount.text)!;
 
     setState(() => _saving = true);
     try {
       final controller = ref.read(recurringControllerProvider.notifier);
+      final bill = _buildBill(activeOverride: activeOverride);
       if (_isEdit) {
-        await controller.edit(widget.existing!.copyWith(
-          name: _name.text.trim(),
-          amount: amount,
-          dueDay: _dueDay,
-          categoryId: _categoryId,
-        ));
+        await controller.edit(bill);
       } else {
-        await controller.add(RecurringBill(
-          id: '',
-          categoryId: _categoryId,
-          name: _name.text.trim(),
-          amount: amount,
-          dueDay: _dueDay,
-          active: true,
-        ));
+        await controller.add(bill);
       }
+      if (mounted) Navigator.of(context).pop();
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, mapError(e).message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _delete() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Excluir conta'),
+        content: Text('Excluir "${widget.existing!.name}"?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Excluir')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+
+    setState(() => _saving = true);
+    try {
+      await ref
+          .read(recurringControllerProvider.notifier)
+          .remove(widget.existing!.id);
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (mounted) showErrorSnackBar(context, mapError(e).message);
@@ -99,9 +156,11 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
 
   @override
   Widget build(BuildContext context) {
-    final categories =
-        ref.watch(categoriesControllerProvider).asData?.value ?? const <Category>[];
+    final theme = Theme.of(context);
+    final categories = ref.watch(categoriesControllerProvider).asData?.value ??
+        const <Category>[];
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final isPaused = _isEdit && !(widget.existing!.active);
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -112,17 +171,15 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(_isEdit ? 'Editar conta' : 'Nova conta fixa',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
+            Text(_isEdit ? 'Editar conta fixa' : 'Nova conta fixa',
+                style: theme.textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: AppSpacing.md),
             TextFormField(
               controller: _name,
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
-                  labelText: 'Nome', hintText: 'Aluguel, Netflix...'),
+                  labelText: 'Nome', hintText: 'Aluguel, Netflix, financiamento...'),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Informe um nome' : null,
             ),
@@ -160,8 +217,51 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
               onChanged: (v) => setState(() => _categoryId = v),
             ),
             const SizedBox(height: AppSpacing.lg),
+            // Type: permanent vs period.
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(
+                    value: false,
+                    icon: Icon(Icons.all_inclusive),
+                    label: Text('Permanente')),
+                ButtonSegment(
+                    value: true,
+                    icon: Icon(Icons.event_repeat),
+                    label: Text('Período')),
+              ],
+              selected: {_isPeriod},
+              onSelectionChanged: (s) => setState(() => _isPeriod = s.first),
+            ),
+            if (_isPeriod) ...[
+              const SizedBox(height: AppSpacing.md),
+              OutlinedButton.icon(
+                onPressed: _pickStartMonth,
+                icon: const Icon(Icons.calendar_month_outlined),
+                label: Text('Mês inicial: ${Formatters.monthYear(_startMonth)}'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  alignment: Alignment.centerLeft,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              DropdownButtonFormField<int>(
+                initialValue: _months,
+                decoration: const InputDecoration(labelText: 'Quantidade de meses'),
+                items: [
+                  for (var n = 2; n <= 60; n++)
+                    DropdownMenuItem(value: n, child: Text('$n meses')),
+                ],
+                onChanged: (v) => setState(() => _months = v ?? _months),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text('Ativa até ${Formatters.monthYear(_endMonth)} '
+                  '($_months parcelas)',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant)),
+            ],
+            const SizedBox(height: AppSpacing.lg),
             FilledButton(
-              onPressed: _saving ? null : _save,
+              onPressed: _saving ? null : () => _persist(),
               child: _saving
                   ? const SizedBox(
                       height: 22,
@@ -169,6 +269,34 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
                       child: CircularProgressIndicator(strokeWidth: 2))
                   : Text(_isEdit ? 'Salvar' : 'Adicionar'),
             ),
+            if (_isEdit) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _saving
+                          ? null
+                          : () => _persist(activeOverride: isPaused),
+                      icon: Icon(isPaused
+                          ? Icons.play_arrow_outlined
+                          : Icons.pause_outlined),
+                      label: Text(isPaused ? 'Retomar' : 'Pausar'),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _saving ? null : _delete,
+                      icon: const Icon(Icons.delete_outline),
+                      label: const Text('Excluir'),
+                      style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.expense),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),

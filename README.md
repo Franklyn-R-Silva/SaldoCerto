@@ -62,12 +62,14 @@ conteúdo de:
 ```
 supabase/migrations/0001_init.sql   # tabelas base + RLS + trigger de perfil
 supabase/migrations/0002_installments_and_goals.sql   # parcelas + metas de economia
+supabase/migrations/0003_recurring_period.sql   # contas fixas por período
 ```
 
 A `0001` cria as tabelas (`profiles`, `categories`, `transactions`, `recurring_bills`),
 ativa **RLS** e o trigger que cria o perfil no cadastro. A `0002` adiciona as colunas de
-parcelamento em `transactions` e a tabela `savings_goals` (metas). Rode as duas antes de
-usar o app.
+parcelamento em `transactions` e a tabela `savings_goals` (metas). A `0003` adiciona
+`start_month`/`total_months` em `recurring_bills` (contas fixas permanentes ou por período).
+Rode as três, em ordem, antes de usar o app.
 
 ### 3. Rodar
 

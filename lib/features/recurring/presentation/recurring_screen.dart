@@ -9,7 +9,6 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/app_drawer.dart';
-import '../../../core/widgets/money_field.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
@@ -113,7 +112,7 @@ class _TotalHeader extends StatelessWidget {
   }
 }
 
-class _BillTile extends ConsumerWidget {
+class _BillTile extends StatelessWidget {
   const _BillTile({
     required this.bill,
     required this.iconKey,
@@ -125,67 +124,54 @@ class _BillTile extends ConsumerWidget {
   final int? color;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tint = color != null ? Color(color!) : theme.colorScheme.primary;
-    return Card(
-      child: ListTile(
-        onTap: () => showRecurringFormSheet(context, existing: bill),
-        onLongPress: () => _confirmDelete(context, ref),
-        leading: CircleAvatar(
-          backgroundColor: tint.withValues(alpha: 0.15),
-          child: Icon(CategoryIcons.resolve(iconKey), color: tint),
-        ),
-        title: Text(bill.name,
-            style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text('Vence dia ${bill.dueDay}'),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(Formatters.money(bill.amount),
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600)),
-            Switch(
-              value: bill.active,
-              onChanged: (_) async {
-                try {
-                  await ref
-                      .read(recurringControllerProvider.notifier)
-                      .toggleActive(bill);
-                } catch (e) {
-                  if (context.mounted) {
-                    showErrorSnackBar(context, mapError(e).message);
-                  }
-                }
-              },
-            ),
-          ],
+    final now = DateTime.now();
+    final month = DateTime(now.year, now.month, 1);
+    final paused = !bill.active;
+
+    return Opacity(
+      opacity: paused ? 0.55 : 1,
+      // Tapping opens the editor (with pause/resume + delete inside), so there's
+      // no easy-to-hit switch that could disable a bill by accident.
+      child: Card(
+        child: ListTile(
+          onTap: () => showRecurringFormSheet(context, existing: bill),
+          leading: CircleAvatar(
+            backgroundColor: tint.withValues(alpha: 0.15),
+            child: Icon(CategoryIcons.resolve(iconKey), color: tint),
+          ),
+          title: Text(bill.name,
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: Text(_status(month)),
+          trailing: Text(Formatters.money(bill.amount),
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600)),
         ),
       ),
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Excluir conta'),
-        content: Text('Excluir "${bill.name}"?'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Excluir')),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    try {
-      await ref.read(recurringControllerProvider.notifier).remove(bill.id);
-    } catch (e) {
-      if (context.mounted) showErrorSnackBar(context, mapError(e).message);
+  String _status(DateTime month) {
+    final due = 'vence dia ${bill.dueDay}';
+    if (!bill.active) {
+      return 'Pausada · ${bill.isPeriod ? 'período' : 'permanente'}';
     }
+    if (!bill.isPeriod) return 'Permanente · $due';
+
+    final parcel = bill.installmentNumberFor(month);
+    if (parcel != null) return 'Parcela $parcel/${bill.totalMonths} · $due';
+
+    final start = bill.startMonth;
+    if (start != null &&
+        DateTime(month.year, month.month)
+            .isBefore(DateTime(start.year, start.month))) {
+      return 'Começa em ${Formatters.monthYear(start)}';
+    }
+    final end = bill.endMonth;
+    return end != null
+        ? 'Encerrada em ${Formatters.monthYear(end)}'
+        : 'Período · $due';
   }
 }

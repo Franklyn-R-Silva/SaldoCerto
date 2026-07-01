@@ -1,4 +1,8 @@
-/// A fixed monthly bill (rent, subscription, etc.) due on a given day.
+/// A fixed monthly bill (rent, subscription, financing…) due on a given day.
+///
+/// A bill is either **permanent** ([totalMonths] == null) — active every month
+/// until paused/removed — or **period-bound** — active only for [totalMonths]
+/// months counting from [startMonth] (e.g. a 12-month financing).
 class RecurringBill {
   const RecurringBill({
     required this.id,
@@ -7,6 +11,8 @@ class RecurringBill {
     required this.amount,
     required this.dueDay,
     required this.active,
+    this.startMonth,
+    this.totalMonths,
   });
 
   final String id;
@@ -14,9 +20,40 @@ class RecurringBill {
   final String name;
   final double amount;
   final int dueDay; // 1..31
-  final bool active;
+  final bool active; // manual pause
+  final DateTime? startMonth; // first-of-month; used by period bills
+  final int? totalMonths; // null = permanent
+
+  bool get isPeriod => totalMonths != null;
+
+  static int _monthIndex(DateTime d) => d.year * 12 + (d.month - 1);
+
+  /// Whether this bill counts in [month] (respecting pause and the period).
+  bool isActiveInMonth(DateTime month) {
+    if (!active) return false;
+    if (totalMonths == null) return true; // permanent
+    final start = startMonth;
+    if (start == null) return true;
+    final mi = _monthIndex(month);
+    final si = _monthIndex(start);
+    return mi >= si && mi < si + totalMonths!;
+  }
+
+  /// 1-based parcel number for [month] on a period bill, or null.
+  int? installmentNumberFor(DateTime month) {
+    if (!isPeriod || startMonth == null) return null;
+    final n = _monthIndex(month) - _monthIndex(startMonth!) + 1;
+    return (n >= 1 && n <= totalMonths!) ? n : null;
+  }
+
+  /// Last month the bill is active (inclusive), for period bills.
+  DateTime? get endMonth {
+    if (!isPeriod || startMonth == null) return null;
+    return DateTime(startMonth!.year, startMonth!.month + totalMonths! - 1, 1);
+  }
 
   factory RecurringBill.fromMap(Map<String, dynamic> map) {
+    final startRaw = map['start_month'] as String?;
     return RecurringBill(
       id: map['id'] as String,
       categoryId: map['category_id'] as String?,
@@ -24,25 +61,27 @@ class RecurringBill {
       amount: (map['amount'] as num).toDouble(),
       dueDay: (map['due_day'] as num?)?.toInt() ?? 1,
       active: (map['active'] as bool?) ?? true,
+      startMonth: startRaw == null ? null : DateTime.parse(startRaw),
+      totalMonths: (map['total_months'] as num?)?.toInt(),
     );
   }
 
-  Map<String, dynamic> toInsert(String userId) => {
-        'user_id': userId,
+  Map<String, dynamic> _fields() => {
         'category_id': categoryId,
         'name': name,
         'amount': amount,
         'due_day': dueDay,
         'active': active,
+        'start_month': startMonth == null ? null : _firstOfMonthIso(startMonth!),
+        'total_months': totalMonths,
       };
 
-  Map<String, dynamic> toUpdate() => {
-        'category_id': categoryId,
-        'name': name,
-        'amount': amount,
-        'due_day': dueDay,
-        'active': active,
+  Map<String, dynamic> toInsert(String userId) => {
+        'user_id': userId,
+        ..._fields(),
       };
+
+  Map<String, dynamic> toUpdate() => _fields();
 
   RecurringBill copyWith({
     String? categoryId,
@@ -50,6 +89,9 @@ class RecurringBill {
     double? amount,
     int? dueDay,
     bool? active,
+    DateTime? startMonth,
+    int? totalMonths,
+    bool clearPeriod = false,
   }) {
     return RecurringBill(
       id: id,
@@ -58,6 +100,12 @@ class RecurringBill {
       amount: amount ?? this.amount,
       dueDay: dueDay ?? this.dueDay,
       active: active ?? this.active,
+      startMonth: clearPeriod ? null : (startMonth ?? this.startMonth),
+      totalMonths: clearPeriod ? null : (totalMonths ?? this.totalMonths),
     );
   }
+
+  static String _firstOfMonthIso(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-01';
 }

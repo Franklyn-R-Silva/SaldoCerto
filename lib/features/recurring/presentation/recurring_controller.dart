@@ -41,10 +41,14 @@ class RecurringController extends AsyncNotifier<List<RecurringBill>> {
   }
 }
 
-/// Sum of active bills — the expected fixed outflow for a month.
+/// Expected fixed outflow for the **current** month (respects pause + period).
+/// Used on the recurring screen header. The dashboard uses its own selected-month
+/// version (`fixedBillsProvider`).
 final monthlyBillsTotalProvider = Provider<double>((ref) {
   final bills = ref.watch(recurringControllerProvider).asData?.value ?? [];
+  final now = DateTime.now();
+  final month = DateTime(now.year, now.month, 1);
   return bills
-      .where((b) => b.active)
+      .where((b) => b.isActiveInMonth(month))
       .fold<double>(0, (sum, b) => sum + b.amount);
 });
