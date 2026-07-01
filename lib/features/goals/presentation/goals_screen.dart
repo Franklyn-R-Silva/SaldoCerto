@@ -165,6 +165,10 @@ class _GoalMenu extends ConsumerWidget {
                     onPressed: () => Navigator.pop(ctx, false),
                     child: const Text('Cancelar')),
                 FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Theme.of(ctx).colorScheme.error,
+                      foregroundColor: Theme.of(ctx).colorScheme.onError,
+                    ),
                     onPressed: () => Navigator.pop(ctx, true),
                     child: const Text('Excluir')),
               ],
