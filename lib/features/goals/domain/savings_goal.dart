@@ -15,7 +15,8 @@ class SavingsGoal {
   double get progress => targetAmount <= 0
       ? 0
       : (savedAmount / targetAmount).clamp(0.0, 1.0).toDouble();
-  double get remaining => (targetAmount - savedAmount).clamp(0, double.infinity);
+  double get remaining =>
+      (targetAmount - savedAmount).clamp(0.0, double.infinity).toDouble();
   bool get achieved => targetAmount > 0 && savedAmount >= targetAmount;
 
   factory SavingsGoal.fromMap(Map<String, dynamic> map) {

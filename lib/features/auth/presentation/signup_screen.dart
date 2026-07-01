@@ -46,10 +46,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     // If email confirmation is enabled, no session is created yet.
     final signedIn = ref.read(authRepositoryProvider).currentUser != null;
     if (!signedIn) {
-      showErrorSnackBar(
-        context,
-        'Conta criada! Confirme seu e-mail para entrar.',
-      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(
+            content: Text('Conta criada! Confirme seu e-mail para entrar.')));
       context.pop();
     }
     // Otherwise the router redirect takes the user into the app.

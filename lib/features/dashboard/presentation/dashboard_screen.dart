@@ -302,7 +302,11 @@ class _CategoryProgress extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(spend.category.name),
+            Expanded(
+              child: Text(spend.category.name,
+                  maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+            const SizedBox(width: AppSpacing.sm),
             Text(
               spend.hasLimit
                   ? '${Formatters.money(spend.spent)} / ${Formatters.money(spend.limit)}'

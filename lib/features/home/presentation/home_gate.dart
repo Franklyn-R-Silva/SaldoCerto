@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
+import '../../../core/supabase/supabase_providers.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../auth/presentation/password_reset.dart';
 import '../../onboarding/presentation/onboarding_screen.dart';
 import '../../profile/data/profile_repository.dart';
 import 'main_shell.dart';
@@ -17,6 +20,14 @@ class HomeGate extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A password-recovery link opens the app → prompt for a new password.
+    // Handled here (not in MainShell) so it also fires during onboarding.
+    ref.listen(authStateChangesProvider, (_, next) {
+      if (next.value?.event == AuthChangeEvent.passwordRecovery) {
+        showUpdatePasswordSheet(context);
+      }
+    });
+
     final profile = ref.watch(profileProvider);
     return Scaffold(
       body: AsyncValueView(

@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/widgets/money_field.dart';
-import 'auth_controller.dart';
+import '../data/auth_repository.dart';
 
 /// Sheet to request a password-reset email.
 Future<void> showForgotPasswordSheet(BuildContext context) {
@@ -55,21 +55,21 @@ class _ForgotPasswordFormState extends ConsumerState<_ForgotPasswordForm> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
-    final ok = await ref
-        .read(authControllerProvider.notifier)
-        .resetPassword(_email.text.trim());
-    if (!mounted) return;
-    setState(() => _saving = false);
-    if (ok) {
+    try {
+      // Use the repository directly so the login screen behind this sheet
+      // (which watches authControllerProvider) doesn't react.
+      await ref.read(authRepositoryProvider).resetPassword(_email.text.trim());
+      if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(const SnackBar(
             content: Text(
                 'Se o e-mail existir, enviamos um link de redefinição.')));
-    } else {
-      showErrorSnackBar(
-          context, mapError(ref.read(authControllerProvider).error!).message);
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, mapError(e).message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -148,19 +148,17 @@ class _UpdatePasswordFormState extends ConsumerState<_UpdatePasswordForm> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
-    final ok = await ref
-        .read(authControllerProvider.notifier)
-        .updatePassword(_password.text);
-    if (!mounted) return;
-    setState(() => _saving = false);
-    if (ok) {
+    try {
+      await ref.read(authRepositoryProvider).updatePassword(_password.text);
+      if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(const SnackBar(content: Text('Senha atualizada.')));
-    } else {
-      showErrorSnackBar(
-          context, mapError(ref.read(authControllerProvider).error!).message);
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, mapError(e).message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 

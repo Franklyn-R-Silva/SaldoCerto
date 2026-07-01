@@ -15,7 +15,7 @@ class AccountsRepository {
   AccountsRepository(this._client);
 
   final SupabaseClient _client;
-  String get _uid => _client.auth.currentUser!.id;
+  String get _uid => requireUserId(_client);
 
   Future<List<Account>> fetchAll() async {
     try {

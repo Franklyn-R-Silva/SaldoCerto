@@ -3,13 +3,10 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
 import '../../../core/notifications/notifications_provider.dart';
-import '../../../core/supabase/supabase_providers.dart';
 import '../../../core/widgets/app_drawer.dart';
-import '../../auth/presentation/password_reset.dart';
 import '../../budget/presentation/categories_screen.dart';
 import '../../budget/presentation/category_form_sheet.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
@@ -70,13 +67,6 @@ class _MainShellState extends ConsumerState<MainShell> {
     ref.listen(recurringControllerProvider, (_, next) {
       if (next.hasValue) {
         ref.read(notificationsEnabledProvider.notifier).rescheduleIfEnabled();
-      }
-    });
-
-    // A password-recovery link opens the app → prompt for a new password.
-    ref.listen(authStateChangesProvider, (_, next) {
-      if (next.value?.event == AuthChangeEvent.passwordRecovery) {
-        showUpdatePasswordSheet(context);
       }
     });
 

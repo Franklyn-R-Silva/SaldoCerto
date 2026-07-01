@@ -15,7 +15,7 @@ class GoalsRepository {
   GoalsRepository(this._client);
 
   final SupabaseClient _client;
-  String get _uid => _client.auth.currentUser!.id;
+  String get _uid => requireUserId(_client);
 
   Future<List<SavingsGoal>> fetchAll() async {
     try {

@@ -16,7 +16,7 @@ class ProfileRepository {
 
   final SupabaseClient _client;
 
-  String get _uid => _client.auth.currentUser!.id;
+  String get _uid => requireUserId(_client);
 
   /// Fetches the current user's profile. The row is created by a DB trigger on
   /// signup; if it is somehow missing we upsert a default so the app recovers.
@@ -43,7 +43,10 @@ class ProfileRepository {
 
   Future<Profile> updateSalary(double salary, {String? fullName}) async {
     try {
-      final payload = <String, dynamic>{'monthly_salary': salary};
+      final payload = <String, dynamic>{
+        'monthly_salary': salary,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      };
       if (fullName != null) payload['full_name'] = fullName;
       final row = await _client
           .from('profiles')

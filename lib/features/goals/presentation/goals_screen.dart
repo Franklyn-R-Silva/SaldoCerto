@@ -105,11 +105,16 @@ class _GoalCard extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  '${Formatters.money(goal.savedAmount)} de '
-                  '${Formatters.money(goal.targetAmount)}',
-                  style: theme.textTheme.bodySmall,
+                Expanded(
+                  child: Text(
+                    '${Formatters.money(goal.savedAmount)} de '
+                    '${Formatters.money(goal.targetAmount)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ),
+                const SizedBox(width: AppSpacing.sm),
                 Text(
                   goal.achieved
                       ? 'Concluída!'
