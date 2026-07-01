@@ -36,6 +36,27 @@ class TransactionRepository {
     }
   }
 
+  /// Transactions with `occurred_on` in [startInclusive, endExclusive),
+  /// oldest first — for reports over several months.
+  Future<List<Tx>> fetchBetween(
+      DateTime startInclusive, DateTime endExclusive) async {
+    String iso(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
+        '${d.month.toString().padLeft(2, '0')}-'
+        '${d.day.toString().padLeft(2, '0')}';
+    try {
+      final rows = await _client
+          .from('transactions')
+          .select()
+          .eq('user_id', _uid)
+          .gte('occurred_on', iso(startInclusive))
+          .lt('occurred_on', iso(endExclusive))
+          .order('occurred_on');
+      return rows.map(Tx.fromMap).toList();
+    } catch (e) {
+      throw mapError(e);
+    }
+  }
+
   Future<void> add({
     required String? categoryId,
     required double amount,

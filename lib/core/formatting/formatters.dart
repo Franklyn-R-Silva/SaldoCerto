@@ -13,6 +13,7 @@ class Formatters {
 
   static final DateFormat _date = DateFormat('dd/MM/yyyy', 'pt_BR');
   static final DateFormat _monthYear = DateFormat("MMMM 'de' yyyy", 'pt_BR');
+  static final DateFormat _monthShort = DateFormat('MMM/yy', 'pt_BR');
 
   /// `R$ 1.234,56`
   static String money(num value) => _currency.format(value);
@@ -25,6 +26,9 @@ class Formatters {
 
   /// `julho de 2026`
   static String monthYear(DateTime value) => _monthYear.format(value);
+
+  /// `jul/26` — for chart axis labels.
+  static String monthShort(DateTime value) => _monthShort.format(value);
 
   /// Parse a user-typed amount like `1.234,56` or `1234,56` into a double.
   static double? parseAmount(String input) {

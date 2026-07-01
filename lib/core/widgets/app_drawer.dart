@@ -10,6 +10,7 @@ import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/goals/presentation/goals_screen.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/reports/presentation/reports_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../supabase/supabase_providers.dart';
 
@@ -52,6 +53,11 @@ class AppDrawer extends ConsumerWidget {
               leading: const Icon(Icons.savings_outlined),
               title: const Text('Metas de economia'),
               onTap: () => _open(context, const GoalsScreen()),
+            ),
+            ListTile(
+              leading: const Icon(Icons.bar_chart_outlined),
+              title: const Text('Relatórios'),
+              onTap: () => _open(context, const ReportsScreen()),
             ),
             ListTile(
               leading: const Icon(Icons.settings_outlined),
