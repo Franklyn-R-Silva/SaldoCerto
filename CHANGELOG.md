@@ -8,6 +8,13 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.5.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.4.0...v1.5.0) (2026-07-01)
+
+
+### Features
+
+* accounts/wallets and credit cards ([8b99bbf](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/8b99bbf2c9c75a6c04f1697a5cece1bbd23f4cd9))
+
 ## [1.4.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.3.0...v1.4.0) (2026-07-01)
 
 
