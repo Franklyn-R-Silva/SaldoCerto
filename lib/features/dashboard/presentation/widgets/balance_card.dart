@@ -52,11 +52,17 @@ class BalanceCard extends StatelessWidget {
                   ),
               ],
             ),
-            Text(
-              Formatters.money(remaining),
-              style: theme.textTheme.displaySmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: positive ? onContainer : AppColors.expense,
+            // Animated count-up when the balance changes.
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: remaining),
+              duration: const Duration(milliseconds: 650),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, _) => Text(
+                Formatters.money(value),
+                style: theme.textTheme.displaySmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: positive ? onContainer : AppColors.expense,
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
