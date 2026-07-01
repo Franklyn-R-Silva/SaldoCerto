@@ -1,12 +1,16 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+// Project imports:
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/version/app_version.dart';
+import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
-import '../../../core/version/app_version.dart';
-import '../../auth/presentation/auth_controller.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../profile/presentation/edit_salary_sheet.dart';
@@ -26,16 +30,9 @@ class DashboardScreen extends ConsumerWidget {
     final firstName = (profile?.fullName ?? '').split(' ').first;
 
     return Scaffold(
+      drawer: const AppDrawer(),
       appBar: AppBar(
         title: Text(firstName.isEmpty ? 'Olá' : 'Olá, $firstName'),
-        actions: [
-          IconButton(
-            tooltip: 'Sair',
-            icon: const Icon(Icons.logout),
-            onPressed: () =>
-                ref.read(authControllerProvider.notifier).signOut(),
-          ),
-        ],
       ),
       body: RefreshIndicator(
         onRefresh: () async {
@@ -57,6 +54,8 @@ class DashboardScreen extends ConsumerWidget {
               )
             else ...[
               const _BalanceSection(),
+              const SizedBox(height: AppSpacing.md),
+              const _PeriodSpending(),
               const SizedBox(height: AppSpacing.lg),
               const SpendingPie(),
               const SizedBox(height: AppSpacing.lg),
@@ -100,6 +99,81 @@ class _BalanceSection extends ConsumerWidget {
       fixedBills: ref.watch(fixedBillsProvider),
       spent: ref.watch(totalSpentProvider),
       onEditSalary: () => showEditSalarySheet(context),
+    );
+  }
+}
+
+/// "Hoje" and "Esta semana" spending — only meaningful for the current month.
+class _PeriodSpending extends ConsumerWidget {
+  const _PeriodSpending();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(isCurrentMonthProvider)) return const SizedBox.shrink();
+    final today = ref.watch(todaySpentProvider);
+    final week = ref.watch(weekSpentProvider);
+    return Row(
+      children: [
+        Expanded(
+          child: _PeriodCard(
+            label: 'Gasto hoje',
+            value: today,
+            icon: Icons.today_outlined,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: _PeriodCard(
+            label: 'Esta semana',
+            value: week,
+            icon: Icons.date_range_outlined,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PeriodCard extends StatelessWidget {
+  const _PeriodCard({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
+
+  final String label;
+  final double value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant)),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(Formatters.money(value),
+                style: theme.textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w700)),
+          ],
+        ),
+      ),
     );
   }
 }

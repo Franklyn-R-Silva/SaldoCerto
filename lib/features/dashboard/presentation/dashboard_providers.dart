@@ -1,5 +1,7 @@
+// Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+// Project imports:
 import '../../budget/domain/category.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../../profile/data/profile_repository.dart';
@@ -23,6 +25,40 @@ final totalSpentProvider = Provider<double>((ref) {
   return txs
       .where((t) => t.type == TxType.expense)
       .fold<double>(0, (sum, t) => sum + t.amount);
+});
+
+/// Whether the selected month is the current calendar month (so "today" and
+/// "this week" figures are meaningful).
+final isCurrentMonthProvider = Provider<bool>((ref) {
+  final selected = ref.watch(selectedMonthProvider);
+  final now = DateTime.now();
+  return selected.year == now.year && selected.month == now.month;
+});
+
+/// Expenses dated today.
+final todaySpentProvider = Provider<double>((ref) {
+  final txs = ref.watch(transactionsControllerProvider).asData?.value ?? [];
+  final now = DateTime.now();
+  bool isToday(DateTime d) =>
+      d.year == now.year && d.month == now.month && d.day == now.day;
+  return txs
+      .where((t) => t.type == TxType.expense && isToday(t.occurredOn))
+      .fold<double>(0, (sum, t) => sum + t.amount);
+});
+
+/// Expenses in the current week (Monday–Sunday).
+final weekSpentProvider = Provider<double>((ref) {
+  final txs = ref.watch(transactionsControllerProvider).asData?.value ?? [];
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final weekStart = today.subtract(Duration(days: now.weekday - 1));
+  final weekEnd = weekStart.add(const Duration(days: 7));
+  return txs.where((t) {
+    if (t.type != TxType.expense) return false;
+    final d = DateTime(
+        t.occurredOn.year, t.occurredOn.month, t.occurredOn.day);
+    return !d.isBefore(weekStart) && d.isBefore(weekEnd);
+  }).fold<double>(0, (sum, t) => sum + t.amount);
 });
 
 /// Extra income logged as transactions in the selected month (on top of salary).
@@ -67,6 +103,16 @@ final spentByCategoryProvider = Provider<Map<String?, double>>((ref) {
   return map;
 });
 
+/// Active fixed-bill total per category id (null key = uncategorized).
+final billsByCategoryProvider = Provider<Map<String?, double>>((ref) {
+  final bills = ref.watch(recurringControllerProvider).asData?.value ?? [];
+  final map = <String?, double>{};
+  for (final b in bills.where((b) => b.active)) {
+    map[b.categoryId] = (map[b.categoryId] ?? 0) + b.amount;
+  }
+  return map;
+});
+
 /// A category paired with how much has been spent against it this month.
 class CategorySpend {
   const CategorySpend({required this.category, required this.spent});
@@ -83,12 +129,18 @@ class CategorySpend {
 
 /// Categories joined with their month-to-date spend, for the dashboard chart
 /// and the budget list.
+/// Category usage = variable expenses (transactions) + its active fixed bills,
+/// so the budget reflects the real monthly commitment per category.
 final categorySpendProvider = Provider<List<CategorySpend>>((ref) {
   final categories =
       ref.watch(categoriesControllerProvider).asData?.value ?? [];
   final spent = ref.watch(spentByCategoryProvider);
+  final bills = ref.watch(billsByCategoryProvider);
   return [
     for (final c in categories)
-      CategorySpend(category: c, spent: spent[c.id] ?? 0),
+      CategorySpend(
+        category: c,
+        spent: (spent[c.id] ?? 0) + (bills[c.id] ?? 0),
+      ),
   ];
 });
