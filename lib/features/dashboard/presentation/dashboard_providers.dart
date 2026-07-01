@@ -3,10 +3,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../budget/domain/category.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../../profile/data/profile_repository.dart';
+import '../../recurring/presentation/recurring_controller.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/transactions_controller.dart';
 
-/// Total spent (expenses) in the selected month.
+/// Monthly salary from the profile.
+final salaryProvider = Provider<double>((ref) {
+  return ref.watch(profileProvider).asData?.value.monthlySalary ?? 0;
+});
+
+/// Fixed monthly bills (active recurring) — a committed outflow.
+final fixedBillsProvider = Provider<double>((ref) {
+  return ref.watch(monthlyBillsTotalProvider);
+});
+
+/// Variable spending: expense transactions in the selected month.
 final totalSpentProvider = Provider<double>((ref) {
   final txs = ref.watch(transactionsControllerProvider).asData?.value ?? [];
   return txs
@@ -24,14 +35,26 @@ final extraIncomeProvider = Provider<double>((ref) {
 
 /// Salary + extra income for the month.
 final totalIncomeProvider = Provider<double>((ref) {
-  final salary =
-      ref.watch(profileProvider).asData?.value.monthlySalary ?? 0;
-  return salary + ref.watch(extraIncomeProvider);
+  return ref.watch(salaryProvider) + ref.watch(extraIncomeProvider);
 });
 
-/// What's left: income minus what's been spent.
+/// What's left after the committed fixed bills AND the variable spending.
+/// remaining = income − fixed bills − variable expenses.
 final remainingProvider = Provider<double>((ref) {
-  return ref.watch(totalIncomeProvider) - ref.watch(totalSpentProvider);
+  return ref.watch(totalIncomeProvider) -
+      ref.watch(fixedBillsProvider) -
+      ref.watch(totalSpentProvider);
+});
+
+/// Sum of all category monthly limits (how much of the salary is allocated).
+final totalBudgetedProvider = Provider<double>((ref) {
+  final cats = ref.watch(categoriesControllerProvider).asData?.value ?? [];
+  return cats.fold<double>(0, (sum, c) => sum + c.monthlyLimit);
+});
+
+/// Salary not yet allocated to any category limit (can be negative if over-allocated).
+final unbudgetedProvider = Provider<double>((ref) {
+  return ref.watch(salaryProvider) - ref.watch(totalBudgetedProvider);
 });
 
 /// Expense total per category id (null key = uncategorized).
@@ -51,6 +74,7 @@ class CategorySpend {
   final double spent;
 
   double get limit => category.monthlyLimit;
+  bool get hasLimit => limit > 0;
   double get remaining => limit - spent;
   double get progress =>
       limit <= 0 ? 0 : (spent / limit).clamp(0.0, 1.0).toDouble();

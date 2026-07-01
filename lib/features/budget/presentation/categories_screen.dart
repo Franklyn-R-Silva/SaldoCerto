@@ -50,14 +50,96 @@ class CategoriesScreen extends ConsumerWidget {
               ),
             );
           }
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            itemCount: spends.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-            itemBuilder: (context, i) => _CategoryTile(spend: spends[i]),
+          return Column(
+            children: [
+              const _BudgetSummaryHeader(),
+              const Divider(height: 1),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  itemCount: spends.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpacing.sm),
+                  itemBuilder: (context, i) => _CategoryTile(spend: spends[i]),
+                ),
+              ),
+            ],
           );
         },
       ),
+    );
+  }
+}
+
+/// Salary vs. how much of it has been allocated to category limits.
+class _BudgetSummaryHeader extends ConsumerWidget {
+  const _BudgetSummaryHeader();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final salary = ref.watch(salaryProvider);
+    final budgeted = ref.watch(totalBudgetedProvider);
+    final unbudgeted = ref.watch(unbudgetedProvider);
+    final theme = Theme.of(context);
+    final overAllocated = unbudgeted < 0;
+
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          Expanded(
+            child: _SummaryItem(
+              label: 'Renda',
+              value: salary,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+          Expanded(
+            child: _SummaryItem(
+              label: 'Orçado',
+              value: budgeted,
+              color: theme.colorScheme.primary,
+            ),
+          ),
+          Expanded(
+            child: _SummaryItem(
+              label: overAllocated ? 'Excedido' : 'A orçar',
+              value: unbudgeted.abs(),
+              color: overAllocated ? AppColors.expense : AppColors.income,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryItem extends StatelessWidget {
+  const _SummaryItem({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final double value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Text(label,
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        const SizedBox(height: 2),
+        Text(
+          Formatters.moneyCompact(value),
+          style: theme.textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700, color: color),
+        ),
+      ],
     );
   }
 }

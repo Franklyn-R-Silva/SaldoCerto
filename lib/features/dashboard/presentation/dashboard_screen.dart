@@ -9,6 +9,7 @@ import '../../../core/version/app_version.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../../profile/data/profile_repository.dart';
+import '../../profile/presentation/edit_salary_sheet.dart';
 import '../../recurring/presentation/recurring_controller.dart';
 import '../../transactions/presentation/transactions_controller.dart';
 import 'dashboard_providers.dart';
@@ -56,8 +57,6 @@ class DashboardScreen extends ConsumerWidget {
               )
             else ...[
               const _BalanceSection(),
-              const SizedBox(height: AppSpacing.md),
-              const _BillsSection(),
               const SizedBox(height: AppSpacing.lg),
               const SpendingPie(),
               const SizedBox(height: AppSpacing.lg),
@@ -98,33 +97,9 @@ class _BalanceSection extends ConsumerWidget {
     return BalanceCard(
       remaining: ref.watch(remainingProvider),
       income: ref.watch(totalIncomeProvider),
+      fixedBills: ref.watch(fixedBillsProvider),
       spent: ref.watch(totalSpentProvider),
-    );
-  }
-}
-
-class _BillsSection extends ConsumerWidget {
-  const _BillsSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final total = ref.watch(monthlyBillsTotalProvider);
-    if (total <= 0) return const SizedBox.shrink();
-    final theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: AppColors.warning.withValues(alpha: 0.15),
-          child: const Icon(Icons.event_repeat, color: AppColors.warning),
-        ),
-        title: const Text('Contas fixas do mês'),
-        subtitle: const Text('Saída mensal prevista'),
-        trailing: Text(
-          Formatters.money(total),
-          style: theme.textTheme.titleMedium
-              ?.copyWith(fontWeight: FontWeight.w700),
-        ),
-      ),
+      onEditSalary: () => showEditSalarySheet(context),
     );
   }
 }
@@ -134,14 +109,18 @@ class _BudgetProgressSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final spends = ref
-        .watch(categorySpendProvider)
-        .where((s) => s.limit > 0)
-        .toList()
-      ..sort((a, b) => b.progress.compareTo(a.progress));
+    final all = ref.watch(categorySpendProvider);
+    final theme = Theme.of(context);
+
+    // Show categories the user actually cares about this month: those with a
+    // limit set, or with some spending. Limited ones first (highest use).
+    final spends = all.where((s) => s.hasLimit || s.spent > 0).toList()
+      ..sort((a, b) {
+        if (a.hasLimit != b.hasLimit) return a.hasLimit ? -1 : 1;
+        return b.progress.compareTo(a.progress);
+      });
 
     if (spends.isEmpty) return const SizedBox.shrink();
-    final theme = Theme.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,34 +132,51 @@ class _BudgetProgressSection extends ConsumerWidget {
         for (final s in spends)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(s.category.name),
-                    Text(
-                      '${Formatters.money(s.spent)} / ${Formatters.money(s.limit)}',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: LinearProgressIndicator(
-                    value: s.progress,
-                    minHeight: 8,
-                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                    color: s.overBudget
-                        ? AppColors.expense
-                        : Color(s.category.colorValue),
-                  ),
-                ),
-              ],
-            ),
+            child: _CategoryProgress(spend: s),
           ),
+      ],
+    );
+  }
+}
+
+class _CategoryProgress extends StatelessWidget {
+  const _CategoryProgress({required this.spend});
+  final CategorySpend spend;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = Color(spend.category.colorValue);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(spend.category.name),
+            Text(
+              spend.hasLimit
+                  ? '${Formatters.money(spend.spent)} / ${Formatters.money(spend.limit)}'
+                  : '${Formatters.money(spend.spent)} · sem limite',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: spend.overBudget
+                    ? AppColors.expense
+                    : theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            // No limit → keep the bar empty as a subtle "set a limit" cue.
+            value: spend.hasLimit ? spend.progress : 0,
+            minHeight: 8,
+            backgroundColor: theme.colorScheme.surfaceContainerHighest,
+            color: spend.overBudget ? AppColors.expense : color,
+          ),
+        ),
       ],
     );
   }

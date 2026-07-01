@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/theme/app_theme.dart';
+import '../../../core/error/error_mapper.dart';
+import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/money_field.dart';
+import '../data/profile_repository.dart';
+
+/// Opens the sheet to edit the monthly salary. Prefilled with the current value.
+Future<void> showEditSalarySheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => const _EditSalaryForm(),
+  );
+}
+
+class _EditSalaryForm extends ConsumerStatefulWidget {
+  const _EditSalaryForm();
+
+  @override
+  ConsumerState<_EditSalaryForm> createState() => _EditSalaryFormState();
+}
+
+class _EditSalaryFormState extends ConsumerState<_EditSalaryForm> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _salary;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final current = ref.read(profileProvider).asData?.value.monthlySalary ?? 0;
+    _salary = TextEditingController(
+      text: current <= 0
+          ? ''
+          : current.toStringAsFixed(2).replaceAll('.', ','),
+    );
+  }
+
+  @override
+  void dispose() {
+    _salary.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    final value = Formatters.parseAmount(_salary.text)!;
+
+    setState(() => _saving = true);
+    try {
+      await ref.read(profileRepositoryProvider).updateSalary(value);
+      ref.invalidate(profileProvider);
+      if (mounted) Navigator.of(context).pop();
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, mapError(e).message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+          AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg + bottomInset),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Renda mensal',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w600)),
+            const SizedBox(height: AppSpacing.xs),
+            Text('Atualize seu salário/renda do mês.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            const SizedBox(height: AppSpacing.md),
+            MoneyField(
+              controller: _salary,
+              label: 'Renda mensal',
+              autofocus: true,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            FilledButton(
+              onPressed: _saving ? null : _save,
+              child: _saving
+                  ? const SizedBox(
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Text('Salvar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
