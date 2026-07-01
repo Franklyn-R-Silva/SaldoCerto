@@ -74,6 +74,27 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
     await _reload();
   }
 
+  Future<void> edit({
+    required String id,
+    required String? categoryId,
+    required double amount,
+    required String description,
+    required DateTime occurredOn,
+    required TxType type,
+    String? accountId,
+  }) async {
+    await _repo.update(
+      id: id,
+      categoryId: categoryId,
+      amount: amount,
+      description: description,
+      occurredOn: occurredOn,
+      type: type,
+      accountId: accountId,
+    );
+    await _reload();
+  }
+
   Future<void> remove(String id) async {
     await _repo.delete(id);
     await _reload();

@@ -87,6 +87,9 @@ class _AccountCard extends ConsumerWidget {
     final movement = ref.watch(accountMonthProvider)[account.id];
     final income = movement?.income ?? 0;
     final expense = movement?.expense ?? 0;
+    final invoice = account.isCard
+        ? (ref.watch(cardInvoiceProvider).asData?.value[account.id] ?? 0)
+        : 0.0;
 
     return Card(
       child: InkWell(
@@ -121,7 +124,7 @@ class _AccountCard extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               if (account.isCard)
-                _CardInvoice(account: account, invoice: expense)
+                _CardInvoice(account: account, invoice: invoice)
               else
                 _WalletMovement(income: income, expense: expense),
             ],

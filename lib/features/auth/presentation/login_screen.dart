@@ -12,6 +12,7 @@ import '../../../core/config/env.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/widgets/money_field.dart';
 import 'auth_controller.dart';
+import 'password_reset.dart';
 import 'widgets/auth_scaffold.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -88,6 +89,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Text('Entrar'),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed:
+                    loading ? null : () => showForgotPasswordSheet(context),
+                child: const Text('Esqueci minha senha'),
+              ),
             ),
             if (Env.isGoogleConfigured) ...[
               const SizedBox(height: AppSpacing.md),

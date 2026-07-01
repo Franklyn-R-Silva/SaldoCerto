@@ -98,6 +98,28 @@ class AuthRepository {
     }
   }
 
+  /// Sends a password-reset email. The link returns to the app (deep link on
+  /// mobile, current origin on web) and triggers a passwordRecovery session.
+  Future<void> resetPassword(String email) async {
+    try {
+      await _client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: kIsWeb ? null : 'com.franklyn.saldocerto://login-callback',
+      );
+    } catch (e) {
+      throw mapError(e);
+    }
+  }
+
+  /// Sets a new password for the current (recovery or signed-in) user.
+  Future<void> updatePassword(String newPassword) async {
+    try {
+      await _client.auth.updateUser(UserAttributes(password: newPassword));
+    } catch (e) {
+      throw mapError(e);
+    }
+  }
+
   Future<void> signOut() async {
     try {
       await _client.auth.signOut();

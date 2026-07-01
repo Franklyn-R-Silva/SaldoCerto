@@ -18,6 +18,7 @@ import '../../budget/domain/category.dart';
 import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../domain/transaction.dart';
+import 'add_transaction_sheet.dart';
 import 'transactions_controller.dart';
 
 class TransactionsScreen extends ConsumerWidget {
@@ -137,6 +138,7 @@ class _TxTile extends ConsumerWidget {
       ),
       child: Card(
         child: ListTile(
+          onTap: () => showAddTransactionSheet(context, existing: tx),
           leading: CircleAvatar(
             backgroundColor: iconColor.withValues(alpha: 0.15),
             child: Icon(

@@ -80,6 +80,34 @@ class TransactionRepository {
     }
   }
 
+  /// Updates the editable fields of a single transaction (keeps installment
+  /// metadata untouched).
+  Future<void> update({
+    required String id,
+    required String? categoryId,
+    required double amount,
+    required String description,
+    required DateTime occurredOn,
+    required TxType type,
+    String? accountId,
+  }) async {
+    String iso(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
+        '${d.month.toString().padLeft(2, '0')}-'
+        '${d.day.toString().padLeft(2, '0')}';
+    try {
+      await _client.from('transactions').update({
+        'category_id': categoryId,
+        'amount': amount,
+        'description': description,
+        'occurred_on': iso(occurredOn),
+        'type': type.name,
+        'account_id': accountId,
+      }).eq('id', id);
+    } catch (e) {
+      throw mapError(e);
+    }
+  }
+
   /// [firstDate] advanced by [monthsAhead] months, clamping the day so it never
   /// spills into the following month (Jan 31 + 1 month → Feb 28/29).
   static DateTime _installmentDate(DateTime firstDate, int monthsAhead) {

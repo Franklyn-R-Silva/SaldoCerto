@@ -194,7 +194,7 @@ class _CardsSection extends ConsumerWidget {
     final cards = accounts.where((a) => a.isCard).toList();
     if (cards.isEmpty) return const SizedBox.shrink();
 
-    final movement = ref.watch(accountMonthProvider);
+    final invoices = ref.watch(cardInvoiceProvider).asData?.value ?? const {};
     final theme = Theme.of(context);
 
     return Padding(
@@ -211,7 +211,7 @@ class _CardsSection extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: _CardTile(
                 card: card,
-                invoice: movement[card.id]?.expense ?? 0,
+                invoice: invoices[card.id] ?? 0,
               ),
             ),
         ],

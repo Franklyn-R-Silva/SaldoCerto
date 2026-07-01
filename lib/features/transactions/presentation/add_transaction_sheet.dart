@@ -17,19 +17,20 @@ import '../../budget/presentation/categories_controller.dart';
 import '../domain/transaction.dart';
 import 'transactions_controller.dart';
 
-/// Opens the "new transaction" sheet (expense by default).
-Future<void> showAddTransactionSheet(BuildContext context) {
+/// Opens the transaction sheet. Pass [existing] to edit instead of add.
+Future<void> showAddTransactionSheet(BuildContext context, {Tx? existing}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (_) => const _AddTransactionForm(),
+    builder: (_) => _AddTransactionForm(existing: existing),
   );
 }
 
 class _AddTransactionForm extends ConsumerStatefulWidget {
-  const _AddTransactionForm();
+  const _AddTransactionForm({this.existing});
+  final Tx? existing;
 
   @override
   ConsumerState<_AddTransactionForm> createState() =>
@@ -38,14 +39,31 @@ class _AddTransactionForm extends ConsumerStatefulWidget {
 
 class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
   final _formKey = GlobalKey<FormState>();
-  final _amount = TextEditingController();
-  final _description = TextEditingController();
-  TxType _type = TxType.expense;
+  late final TextEditingController _amount;
+  late final TextEditingController _description;
+  late TxType _type;
   String? _categoryId;
   String? _accountId;
-  DateTime _date = DateTime.now();
+  late DateTime _date;
   int _installments = 1;
   bool _saving = false;
+
+  bool get _isEdit => widget.existing != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.existing;
+    _amount = TextEditingController(
+        text: e == null
+            ? ''
+            : e.amount.toStringAsFixed(2).replaceAll('.', ','));
+    _description = TextEditingController(text: e?.description ?? '');
+    _type = e?.type ?? TxType.expense;
+    _categoryId = e?.categoryId;
+    _accountId = e?.accountId;
+    _date = e?.occurredOn ?? DateTime.now();
+  }
 
   @override
   void dispose() {
@@ -72,7 +90,17 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
     setState(() => _saving = true);
     try {
       final controller = ref.read(transactionsControllerProvider.notifier);
-      if (_type == TxType.expense && _installments > 1) {
+      if (_isEdit) {
+        await controller.edit(
+          id: widget.existing!.id,
+          categoryId: _type == TxType.expense ? _categoryId : null,
+          amount: amount,
+          description: _description.text.trim(),
+          occurredOn: _date,
+          type: _type,
+          accountId: _accountId,
+        );
+      } else if (_type == TxType.expense && _installments > 1) {
         await controller.addInstallments(
           categoryId: _categoryId,
           totalAmount: amount,
@@ -116,7 +144,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Novo lançamento',
+            Text(_isEdit ? 'Editar lançamento' : 'Novo lançamento',
                 style: Theme.of(context)
                     .textTheme
                     .titleLarge
@@ -188,6 +216,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                 ],
                 onChanged: (v) => setState(() => _categoryId = v),
               ),
+              if (!_isEdit) ...[
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<int>(
                 initialValue: _installments,
@@ -216,6 +245,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                         color: Theme.of(context).colorScheme.onSurfaceVariant),
                   );
                 }),
+              ],
               ],
             ],
             const SizedBox(height: AppSpacing.md),
