@@ -54,3 +54,6 @@ android/key.properties
 *.jks
 client_secret*.json
 GoogleService-Info.plist
+
+# Build artifact from scripts/gen_version.dart (NOT versioned)
+version.json
