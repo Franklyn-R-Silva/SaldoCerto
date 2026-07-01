@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../app/theme/theme_mode_provider.dart';
+import '../../../core/notifications/notifications_provider.dart';
+import '../../../core/widgets/money_field.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -14,6 +16,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeModeProvider);
     final controller = ref.read(themeModeProvider.notifier);
+    final notificationsOn = ref.watch(notificationsEnabledProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Configurações')),
@@ -32,6 +35,21 @@ class SettingsScreen extends ConsumerWidget {
                 _ThemeTile(mode: ThemeMode.dark, label: 'Escuro'),
               ],
             ),
+          ),
+          const _SectionHeader('Notificações'),
+          SwitchListTile(
+            value: notificationsOn,
+            title: const Text('Lembrar contas fixas'),
+            subtitle: const Text('Aviso no dia do vencimento (9h)'),
+            onChanged: (value) async {
+              final ok = await ref
+                  .read(notificationsEnabledProvider.notifier)
+                  .setEnabled(value);
+              if (!ok && context.mounted) {
+                showErrorSnackBar(
+                    context, 'Permissão de notificação negada.');
+              }
+            },
           ),
         ],
       ),

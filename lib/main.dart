@@ -11,6 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/app.dart';
 import 'core/config/env.dart';
 import 'core/logging/app_logger.dart';
+import 'core/notifications/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,6 +26,9 @@ Future<void> main() async {
 
   // pt-BR date symbols for intl formatting.
   await initializeDateFormatting('pt_BR');
+
+  // Local notifications (no-op on web).
+  await NotificationService.instance.init();
 
   if (!Env.isConfigured) {
     log.e('Configuração ausente: SUPABASE_URL / SUPABASE_ANON_KEY.');

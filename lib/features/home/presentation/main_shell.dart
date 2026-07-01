@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../core/notifications/notifications_provider.dart';
 import '../../budget/presentation/categories_screen.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
+import '../../recurring/presentation/recurring_controller.dart';
 import '../../recurring/presentation/recurring_screen.dart';
 import '../../transactions/presentation/add_transaction_sheet.dart';
 import '../../transactions/presentation/transactions_screen.dart';
@@ -31,6 +33,13 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Keep bill reminders in sync when the bills list changes.
+    ref.listen(recurringControllerProvider, (_, next) {
+      if (next.hasValue) {
+        ref.read(notificationsEnabledProvider.notifier).rescheduleIfEnabled();
+      }
+    });
+
     // FAB only makes sense on the dashboard and transactions tabs.
     final showFab = _index == 0 || _index == 1;
     return Scaffold(
