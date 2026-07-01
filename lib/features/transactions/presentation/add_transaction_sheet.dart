@@ -84,7 +84,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
         ref.watch(categoriesControllerProvider).asData?.value ?? const <Category>[];
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
           AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg + bottomInset),
       child: Form(

@@ -152,7 +152,7 @@ class _TileMenu extends ConsumerWidget {
     return PopupMenuButton<String>(
       onSelected: (value) async {
         if (value == 'edit') {
-          showCategoryFormSheet(context, existing: category);
+          await showCategoryFormSheet(context, existing: category);
         } else if (value == 'delete') {
           final ok = await _confirmDelete(context, category.name);
           if (ok != true) return;

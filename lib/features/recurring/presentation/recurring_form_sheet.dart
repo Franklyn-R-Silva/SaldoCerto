@@ -99,7 +99,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
         ref.watch(categoriesControllerProvider).asData?.value ?? const <Category>[];
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
           AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg + bottomInset),
       child: Form(
