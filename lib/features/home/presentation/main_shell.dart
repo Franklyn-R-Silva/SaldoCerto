@@ -8,15 +8,21 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 // Project imports:
 import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/supabase/supabase_providers.dart';
+import '../../../core/widgets/app_drawer.dart';
 import '../../auth/presentation/password_reset.dart';
 import '../../budget/presentation/categories_screen.dart';
+import '../../budget/presentation/category_form_sheet.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
+import '../../profile/data/profile_repository.dart';
 import '../../recurring/presentation/recurring_controller.dart';
+import '../../recurring/presentation/recurring_form_sheet.dart';
 import '../../recurring/presentation/recurring_screen.dart';
 import '../../transactions/presentation/add_transaction_sheet.dart';
 import '../../transactions/presentation/transactions_screen.dart';
 
-/// The signed-in app shell: four tabs plus a FAB to add an expense.
+/// The signed-in app shell: one Scaffold owning the drawer, app bar, bottom nav
+/// and FAB, with the four tab bodies swapped in an IndexedStack. Keeping the
+/// Scaffold here means the drawer overlays the bottom navigation too.
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
@@ -33,6 +39,30 @@ class _MainShellState extends ConsumerState<MainShell> {
     CategoriesScreen(),
     RecurringScreen(),
   ];
+  static const _titles = ['Início', 'Lançamentos', 'Orçamento', 'Contas'];
+
+  List<Widget> _actions() {
+    switch (_index) {
+      case 2:
+        return [
+          IconButton(
+            tooltip: 'Nova categoria',
+            icon: const Icon(Icons.add),
+            onPressed: () => showCategoryFormSheet(context),
+          ),
+        ];
+      case 3:
+        return [
+          IconButton(
+            tooltip: 'Nova conta',
+            icon: const Icon(Icons.add),
+            onPressed: () => showRecurringFormSheet(context),
+          ),
+        ];
+      default:
+        return const [];
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,10 +80,32 @@ class _MainShellState extends ConsumerState<MainShell> {
       }
     });
 
-    // FAB only makes sense on the dashboard and transactions tabs.
+    final firstName =
+        (ref.watch(profileProvider).asData?.value.fullName ?? '').split(' ').first;
+    final title = _index == 0
+        ? (firstName.isEmpty ? 'Olá' : 'Olá, $firstName')
+        : _titles[_index];
+
     final showFab = _index == 0 || _index == 1;
     return Scaffold(
-      body: IndexedStack(index: _index, children: _pages),
+      drawer: const AppDrawer(),
+      appBar: AppBar(title: Text(title), actions: _actions()),
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween<Offset>(
+                    begin: const Offset(0, 0.02), end: Offset.zero)
+                .animate(animation),
+            child: child,
+          ),
+        ),
+        child: KeyedSubtree(
+          key: ValueKey(_index),
+          child: _pages[_index],
+        ),
+      ),
       floatingActionButton: showFab
           ? FloatingActionButton.extended(
               onPressed: () => showAddTransactionSheet(context),

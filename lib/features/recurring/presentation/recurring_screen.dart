@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
-import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
@@ -25,25 +24,13 @@ class RecurringScreen extends ConsumerWidget {
     final total = ref.watch(monthlyBillsTotalProvider);
     final lookup = ref.watch(categoryLookupProvider);
 
-    return Scaffold(
-      drawer: const AppDrawer(),
-      appBar: AppBar(
-        title: const Text('Contas fixas'),
-        actions: [
-          IconButton(
-            tooltip: 'Nova conta',
-            icon: const Icon(Icons.add),
-            onPressed: () => showRecurringFormSheet(context),
-          ),
-        ],
+    return billsAsync.when(
+      loading: () => const LoadingView(),
+      error: (e, _) => ErrorView(
+        message: mapError(e).message,
+        onRetry: () => ref.invalidate(recurringControllerProvider),
       ),
-      body: billsAsync.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(
-          message: mapError(e).message,
-          onRetry: () => ref.invalidate(recurringControllerProvider),
-        ),
-        data: (bills) {
+      data: (bills) {
           if (bills.isEmpty) {
             return EmptyView(
               icon: Icons.event_repeat_outlined,
@@ -83,7 +70,6 @@ class RecurringScreen extends ConsumerWidget {
             ],
           );
         },
-      ),
     );
   }
 }

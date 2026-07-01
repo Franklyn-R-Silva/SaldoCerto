@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
-import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
@@ -30,10 +29,7 @@ class TransactionsScreen extends ConsumerWidget {
     final lookup = ref.watch(categoryLookupProvider);
     final accounts = ref.watch(accountLookupProvider);
 
-    return Scaffold(
-      drawer: const AppDrawer(),
-      appBar: AppBar(title: const Text('Lançamentos')),
-      body: Column(
+    return Column(
         children: [
           const Padding(
             padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
@@ -72,7 +68,6 @@ class TransactionsScreen extends ConsumerWidget {
             ),
           ),
         ],
-      ),
     );
   }
 }

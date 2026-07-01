@@ -7,8 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Project imports:
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
-import '../../../core/version/app_version.dart';
-import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../accounts/domain/account.dart';
@@ -29,66 +27,38 @@ class DashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(profileProvider).asData?.value;
     final txsAsync = ref.watch(transactionsControllerProvider);
-    final firstName = (profile?.fullName ?? '').split(' ').first;
 
-    return Scaffold(
-      drawer: const AppDrawer(),
-      appBar: AppBar(
-        title: Text(firstName.isEmpty ? 'Olá' : 'Olá, $firstName'),
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(profileProvider);
-          ref.invalidate(categoriesControllerProvider);
-          ref.invalidate(recurringControllerProvider);
-          ref.invalidate(accountsControllerProvider);
-          ref.invalidate(transactionsControllerProvider);
-        },
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md, AppSpacing.sm, AppSpacing.md, 96),
-          children: [
-            const MonthSwitcher(),
-            const SizedBox(height: AppSpacing.sm),
-            if (txsAsync.isLoading && !txsAsync.hasValue)
-              const Padding(
-                padding: EdgeInsets.only(top: AppSpacing.xl),
-                child: LoadingView(),
-              )
-            else ...[
-              const _BalanceSection(),
-              const SizedBox(height: AppSpacing.md),
-              const _PeriodSpending(),
-              const _CardsSection(),
-              const SizedBox(height: AppSpacing.lg),
-              const SpendingPie(),
-              const SizedBox(height: AppSpacing.lg),
-              const _BudgetProgressSection(),
-            ],
+    return RefreshIndicator(
+      onRefresh: () async {
+        ref.invalidate(profileProvider);
+        ref.invalidate(categoriesControllerProvider);
+        ref.invalidate(recurringControllerProvider);
+        ref.invalidate(accountsControllerProvider);
+        ref.invalidate(transactionsControllerProvider);
+      },
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md, AppSpacing.sm, AppSpacing.md, 96),
+        children: [
+          const MonthSwitcher(),
+          const SizedBox(height: AppSpacing.sm),
+          if (txsAsync.isLoading && !txsAsync.hasValue)
+            const Padding(
+              padding: EdgeInsets.only(top: AppSpacing.xl),
+              child: LoadingView(),
+            )
+          else ...[
+            const _BalanceSection(),
+            const SizedBox(height: AppSpacing.md),
+            const _PeriodSpending(),
+            const _CardsSection(),
             const SizedBox(height: AppSpacing.lg),
-            const _VersionFooter(),
+            const SpendingPie(),
+            const SizedBox(height: AppSpacing.lg),
+            const _BudgetProgressSection(),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _VersionFooter extends ConsumerWidget {
-  const _VersionFooter();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final version = ref.watch(appVersionProvider).asData?.value ?? '';
-    if (version.isEmpty) return const SizedBox.shrink();
-    return Center(
-      child: Text(
-        'SaldoCerto $version',
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+        ],
       ),
     );
   }

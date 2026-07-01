@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
-import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
@@ -25,25 +24,13 @@ class CategoriesScreen extends ConsumerWidget {
     final categoriesAsync = ref.watch(categoriesControllerProvider);
     final spends = ref.watch(categorySpendProvider);
 
-    return Scaffold(
-      drawer: const AppDrawer(),
-      appBar: AppBar(
-        title: const Text('Orçamento'),
-        actions: [
-          IconButton(
-            tooltip: 'Nova categoria',
-            icon: const Icon(Icons.add),
-            onPressed: () => showCategoryFormSheet(context),
-          ),
-        ],
+    return categoriesAsync.when(
+      loading: () => const LoadingView(),
+      error: (e, _) => ErrorView(
+        message: mapError(e).message,
+        onRetry: () => ref.invalidate(categoriesControllerProvider),
       ),
-      body: categoriesAsync.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(
-          message: mapError(e).message,
-          onRetry: () => ref.invalidate(categoriesControllerProvider),
-        ),
-        data: (categories) {
+      data: (categories) {
           if (categories.isEmpty) {
             return EmptyView(
               icon: Icons.pie_chart_outline,
@@ -72,7 +59,6 @@ class CategoriesScreen extends ConsumerWidget {
             ],
           );
         },
-      ),
     );
   }
 }
