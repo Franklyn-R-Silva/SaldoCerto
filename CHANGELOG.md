@@ -8,6 +8,19 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.8.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.7.0...v1.8.0) (2026-07-01)
+
+
+### Features
+
+* polish the drawer (tinted icon chips, sections, distinct Sair) ([b3debe4](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b3debe485f87b857a68db85925f2509e102cbeb9))
+* redesign login and add motion across the app ([d15bdd0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/d15bdd0fc8db36581c7c4e6e1a7e8ccc222a2725))
+
+
+### Bug Fixes
+
+* bugs found in full review ([be9e381](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/be9e3818e589e0d09ab73e470c34013cd12d4bc3))
+
 ## [1.7.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.6.0...v1.7.0) (2026-07-01)
 
 
