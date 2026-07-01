@@ -1,8 +1,11 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/config/env.dart';
 import '../../../core/error/error_mapper.dart';
+import '../../../core/error/failure.dart';
 import '../../../core/supabase/supabase_providers.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -15,6 +18,8 @@ class AuthRepository {
   AuthRepository(this._client);
 
   final SupabaseClient _client;
+
+  bool _googleInitialized = false;
 
   User? get currentUser => _client.auth.currentUser;
 
@@ -45,17 +50,45 @@ class AuthRepository {
     }
   }
 
-  /// Google sign-in via Supabase OAuth (opens a browser / deep-link flow).
-  /// Requires the Google provider enabled in Supabase and a redirect deep link
-  /// registered in the Android manifest. See README.
+  /// Google sign-in.
+  ///
+  /// - **Web:** Supabase OAuth (redirects back to the current origin).
+  /// - **Mobile:** native Google account picker (no browser) via `google_sign_in`,
+  ///   exchanging the Google ID token with Supabase through `signInWithIdToken`.
+  ///   Requires the Google provider enabled in Supabase with the Web client
+  ///   credentials, an Android OAuth client with the app SHA-1, and
+  ///   "Skip nonce checks" enabled. See README.
   Future<void> signInWithGoogle() async {
+    if (kIsWeb) {
+      try {
+        await _client.auth.signInWithOAuth(OAuthProvider.google);
+      } catch (e) {
+        throw mapError(e);
+      }
+      return;
+    }
+
     try {
-      await _client.auth.signInWithOAuth(
-        OAuthProvider.google,
-        // On web, let Supabase redirect back to the current origin. On mobile,
-        // use the registered deep link so the browser returns to the app.
-        redirectTo: kIsWeb ? null : 'com.franklyn.saldocerto://login-callback',
+      final googleSignIn = GoogleSignIn.instance;
+      if (!_googleInitialized) {
+        await googleSignIn.initialize(serverClientId: Env.googleWebClientId);
+        _googleInitialized = true;
+      }
+
+      final account = await googleSignIn.authenticate();
+      final idToken = account.authentication.idToken;
+      if (idToken == null) {
+        throw const AuthFailure('Não foi possível obter o token do Google.');
+      }
+
+      await _client.auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: idToken,
       );
+    } on GoogleSignInException catch (e) {
+      // User dismissed the native sheet — not an error, just abort quietly.
+      if (e.code == GoogleSignInExceptionCode.canceled) return;
+      throw mapError(e);
     } catch (e) {
       throw mapError(e);
     }

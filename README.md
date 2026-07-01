@@ -78,25 +78,28 @@ flutter run --dart-define-from-file=env.json
 
 ## Login com Google (opcional)
 
-O login por e-mail/senha funciona assim que a migração roda. Para habilitar o Google:
+O login por e-mail/senha funciona assim que a migração roda. O Google usa **sign-in
+nativo no celular** (seletor de contas do Android, sem navegador, via `google_sign_in` +
+`signInWithIdToken`) e **OAuth por navegador na web**. Para habilitar:
 
-1. No **Google Cloud Console**, crie um cliente OAuth do tipo **"Aplicativo da Web"**
-   (é o único que gera **Client Secret**). Em **URIs de redirecionamento autorizados**,
-   adicione a callback do Supabase:
-   `https://<seu-ref>.supabase.co/auth/v1/callback`.
-   Para testar no Chrome, adicione também `http://localhost:8080` em **Origens
-   JavaScript autorizadas**. Para o app Android, crie também um cliente **Android**
-   com o `SHA-1` (obtido via `keytool -list -v -keystore ~/.android/debug.keystore`).
-2. No **Supabase → Authentication → Providers → Google**, habilite e informe o
-   **Client ID e o Client Secret do cliente Web** (o secret começa com `GOCSPX-`).
-3. Em **Authentication → URL Configuration → Redirect URLs**, adicione o deep link
-   `com.franklyn.saldocerto://login-callback` (já registrado no `AndroidManifest.xml`)
-   e, para web, `http://localhost:8080`.
-4. Preencha `GOOGLE_WEB_CLIENT_ID` no `.env`. O botão do Google só aparece quando esse
-   valor está definido.
+1. No **Google Cloud Console**, crie **dois** clientes OAuth:
+   - **Aplicativo da Web** (gera o **Client Secret** `GOCSPX-...`). Em **URIs de
+     redirecionamento autorizados**, adicione `https://<seu-ref>.supabase.co/auth/v1/callback`;
+     para testar no Chrome, adicione `http://localhost:8080` em **Origens JavaScript
+     autorizadas**.
+   - **Android**, com o **package** `com.franklyn.saldocerto` e o **SHA-1** do app
+     (`keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey
+     -storepass android`). Para release/Play Store, adicione depois o SHA-1 da chave de release.
+2. No **Supabase → Authentication → Providers → Google**: habilite, informe o **Client ID
+   e o Client Secret do cliente Web**, e **ative "Skip nonce checks"** (o fluxo nativo não
+   envia nonce — sem isso o login no celular pode falhar).
+3. Preencha `GOOGLE_WEB_CLIENT_ID` no `.env` com o **Client ID do cliente Web** (usado como
+   `serverClientId` no Android). O botão do Google só aparece quando esse valor está definido.
+4. Para o login Google **na web**, adicione `http://localhost:8080` em
+   **Authentication → URL Configuration → Redirect URLs** e rode com `--web-port=8080`.
 
-> No **celular**, o retorno é pelo deep link; no **Chrome**, pela origem
-> `http://localhost:8080` (rode com `--web-port=8080`).
+> No **celular** abre a folha nativa de contas (nenhum navegador). Na **web**, o retorno é
+> pela origem `http://localhost:8080`.
 
 ## Versionamento (automático)
 

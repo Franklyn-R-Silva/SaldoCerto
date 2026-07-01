@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../logging/app_logger.dart';
@@ -13,7 +14,9 @@ Failure mapError(Object error, [StackTrace? stackTrace]) {
   if (error is Failure) return error;
 
   final Failure failure;
-  if (error is AuthException) {
+  if (error is GoogleSignInException) {
+    failure = const AuthFailure('Falha no login com Google.');
+  } else if (error is AuthException) {
     failure = AuthFailure(_authMessage(error.message));
   } else if (error is PostgrestException) {
     failure = DataFailure(error.message);

@@ -120,8 +120,14 @@ gitignored `version.json` (git metadata) for builds/CI. Because bumps are commit
 
 ## Google sign-in
 
-Implemented through Supabase OAuth (`AuthRepository.signInWithGoogle`, redirect
-`com.franklyn.saldocerto://login-callback`, intent-filter already in the Android
-manifest). It requires manual config (Google Cloud OAuth client + provider enabled in
-Supabase); the button only shows when `GOOGLE_WEB_CLIENT_ID` is set in `env.json`.
-Email/password needs no extra setup.
+Platform-split in `AuthRepository.signInWithGoogle`:
+- **Web** → `signInWithOAuth(OAuthProvider.google)` (browser redirect to origin).
+- **Mobile** → native `google_sign_in` (`GoogleSignIn.instance.initialize(serverClientId:
+  Env.googleWebClientId)` → `authenticate()` → `signInWithIdToken`). No browser; the
+  native account sheet is shown. User-cancel (`GoogleSignInExceptionCode.canceled`) is
+  swallowed, not surfaced as an error.
+
+Requires manual config: a Web OAuth client (ID+secret in Supabase) and an Android OAuth
+client with the app SHA-1, plus **"Skip nonce checks"** enabled in the Supabase Google
+provider (native flow sends no nonce). The button only shows when `GOOGLE_WEB_CLIENT_ID`
+is set. Email/password needs no extra setup.
