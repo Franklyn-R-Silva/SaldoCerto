@@ -8,6 +8,13 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.3.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.2.0...v1.3.0) (2026-07-01)
+
+
+### Features
+
+* recurring bills can be permanent or period-bound; safer UI ([d0bf56a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/d0bf56a5f191b7589ecb737580b021a2b2c5ad53))
+
 ## [1.2.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.1.0...v1.2.0) (2026-07-01)
 
 
