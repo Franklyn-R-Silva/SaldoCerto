@@ -8,6 +8,14 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.4.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.3.0...v1.4.0) (2026-07-01)
+
+
+### Features
+
+* bill due-date reminders (local notifications) ([65fb865](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/65fb865970c1348f1b37bc955b887338abc1be0a))
+* reports screen with 6-month trend and CSV export ([886cbe9](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/886cbe9b720df14001aa3370586da153816fc2bf))
+
 ## [1.3.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.2.0...v1.3.0) (2026-07-01)
 
 
