@@ -8,6 +8,18 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.6.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.5.0...v1.6.0) (2026-07-01)
+
+
+### Features
+
+* show credit cards on the home; polish transaction/wallet UI ([77cec1d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/77cec1dc48d5e667ab6e40c617ef99e47c038aa0))
+
+
+### Bug Fixes
+
+* correctness issues found in review ([b5d749b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b5d749b932759f8e3804dd867128d9986e5b9631))
+
 ## [1.5.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.4.0...v1.5.0) (2026-07-01)
 
 
