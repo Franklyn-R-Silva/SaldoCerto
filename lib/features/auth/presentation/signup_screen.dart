@@ -1,7 +1,11 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+// Project imports:
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/widgets/money_field.dart';

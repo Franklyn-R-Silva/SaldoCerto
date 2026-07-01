@@ -1,6 +1,8 @@
+// Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+// Project imports:
 import '../../../core/error/error_mapper.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../domain/profile.dart';

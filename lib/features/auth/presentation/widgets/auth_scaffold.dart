@@ -1,5 +1,7 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
 
+// Project imports:
 import '../../../../app/theme/app_theme.dart';
 
 /// Shared layout for the login and signup pages: brand mark, title/subtitle,

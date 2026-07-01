@@ -1,9 +1,12 @@
+// Dart imports:
 import 'dart:async';
 import 'dart:io';
 
+// Package imports:
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+// Project imports:
 import '../logging/app_logger.dart';
 import 'failure.dart';
 

@@ -1,4 +1,7 @@
+// Flutter imports:
 import 'package:flutter/foundation.dart';
+
+// Package imports:
 import 'package:logger/logger.dart';
 
 /// App-wide logger. Verbose in debug, warnings/errors only in release, so we

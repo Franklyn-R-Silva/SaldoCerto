@@ -1,6 +1,8 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+// Project imports:
 import '../formatting/formatters.dart';
 
 /// A text field for monetary input. Accepts pt-BR style amounts (`1.234,56`)

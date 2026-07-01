@@ -1,8 +1,12 @@
+// Flutter imports:
 import 'package:flutter/foundation.dart' show kIsWeb;
+
+// Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+// Project imports:
 import '../../../core/config/env.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/error/failure.dart';

@@ -56,14 +56,18 @@ passe `--dart-define-from-file=env.json` ao rodar/buildar. Útil em CI.
 
 ### 2. Banco de dados (rode uma vez)
 
-No painel do Supabase → **SQL Editor** → New query, cole e execute o conteúdo de:
+No painel do Supabase → **SQL Editor** → New query, cole e execute **na ordem** o
+conteúdo de:
 
 ```
-supabase/migrations/0001_init.sql
+supabase/migrations/0001_init.sql   # tabelas base + RLS + trigger de perfil
+supabase/migrations/0002_installments_and_goals.sql   # parcelas + metas de economia
 ```
 
-Isso cria as tabelas (`profiles`, `categories`, `transactions`, `recurring_bills`),
-ativa **RLS** (cada usuário só vê seus dados) e o trigger que cria o perfil no cadastro.
+A `0001` cria as tabelas (`profiles`, `categories`, `transactions`, `recurring_bills`),
+ativa **RLS** e o trigger que cria o perfil no cadastro. A `0002` adiciona as colunas de
+parcelamento em `transactions` e a tabela `savings_goals` (metas). Rode as duas antes de
+usar o app.
 
 ### 3. Rodar
 

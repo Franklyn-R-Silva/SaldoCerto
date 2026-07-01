@@ -1,3 +1,4 @@
+// Package imports:
 import 'package:intl/intl.dart';
 
 /// pt-BR money and date formatting used across the app.
