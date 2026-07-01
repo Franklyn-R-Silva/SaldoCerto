@@ -86,8 +86,8 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
   }
 
   Future<void> _reload() async {
+    // Keep the current list visible while refetching (no spinner flash).
     final month = ref.read(selectedMonthProvider);
-    state = const AsyncLoading();
     state = await AsyncValue.guard(() => _repo.fetchForMonth(MonthRange(month)));
   }
 }

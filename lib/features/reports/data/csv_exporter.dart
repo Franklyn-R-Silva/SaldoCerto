@@ -30,7 +30,8 @@ Future<void> exportTransactionsCsv({
         t.description,
         categories[t.categoryId]?.name ?? '',
         t.type == TxType.expense ? 'Despesa' : 'Receita',
-        t.amount.toStringAsFixed(2),
+        // pt-BR decimal separator so Excel/Sheets read the number correctly.
+        t.amount.toStringAsFixed(2).replaceAll('.', ','),
       ],
   ];
   // ';' matches pt-BR spreadsheets that use ',' as the decimal separator.

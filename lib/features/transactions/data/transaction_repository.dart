@@ -80,6 +80,15 @@ class TransactionRepository {
     }
   }
 
+  /// [firstDate] advanced by [monthsAhead] months, clamping the day so it never
+  /// spills into the following month (Jan 31 + 1 month → Feb 28/29).
+  static DateTime _installmentDate(DateTime firstDate, int monthsAhead) {
+    final base = DateTime(firstDate.year, firstDate.month + monthsAhead, 1);
+    final lastDay = DateTime(base.year, base.month + 1, 0).day;
+    final day = firstDate.day < lastDay ? firstDate.day : lastDay;
+    return DateTime(base.year, base.month, day);
+  }
+
   /// Creates [count] parcels (one per month starting at [firstDate]) that share
   /// an installment group. Each parcel amount is [totalAmount] / [count].
   Future<void> addInstallments({
@@ -104,9 +113,9 @@ class TransactionRepository {
             categoryId: categoryId,
             amount: (baseCents + (i < remainder ? 1 : 0)) / 100,
             description: description,
-            // Advance one month per parcel; DateTime normalizes day overflow.
-            occurredOn:
-                DateTime(firstDate.year, firstDate.month + i, firstDate.day),
+            // Advance one month per parcel, clamping the day to the target
+            // month's length so e.g. Jan 31 → Feb 28 (not Mar 2/3).
+            occurredOn: _installmentDate(firstDate, i),
             type: TxType.expense,
             accountId: accountId,
             installmentGroup: groupId,

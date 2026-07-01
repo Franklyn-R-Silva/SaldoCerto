@@ -46,7 +46,8 @@ class NotificationService {
         IOSFlutterLocalNotificationsPlugin>();
     final a = await android?.requestNotificationsPermission();
     final i = await iOS?.requestPermissions(alert: true, badge: true, sound: true);
-    return (a ?? i ?? true);
+    // Default to NOT granted when neither platform resolver answered.
+    return a ?? i ?? false;
   }
 
   Future<void> cancelAll() async {
@@ -71,14 +72,23 @@ class NotificationService {
     );
 
     for (final b in bills.where((b) => b.active)) {
+      final when = _nextDue(b.dueDay);
+      // Period bills: only remind while inside their window, as a one-shot
+      // (a repeating reminder can't encode an end date). Rescheduled whenever
+      // the bills change / the app opens. Permanent bills repeat monthly.
+      if (b.isPeriod) {
+        final dueMonth = DateTime(when.year, when.month, 1);
+        if (!b.isActiveInMonth(dueMonth)) continue;
+      }
       await _plugin.zonedSchedule(
         id: b.id.hashCode & 0x7fffffff,
         title: 'Conta a vencer',
         body: '${b.name} vence dia ${b.dueDay} — ${Formatters.money(b.amount)}',
-        scheduledDate: _nextDue(b.dueDay),
+        scheduledDate: when,
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        matchDateTimeComponents: DateTimeComponents.dayOfMonthAndTime,
+        matchDateTimeComponents:
+            b.isPeriod ? null : DateTimeComponents.dayOfMonthAndTime,
       );
     }
   }

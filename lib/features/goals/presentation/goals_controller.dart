@@ -38,7 +38,7 @@ class GoalsController extends AsyncNotifier<List<SavingsGoal>> {
   }
 
   Future<void> _reload() async {
-    state = const AsyncLoading();
+    // Keep the current list visible while refetching (no spinner flash).
     state = await AsyncValue.guard(_repo.fetchAll);
   }
 }

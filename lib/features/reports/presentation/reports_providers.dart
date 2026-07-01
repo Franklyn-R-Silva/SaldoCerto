@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Project imports:
 import '../../transactions/data/transaction_repository.dart';
 import '../../transactions/domain/transaction.dart';
+import '../../transactions/presentation/transactions_controller.dart';
 
 /// Spent and income totals for one month.
 class MonthTotal {
@@ -20,6 +21,8 @@ class MonthTotal {
 
 /// Totals for the last 6 months (oldest → newest), for the trend chart.
 final monthlyTotalsProvider = FutureProvider<List<MonthTotal>>((ref) async {
+  // Recompute when the current month's transactions change (add/delete).
+  ref.watch(transactionsControllerProvider);
   final repo = ref.watch(transactionRepositoryProvider);
   final now = DateTime.now();
   final start = DateTime(now.year, now.month - 5, 1);
