@@ -3,7 +3,8 @@ name: Release Please
 # Versionamento 100% automático a partir dos Conventional Commits:
 #   feat:  -> sobe minor   |   fix: -> sobe patch   |   feat!/BREAKING -> major
 # A action abre/atualiza um "Release PR" com o bump da versão (pubspec.yaml) +
-# CHANGELOG. Ao dar MERGE nesse PR, ela cria a tag vX.Y.Z + o GitHub Release.
+# CHANGELOG. Ao dar MERGE nesse PR, ela cria a tag vX.Y.Z + o GitHub Release e,
+# no mesmo run, builda o APK Android e anexa ao Release.
 on:
   push:
     branches: [main]
@@ -20,8 +21,57 @@ jobs:
   release-please:
     name: Release Please
     runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
       # Lê release-please-config.json + .release-please-manifest.json.
-      - uses: googleapis/release-please-action@v4
+      - id: release
+        uses: googleapis/release-please-action@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+
+  # Só roda quando o Release PR foi mergeado (uma release foi criada).
+  build-apk:
+    name: Build & attach Android APK
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      # A config vem de secrets do repositório (chave publishable/anon, não a secret).
+      - name: Create .env
+        run: |
+          {
+            echo "SUPABASE_URL=${{ secrets.SUPABASE_URL }}"
+            echo "SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}"
+            echo "GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}"
+          } > .env
+
+      - run: flutter pub get
+      - run: flutter build apk --release
+
+      - name: Rename APK
+        run: |
+          mv build/app/outputs/flutter-apk/app-release.apk \
+             build/app/outputs/flutter-apk/SaldoCerto-${{ needs.release-please.outputs.tag_name }}.apk
+
+      - name: Upload APK to the Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload ${{ needs.release-please.outputs.tag_name }} \
+            build/app/outputs/flutter-apk/SaldoCerto-${{ needs.release-please.outputs.tag_name }}.apk \
+            --clobber

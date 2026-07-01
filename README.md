@@ -124,7 +124,25 @@ partir de **Conventional Commits** — a fonte da verdade é o `version:` do
 A cada push no `main`, a action mantém um **"Release PR"** com o bump + `CHANGELOG.md`.
 Ao **dar merge** nele, cria a tag `vX.Y.Z` e o GitHub Release. Requer, em
 **Settings → Actions → General → Workflow permissions**, "Read and write" + permitir
-criar PRs. O app mostra a versão no rodapé do painel (via `package_info_plus`).
+criar PRs. O app mostra a versão no rodapé do menu lateral (via `package_info_plus`).
+
+### APK do Android no Release
+
+No mesmo workflow, quando uma release é criada, o GitHub Actions **builda o APK
+(`flutter build apk --release`) e anexa ao Release** (`SaldoCerto-vX.Y.Z.apk`) para
+instalar direto no celular (ative "Fontes desconhecidas" no Android). O APK é assinado
+com a chave de debug (bom para uso pessoal; para a Play Store, configure uma chave de
+release).
+
+Para o build encontrar a configuração, adicione estes **secrets** do repositório em
+**Settings → Secrets and variables → Actions → New repository secret** (são as chaves
+**publishable/anon**, não a secret):
+
+| Secret | Valor |
+|---|---|
+| `SUPABASE_URL` | `https://<seu-ref>.supabase.co` |
+| `SUPABASE_ANON_KEY` | `sb_publishable_...` |
+| `GOOGLE_WEB_CLIENT_ID` | `...apps.googleusercontent.com` (ou vazio) |
 
 ```bash
 dart run scripts/gen_version.dart        # gera version.json (metadados de git; gitignored)
