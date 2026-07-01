@@ -7,6 +7,9 @@ enum TxType {
 }
 
 /// A single money movement (expense or income) on a date.
+///
+/// Installment purchases are stored as N rows sharing [installmentGroup], each
+/// with its own [installmentNumber] of [installmentTotal] and month.
 class Tx {
   const Tx({
     required this.id,
@@ -15,6 +18,9 @@ class Tx {
     required this.description,
     required this.occurredOn,
     required this.type,
+    this.installmentGroup,
+    this.installmentNumber,
+    this.installmentTotal,
   });
 
   final String id;
@@ -23,6 +29,16 @@ class Tx {
   final String description;
   final DateTime occurredOn;
   final TxType type;
+  final String? installmentGroup;
+  final int? installmentNumber;
+  final int? installmentTotal;
+
+  /// True when this row is one parcel of a multi-installment purchase.
+  bool get isInstallment => (installmentTotal ?? 1) > 1;
+
+  /// e.g. "3/12" for the third of twelve parcels.
+  String? get installmentLabel =>
+      isInstallment ? '$installmentNumber/$installmentTotal' : null;
 
   factory Tx.fromMap(Map<String, dynamic> map) {
     return Tx(
@@ -32,6 +48,9 @@ class Tx {
       description: (map['description'] as String?) ?? '',
       occurredOn: DateTime.parse(map['occurred_on'] as String),
       type: TxType.fromString(map['type'] as String?),
+      installmentGroup: map['installment_group'] as String?,
+      installmentNumber: (map['installment_number'] as num?)?.toInt(),
+      installmentTotal: (map['installment_total'] as num?)?.toInt(),
     );
   }
 
@@ -42,8 +61,11 @@ class Tx {
     required String description,
     required DateTime occurredOn,
     required TxType type,
+    String? installmentGroup,
+    int? installmentNumber,
+    int? installmentTotal,
   }) {
-    return {
+    final map = <String, dynamic>{
       'user_id': userId,
       'category_id': categoryId,
       'amount': amount,
@@ -51,6 +73,14 @@ class Tx {
       'occurred_on': _dateOnly(occurredOn),
       'type': type.name,
     };
+    // Only send installment columns for actual installment purchases, so plain
+    // expenses keep working even before migration 0002 is applied.
+    if (installmentTotal != null) {
+      map['installment_group'] = installmentGroup;
+      map['installment_number'] = installmentNumber;
+      map['installment_total'] = installmentTotal;
+    }
+    return map;
   }
 
   static String _dateOnly(DateTime d) =>

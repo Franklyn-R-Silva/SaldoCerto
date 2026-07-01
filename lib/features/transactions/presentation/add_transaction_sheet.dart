@@ -1,6 +1,10 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+// Project imports:
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
@@ -37,6 +41,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
   TxType _type = TxType.expense;
   String? _categoryId;
   DateTime _date = DateTime.now();
+  int _installments = 1;
   bool _saving = false;
 
   @override
@@ -63,13 +68,24 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
 
     setState(() => _saving = true);
     try {
-      await ref.read(transactionsControllerProvider.notifier).add(
-            categoryId: _type == TxType.expense ? _categoryId : null,
-            amount: amount,
-            description: _description.text.trim(),
-            occurredOn: _date,
-            type: _type,
-          );
+      final controller = ref.read(transactionsControllerProvider.notifier);
+      if (_type == TxType.expense && _installments > 1) {
+        await controller.addInstallments(
+          categoryId: _categoryId,
+          totalAmount: amount,
+          description: _description.text.trim(),
+          firstDate: _date,
+          count: _installments,
+        );
+      } else {
+        await controller.add(
+          categoryId: _type == TxType.expense ? _categoryId : null,
+          amount: amount,
+          description: _description.text.trim(),
+          occurredOn: _date,
+          type: _type,
+        );
+      }
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (mounted) showErrorSnackBar(context, mapError(e).message);
@@ -143,6 +159,35 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                 ],
                 onChanged: (v) => setState(() => _categoryId = v),
               ),
+              const SizedBox(height: AppSpacing.md),
+              DropdownButtonFormField<int>(
+                initialValue: _installments,
+                decoration: const InputDecoration(
+                  labelText: 'Parcelas',
+                  helperText: 'Compra dividida em vezes',
+                ),
+                items: [
+                  for (var n = 1; n <= 24; n++)
+                    DropdownMenuItem(
+                      value: n,
+                      child: Text(n == 1 ? 'À vista' : '${n}x'),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _installments = v ?? 1),
+              ),
+              if (_installments > 1) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Builder(builder: (context) {
+                  final total = Formatters.parseAmount(_amount.text);
+                  if (total == null || total <= 0) return const SizedBox.shrink();
+                  return Text(
+                    '$_installments x de ${Formatters.money(total / _installments)} '
+                    '(uma por mês)',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  );
+                }),
+              ],
             ],
             const SizedBox(height: AppSpacing.md),
             OutlinedButton.icon(

@@ -1,5 +1,7 @@
+// Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+// Project imports:
 import '../../../core/formatting/month_range.dart';
 import '../data/transaction_repository.dart';
 import '../domain/transaction.dart';
@@ -50,8 +52,32 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
     await _reload();
   }
 
+  /// Adds an installment purchase spread across [count] months.
+  Future<void> addInstallments({
+    required String? categoryId,
+    required double totalAmount,
+    required String description,
+    required DateTime firstDate,
+    required int count,
+  }) async {
+    await _repo.addInstallments(
+      categoryId: categoryId,
+      totalAmount: totalAmount,
+      description: description,
+      firstDate: firstDate,
+      count: count,
+    );
+    await _reload();
+  }
+
   Future<void> remove(String id) async {
     await _repo.delete(id);
+    await _reload();
+  }
+
+  /// Removes every parcel of an installment group.
+  Future<void> removeGroup(String groupId) async {
+    await _repo.deleteGroup(groupId);
     await _reload();
   }
 

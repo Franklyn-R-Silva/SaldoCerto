@@ -1,11 +1,16 @@
+// Flutter imports:
 import 'package:flutter/material.dart';
+
+// Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+// Project imports:
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
-import '../../../core/widgets/month_switcher.dart';
+import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/money_field.dart';
+import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../budget/domain/category.dart';
 import '../../budget/domain/category_icons.dart';
@@ -22,6 +27,7 @@ class TransactionsScreen extends ConsumerWidget {
     final lookup = ref.watch(categoryLookupProvider);
 
     return Scaffold(
+      drawer: const AppDrawer(),
       appBar: AppBar(title: const Text('Lançamentos')),
       body: Column(
         children: [
@@ -81,17 +87,34 @@ class _TxTile extends ConsumerWidget {
     final subtitle = [
       category?.name ?? (isExpense ? 'Sem categoria' : 'Receita'),
       Formatters.date(tx.occurredOn),
+      if (tx.installmentLabel != null) 'parcela ${tx.installmentLabel}',
     ].join(' • ');
+
+    // Shared between confirmDismiss and onDismissed to know the user's choice
+    // for installment purchases (this parcel vs. the whole group).
+    var deleteAll = false;
 
     return Dismissible(
       key: ValueKey(tx.id),
       direction: DismissDirection.endToStart,
-      confirmDismiss: (_) => _confirmDelete(context),
+      confirmDismiss: (_) async {
+        if (tx.isInstallment && tx.installmentGroup != null) {
+          final choice = await _confirmInstallmentDelete(context);
+          if (choice == null) return false;
+          deleteAll = choice == _DeleteChoice.all;
+          return true;
+        }
+        return _confirmDelete(context);
+      },
       onDismissed: (_) async {
         try {
-          await ref
-              .read(transactionsControllerProvider.notifier)
-              .remove(tx.id);
+          final controller =
+              ref.read(transactionsControllerProvider.notifier);
+          if (deleteAll && tx.installmentGroup != null) {
+            await controller.removeGroup(tx.installmentGroup!);
+          } else {
+            await controller.remove(tx.id);
+          }
         } catch (e) {
           if (context.mounted) showErrorSnackBar(context, mapError(e).message);
         }
@@ -151,4 +174,29 @@ Future<bool> _confirmDelete(BuildContext context) async {
     ),
   );
   return ok ?? false;
+}
+
+enum _DeleteChoice { one, all }
+
+/// Asks whether to delete just this parcel or the whole installment purchase.
+Future<_DeleteChoice?> _confirmInstallmentDelete(BuildContext context) {
+  return showDialog<_DeleteChoice>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Excluir parcela'),
+      content: const Text(
+          'Este lançamento é parcelado. Excluir só esta parcela ou todas?'),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar')),
+        TextButton(
+            onPressed: () => Navigator.pop(ctx, _DeleteChoice.one),
+            child: const Text('Só esta')),
+        FilledButton(
+            onPressed: () => Navigator.pop(ctx, _DeleteChoice.all),
+            child: const Text('Todas')),
+      ],
+    ),
+  );
 }

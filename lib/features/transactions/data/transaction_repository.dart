@@ -1,6 +1,9 @@
+// Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
+// Project imports:
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/month_range.dart';
 import '../../../core/supabase/supabase_providers.dart';
@@ -54,9 +57,59 @@ class TransactionRepository {
     }
   }
 
+  /// Creates [count] parcels (one per month starting at [firstDate]) that share
+  /// an installment group. Each parcel amount is [totalAmount] / [count].
+  Future<void> addInstallments({
+    required String? categoryId,
+    required double totalAmount,
+    required String description,
+    required DateTime firstDate,
+    required int count,
+  }) async {
+    try {
+      final groupId = const Uuid().v4();
+      // Split in cents so the parcels sum exactly to the total; the remainder
+      // (e.g. 100/3) is spread one cent at a time over the first parcels.
+      final totalCents = (totalAmount * 100).round();
+      final baseCents = totalCents ~/ count;
+      final remainder = totalCents - baseCents * count;
+      final rows = [
+        for (var i = 0; i < count; i++)
+          Tx.insertMap(
+            userId: _uid,
+            categoryId: categoryId,
+            amount: (baseCents + (i < remainder ? 1 : 0)) / 100,
+            description: description,
+            // Advance one month per parcel; DateTime normalizes day overflow.
+            occurredOn:
+                DateTime(firstDate.year, firstDate.month + i, firstDate.day),
+            type: TxType.expense,
+            installmentGroup: groupId,
+            installmentNumber: i + 1,
+            installmentTotal: count,
+          ),
+      ];
+      await _client.from('transactions').insert(rows);
+    } catch (e) {
+      throw mapError(e);
+    }
+  }
+
   Future<void> delete(String id) async {
     try {
       await _client.from('transactions').delete().eq('id', id);
+    } catch (e) {
+      throw mapError(e);
+    }
+  }
+
+  /// Deletes every parcel of an installment group (used when removing a parcel).
+  Future<void> deleteGroup(String groupId) async {
+    try {
+      await _client
+          .from('transactions')
+          .delete()
+          .eq('installment_group', groupId);
     } catch (e) {
       throw mapError(e);
     }
