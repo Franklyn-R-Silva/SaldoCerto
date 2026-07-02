@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/widgets/animations/animated_number.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
 import '../dashboard_providers.dart';
@@ -98,73 +99,166 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
                   ),
                 )
               else
-                Row(
-                  children: [
-                    // The donut is decorative for screen readers; expose a
-                    // textual breakdown instead so the data isn't color-only.
-                    Semantics(
-                      label: 'Gráfico de gastos por categoria. '
-                          '${[
-                        for (final s in slices)
-                          '${s.label}: '
-                              '${total == 0 ? 0 : (s.value / total * 100).round()}%',
-                      ].join(', ')}',
-                      excludeSemantics: true,
-                      child: SizedBox(
-                        height: 170,
-                        width: 170,
-                        child: PieChart(
-                        PieChartData(
-                          pieTouchData: PieTouchData(
-                            touchCallback:
-                                (FlTouchEvent event, pieTouchResponse) {
-                              setState(() {
-                                if (!event.isInterestedForInteractions ||
-                                    pieTouchResponse == null ||
-                                    pieTouchResponse.touchedSection == null) {
-                                  _touchedIndex = -1;
-                                  return;
-                                }
-                                _touchedIndex = pieTouchResponse
-                                    .touchedSection!.touchedSectionIndex;
-                              });
-                            },
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Em telas estreitas a legenda fica ilegível ao lado do
+                    // donut; abaixo de 380px empilhamos (legenda embaixo).
+                    final stacked = constraints.maxWidth < 380;
+
+                    final donut = _Donut(
+                      slices: slices,
+                      total: total,
+                      touchedIndex: _touchedIndex,
+                      onTouch: (i) => setState(() => _touchedIndex = i),
+                    );
+
+                    final legend = Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (int i = 0; i < slices.length; i++)
+                          _LegendRow(
+                            slice: slices[i],
+                            percent:
+                                total == 0 ? 0 : slices[i].value / total,
+                            isHighlighted: _touchedIndex == i,
                           ),
-                          sectionsSpace: 3,
-                          centerSpaceRadius: 42,
-                          sections: [
-                            for (int i = 0; i < slices.length; i++)
-                              PieChartSectionData(
-                                value: slices[i].value,
-                                color: slices[i].color,
-                                radius: _touchedIndex == i ? 32 : 26,
-                                showTitle: false,
-                              ),
-                          ],
-                        ),
-                          duration: const Duration(milliseconds: 350),
-                          curve: Curves.easeOutCubic,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.lg),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      ],
+                    );
+
+                    if (stacked) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (int i = 0; i < slices.length; i++)
-                            _LegendRow(
-                              slice: slices[i],
-                              percent: total == 0 ? 0 : slices[i].value / total,
-                              isHighlighted: _touchedIndex == i,
-                            ),
+                          Center(child: donut),
+                          const SizedBox(height: AppSpacing.lg),
+                          legend,
                         ],
-                      ),
-                    ),
-                  ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        donut,
+                        const SizedBox(width: AppSpacing.lg),
+                        Expanded(child: legend),
+                      ],
+                    );
+                  },
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Donut interativo: tocar numa fatia a seleciona (fixa), escurece as demais e
+/// mostra categoria + valor + % no centro. Tocar de novo (ou fora) limpa.
+class _Donut extends StatelessWidget {
+  const _Donut({
+    required this.slices,
+    required this.total,
+    required this.touchedIndex,
+    required this.onTouch,
+  });
+
+  final List<_Slice> slices;
+  final double total;
+  final int touchedIndex;
+  final ValueChanged<int> onTouch;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final selected = touchedIndex >= 0 && touchedIndex < slices.length
+        ? slices[touchedIndex]
+        : null;
+
+    return Semantics(
+      // O donut é decorativo para leitores de tela; expomos o detalhamento
+      // textual para os dados não ficarem apenas em cores.
+      label: 'Gráfico de gastos por categoria. '
+          '${[
+        for (final s in slices)
+          '${s.label}: ${total == 0 ? 0 : (s.value / total * 100).round()}%',
+      ].join(', ')}',
+      excludeSemantics: true,
+      child: SizedBox(
+        height: 170,
+        width: 170,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            PieChart(
+              PieChartData(
+                pieTouchData: PieTouchData(
+                  touchCallback: (event, response) {
+                    // Só reage ao "soltar" o toque, para a seleção ser fixa.
+                    if (event is! FlTapUpEvent &&
+                        event is! FlLongPressEnd) {
+                      return;
+                    }
+                    final idx =
+                        response?.touchedSection?.touchedSectionIndex ?? -1;
+                    onTouch(idx == touchedIndex ? -1 : idx);
+                  },
+                ),
+                sectionsSpace: 3,
+                centerSpaceRadius: 46,
+                sections: [
+                  for (int i = 0; i < slices.length; i++)
+                    PieChartSectionData(
+                      value: slices[i].value,
+                      color: touchedIndex == -1 || touchedIndex == i
+                          ? slices[i].color
+                          : slices[i].color.withValues(alpha: 0.30),
+                      radius: touchedIndex == i ? 34 : 26,
+                      showTitle: false,
+                    ),
+                ],
+              ),
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOutCubic,
+            ),
+            // Rótulo central (não intercepta o toque do gráfico).
+            IgnorePointer(
+              child: SizedBox(
+                width: 84,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      selected?.label ?? 'Total',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      Formatters.moneyCompact(selected?.value ?? total),
+                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: selected?.color ?? theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    if (selected != null && total > 0)
+                      Text(
+                        '${(selected.value / total * 100).round()}%',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
