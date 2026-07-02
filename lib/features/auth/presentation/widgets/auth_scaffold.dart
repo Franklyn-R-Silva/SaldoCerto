@@ -79,17 +79,10 @@ class _AuthScaffoldState extends State<AuthScaffold>
                           child: Hero(
                             tag: 'brand-mark',
                             child: Container(
-                              width: 84,
-                              height: 84,
+                              width: 96,
+                              height: 96,
                               decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    scheme.primary,
-                                    scheme.primary.withValues(alpha: 0.7),
-                                  ],
-                                ),
+                                color: scheme.surface,
                                 borderRadius: BorderRadius.circular(24),
                                 boxShadow: [
                                   BoxShadow(
@@ -100,10 +93,10 @@ class _AuthScaffoldState extends State<AuthScaffold>
                                   ),
                                 ],
                               ),
-                              child: Icon(
-                                Icons.account_balance_wallet_outlined,
-                                color: scheme.onPrimary,
-                                size: 40,
+                              clipBehavior: Clip.antiAlias,
+                              child: Image.asset(
+                                'assets/images/saldocerto_logo.png',
+                                fit: BoxFit.cover,
                               ),
                             ),
                           ),
