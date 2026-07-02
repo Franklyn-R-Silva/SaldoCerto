@@ -133,6 +133,40 @@ class TransactionRepository {
     return DateTime(base.year, base.month, day);
   }
 
+  /// Builds the [count] parcel rows sharing [groupId]. Split in cents so the
+  /// parcels sum exactly to the total; the remainder (e.g. 100/3) is spread one
+  /// cent at a time over the first parcels.
+  List<Map<String, dynamic>> _installmentRows({
+    required String groupId,
+    required String? categoryId,
+    required double totalAmount,
+    required String description,
+    required DateTime firstDate,
+    required int count,
+    String? accountId,
+  }) {
+    final totalCents = (totalAmount * 100).round();
+    final baseCents = totalCents ~/ count;
+    final remainder = totalCents - baseCents * count;
+    return [
+      for (var i = 0; i < count; i++)
+        Tx.insertMap(
+          userId: _uid,
+          categoryId: categoryId,
+          amount: (baseCents + (i < remainder ? 1 : 0)) / 100,
+          description: description,
+          // Advance one month per parcel, clamping the day to the target
+          // month's length so e.g. Jan 31 → Feb 28 (not Mar 2/3).
+          occurredOn: _installmentDate(firstDate, i),
+          type: TxType.expense,
+          accountId: accountId,
+          installmentGroup: groupId,
+          installmentNumber: i + 1,
+          installmentTotal: count,
+        ),
+    ];
+  }
+
   /// Creates [count] parcels (one per month starting at [firstDate]) that share
   /// an installment group. Each parcel amount is [totalAmount] / [count].
   Future<void> addInstallments({
@@ -144,30 +178,92 @@ class TransactionRepository {
     String? accountId,
   }) async {
     try {
-      final groupId = const Uuid().v4();
-      // Split in cents so the parcels sum exactly to the total; the remainder
-      // (e.g. 100/3) is spread one cent at a time over the first parcels.
-      final totalCents = (totalAmount * 100).round();
-      final baseCents = totalCents ~/ count;
-      final remainder = totalCents - baseCents * count;
-      final rows = [
-        for (var i = 0; i < count; i++)
-          Tx.insertMap(
-            userId: _uid,
+      await _client.from('transactions').insert(_installmentRows(
+            groupId: const Uuid().v4(),
             categoryId: categoryId,
-            amount: (baseCents + (i < remainder ? 1 : 0)) / 100,
+            totalAmount: totalAmount,
             description: description,
-            // Advance one month per parcel, clamping the day to the target
-            // month's length so e.g. Jan 31 → Feb 28 (not Mar 2/3).
-            occurredOn: _installmentDate(firstDate, i),
-            type: TxType.expense,
+            firstDate: firstDate,
+            count: count,
             accountId: accountId,
-            installmentGroup: groupId,
-            installmentNumber: i + 1,
-            installmentTotal: count,
-          ),
-      ];
-      await _client.from('transactions').insert(rows);
+          ));
+    } catch (e) {
+      throw mapError(e);
+    }
+  }
+
+  /// Rebuilds an installment plan: re-splits [totalAmount] across [count] parcels
+  /// (anchored at the old plan's first date) and replaces the old rows. Inserts
+  /// the new group *before* deleting the old one so a failure leaves recoverable
+  /// duplicates instead of losing data.
+  Future<void> replaceInstallmentGroup({
+    required String oldGroupId,
+    required String? categoryId,
+    required double totalAmount,
+    required String description,
+    required int count,
+    String? accountId,
+  }) async {
+    try {
+      final anchorRows = await _client
+          .from('transactions')
+          .select('occurred_on')
+          .eq('installment_group', oldGroupId)
+          .order('occurred_on', ascending: true)
+          .limit(1);
+      final firstDate = anchorRows.isNotEmpty
+          ? DateTime.parse(anchorRows.first['occurred_on'] as String)
+          : DateTime.now();
+
+      await _client.from('transactions').insert(_installmentRows(
+            groupId: const Uuid().v4(),
+            categoryId: categoryId,
+            totalAmount: totalAmount,
+            description: description,
+            firstDate: firstDate,
+            count: count,
+            accountId: accountId,
+          ));
+      await deleteGroup(oldGroupId);
+    } catch (e) {
+      throw mapError(e);
+    }
+  }
+
+  /// Inserts the two legs of a transfer (expense on source, income on dest)
+  /// sharing a [transfer_group] so they can be deleted as a pair.
+  Future<void> addTransfer({
+    required double amount,
+    required DateTime occurredOn,
+    required String sourceAccountId,
+    required String destAccountId,
+    required String sourceDescription,
+    required String destDescription,
+  }) async {
+    try {
+      final groupId = const Uuid().v4();
+      await _client.from('transactions').insert([
+        Tx.insertMap(
+          userId: _uid,
+          categoryId: null,
+          amount: amount,
+          description: sourceDescription,
+          occurredOn: occurredOn,
+          type: TxType.expense,
+          accountId: sourceAccountId,
+          transferGroup: groupId,
+        ),
+        Tx.insertMap(
+          userId: _uid,
+          categoryId: null,
+          amount: amount,
+          description: destDescription,
+          occurredOn: occurredOn,
+          type: TxType.income,
+          accountId: destAccountId,
+          transferGroup: groupId,
+        ),
+      ]);
     } catch (e) {
       throw mapError(e);
     }
@@ -188,6 +284,18 @@ class TransactionRepository {
           .from('transactions')
           .delete()
           .eq('installment_group', groupId);
+    } catch (e) {
+      throw mapError(e);
+    }
+  }
+
+  /// Deletes both legs of a transfer group (used when removing a transfer).
+  Future<void> deleteTransferGroup(String groupId) async {
+    try {
+      await _client
+          .from('transactions')
+          .delete()
+          .eq('transfer_group', groupId);
     } catch (e) {
       throw mapError(e);
     }

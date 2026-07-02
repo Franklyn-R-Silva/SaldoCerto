@@ -89,6 +89,7 @@ supabase/migrations/0002_installments_and_goals.sql   # parcelas + metas de econ
 supabase/migrations/0003_recurring_period.sql   # contas fixas por período
 supabase/migrations/0004_accounts.sql   # contas/carteiras + cartões
 supabase/migrations/0005_delete_account.sql   # RPC delete_user() (excluir a própria conta)
+supabase/migrations/0006_transfer_group.sql   # vincula as duas pernas de uma transferência
 ```
 
 A `0001` cria as tabelas (`profiles`, `categories`, `transactions`, `recurring_bills`),
@@ -97,7 +98,8 @@ parcelamento em `transactions` e a tabela `savings_goals` (metas). A `0003` adic
 `start_month`/`total_months` em `recurring_bills` (contas fixas permanentes ou por período).
 A `0004` adiciona `accounts` (carteiras/cartões) e `account_id` em `transactions`. A `0005`
 cria a função `delete_user()` que permite ao usuário excluir a própria conta (e todos os
-dados via cascade). Rode todas, em ordem, antes de usar o app.
+dados via cascade). A `0006` adiciona `transfer_group` em `transactions` para vincular as
+duas pernas de uma transferência. Rode todas, em ordem, antes de usar o app.
 
 ### 3. Rodar (modo desenvolvimento)
 

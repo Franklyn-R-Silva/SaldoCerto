@@ -42,6 +42,24 @@ enum AccountType {
       };
 }
 
+/// Optional wallet icons the user can pick. The DB default `'wallet'` (and any
+/// unknown key) is treated as "no explicit choice" → the type's icon is used,
+/// so existing accounts keep their smart type-based icon.
+class AccountIcons {
+  const AccountIcons._();
+
+  static const Map<String, IconData> all = {
+    'wallet2': Icons.account_balance_wallet_outlined,
+    'bank': Icons.account_balance_outlined,
+    'card': Icons.credit_card,
+    'cash': Icons.payments_outlined,
+    'savings': Icons.savings_outlined,
+    'money': Icons.attach_money_rounded,
+    'shopping': Icons.shopping_bag_outlined,
+    'star': Icons.star_outline_rounded,
+  };
+}
+
 /// A wallet: checking, savings, cash, or a credit card (with limit + cycle).
 class Account {
   const Account({
@@ -49,6 +67,7 @@ class Account {
     required this.name,
     required this.type,
     required this.colorValue,
+    this.iconKey,
     this.creditLimit,
     this.closingDay,
     this.dueDay,
@@ -58,11 +77,21 @@ class Account {
   final String name;
   final AccountType type;
   final int colorValue;
+  final String? iconKey; // optional user-picked icon; null → type icon
   final double? creditLimit; // credit card
   final int? closingDay; // credit card
   final int? dueDay; // credit card
 
   bool get isCard => type == AccountType.creditCard;
+
+  /// The icon to display: the user's pick when set, otherwise the type's icon.
+  IconData get iconData {
+    final key = iconKey;
+    if (key != null && AccountIcons.all.containsKey(key)) {
+      return AccountIcons.all[key]!;
+    }
+    return type.icon;
+  }
 
   factory Account.fromMap(Map<String, dynamic> map) {
     return Account(
@@ -70,6 +99,7 @@ class Account {
       name: map['name'] as String,
       type: AccountType.fromString(map['type'] as String?),
       colorValue: (map['color'] as num?)?.toInt() ?? 0xFF1E8E5A,
+      iconKey: map['icon'] as String?,
       creditLimit: (map['credit_limit'] as num?)?.toDouble(),
       closingDay: (map['closing_day'] as num?)?.toInt(),
       dueDay: (map['due_day'] as num?)?.toInt(),
@@ -80,6 +110,9 @@ class Account {
         'name': name,
         'type': type.dbValue,
         'color': colorValue,
+        // Column is NOT NULL default 'wallet'; store the default sentinel when
+        // the user hasn't picked a specific icon.
+        'icon': iconKey ?? 'wallet',
         'credit_limit': isCard ? creditLimit : null,
         'closing_day': isCard ? closingDay : null,
         'due_day': isCard ? dueDay : null,
@@ -96,6 +129,7 @@ class Account {
     String? name,
     AccountType? type,
     int? colorValue,
+    String? iconKey,
     double? creditLimit,
     int? closingDay,
     int? dueDay,
@@ -105,6 +139,7 @@ class Account {
       name: name ?? this.name,
       type: type ?? this.type,
       colorValue: colorValue ?? this.colorValue,
+      iconKey: iconKey ?? this.iconKey,
       creditLimit: creditLimit ?? this.creditLimit,
       closingDay: closingDay ?? this.closingDay,
       dueDay: dueDay ?? this.dueDay,

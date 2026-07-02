@@ -22,6 +22,7 @@ class Tx {
     this.installmentGroup,
     this.installmentNumber,
     this.installmentTotal,
+    this.transferGroup,
   });
 
   final String id;
@@ -35,8 +36,15 @@ class Tx {
   final int? installmentNumber;
   final int? installmentTotal;
 
+  /// Set on both legs (source expense + destination income) of a transfer /
+  /// bill payment, so they can be deleted as a pair.
+  final String? transferGroup;
+
   /// True when this row is one parcel of a multi-installment purchase.
   bool get isInstallment => (installmentTotal ?? 1) > 1;
+
+  /// True when this row is one leg of a transfer / bill payment.
+  bool get isTransfer => transferGroup != null;
 
   /// e.g. "3/12" for the third of twelve parcels.
   String? get installmentLabel =>
@@ -54,6 +62,7 @@ class Tx {
       installmentGroup: map['installment_group'] as String?,
       installmentNumber: (map['installment_number'] as num?)?.toInt(),
       installmentTotal: (map['installment_total'] as num?)?.toInt(),
+      transferGroup: map['transfer_group'] as String?,
     );
   }
 
@@ -68,6 +77,7 @@ class Tx {
     String? installmentGroup,
     int? installmentNumber,
     int? installmentTotal,
+    String? transferGroup,
   }) {
     final map = <String, dynamic>{
       'user_id': userId,
@@ -78,13 +88,14 @@ class Tx {
       'type': type.name,
     };
     // Send the optional columns only when used, so plain expenses keep working
-    // even before migrations 0002/0004 are applied.
+    // even before migrations 0002/0004/0006 are applied.
     if (accountId != null) map['account_id'] = accountId;
     if (installmentTotal != null) {
       map['installment_group'] = installmentGroup;
       map['installment_number'] = installmentNumber;
       map['installment_total'] = installmentTotal;
     }
+    if (transferGroup != null) map['transfer_group'] = transferGroup;
     return map;
   }
 

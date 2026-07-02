@@ -37,12 +37,55 @@ class _AccountForm extends ConsumerStatefulWidget {
   ConsumerState<_AccountForm> createState() => _AccountFormState();
 }
 
+/// A single selectable icon chip in the account form.
+class _IconOption extends StatelessWidget {
+  const _IconOption({
+    required this.icon,
+    required this.selected,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final bool selected;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return AnimatedPressCard(
+      pressedScale: 0.88,
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          color: selected
+              ? color.withValues(alpha: 0.18)
+              : scheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? color : Colors.transparent,
+            width: selected ? 2.5 : 0,
+          ),
+        ),
+        child: Icon(icon,
+            size: 22, color: selected ? color : scheme.onSurfaceVariant),
+      ),
+    );
+  }
+}
+
 class _AccountFormState extends ConsumerState<_AccountForm> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _limit;
   late AccountType _type;
   late int _color;
+  String? _iconKey; // null → use the type's default icon
   int _closingDay = 1;
   int _dueDay = 10;
   bool _saving = false;
@@ -60,6 +103,11 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
             : e!.creditLimit!.toStringAsFixed(2).replaceAll('.', ','));
     _type = e?.type ?? AccountType.checking;
     _color = e?.colorValue ?? CategoryIcons.palette.first;
+    // Only adopt a stored key that maps to a known icon; the DB default
+    // ('wallet') or anything unknown means "use the type icon".
+    _iconKey = (e?.iconKey != null && AccountIcons.all.containsKey(e!.iconKey))
+        ? e.iconKey
+        : null;
     _closingDay = e?.closingDay ?? 1;
     _dueDay = e?.dueDay ?? 10;
   }
@@ -83,6 +131,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
         name: _name.text.trim(),
         type: _type,
         colorValue: _color,
+        iconKey: _iconKey,
         creditLimit: isCard ? Formatters.parseAmount(_limit.text) : null,
         closingDay: isCard ? _closingDay : null,
         dueDay: isCard ? _dueDay : null,
@@ -254,9 +303,44 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             StaggeredItem(
               index: 7,
+              child: Text(
+                'Ícone',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            StaggeredItem(
+              index: 8,
+              child: Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  // "Padrão do tipo" (no explicit icon → uses the type icon).
+                  _IconOption(
+                    icon: _type.icon,
+                    selected: _iconKey == null,
+                    color: Color(_color),
+                    onTap: () => setState(() => _iconKey = null),
+                  ),
+                  for (final entry in AccountIcons.all.entries)
+                    _IconOption(
+                      icon: entry.value,
+                      selected: _iconKey == entry.key,
+                      color: Color(_color),
+                      onTap: () => setState(() => _iconKey = entry.key),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            StaggeredItem(
+              index: 9,
               child: AnimatedPressCard(
                 onTap: _saving ? null : _save,
                 borderRadius: BorderRadius.circular(16),

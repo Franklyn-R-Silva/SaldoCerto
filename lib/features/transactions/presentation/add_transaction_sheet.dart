@@ -20,7 +20,38 @@ import '../domain/transaction.dart';
 import 'transactions_controller.dart';
 
 /// Opens the transaction sheet. Pass [existing] to edit instead of add.
-Future<void> showAddTransactionSheet(BuildContext context, {Tx? existing}) {
+///
+/// When editing one parcel of an installment purchase, first asks whether to
+/// edit just that parcel or the whole plan (which re-splits the total).
+Future<void> showAddTransactionSheet(BuildContext context, {Tx? existing}) async {
+  var editWholePlan = false;
+  if (existing != null && existing.isInstallment) {
+    final choice = await showDialog<_EditScope>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Compra parcelada'),
+        content: Text(
+            'Esta compra tem ${existing.installmentTotal} parcelas. '
+            'O que deseja editar?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancelar')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, _EditScope.one),
+              child: const Text('Só esta parcela')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, _EditScope.all),
+              child: const Text('Todo o parcelamento')),
+        ],
+      ),
+    );
+    if (choice == null) return; // cancelled
+    editWholePlan = choice == _EditScope.all;
+  }
+  if (!context.mounted) return;
+
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -29,13 +60,20 @@ Future<void> showAddTransactionSheet(BuildContext context, {Tx? existing}) {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
-    builder: (_) => _AddTransactionForm(existing: existing),
+    builder: (_) =>
+        _AddTransactionForm(existing: existing, editWholePlan: editWholePlan),
   );
 }
 
+enum _EditScope { one, all }
+
 class _AddTransactionForm extends ConsumerStatefulWidget {
-  const _AddTransactionForm({this.existing});
+  const _AddTransactionForm({this.existing, this.editWholePlan = false});
   final Tx? existing;
+
+  /// When true, editing rebuilds the whole installment plan (re-splits the
+  /// total across the parcels) instead of touching a single row.
+  final bool editWholePlan;
 
   @override
   ConsumerState<_AddTransactionForm> createState() =>
@@ -54,20 +92,28 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
   bool _saving = false;
 
   bool get _isEdit => widget.existing != null;
+  bool get _editPlan => widget.editWholePlan;
 
   @override
   void initState() {
     super.initState();
     final e = widget.existing;
-    _amount = TextEditingController(
-        text: e == null
-            ? ''
-            : e.amount.toStringAsFixed(2).replaceAll('.', ','));
+    // In whole-plan edit mode the amount field holds the TOTAL (parcel × count)
+    // so the user re-splits the purchase value; otherwise it's the row's amount.
+    final initialAmount = e == null
+        ? ''
+        : (_editPlan
+                ? e.amount * (e.installmentTotal ?? 1)
+                : e.amount)
+            .toStringAsFixed(2)
+            .replaceAll('.', ',');
+    _amount = TextEditingController(text: initialAmount);
     _description = TextEditingController(text: e?.description ?? '');
     _type = e?.type ?? TxType.expense;
     _categoryId = e?.categoryId;
     _accountId = e?.accountId;
     _date = e?.occurredOn ?? DateTime.now();
+    if (_editPlan) _installments = e?.installmentTotal ?? 1;
   }
 
   @override
@@ -97,7 +143,16 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
     setState(() => _saving = true);
     try {
       final controller = ref.read(transactionsControllerProvider.notifier);
-      if (_isEdit) {
+      if (_editPlan) {
+        await controller.replaceInstallmentGroup(
+          oldGroupId: widget.existing!.installmentGroup!,
+          categoryId: _categoryId,
+          totalAmount: amount,
+          description: _description.text.trim(),
+          count: _installments,
+          accountId: _accountId,
+        );
+      } else if (_isEdit) {
         await controller.edit(
           id: widget.existing!.id,
           categoryId: _type == TxType.expense ? _categoryId : null,
@@ -154,34 +209,44 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
             StaggeredItem(
               index: 0,
               child: Text(
-                _isEdit ? 'Editar Lançamento' : 'Novo Lançamento',
+                _editPlan
+                    ? 'Editar Parcelamento'
+                    : (_isEdit ? 'Editar Lançamento' : 'Novo Lançamento'),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            StaggeredItem(
-              index: 1,
-              child: SegmentedButton<TxType>(
-                segments: const [
-                  ButtonSegment(
-                      value: TxType.expense,
-                      icon: Icon(Icons.south_west_rounded),
-                      label: Text('Despesa')),
-                  ButtonSegment(
-                      value: TxType.income,
-                      icon: Icon(Icons.north_east_rounded),
-                      label: Text('Receita')),
-                ],
-                selected: {_type},
-                onSelectionChanged: (s) => setState(() => _type = s.first),
+            // Transfers are always expense; hide the type toggle when rebuilding
+            // an installment plan.
+            if (!_editPlan) ...[
+              const SizedBox(height: AppSpacing.md),
+              StaggeredItem(
+                index: 1,
+                child: SegmentedButton<TxType>(
+                  segments: const [
+                    ButtonSegment(
+                        value: TxType.expense,
+                        icon: Icon(Icons.south_west_rounded),
+                        label: Text('Despesa')),
+                    ButtonSegment(
+                        value: TxType.income,
+                        icon: Icon(Icons.north_east_rounded),
+                        label: Text('Receita')),
+                  ],
+                  selected: {_type},
+                  onSelectionChanged: (s) => setState(() => _type = s.first),
+                ),
               ),
-            ),
+            ],
             const SizedBox(height: AppSpacing.md),
             StaggeredItem(
               index: 2,
-              child: MoneyField(controller: _amount, autofocus: true),
+              child: MoneyField(
+                controller: _amount,
+                autofocus: true,
+                label: _editPlan ? 'Valor total' : 'Valor',
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
             StaggeredItem(
@@ -206,7 +271,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                         value: a.id,
                         child: Row(
                           children: [
-                            Icon(a.type.icon, size: 20, color: Color(a.colorValue)),
+                            Icon(a.iconData, size: 20, color: Color(a.colorValue)),
                             const SizedBox(width: AppSpacing.sm),
                             Text(a.name),
                           ],
@@ -242,7 +307,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                   onChanged: (v) => setState(() => _categoryId = v),
                 ),
               ),
-              if (!_isEdit) ...[
+              if (!_isEdit || _editPlan) ...[
                 const SizedBox(height: AppSpacing.md),
                 StaggeredItem(
                   index: 6,
@@ -280,25 +345,29 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                 ],
               ],
             ],
-            const SizedBox(height: AppSpacing.md),
-            StaggeredItem(
-              index: 8,
-              child: AnimatedPressCard(
-                borderRadius: BorderRadius.circular(14),
-                child: OutlinedButton.icon(
-                  onPressed: _pickDate,
-                  icon: const Icon(Icons.calendar_today_rounded),
-                  label: Text('Data: ${Formatters.date(_date)}'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                    alignment: Alignment.centerLeft,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+            // The plan's start date is kept from the original parcels, so the
+            // date picker is hidden when rebuilding the whole plan.
+            if (!_editPlan) ...[
+              const SizedBox(height: AppSpacing.md),
+              StaggeredItem(
+                index: 8,
+                child: AnimatedPressCard(
+                  borderRadius: BorderRadius.circular(14),
+                  child: OutlinedButton.icon(
+                    onPressed: _pickDate,
+                    icon: const Icon(Icons.calendar_today_rounded),
+                    label: Text('Data: ${Formatters.date(_date)}'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                      alignment: Alignment.centerLeft,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
             const SizedBox(height: AppSpacing.lg),
             StaggeredItem(
               index: 9,
@@ -319,7 +388,9 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                           width: 22,
                           child: CircularProgressIndicator(
                               strokeWidth: 2.5, color: Colors.white))
-                      : Text(_isEdit ? 'Salvar Alterações' : 'Lançar Transação'),
+                      : Text(_editPlan
+                          ? 'Salvar Parcelamento'
+                          : (_isEdit ? 'Salvar Alterações' : 'Lançar Transação')),
                 ),
               ),
             ),

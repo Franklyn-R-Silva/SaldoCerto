@@ -13,7 +13,6 @@ import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/accounts_controller.dart';
-import '../domain/transaction.dart';
 import 'transactions_controller.dart';
 
 /// Opens the transfer / bill payment sheet.
@@ -100,24 +99,15 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
       final controller = ref.read(transactionsControllerProvider.notifier);
       final descText = _description.text.trim();
 
-      // Saída da conta de origem
-      await controller.add(
-        categoryId: null,
+      // As duas pernas são gravadas juntas, vinculadas por um transfer_group,
+      // para poderem ser excluídas como par (sem sobrar meia-transferência).
+      await controller.addTransfer(
         amount: amount,
-        description: '$descText ➔ ${destAcc.name}',
         occurredOn: _date,
-        type: TxType.expense,
-        accountId: _sourceAccountId,
-      );
-
-      // Entrada na conta de destino
-      await controller.add(
-        categoryId: null,
-        amount: amount,
-        description: '$descText ⬅ ${sourceAcc.name}',
-        occurredOn: _date,
-        type: TxType.income,
-        accountId: _destAccountId,
+        sourceAccountId: _sourceAccountId!,
+        destAccountId: _destAccountId!,
+        sourceDescription: '$descText ➔ ${destAcc.name}',
+        destDescription: '$descText ⬅ ${sourceAcc.name}',
       );
 
       if (mounted) Navigator.of(context).pop();
@@ -196,7 +186,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
                       value: a.id,
                       child: Row(
                         children: [
-                          Icon(a.type.icon, size: 20, color: Color(a.colorValue)),
+                          Icon(a.iconData, size: 20, color: Color(a.colorValue)),
                           const SizedBox(width: AppSpacing.sm),
                           Text(a.name),
                         ],
@@ -226,7 +216,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
                       value: a.id,
                       child: Row(
                         children: [
-                          Icon(a.type.icon, size: 20, color: Color(a.colorValue)),
+                          Icon(a.iconData, size: 20, color: Color(a.colorValue)),
                           const SizedBox(width: AppSpacing.sm),
                           Text(a.name),
                         ],
