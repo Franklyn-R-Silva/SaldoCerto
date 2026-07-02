@@ -20,54 +20,160 @@ import '../domain/transaction.dart';
 import 'add_transaction_sheet.dart';
 import 'transactions_controller.dart';
 
-class TransactionsScreen extends ConsumerWidget {
+class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TransactionsScreen> createState() => _TransactionsScreenState();
+}
+
+class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
+  TxType? _filterType;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(() {
+      setState(() {
+        _searchQuery = _searchController.text.trim().toLowerCase();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final txsAsync = ref.watch(transactionsControllerProvider);
     final lookup = ref.watch(categoryLookupProvider);
     final accounts = ref.watch(accountLookupProvider);
 
     return Column(
-        children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: MonthSwitcher(),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: txsAsync.when(
-              loading: () => const LoadingView(),
-              error: (e, _) => ErrorView(
-                message: mapError(e).message,
-                onRetry: () =>
-                    ref.invalidate(transactionsControllerProvider),
+      children: [
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: MonthSwitcher(),
+        ),
+        const Divider(height: 1),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
+          child: TextField(
+            controller: _searchController,
+            decoration: InputDecoration(
+              hintText: 'Buscar por descrição ou categoria...',
+              prefixIcon: const Icon(Icons.search, size: 20),
+              suffixIcon: _searchQuery.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear, size: 18),
+                      onPressed: () => _searchController.clear(),
+                    )
+                  : null,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.md),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
               ),
-              data: (txs) {
-                if (txs.isEmpty) {
-                  return const EmptyView(
-                    icon: Icons.receipt_long_outlined,
-                    message: 'Nenhum lançamento neste mês.\n'
-                        'Toque em "Lançar" para adicionar.',
-                  );
-                }
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.md, AppSpacing.sm, AppSpacing.md, 96),
-                  itemCount: txs.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.xs),
-                  itemBuilder: (context, i) => _TxTile(
-                    tx: txs[i],
-                    category: lookup[txs[i].categoryId],
-                    account: accounts[txs[i].accountId],
-                  ),
-                );
-              },
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5)),
+              ),
             ),
           ),
-        ],
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
+          child: Row(
+            children: [
+              ChoiceChip(
+                label: const Text('Todos'),
+                selected: _filterType == null,
+                onSelected: (selected) {
+                  if (selected) setState(() => _filterType = null);
+                },
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              ChoiceChip(
+                label: const Text('Despesas'),
+                selected: _filterType == TxType.expense,
+                selectedColor: AppColors.expense.withValues(alpha: 0.15),
+                labelStyle: TextStyle(
+                  color: _filterType == TxType.expense ? AppColors.expense : null,
+                  fontWeight: _filterType == TxType.expense ? FontWeight.bold : null,
+                ),
+                onSelected: (selected) {
+                  if (selected) setState(() => _filterType = TxType.expense);
+                },
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              ChoiceChip(
+                label: const Text('Receitas'),
+                selected: _filterType == TxType.income,
+                selectedColor: AppColors.income.withValues(alpha: 0.15),
+                labelStyle: TextStyle(
+                  color: _filterType == TxType.income ? AppColors.income : null,
+                  fontWeight: _filterType == TxType.income ? FontWeight.bold : null,
+                ),
+                onSelected: (selected) {
+                  if (selected) setState(() => _filterType = TxType.income);
+                },
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        Expanded(
+          child: txsAsync.when(
+            loading: () => const LoadingView(),
+            error: (e, _) => ErrorView(
+              message: mapError(e).message,
+              onRetry: () => ref.invalidate(transactionsControllerProvider),
+            ),
+            data: (txs) {
+              if (txs.isEmpty) {
+                return const EmptyView(
+                  icon: Icons.receipt_long_outlined,
+                  message: 'Nenhum lançamento neste mês.\n'
+                      'Toque em "Lançar" para adicionar.',
+                );
+              }
+
+              final filteredTxs = txs.where((tx) {
+                final matchesSearch = tx.description.toLowerCase().contains(_searchQuery) ||
+                    (lookup[tx.categoryId]?.name.toLowerCase().contains(_searchQuery) ?? false);
+                final matchesType = _filterType == null || tx.type == _filterType;
+                return matchesSearch && matchesType;
+              }).toList();
+
+              if (filteredTxs.isEmpty) {
+                return const EmptyView(
+                  icon: Icons.search_off_outlined,
+                  message: 'Nenhum lançamento encontrado para os filtros selecionados.',
+                );
+              }
+
+              return ListView.separated(
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md, AppSpacing.sm, AppSpacing.md, 96),
+                itemCount: filteredTxs.length,
+                separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
+                itemBuilder: (context, i) => _TxTile(
+                  tx: filteredTxs[i],
+                  category: lookup[filteredTxs[i].categoryId],
+                  account: accounts[filteredTxs[i].accountId],
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
