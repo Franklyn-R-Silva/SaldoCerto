@@ -6,12 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
-import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
+import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/month_switcher.dart';
-import '../../../core/widgets/state_views.dart';
 import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/accounts_controller.dart';
 import '../../budget/domain/category.dart';
@@ -64,12 +63,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         title: const Text('Calendário Financeiro'),
         centerTitle: true,
       ),
-      body: txsAsync.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(
-          message: mapError(e).message,
-          onRetry: () => ref.invalidate(transactionsControllerProvider),
-        ),
+      body: AsyncValueView(
+        value: txsAsync,
+        onRetry: () => ref.invalidate(transactionsControllerProvider),
         data: (txs) {
           final bills = billsAsync.asData?.value
                   .where((b) => b.isActiveInMonth(month))

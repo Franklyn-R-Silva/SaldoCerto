@@ -6,12 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
-import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
+import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
@@ -28,12 +28,9 @@ class RecurringScreen extends ConsumerWidget {
     final total = ref.watch(monthlyBillsTotalProvider);
     final lookup = ref.watch(categoryLookupProvider);
 
-    return billsAsync.when(
-      loading: () => const LoadingView(),
-      error: (e, _) => ErrorView(
-        message: mapError(e).message,
-        onRetry: () => ref.invalidate(recurringControllerProvider),
-      ),
+    return AsyncValueView(
+      value: billsAsync,
+      onRetry: () => ref.invalidate(recurringControllerProvider),
       data: (bills) {
         if (bills.isEmpty) {
           return EmptyView(

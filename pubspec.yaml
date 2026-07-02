@@ -75,6 +75,7 @@ flutter:
   # (.env is gitignored; secrets are supplied per environment.)
   assets:
     - .env
+    - assets/images/
 
   # To add more assets, extend the list above, e.g.:
   #   - images/a_dot_burr.jpeg

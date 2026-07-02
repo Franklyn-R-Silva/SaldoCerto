@@ -6,12 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
-import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
+import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../transactions/presentation/transfer_sheet.dart';
@@ -44,12 +44,9 @@ class AccountsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: accountsAsync.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(
-          message: mapError(e).message,
-          onRetry: () => ref.invalidate(accountsControllerProvider),
-        ),
+      body: AsyncValueView(
+        value: accountsAsync,
+        onRetry: () => ref.invalidate(accountsControllerProvider),
         data: (accounts) {
           if (accounts.isEmpty) {
             return EmptyView(

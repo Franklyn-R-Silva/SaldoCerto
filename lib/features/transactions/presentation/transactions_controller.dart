@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../core/formatting/month_range.dart';
+import '../../budget/presentation/categories_controller.dart';
 import '../data/transaction_repository.dart';
 import '../domain/transaction.dart';
 
@@ -112,3 +113,44 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
     state = await AsyncValue.guard(() => _repo.fetchForMonth(MonthRange(month)));
   }
 }
+
+/// Free-text search over the transactions list (description + category name).
+/// Stored as normalized lowercase; empty string means "no search".
+final transactionSearchProvider =
+    NotifierProvider<TransactionSearch, String>(TransactionSearch.new);
+
+class TransactionSearch extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void set(String query) => state = query.trim().toLowerCase();
+  void clear() => state = '';
+}
+
+/// Type filter for the transactions list (null = all).
+final transactionFilterTypeProvider =
+    NotifierProvider<TransactionFilterType, TxType?>(TransactionFilterType.new);
+
+class TransactionFilterType extends Notifier<TxType?> {
+  @override
+  TxType? build() => null;
+
+  void set(TxType? type) => state = type;
+}
+
+/// The selected month's transactions after applying the search + type filters.
+/// Derived provider so the screen stays free of in-widget filtering logic.
+final filteredTransactionsProvider = Provider<List<Tx>>((ref) {
+  final txs = ref.watch(transactionsControllerProvider).asData?.value ?? const [];
+  final query = ref.watch(transactionSearchProvider);
+  final filterType = ref.watch(transactionFilterTypeProvider);
+  final lookup = ref.watch(categoryLookupProvider);
+
+  return txs.where((tx) {
+    final matchesSearch = query.isEmpty ||
+        tx.description.toLowerCase().contains(query) ||
+        (lookup[tx.categoryId]?.name.toLowerCase().contains(query) ?? false);
+    final matchesType = filterType == null || tx.type == filterType;
+    return matchesSearch && matchesType;
+  }).toList();
+});

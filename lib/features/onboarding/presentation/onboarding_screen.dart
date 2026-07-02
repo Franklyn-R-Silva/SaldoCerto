@@ -11,20 +11,8 @@ import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/money_field.dart';
-import '../../budget/data/category_repository.dart';
-import '../../budget/domain/category.dart';
 import '../../budget/domain/category_icons.dart';
-import '../../profile/data/profile_repository.dart';
-
-/// Preset categories offered on first run. `id` is empty — filled by the DB.
-const _starters = <(String name, String icon, int color)>[
-  ('Moradia', 'home', 0xFF2563EB),
-  ('Alimentação', 'food', 0xFF1E8E5A),
-  ('Transporte', 'transport', 0xFFE0A106),
-  ('Saúde', 'health', 0xFFD64545),
-  ('Lazer', 'entertainment', 0xFF7C3AED),
-  ('Contas', 'bills', 0xFF0891B2),
-];
+import 'onboarding_controller.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -37,7 +25,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _formKey = GlobalKey<FormState>();
   final _salary = TextEditingController();
   final _selected = <int>{0, 1, 2}; // first three pre-checked
-  bool _saving = false;
 
   @override
   void dispose() {
@@ -45,37 +32,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.dispose();
   }
 
-  Future<void> _finish() async {
+  void _finish() {
     if (!_formKey.currentState!.validate()) return;
     final salary = Formatters.parseAmount(_salary.text)!;
-
-    setState(() => _saving = true);
-    try {
-      await ref.read(profileRepositoryProvider).updateSalary(salary);
-      final chosen = _selected
-          .map((i) => _starters[i])
-          .map((s) => Category(
-                id: '',
-                name: s.$1,
-                colorValue: s.$3,
-                iconKey: s.$2,
-                monthlyLimit: 0,
-              ))
-          .toList();
-      await ref.read(categoryRepositoryProvider).createMany(chosen);
-
-      ref.invalidate(profileProvider);
-    } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    // Fire-and-forget: the controller owns the loading/error state, surfaced via
+    // ref.watch (button spinner) and ref.listen (error snackbar) in build().
+    ref.read(onboardingControllerProvider.notifier).finish(
+          salary: salary,
+          selectedIndices: _selected,
+        );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+
+    final onboardingState = ref.watch(onboardingControllerProvider);
+    final saving = onboardingState.isLoading;
+
+    ref.listen(onboardingControllerProvider, (_, next) {
+      if (next.hasError) {
+        showErrorSnackBar(context, mapError(next.error!).message);
+      }
+    });
 
     return Scaffold(
       body: DecoratedBox(
@@ -166,7 +146,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           spacing: AppSpacing.sm,
                           runSpacing: AppSpacing.sm,
                           children: [
-                            for (var i = 0; i < _starters.length; i++)
+                            for (var i = 0; i < starterCategories.length; i++)
                               AnimatedPressCard(
                                 pressedScale: 0.93,
                                 borderRadius: BorderRadius.circular(20),
@@ -183,12 +163,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                     on ? _selected.add(i) : _selected.remove(i);
                                   }),
                                   avatar: Icon(
-                                    CategoryIcons.resolve(_starters[i].$2),
-                                    color: Color(_starters[i].$3),
+                                    CategoryIcons.resolve(starterCategories[i].$2),
+                                    color: Color(starterCategories[i].$3),
                                     size: 18,
                                   ),
                                   label: Text(
-                                    _starters[i].$1,
+                                    starterCategories[i].$1,
                                     style: TextStyle(
                                       fontWeight: _selected.contains(i)
                                           ? FontWeight.w700
@@ -204,17 +184,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       StaggeredItem(
                         index: 7,
                         child: AnimatedPressCard(
-                          onTap: _saving ? null : _finish,
+                          onTap: saving ? null : _finish,
                           borderRadius: BorderRadius.circular(16),
                           child: FilledButton(
-                            onPressed: _saving ? null : _finish,
+                            onPressed: saving ? null : _finish,
                             style: FilledButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 16),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),
                             ),
-                            child: _saving
+                            child: saving
                                 ? const SizedBox(
                                     height: 22,
                                     width: 22,

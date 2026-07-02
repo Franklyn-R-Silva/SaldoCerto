@@ -14,6 +14,7 @@ import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/app_snackbar.dart';
+import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../../transactions/presentation/transactions_controller.dart';
@@ -40,12 +41,9 @@ class ReportsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: totalsAsync.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(
-          message: mapError(e).message,
-          onRetry: () => ref.invalidate(monthlyTotalsProvider),
-        ),
+      body: AsyncValueView(
+        value: totalsAsync,
+        onRetry: () => ref.invalidate(monthlyTotalsProvider),
         data: (totals) {
           if (totals.isEmpty) {
             return const EmptyView(
