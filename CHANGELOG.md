@@ -8,6 +8,17 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.13.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.12.0...v1.13.0) (2026-07-02)
+
+
+### Features
+
+* account deletion and in-app password change ([1b5652e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1b5652e1bdf90c72c1bec15d58bc18a3c3728919))
+* add privacy policy link (Play Store requirement) ([44e9237](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/44e9237f48e85895e9e791208ed4961edcb27a5b))
+* editable installment plans, linked transfers, custom wallet icons ([eb3506c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/eb3506c7054332183859fa5e947b7800f6fab4a2))
+* implement local notification service and add domain logic tests for accounts and transactions ([12fd356](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/12fd35633cc3f8dd347babf8fe82c8216a8b0532))
+* implement local notification system for bill reminders and budget alerts ([3b20afc](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/3b20afc346474314b782df90a3013a04cbcf393e))
+
 ## [1.12.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.11.0...v1.12.0) (2026-07-02)
 
 
