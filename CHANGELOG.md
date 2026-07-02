@@ -8,6 +8,20 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.14.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.13.0...v1.14.0) (2026-07-02)
+
+
+### Features
+
+* add insights_controller to calculate and provide financial analysis insights ([88f52c6](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/88f52c6360c8021ac597d44a825b10e2959916c7))
+* **i18n:** localize auth, home/nav, dashboard and transactions ([0b9f656](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0b9f656d127df088c918b169ac2ee86d03ef5470))
+* **i18n:** localize context-free strings (notifications, exports, seeds) ([e1ce5e3](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e1ce5e309405a6bc21d29274283ecbcf64ec4d1e))
+* **i18n:** localize error messages across all locales ([7d13ee8](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/7d13ee8c3f333495df6c18bfc42049dd23eb5cd0))
+* **i18n:** localize onboarding, budget, recurring, accounts, goals, profile ([3350965](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/3350965301b7c884d68e5909e2bf4f93c90748f0))
+* **i18n:** localize reports, calendar, insights, search, about ([4f3b870](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/4f3b87032195b51105801df8b5cb833dd18ed847))
+* implement core feature screens, localization support, and dashboard widgets ([f169ce5](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f169ce5245c7294ead4e8b488655c0f67ce0a98e))
+* set up i18n (pt/en/es) and localize the Settings screen ([de5f06c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/de5f06cff7e98cfdb07327c8cd8f8fa4fc6df0c7))
+
 ## [1.13.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.12.0...v1.13.0) (2026-07-02)
 
 
