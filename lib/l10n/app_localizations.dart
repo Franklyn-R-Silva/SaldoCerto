@@ -1910,6 +1910,330 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Criar Conta'**
   String get accountsCreate;
+
+  /// No description provided for @insightsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assistente & Insights'**
+  String get insightsTitle;
+
+  /// No description provided for @insightsAssistantTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assistente Inteligente'**
+  String get insightsAssistantTitle;
+
+  /// No description provided for @insightsAssistantSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recomendações e alertas automáticos em tempo real baseados no seu comportamento.'**
+  String get insightsAssistantSubtitle;
+
+  /// No description provided for @insightsSectionAnalysesAlerts.
+  ///
+  /// In pt, this message translates to:
+  /// **'ANÁLISES E ALERTAS DO MÊS'**
+  String get insightsSectionAnalysesAlerts;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar por descrição, valor...'**
+  String get searchHint;
+
+  /// No description provided for @searchFilterIncomes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receitas'**
+  String get searchFilterIncomes;
+
+  /// No description provided for @searchFilterExpenses.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesas'**
+  String get searchFilterExpenses;
+
+  /// No description provided for @searchWalletHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carteira'**
+  String get searchWalletHint;
+
+  /// No description provided for @searchAllWallets.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas carteiras'**
+  String get searchAllWallets;
+
+  /// No description provided for @searchCategoryHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categoria'**
+  String get searchCategoryHint;
+
+  /// No description provided for @searchAllCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas categorias'**
+  String get searchAllCategories;
+
+  /// No description provided for @searchEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum lançamento encontrado.\nTente alterar os filtros ou o texto buscado.'**
+  String get searchEmpty;
+
+  /// No description provided for @searchClearFilters.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar Filtros'**
+  String get searchClearFilters;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sobre o SaldoCerto'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutOpenLinkError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir o link.'**
+  String get aboutOpenLinkError;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versão {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @aboutDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Organize sua vida financeira com precisão a partir do seu salário: defina metas, registre transações mensais e acompanhe seu saldo disponível em tempo real.'**
+  String get aboutDescription;
+
+  /// No description provided for @aboutPrivacyPolicy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Política de Privacidade'**
+  String get aboutPrivacyPolicy;
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Calendário Financeiro'**
+  String get calendarTitle;
+
+  /// No description provided for @calendarWeekdaySun.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dom'**
+  String get calendarWeekdaySun;
+
+  /// No description provided for @calendarWeekdayMon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seg'**
+  String get calendarWeekdayMon;
+
+  /// No description provided for @calendarWeekdayTue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ter'**
+  String get calendarWeekdayTue;
+
+  /// No description provided for @calendarWeekdayWed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qua'**
+  String get calendarWeekdayWed;
+
+  /// No description provided for @calendarWeekdayThu.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qui'**
+  String get calendarWeekdayThu;
+
+  /// No description provided for @calendarWeekdayFri.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sex'**
+  String get calendarWeekdayFri;
+
+  /// No description provided for @calendarWeekdaySat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sáb'**
+  String get calendarWeekdaySat;
+
+  /// No description provided for @calendarDayHeader.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia {day} de {month}'**
+  String calendarDayHeader(int day, String month);
+
+  /// No description provided for @calendarDaySummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'{txCount, plural, =1{1 lançamento} other{{txCount} lançamentos}} • {billCount, plural, =1{1 conta fixa} other{{billCount} contas fixas}}'**
+  String calendarDaySummary(int txCount, int billCount);
+
+  /// No description provided for @calendarNoActivity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma movimentação neste dia.'**
+  String get calendarNoActivity;
+
+  /// No description provided for @calendarBillsDueSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas Fixas com Vencimento'**
+  String get calendarBillsDueSection;
+
+  /// No description provided for @calendarTransactionsSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançamentos Realizados'**
+  String get calendarTransactionsSection;
+
+  /// No description provided for @calendarTransactionFallback.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançamento'**
+  String get calendarTransactionFallback;
+
+  /// No description provided for @reportsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Análise & Relatórios'**
+  String get reportsTitle;
+
+  /// No description provided for @reportsExportTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar'**
+  String get reportsExportTooltip;
+
+  /// No description provided for @reportsExportCsv.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar CSV'**
+  String get reportsExportCsv;
+
+  /// No description provided for @reportsExportPdf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar PDF'**
+  String get reportsExportPdf;
+
+  /// No description provided for @reportsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum histórico disponível para gerar relatórios.'**
+  String get reportsEmpty;
+
+  /// No description provided for @reportsLast6Months.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gastos dos últimos 6 meses'**
+  String get reportsLast6Months;
+
+  /// No description provided for @reportsMonthlyHistory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Histórico mensal detalhado'**
+  String get reportsMonthlyHistory;
+
+  /// No description provided for @reportsPeriodRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Período: {start} a {end}'**
+  String reportsPeriodRange(String start, String end);
+
+  /// No description provided for @reportsReportOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Relatório de {month}'**
+  String reportsReportOf(String month);
+
+  /// No description provided for @reportsNothingToExport.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum lançamento no período para exportar.'**
+  String get reportsNothingToExport;
+
+  /// No description provided for @reportsChooseCustomPeriod.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher período personalizado'**
+  String get reportsChooseCustomPeriod;
+
+  /// No description provided for @reportsChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar'**
+  String get reportsChange;
+
+  /// No description provided for @reportsClearPeriod.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar período'**
+  String get reportsClearPeriod;
+
+  /// No description provided for @reportsPeriodLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao carregar o período.'**
+  String get reportsPeriodLoadError;
+
+  /// No description provided for @reportsIncome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receitas'**
+  String get reportsIncome;
+
+  /// No description provided for @reportsExpenses.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesas'**
+  String get reportsExpenses;
+
+  /// No description provided for @reportsBalance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saldo'**
+  String get reportsBalance;
+
+  /// No description provided for @reportsEntries.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançamentos'**
+  String get reportsEntries;
+
+  /// No description provided for @reportsExecutiveSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resumo Executivo do Período'**
+  String get reportsExecutiveSummary;
+
+  /// No description provided for @reportsMonthlyAverage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Média Mensal'**
+  String get reportsMonthlyAverage;
+
+  /// No description provided for @reportsHighestSpending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Maior Gasto ({month})'**
+  String reportsHighestSpending(String month);
+
+  /// No description provided for @reportsLowestSpending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Menor Gasto ({month})'**
+  String reportsLowestSpending(String month);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

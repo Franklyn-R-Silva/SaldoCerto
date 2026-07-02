@@ -1000,4 +1000,194 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accountsCreate => 'Crear cuenta';
+
+  @override
+  String get insightsTitle => 'Asistente e Insights';
+
+  @override
+  String get insightsAssistantTitle => 'Asistente Inteligente';
+
+  @override
+  String get insightsAssistantSubtitle =>
+      'Recomendaciones y alertas automáticas en tiempo real basadas en tu comportamiento.';
+
+  @override
+  String get insightsSectionAnalysesAlerts => 'ANÁLISIS Y ALERTAS DEL MES';
+
+  @override
+  String get searchHint => 'Buscar por descripción, importe...';
+
+  @override
+  String get searchFilterIncomes => 'Ingresos';
+
+  @override
+  String get searchFilterExpenses => 'Gastos';
+
+  @override
+  String get searchWalletHint => 'Cartera';
+
+  @override
+  String get searchAllWallets => 'Todas las carteras';
+
+  @override
+  String get searchCategoryHint => 'Categoría';
+
+  @override
+  String get searchAllCategories => 'Todas las categorías';
+
+  @override
+  String get searchEmpty => 'No se encontraron movimientos.\nIntenta cambiar los filtros o el texto buscado.';
+
+  @override
+  String get searchClearFilters => 'Limpiar filtros';
+
+  @override
+  String get aboutTitle => 'Acerca de SaldoCerto';
+
+  @override
+  String get aboutOpenLinkError => 'No se pudo abrir el enlace.';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get aboutDescription =>
+      'Organiza tus finanzas con precisión a partir de tu salario: define metas, registra transacciones mensuales y controla tu saldo disponible en tiempo real.';
+
+  @override
+  String get aboutPrivacyPolicy => 'Política de Privacidad';
+
+  @override
+  String get calendarTitle => 'Calendario Financiero';
+
+  @override
+  String get calendarWeekdaySun => 'Dom';
+
+  @override
+  String get calendarWeekdayMon => 'Lun';
+
+  @override
+  String get calendarWeekdayTue => 'Mar';
+
+  @override
+  String get calendarWeekdayWed => 'Mié';
+
+  @override
+  String get calendarWeekdayThu => 'Jue';
+
+  @override
+  String get calendarWeekdayFri => 'Vie';
+
+  @override
+  String get calendarWeekdaySat => 'Sáb';
+
+  @override
+  String calendarDayHeader(int day, String month) {
+    return 'Día $day de $month';
+  }
+
+  @override
+  String calendarDaySummary(int txCount, int billCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      txCount,
+      locale: localeName,
+      other: '$txCount movimientos',
+      one: '1 movimiento',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      billCount,
+      locale: localeName,
+      other: '$billCount cuentas fijas',
+      one: '1 cuenta fija',
+    );
+    return '$_temp0 • $_temp1';
+  }
+
+  @override
+  String get calendarNoActivity => 'Sin movimientos en este día.';
+
+  @override
+  String get calendarBillsDueSection => 'Cuentas Fijas por Vencer';
+
+  @override
+  String get calendarTransactionsSection => 'Movimientos Realizados';
+
+  @override
+  String get calendarTransactionFallback => 'Movimiento';
+
+  @override
+  String get reportsTitle => 'Análisis e Informes';
+
+  @override
+  String get reportsExportTooltip => 'Exportar';
+
+  @override
+  String get reportsExportCsv => 'Exportar CSV';
+
+  @override
+  String get reportsExportPdf => 'Exportar PDF';
+
+  @override
+  String get reportsEmpty => 'No hay historial disponible para generar informes.';
+
+  @override
+  String get reportsLast6Months => 'Gastos de los últimos 6 meses';
+
+  @override
+  String get reportsMonthlyHistory => 'Historial mensual detallado';
+
+  @override
+  String reportsPeriodRange(String start, String end) {
+    return 'Período: $start a $end';
+  }
+
+  @override
+  String reportsReportOf(String month) {
+    return 'Informe de $month';
+  }
+
+  @override
+  String get reportsNothingToExport => 'No hay movimientos en el período para exportar.';
+
+  @override
+  String get reportsChooseCustomPeriod => 'Elegir período personalizado';
+
+  @override
+  String get reportsChange => 'Cambiar';
+
+  @override
+  String get reportsClearPeriod => 'Borrar período';
+
+  @override
+  String get reportsPeriodLoadError => 'Error al cargar el período.';
+
+  @override
+  String get reportsIncome => 'Ingresos';
+
+  @override
+  String get reportsExpenses => 'Gastos';
+
+  @override
+  String get reportsBalance => 'Saldo';
+
+  @override
+  String get reportsEntries => 'Movimientos';
+
+  @override
+  String get reportsExecutiveSummary => 'Resumen Ejecutivo del Período';
+
+  @override
+  String get reportsMonthlyAverage => 'Promedio Mensual';
+
+  @override
+  String reportsHighestSpending(String month) {
+    return 'Mayor Gasto ($month)';
+  }
+
+  @override
+  String reportsLowestSpending(String month) {
+    return 'Menor Gasto ($month)';
+  }
 }

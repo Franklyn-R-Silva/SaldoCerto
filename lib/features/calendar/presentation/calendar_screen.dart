@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
@@ -35,6 +36,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final month = ref.watch(selectedMonthProvider);
     final txsAsync = ref.watch(transactionsControllerProvider);
     final billsAsync = ref.watch(recurringControllerProvider);
@@ -60,7 +62,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Calendário Financeiro'),
+        title: Text(l10n.calendarTitle),
         centerTitle: true,
       ),
       body: AsyncValueView(
@@ -97,19 +99,19 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               ),
               const Divider(height: 1),
               // Day of week headers
-              const Padding(
-                padding: EdgeInsets.symmetric(
+              Padding(
+                padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.md, vertical: 10),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _WeekDayLabel('Dom'),
-                    _WeekDayLabel('Seg'),
-                    _WeekDayLabel('Ter'),
-                    _WeekDayLabel('Qua'),
-                    _WeekDayLabel('Qui'),
-                    _WeekDayLabel('Sex'),
-                    _WeekDayLabel('Sáb'),
+                    _WeekDayLabel(l10n.calendarWeekdaySun),
+                    _WeekDayLabel(l10n.calendarWeekdayMon),
+                    _WeekDayLabel(l10n.calendarWeekdayTue),
+                    _WeekDayLabel(l10n.calendarWeekdayWed),
+                    _WeekDayLabel(l10n.calendarWeekdayThu),
+                    _WeekDayLabel(l10n.calendarWeekdayFri),
+                    _WeekDayLabel(l10n.calendarWeekdaySat),
                   ],
                 ),
               ),
@@ -207,13 +209,19 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Dia ${_selectedDate!.day} de ${Formatters.monthYear(_selectedDate!).split(' ').first}',
+                      l10n.calendarDayHeader(
+                        _selectedDate!.day,
+                        Formatters.monthYear(_selectedDate!).split(' ').first,
+                      ),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
-                      '${txsForDay.length} lançamentos • ${billsForDay.length} contas fixas',
+                      l10n.calendarDaySummary(
+                        txsForDay.length,
+                        billsForDay.length,
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -226,7 +234,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 child: txsForDay.isEmpty && billsForDay.isEmpty
                     ? Center(
                         child: Text(
-                          'Nenhuma movimentação neste dia.',
+                          l10n.calendarNoActivity,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
@@ -236,7 +244,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         padding: const EdgeInsets.all(AppSpacing.md),
                         children: [
                           if (billsForDay.isNotEmpty) ...[
-                            Text('Contas Fixas com Vencimento',
+                            Text(l10n.calendarBillsDueSection,
                                 style: theme.textTheme.labelMedium?.copyWith(
                                     color: Colors.orange,
                                     fontWeight: FontWeight.w700)),
@@ -273,7 +281,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                             const SizedBox(height: AppSpacing.md),
                           ],
                           if (txsForDay.isNotEmpty) ...[
-                            Text('Lançamentos Realizados',
+                            Text(l10n.calendarTransactionsSection,
                                 style: theme.textTheme.labelMedium?.copyWith(
                                     color: scheme.primary,
                                     fontWeight: FontWeight.w700)),
@@ -311,6 +319,7 @@ class _TxDayTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isExpense = tx.type == TxType.expense;
     final category = categories
         .cast<Category?>()
@@ -350,7 +359,7 @@ class _TxDayTile extends StatelessWidget {
             ),
             title: Text(
               tx.description.isEmpty
-                  ? (category?.name ?? 'Lançamento')
+                  ? (category?.name ?? l10n.calendarTransactionFallback)
                   : tx.description,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
