@@ -21,13 +21,22 @@ Future<void> showForgotPasswordSheet(BuildContext context) {
   );
 }
 
-/// Sheet to set a new password (after a recovery link, or from profile).
-Future<void> showUpdatePasswordSheet(BuildContext context) {
+/// Sheet to set a new password.
+///
+/// - After a recovery deep link the sheet is **locked** (`dismissible: false`):
+///   the user must set a password to proceed.
+/// - From Settings (a normally-logged-in user) pass `dismissible: true` so it can
+///   be closed/cancelled like any other sheet.
+Future<void> showUpdatePasswordSheet(
+  BuildContext context, {
+  bool dismissible = false,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    isDismissible: false,
-    enableDrag: false,
+    isDismissible: dismissible,
+    enableDrag: dismissible,
+    showDragHandle: dismissible,
     useSafeArea: true,
     builder: (_) => const _UpdatePasswordForm(),
   );

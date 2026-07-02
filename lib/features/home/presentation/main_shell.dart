@@ -1,3 +1,6 @@
+// Dart imports:
+import 'dart:async';
+
 // Flutter imports:
 import 'package:flutter/material.dart';
 
@@ -5,12 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../core/notifications/notification_service.dart';
 import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../budget/presentation/categories_screen.dart';
 import '../../budget/presentation/category_form_sheet.dart';
+import '../../dashboard/presentation/dashboard_providers.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../recurring/presentation/recurring_controller.dart';
@@ -105,18 +110,45 @@ class _MainShellState extends ConsumerState<MainShell> {
       }
     });
 
+    // Fire an immediate alert when a category newly crosses over its budget
+    // (only for the current month, and only on the under→over transition).
+    ref.listen(categorySpendProvider, (prev, next) {
+      final prefs = ref.read(notificationPreferencesProvider);
+      if (!prefs.enabled || !prefs.budgetAlertsEnabled) return;
+      if (prev == null || !ref.read(isCurrentMonthProvider)) return;
+      final wasOver = {
+        for (final c in prev)
+          if (c.overBudget) c.category.id,
+      };
+      for (final c in next) {
+        if (c.overBudget && !wasOver.contains(c.category.id)) {
+          unawaited(NotificationService.instance.showBudgetAlert(
+            categoryName: c.category.name,
+            spent: c.spent,
+            limit: c.limit,
+          ));
+        }
+      }
+    });
+
     final firstName =
         (ref.watch(profileProvider).asData?.value.fullName ?? '').split(' ').first;
     final title = _index == 0
         ? (firstName.isEmpty ? 'Olá' : 'Olá, $firstName 👋')
         : _titles[_index];
+    // Screen readers announce the clean text (no decorative emoji).
+    final titleSemantics = _index == 0 && firstName.isNotEmpty
+        ? 'Olá, $firstName'
+        : title;
 
     final showFab = _index == 0 || _index == 1;
 
     return Scaffold(
       drawer: const AppDrawer(),
       appBar: AppBar(
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(title,
+            semanticsLabel: titleSemantics,
+            style: const TextStyle(fontWeight: FontWeight.w700)),
         actions: _actions(),
       ),
       body: AnimatedSwitcher(

@@ -138,7 +138,7 @@ class _AccountCard extends ConsumerWidget {
                       color: color.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(account.type.icon, color: color, size: 22),
+                    child: Icon(account.iconData, color: color, size: 22),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(

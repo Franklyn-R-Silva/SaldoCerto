@@ -181,14 +181,33 @@ class AppDrawer extends ConsumerWidget {
           ),
           const Divider(height: 1),
           StaggeredItem(
-            index: 9,
+            index: 11,
             child: _DrawerItem(
               icon: Icons.logout_rounded,
               label: 'Sair',
               danger: true,
-              onTap: () {
-                Navigator.pop(context);
-                ref.read(authControllerProvider.notifier).signOut();
+              onTap: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (dialogCtx) => AlertDialog(
+                    title: const Text('Sair da conta?'),
+                    content: const Text(
+                        'Você precisará entrar novamente para acessar o app.'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogCtx, false),
+                        child: const Text('Cancelar'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(dialogCtx, true),
+                        child: const Text('Sair'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed != true) return;
+                if (context.mounted) Navigator.pop(context); // close drawer
+                await ref.read(authControllerProvider.notifier).signOut();
               },
             ),
           ),

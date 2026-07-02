@@ -96,6 +96,46 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
     await _reload();
   }
 
+  /// Rebuilds an installment plan (re-splits the total across the parcels).
+  Future<void> replaceInstallmentGroup({
+    required String oldGroupId,
+    required String? categoryId,
+    required double totalAmount,
+    required String description,
+    required int count,
+    String? accountId,
+  }) async {
+    await _repo.replaceInstallmentGroup(
+      oldGroupId: oldGroupId,
+      categoryId: categoryId,
+      totalAmount: totalAmount,
+      description: description,
+      count: count,
+      accountId: accountId,
+    );
+    await _reload();
+  }
+
+  /// Records a transfer as two linked legs (expense + income).
+  Future<void> addTransfer({
+    required double amount,
+    required DateTime occurredOn,
+    required String sourceAccountId,
+    required String destAccountId,
+    required String sourceDescription,
+    required String destDescription,
+  }) async {
+    await _repo.addTransfer(
+      amount: amount,
+      occurredOn: occurredOn,
+      sourceAccountId: sourceAccountId,
+      destAccountId: destAccountId,
+      sourceDescription: sourceDescription,
+      destDescription: destDescription,
+    );
+    await _reload();
+  }
+
   Future<void> remove(String id) async {
     await _repo.delete(id);
     await _reload();
@@ -104,6 +144,12 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
   /// Removes every parcel of an installment group.
   Future<void> removeGroup(String groupId) async {
     await _repo.deleteGroup(groupId);
+    await _reload();
+  }
+
+  /// Removes both legs of a transfer group.
+  Future<void> removeTransferGroup(String groupId) async {
+    await _repo.deleteTransferGroup(groupId);
     await _reload();
   }
 

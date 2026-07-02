@@ -29,6 +29,10 @@
 - **Repositório:** https://github.com/Franklyn-R-Silva/SaldoCerto
 - **Supabase (painel do projeto):** https://supabase.com/dashboard/project/your-project-ref
 - **Google Cloud (credenciais OAuth):** https://console.cloud.google.com/apis/credentials
+- **Política de Privacidade:** `docs/privacy-policy.html` — publique via GitHub Pages
+  (Settings → Pages → branch `main`, pasta `/docs`). Fica em
+  `https://franklyn-r-silva.github.io/SaldoCerto/privacy-policy.html`, o link usado no app
+  (`about_screen.dart`). **Ajuste o e-mail de contato no HTML antes de publicar.**
 
 ## Stack
 
@@ -88,13 +92,18 @@ supabase/migrations/0001_init.sql   # tabelas base + RLS + trigger de perfil
 supabase/migrations/0002_installments_and_goals.sql   # parcelas + metas de economia
 supabase/migrations/0003_recurring_period.sql   # contas fixas por período
 supabase/migrations/0004_accounts.sql   # contas/carteiras + cartões
+supabase/migrations/0005_delete_account.sql   # RPC delete_user() (excluir a própria conta)
+supabase/migrations/0006_transfer_group.sql   # vincula as duas pernas de uma transferência
 ```
 
 A `0001` cria as tabelas (`profiles`, `categories`, `transactions`, `recurring_bills`),
 ativa **RLS** e o trigger que cria o perfil no cadastro. A `0002` adiciona as colunas de
 parcelamento em `transactions` e a tabela `savings_goals` (metas). A `0003` adiciona
 `start_month`/`total_months` em `recurring_bills` (contas fixas permanentes ou por período).
-Rode as três, em ordem, antes de usar o app.
+A `0004` adiciona `accounts` (carteiras/cartões) e `account_id` em `transactions`. A `0005`
+cria a função `delete_user()` que permite ao usuário excluir a própria conta (e todos os
+dados via cascade). A `0006` adiciona `transfer_group` em `transactions` para vincular as
+duas pernas de uma transferência. Rode todas, em ordem, antes de usar o app.
 
 ### 3. Rodar (modo desenvolvimento)
 

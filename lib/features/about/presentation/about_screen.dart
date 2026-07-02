@@ -3,14 +3,29 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
 import '../../../core/version/app_version.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
+import '../../../core/widgets/app_snackbar.dart';
+
+/// Public URL of the privacy policy (required by the Play Store).
+/// Hosted from `docs/privacy-policy.html` via GitHub Pages — see that file.
+const _privacyPolicyUrl =
+    'https://franklyn-r-silva.github.io/SaldoCerto/privacy-policy.html';
 
 class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});
+
+  Future<void> _openPrivacyPolicy(BuildContext context) async {
+    final uri = Uri.parse(_privacyPolicyUrl);
+    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok && context.mounted) {
+      showErrorSnackBar(context, 'Não foi possível abrir o link.');
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -103,6 +118,15 @@ class AboutScreen extends ConsumerWidget {
                       height: 1.5,
                     ),
                   ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              StaggeredItem(
+                index: 4,
+                child: TextButton.icon(
+                  onPressed: () => _openPrivacyPolicy(context),
+                  icon: const Icon(Icons.privacy_tip_outlined, size: 20),
+                  label: const Text('Política de Privacidade'),
                 ),
               ),
             ],

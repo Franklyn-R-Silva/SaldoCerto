@@ -237,6 +237,9 @@ class _TxTile extends ConsumerWidget {
       key: ValueKey(tx.id),
       direction: DismissDirection.endToStart,
       confirmDismiss: (_) async {
+        if (tx.isTransfer) {
+          return _confirmTransferDelete(context);
+        }
         if (tx.isInstallment && tx.installmentGroup != null) {
           final choice = await _confirmInstallmentDelete(context);
           if (choice == null) return false;
@@ -249,7 +252,9 @@ class _TxTile extends ConsumerWidget {
         try {
           final controller =
               ref.read(transactionsControllerProvider.notifier);
-          if (deleteAll && tx.installmentGroup != null) {
+          if (tx.isTransfer) {
+            await controller.removeTransferGroup(tx.transferGroup!);
+          } else if (deleteAll && tx.installmentGroup != null) {
             await controller.removeGroup(tx.installmentGroup!);
           } else {
             await controller.remove(tx.id);
@@ -330,6 +335,7 @@ class _TxTile extends ConsumerWidget {
                       ? Text(
                           'R\$ •••••',
                           key: ValueKey('hidden_tx_${tx.id}'),
+                          semanticsLabel: 'valor oculto',
                           style: theme.textTheme.titleSmall?.copyWith(
                             color: color,
                             fontWeight: FontWeight.w800,
@@ -373,6 +379,32 @@ Future<bool> _confirmDelete(BuildContext context) async {
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Excluir')),
+      ],
+    ),
+  );
+  return ok ?? false;
+}
+
+Future<bool> _confirmTransferDelete(BuildContext context) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: const Text('Excluir transferência'),
+      content: const Text(
+          'Este lançamento faz parte de uma transferência. As duas pernas '
+          '(saída e entrada) serão excluídas juntas.'),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar')),
+        FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+              foregroundColor: Theme.of(ctx).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Excluir ambas')),
       ],
     ),
   );
