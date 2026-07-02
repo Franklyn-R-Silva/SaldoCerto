@@ -8,6 +8,14 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.10.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.9.0...v1.10.0) (2026-07-02)
+
+
+### Features
+
+* add core utilities, error handling, and authentication repository structure ([c6e202c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c6e202c4523f178b34331d3eb9dda01f9a5cad90))
+* **transactions:** add search and type filters to transactions screen ([6401896](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6401896576c9cdb9d9cac35502adef32dbf1e659))
+
 ## [1.9.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.8.1...v1.9.0) (2026-07-02)
 
 
