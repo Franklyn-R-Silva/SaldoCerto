@@ -16,12 +16,11 @@ import 'core/notifications/notification_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Load .env if present. It's optional: values can also come from
-  // --dart-define-from-file, so a missing file is not fatal.
+  // Carrega o arquivo .env contendo SUPABASE_URL e SUPABASE_ANON_KEY.
   try {
     await dotenv.load(fileName: '.env');
   } catch (_) {
-    log.w('.env não encontrado — usando --dart-define (se houver).');
+    log.w('Arquivo .env não encontrado.');
   }
 
   // pt-BR date symbols for intl formatting.
@@ -31,7 +30,7 @@ Future<void> main() async {
   await NotificationService.instance.init();
 
   if (!Env.isConfigured) {
-    log.e('Configuração ausente: SUPABASE_URL / SUPABASE_ANON_KEY.');
+    log.e('Configuração ausente: verifique seu arquivo .env com SUPABASE_URL e SUPABASE_ANON_KEY.');
     runApp(const _MisconfiguredApp());
     return;
   }
@@ -46,7 +45,7 @@ Future<void> main() async {
   runApp(const ProviderScope(child: SaldoCertoApp()));
 }
 
-/// Shown when the app is launched without `--dart-define-from-file=env.json`.
+/// Shown when the app is launched without a valid `.env` file.
 class _MisconfiguredApp extends StatelessWidget {
   const _MisconfiguredApp();
 
@@ -60,8 +59,7 @@ class _MisconfiguredApp extends StatelessWidget {
             padding: EdgeInsets.all(24),
             child: Text(
               'Configuração ausente.\n\n'
-              'Rode com:\n'
-              'flutter run --dart-define-from-file=env.json',
+              'Verifique se o arquivo .env existe na raiz do projeto contendo as variáveis SUPABASE_URL e SUPABASE_ANON_KEY.',
               textAlign: TextAlign.center,
             ),
           ),

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 // Project imports:
 import '../formatting/formatters.dart';
+export 'app_snackbar.dart';
 
 /// A text field for monetary input. Accepts pt-BR style amounts (`1.234,56`)
 /// and validates that a positive value was entered.
@@ -44,16 +45,4 @@ class MoneyField extends StatelessWidget {
           },
     );
   }
-}
-
-/// Shows a floating error SnackBar with a consistent look.
-void showErrorSnackBar(BuildContext context, String message) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Theme.of(context).colorScheme.errorContainer,
-      ),
-    );
 }

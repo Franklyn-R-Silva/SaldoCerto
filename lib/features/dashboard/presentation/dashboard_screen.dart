@@ -36,6 +36,17 @@ class DashboardScreen extends ConsumerWidget {
         ref.invalidate(recurringControllerProvider);
         ref.invalidate(accountsControllerProvider);
         ref.invalidate(transactionsControllerProvider);
+        try {
+          await Future.wait([
+            ref.read(profileProvider.future),
+            ref.read(categoriesControllerProvider.future),
+            ref.read(recurringControllerProvider.future),
+            ref.read(accountsControllerProvider.future),
+            ref.read(transactionsControllerProvider.future),
+          ]);
+        } catch (_) {
+          // Ignora erros para que o RefreshIndicator finalize e a UI mostre o erro.
+        }
       },
       child: ListView(
         padding: const EdgeInsets.fromLTRB(

@@ -22,7 +22,7 @@ Failure mapError(Object error, [StackTrace? stackTrace]) {
   } else if (error is AuthException) {
     failure = AuthFailure(_authMessage(error.message));
   } else if (error is PostgrestException) {
-    failure = DataFailure(error.message);
+    failure = DataFailure(_postgrestMessage(error));
   } else if (error is SocketException || error is TimeoutException) {
     failure = const NetworkFailure();
   } else {
@@ -50,4 +50,30 @@ String _authMessage(String raw) {
     return 'Confirme seu e-mail antes de entrar.';
   }
   return raw;
+}
+
+String _postgrestMessage(PostgrestException error) {
+  final code = error.code;
+  final lower = error.message.toLowerCase();
+
+  if (code == '23505' || lower.contains('duplicate key')) {
+    return 'Este registro já existe ou está em conflito.';
+  }
+  if (code == '23502' || lower.contains('null value in column')) {
+    return 'Por favor, preencha todos os campos obrigatórios.';
+  }
+  if (code == '23503' || lower.contains('foreign key constraint')) {
+    return 'Não foi possível concluir a operação devido a uma dependência de dados.';
+  }
+  if (code == '42501' || lower.contains('row-level security policy') || lower.contains('permission denied')) {
+    return 'Você não tem permissão para realizar esta operação.';
+  }
+  if (code == 'PGRST116' || lower.contains('contains 0 rows')) {
+    return 'O registro solicitado não foi encontrado.';
+  }
+  if (lower.contains('jwt expired') || lower.contains('invalid jwt')) {
+    return 'Sua sessão expirou. Por favor, faça login novamente.';
+  }
+
+  return 'Ocorreu um erro ao processar os dados. Tente novamente mais tarde.';
 }

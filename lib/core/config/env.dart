@@ -3,10 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// Runtime environment.
 ///
-/// Values are read from a bundled `.env` file (via flutter_dotenv) first, and
-/// fall back to compile-time `--dart-define`s. So both of these work:
-///   flutter run                                 (reads assets/.env)
-///   flutter run --dart-define-from-file=env.json
+/// Values are read from a bundled `.env` file (via flutter_dotenv).
 ///
 /// Never hardcode secrets here, and only ever the *publishable* Supabase key.
 class Env {

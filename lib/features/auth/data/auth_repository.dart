@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/config/env.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/error/failure.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../core/supabase/supabase_providers.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -65,36 +66,50 @@ class AuthRepository {
   Future<void> signInWithGoogle() async {
     if (kIsWeb) {
       try {
+        log.i('[GoogleSignIn] Iniciando login no Web via Supabase OAuth...');
         await _client.auth.signInWithOAuth(OAuthProvider.google);
-      } catch (e) {
-        throw mapError(e);
+      } catch (e, st) {
+        log.e('[GoogleSignIn] Erro no login Google (Web): $e', error: e, stackTrace: st);
+        throw mapError(e, st);
       }
       return;
     }
 
     try {
+      log.i('[GoogleSignIn] Iniciando login no Mobile. GOOGLE_WEB_CLIENT_ID=${Env.googleWebClientId}');
       final googleSignIn = GoogleSignIn.instance;
       if (!_googleInitialized) {
+        log.d('[GoogleSignIn] Inicializando GoogleSignIn com serverClientId...');
         await googleSignIn.initialize(serverClientId: Env.googleWebClientId);
         _googleInitialized = true;
       }
 
+      log.i('[GoogleSignIn] Chamando googleSignIn.authenticate()...');
       final account = await googleSignIn.authenticate();
+      log.i('[GoogleSignIn] Conta Google selecionada: ${account.email}. Obtendo tokens...');
       final idToken = account.authentication.idToken;
       if (idToken == null) {
+        log.e('[GoogleSignIn] Token ID retornou nulo! Verifique se o GOOGLE_WEB_CLIENT_ID configurado no .env é do tipo "Cliente Web" (não Android) no Google Cloud Console.');
         throw const AuthFailure('Não foi possível obter o token do Google.');
       }
 
+      log.i('[GoogleSignIn] Token ID obtido com sucesso. Autenticando no Supabase (signInWithIdToken)...');
       await _client.auth.signInWithIdToken(
         provider: OAuthProvider.google,
         idToken: idToken,
       );
-    } on GoogleSignInException catch (e) {
-      // User dismissed the native sheet — not an error, just abort quietly.
-      if (e.code == GoogleSignInExceptionCode.canceled) return;
-      throw mapError(e);
-    } catch (e) {
-      throw mapError(e);
+      log.i('[GoogleSignIn] Autenticado com sucesso no Supabase via Google!');
+    } on GoogleSignInException catch (e, st) {
+      log.w('[GoogleSignIn] GoogleSignInException gerada: code=${e.code}, description=${e.description}');
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        log.i('[GoogleSignIn] Fluxo cancelado pelo usuário.');
+        return;
+      }
+      log.e('[GoogleSignIn] Falha na exceção do Google: ${e.code} / ${e.description}', error: e, stackTrace: st);
+      throw mapError(e, st);
+    } catch (e, st) {
+      log.e('[GoogleSignIn] Erro inesperado ao tentar logar com Google: $e', error: e, stackTrace: st);
+      throw mapError(e, st);
     }
   }
 
