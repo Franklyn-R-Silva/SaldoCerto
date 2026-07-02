@@ -10,8 +10,9 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../features/recurring/domain/recurring_bill.dart';
 import '../formatting/formatters.dart';
 import '../logging/app_logger.dart';
+import 'notification_preferences.dart';
 
-/// Local notifications for recurring-bill due dates. No-op on web.
+/// Local notification scheduling service with custom time and advance alert support.
 class NotificationService {
   NotificationService._();
   static final NotificationService instance = NotificationService._();
@@ -45,8 +46,8 @@ class NotificationService {
     final iOS = _plugin.resolvePlatformSpecificImplementation<
         IOSFlutterLocalNotificationsPlugin>();
     final a = await android?.requestNotificationsPermission();
-    final i = await iOS?.requestPermissions(alert: true, badge: true, sound: true);
-    // Default to NOT granted when neither platform resolver answered.
+    final i = await iOS?.requestPermissions(
+        alert: true, badge: true, sound: true);
     return a ?? i ?? false;
   }
 
@@ -55,58 +56,137 @@ class NotificationService {
     await _plugin.cancelAll();
   }
 
-  /// Reschedules a monthly reminder for every non-paused bill on its due day.
-  Future<void> scheduleForBills(List<RecurringBill> bills) async {
+  /// Dispatches an immediate test notification to verify OS settings.
+  Future<void> showTestNotification() async {
+    if (kIsWeb || !_ready) return;
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'test_channel',
+        'Testes e Alertas do Sistema',
+        channelDescription: 'Canal para teste instantâneo de notificações',
+        importance: Importance.max,
+        priority: Priority.high,
+      ),
+      iOS: DarwinNotificationDetails(),
+    );
+    await _plugin.show(
+      id: 999999,
+      title: '🔔 Teste SaldoCerto',
+      body: 'Suas notificações estão ativas e funcionando perfeitamente!',
+      notificationDetails: details,
+    );
+  }
+
+  /// Reschedules all alerts based on user preferences.
+  Future<void> scheduleAll({
+    required List<RecurringBill> bills,
+    required NotificationPreferences prefs,
+  }) async {
     if (kIsWeb || !_ready) return;
     await _plugin.cancelAll();
+    if (!prefs.enabled) return;
 
-    const details = NotificationDetails(
+    const billsDetails = NotificationDetails(
       android: AndroidNotificationDetails(
         'bills',
         'Contas fixas',
         channelDescription: 'Lembretes de vencimento das contas fixas',
-        importance: Importance.defaultImportance,
-        priority: Priority.defaultPriority,
+        importance: Importance.high,
+        priority: Priority.high,
       ),
       iOS: DarwinNotificationDetails(),
     );
 
+    // 1. Schedule bills reminders
     for (final b in bills.where((b) => b.active)) {
-      final when = _nextDue(b.dueDay);
-      // Period bills: only remind while inside their window, as a one-shot
-      // (a repeating reminder can't encode an end date). Rescheduled whenever
-      // the bills change / the app opens. Permanent bills repeat monthly.
+      final when = _nextBillDue(
+        dueDay: b.dueDay,
+        hour: prefs.reminderHour,
+        minute: prefs.reminderMinute,
+        daysInAdvance: prefs.daysInAdvance,
+      );
+
       if (b.isPeriod) {
         final dueMonth = DateTime(when.year, when.month, 1);
         if (!b.isActiveInMonth(dueMonth)) continue;
       }
+
+      final advanceText = prefs.daysInAdvance == 0
+          ? 'vence hoje (dia ${b.dueDay})'
+          : 'vence em ${prefs.daysInAdvance} dia(s) (dia ${b.dueDay})';
+
       await _plugin.zonedSchedule(
         id: b.id.hashCode & 0x7fffffff,
-        title: 'Conta a vencer',
-        body: '${b.name} vence dia ${b.dueDay} — ${Formatters.money(b.amount)}',
+        title: 'Lembrete: ${b.name}',
+        body: '${b.name} $advanceText — ${Formatters.money(b.amount)}',
         scheduledDate: when,
-        notificationDetails: details,
+        notificationDetails: billsDetails,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents:
             b.isPeriod ? null : DateTimeComponents.dayOfMonthAndTime,
       );
     }
+
+    // 2. Schedule daily financial summary if enabled
+    if (prefs.dailySummaryEnabled) {
+      final dailyWhen = _nextTimeOfDay(
+        hour: prefs.dailySummaryHour,
+        minute: prefs.dailySummaryMinute,
+      );
+
+      const dailyDetails = NotificationDetails(
+        android: AndroidNotificationDetails(
+          'daily_summary',
+          'Lembrete Diário',
+          channelDescription: 'Lembrete diário para registro de gastos',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+        iOS: DarwinNotificationDetails(),
+      );
+
+      await _plugin.zonedSchedule(
+        id: 888888,
+        title: '📊 Resumo SaldoCerto',
+        body: 'Que tal separar 1 minuto para registrar seus gastos de hoje?',
+        scheduledDate: dailyWhen,
+        notificationDetails: dailyDetails,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.time,
+      );
+    }
   }
 
-  /// Next occurrence of [dueDay] at 09:00 local time (clamped to month length).
-  tz.TZDateTime _nextDue(int dueDay) {
+  tz.TZDateTime _nextBillDue({
+    required int dueDay,
+    required int hour,
+    required int minute,
+    required int daysInAdvance,
+  }) {
     final now = tz.TZDateTime.now(tz.local);
-    tz.TZDateTime forMonth(int year, int month) {
+
+    tz.TZDateTime calculateFor(int year, int month) {
       final lastDay = DateTime(year, month + 1, 0).day;
       final day = dueDay > lastDay ? lastDay : dueDay;
-      return tz.TZDateTime(tz.local, year, month, day, 9);
+      final exactDate = tz.TZDateTime(tz.local, year, month, day, hour, minute);
+      return exactDate.subtract(Duration(days: daysInAdvance));
     }
 
-    var scheduled = forMonth(now.year, now.month);
+    var scheduled = calculateFor(now.year, now.month);
     if (!scheduled.isAfter(now)) {
       final nextMonth = now.month == 12 ? 1 : now.month + 1;
       final year = now.month == 12 ? now.year + 1 : now.year;
-      scheduled = forMonth(year, nextMonth);
+      scheduled = calculateFor(year, nextMonth);
+    }
+    return scheduled;
+  }
+
+  tz.TZDateTime _nextTimeOfDay({required int hour, required int minute}) {
+    final now = tz.TZDateTime.now(tz.local);
+    var scheduled =
+        tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
+    if (!scheduled.isAfter(now)) {
+      scheduled = scheduled.add(const Duration(days: 1));
     }
     return scheduled;
   }

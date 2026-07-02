@@ -6,9 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../app/theme/theme_mode_provider.dart';
+import '../../../core/notifications/notification_service.dart';
 import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/money_field.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -17,8 +19,11 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeModeProvider);
-    final controller = ref.read(themeModeProvider.notifier);
-    final notificationsOn = ref.watch(notificationsEnabledProvider);
+    final themeController = ref.read(themeModeProvider.notifier);
+    final notifPrefs = ref.watch(notificationPreferencesProvider);
+    final notifController = ref.read(notificationPreferencesProvider.notifier);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -42,7 +47,7 @@ class SettingsScreen extends ConsumerWidget {
                 child: RadioGroup<ThemeMode>(
                   groupValue: mode,
                   onChanged: (m) {
-                    if (m != null) controller.setMode(m);
+                    if (m != null) themeController.setMode(m);
                   },
                   child: const Column(
                     children: [
@@ -58,7 +63,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           const StaggeredItem(
             index: 2,
             child: _SectionHeader('Notificações e Alertas'),
@@ -70,22 +75,177 @@ class SettingsScreen extends ConsumerWidget {
               child: Card(
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18)),
-                child: SwitchListTile(
-                  value: notificationsOn,
-                  title: const Text('Lembrar contas fixas',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: const Text('Aviso no dia do vencimento às 9h'),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18)),
-                  onChanged: (value) async {
-                    final ok = await ref
-                        .read(notificationsEnabledProvider.notifier)
-                        .setEnabled(value);
-                    if (!ok && context.mounted) {
-                      showErrorSnackBar(
-                          context, 'Permissão de notificação negada.');
-                    }
-                  },
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      value: notifPrefs.enabled,
+                      title: const Text('Ativar notificações no app',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: const Text(
+                          'Controle total de lembretes e avisos financeiros'),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18)),
+                      onChanged: (value) async {
+                        final ok = await notifController.setMasterEnabled(value);
+                        if (!ok && context.mounted) {
+                          showErrorSnackBar(
+                              context, 'Permissão de notificação negada no SO.');
+                        }
+                      },
+                    ),
+                    if (notifPrefs.enabled) ...[
+                      const Divider(height: 1),
+                      ListTile(
+                        title: const Text('Horário das Contas Fixas',
+                            style: TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: const Text(
+                            'Hora exata em que você receberá o alerta de vencimento'),
+                        trailing: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: scheme.primary.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            notifPrefs.reminderTime.format(context),
+                            style: TextStyle(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+                        onTap: () async {
+                          final picked = await showTimePicker(
+                            context: context,
+                            initialTime: notifPrefs.reminderTime,
+                          );
+                          if (picked != null) {
+                            await notifController.setReminderTime(picked);
+                          }
+                        },
+                      ),
+                      const Divider(height: 1),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Avisar com antecedência',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [0, 1, 2, 3, 5].map((days) {
+                                final isSelected =
+                                    notifPrefs.daysInAdvance == days;
+                                final label = days == 0
+                                    ? 'No dia'
+                                    : '$days dia${days > 1 ? "s" : ""} antes';
+                                return ChoiceChip(
+                                  label: Text(label),
+                                  selected: isSelected,
+                                  onSelected: (selected) {
+                                    if (selected) {
+                                      notifController.setDaysInAdvance(days);
+                                    }
+                                  },
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      SwitchListTile(
+                        value: notifPrefs.dailySummaryEnabled,
+                        title: const Text('Lembrete Diário de Gastos',
+                            style: TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: const Text(
+                            'Aviso diário para manter seus registros atualizados'),
+                        onChanged: (val) {
+                          notifController.setDailySummary(enabled: val);
+                        },
+                      ),
+                      if (notifPrefs.dailySummaryEnabled)
+                        ListTile(
+                          title: const Text('Horário do Lembrete Diário',
+                              style: TextStyle(fontWeight: FontWeight.w600)),
+                          trailing: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: scheme.tertiary.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              notifPrefs.dailySummaryTime.format(context),
+                              style: TextStyle(
+                                color: scheme.tertiary,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
+                          onTap: () async {
+                            final picked = await showTimePicker(
+                              context: context,
+                              initialTime: notifPrefs.dailySummaryTime,
+                            );
+                            if (picked != null) {
+                              await notifController.setDailySummary(
+                                  time: picked);
+                            }
+                          },
+                        ),
+                      const Divider(height: 1),
+                      Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: AnimatedPressCard(
+                          onTap: () async {
+                            await NotificationService.instance
+                                .showTestNotification();
+                            if (context.mounted) {
+                              showSuccessSnackBar(context,
+                                  'Notificação de teste disparada!');
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            decoration: BoxDecoration(
+                              color: scheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.notifications_active_rounded,
+                                    color: scheme.onPrimaryContainer,
+                                    size: 20),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Testar Notificação Agora',
+                                  style: TextStyle(
+                                    color: scheme.onPrimaryContainer,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),

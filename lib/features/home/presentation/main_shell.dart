@@ -82,7 +82,7 @@ class _MainShellState extends ConsumerState<MainShell> {
   Widget build(BuildContext context) {
     ref.listen(recurringControllerProvider, (_, next) {
       if (next.hasValue) {
-        ref.read(notificationsEnabledProvider.notifier).rescheduleIfEnabled();
+        ref.read(notificationPreferencesProvider.notifier).rescheduleIfEnabled();
       }
     });
 
