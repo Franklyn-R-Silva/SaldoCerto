@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Project imports:
 import '../../../app/theme/theme_mode_provider.dart';
 import '../../../core/notifications/notifications_provider.dart';
+import '../../../core/widgets/animations/animated_press_card.dart';
+import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/money_field.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -19,37 +21,74 @@ class SettingsScreen extends ConsumerWidget {
     final notificationsOn = ref.watch(notificationsEnabledProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Configurações')),
+      appBar: AppBar(
+        title: const Text('Configurações'),
+        centerTitle: true,
+      ),
       body: ListView(
+        padding: const EdgeInsets.all(16),
         children: [
-          const _SectionHeader('Aparência'),
-          RadioGroup<ThemeMode>(
-            groupValue: mode,
-            onChanged: (m) {
-              if (m != null) controller.setMode(m);
-            },
-            child: const Column(
-              children: [
-                _ThemeTile(mode: ThemeMode.system, label: 'Padrão do sistema'),
-                _ThemeTile(mode: ThemeMode.light, label: 'Claro'),
-                _ThemeTile(mode: ThemeMode.dark, label: 'Escuro'),
-              ],
+          const StaggeredItem(
+            index: 0,
+            child: _SectionHeader('Aparência visual'),
+          ),
+          StaggeredItem(
+            index: 1,
+            child: AnimatedPressCard(
+              borderRadius: BorderRadius.circular(18),
+              child: Card(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18)),
+                child: RadioGroup<ThemeMode>(
+                  groupValue: mode,
+                  onChanged: (m) {
+                    if (m != null) controller.setMode(m);
+                  },
+                  child: const Column(
+                    children: [
+                      _ThemeTile(
+                          mode: ThemeMode.system, label: 'Padrão do sistema'),
+                      Divider(height: 1),
+                      _ThemeTile(mode: ThemeMode.light, label: 'Claro'),
+                      Divider(height: 1),
+                      _ThemeTile(mode: ThemeMode.dark, label: 'Escuro'),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
-          const _SectionHeader('Notificações'),
-          SwitchListTile(
-            value: notificationsOn,
-            title: const Text('Lembrar contas fixas'),
-            subtitle: const Text('Aviso no dia do vencimento (9h)'),
-            onChanged: (value) async {
-              final ok = await ref
-                  .read(notificationsEnabledProvider.notifier)
-                  .setEnabled(value);
-              if (!ok && context.mounted) {
-                showErrorSnackBar(
-                    context, 'Permissão de notificação negada.');
-              }
-            },
+          const SizedBox(height: 16),
+          const StaggeredItem(
+            index: 2,
+            child: _SectionHeader('Notificações e Alertas'),
+          ),
+          StaggeredItem(
+            index: 3,
+            child: AnimatedPressCard(
+              borderRadius: BorderRadius.circular(18),
+              child: Card(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18)),
+                child: SwitchListTile(
+                  value: notificationsOn,
+                  title: const Text('Lembrar contas fixas',
+                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: const Text('Aviso no dia do vencimento às 9h'),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18)),
+                  onChanged: (value) async {
+                    final ok = await ref
+                        .read(notificationsEnabledProvider.notifier)
+                        .setEnabled(value);
+                    if (!ok && context.mounted) {
+                      showErrorSnackBar(
+                          context, 'Permissão de notificação negada.');
+                    }
+                  },
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -65,10 +104,15 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Text(title,
-          style: theme.textTheme.labelLarge
-              ?.copyWith(color: theme.colorScheme.primary)),
+      padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+      child: Text(
+        title.toUpperCase(),
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.primary,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 1.0,
+        ),
+      ),
     );
   }
 }
@@ -82,7 +126,7 @@ class _ThemeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return RadioListTile<ThemeMode>(
       value: mode,
-      title: Text(label),
+      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
     );
   }
 }

@@ -8,6 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/animations/animated_number.dart';
+import '../../../core/widgets/animations/animated_press_card.dart';
+import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
@@ -31,31 +34,36 @@ class RecurringScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(recurringControllerProvider),
       ),
       data: (bills) {
-          if (bills.isEmpty) {
-            return EmptyView(
-              icon: Icons.event_repeat_outlined,
-              message: 'Nenhuma conta fixa cadastrada.\n'
-                  'Adicione aluguel, assinaturas e outras contas mensais.',
-              action: FilledButton.icon(
-                onPressed: () => showRecurringFormSheet(context),
-                icon: const Icon(Icons.add),
-                label: const Text('Nova conta'),
-              ),
-            );
-          }
-          return Column(
-            children: [
-              _TotalHeader(total: total),
-              const Divider(height: 1),
-              Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  itemCount: bills.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.xs),
-                  itemBuilder: (context, i) {
-                    final bill = bills[i];
-                    return _BillTile(
+        if (bills.isEmpty) {
+          return EmptyView(
+            icon: Icons.event_repeat_rounded,
+            message: 'Nenhuma conta fixa cadastrada.\n'
+                'Adicione aluguel, assinaturas e outras contas mensais.',
+            action: FilledButton.icon(
+              onPressed: () => showRecurringFormSheet(context),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Nova conta'),
+            ),
+          );
+        }
+        return Column(
+          children: [
+            StaggeredItem(
+              index: 0,
+              child: _TotalHeader(total: total),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: ListView.separated(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                itemCount: bills.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.sm),
+                itemBuilder: (context, i) {
+                  final bill = bills[i];
+                  return StaggeredItem(
+                    index: i + 1,
+                    child: _BillTile(
                       bill: bill,
                       iconKey: bill.categoryId == null
                           ? 'bills'
@@ -63,13 +71,14 @@ class RecurringScreen extends ConsumerWidget {
                       color: bill.categoryId == null
                           ? null
                           : lookup[bill.categoryId]?.colorValue,
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
               ),
-            ],
-          );
-        },
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -81,17 +90,53 @@ class _TotalHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
+    return Container(
+      margin: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+        ),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text('Total mensal (ativas)',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant)),
-          Text(Formatters.money(total),
-              style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700, color: AppColors.expense)),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.expense.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.event_repeat_rounded,
+                    color: AppColors.expense, size: 20),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Compromissos Fixos',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      )),
+                  Text('Total mensal de contas ativas',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant)),
+                ],
+              ),
+            ],
+          ),
+          AnimatedNumber(
+            value: total,
+            formatter: Formatters.money,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: AppColors.expense,
+            ),
+          ),
         ],
       ),
     );
@@ -117,23 +162,87 @@ class _BillTile extends StatelessWidget {
     final month = DateTime(now.year, now.month, 1);
     final paused = !bill.active;
 
-    return Opacity(
-      opacity: paused ? 0.55 : 1,
-      // Tapping opens the editor (with pause/resume + delete inside), so there's
-      // no easy-to-hit switch that could disable a bill by accident.
-      child: Card(
-        child: ListTile(
-          onTap: () => showRecurringFormSheet(context, existing: bill),
-          leading: CircleAvatar(
-            backgroundColor: tint.withValues(alpha: 0.15),
-            child: Icon(CategoryIcons.resolve(iconKey), color: tint),
+    return AnimatedPressCard(
+      onTap: () => showRecurringFormSheet(context, existing: bill),
+      borderRadius: BorderRadius.circular(16),
+      child: Opacity(
+        opacity: paused ? 0.6 : 1.0,
+        child: Card(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md, vertical: 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: tint.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(CategoryIcons.resolve(iconKey),
+                      color: tint, size: 22),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              bill.name,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (paused)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                'PAUSADA',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 9,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        _status(month),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                AnimatedNumber(
+                  value: bill.amount,
+                  formatter: Formatters.money,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: paused ? theme.colorScheme.onSurfaceVariant : null,
+                  ),
+                ),
+              ],
+            ),
           ),
-          title: Text(bill.name,
-              style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: Text(_status(month)),
-          trailing: Text(Formatters.money(bill.amount),
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w600)),
         ),
       ),
     );

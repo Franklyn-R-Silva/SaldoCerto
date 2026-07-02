@@ -9,6 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/animations/animated_number.dart';
+import '../../../core/widgets/animations/animated_press_card.dart';
+import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../budget/presentation/categories_controller.dart';
@@ -25,11 +28,12 @@ class ReportsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Relatórios'),
+        title: const Text('Análise & Relatórios'),
+        centerTitle: true,
         actions: [
           IconButton(
             tooltip: 'Exportar CSV',
-            icon: const Icon(Icons.ios_share),
+            icon: const Icon(Icons.ios_share_rounded),
             onPressed: () => _export(context, ref),
           ),
         ],
@@ -40,36 +44,131 @@ class ReportsScreen extends ConsumerWidget {
           message: mapError(e).message,
           onRetry: () => ref.invalidate(monthlyTotalsProvider),
         ),
-        data: (totals) => ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          children: [
-            Text('Gastos dos últimos 6 meses',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: AppSpacing.md),
-            SizedBox(height: 220, child: _TrendChart(totals: totals)),
-            const SizedBox(height: AppSpacing.lg),
-            for (final t in totals.reversed)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text(Formatters.monthYear(t.month)),
-                trailing: Text(Formatters.money(t.spent),
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.expense)),
+        data: (totals) {
+          final reversed = totals.reversed.toList();
+          return ListView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            children: [
+              StaggeredItem(
+                index: 0,
+                child: Row(
+                  children: [
+                    Icon(Icons.trending_up_rounded,
+                        color: Theme.of(context).colorScheme.primary),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      'Gastos dos últimos 6 meses',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                  ],
+                ),
               ),
-            const SizedBox(height: AppSpacing.md),
-            FilledButton.tonalIcon(
-              onPressed: () => _export(context, ref),
-              icon: const Icon(Icons.ios_share),
-              label: Text(
-                  'Exportar ${Formatters.monthYear(ref.watch(selectedMonthProvider))} (CSV)'),
-            ),
-          ],
-        ),
+              const SizedBox(height: AppSpacing.md),
+              StaggeredItem(
+                index: 1,
+                child: AnimatedPressCard(
+                  pressedScale: 0.99,
+                  borderRadius: BorderRadius.circular(24),
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Theme.of(context).colorScheme.surfaceContainerLow,
+                          Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest
+                              .withValues(alpha: 0.4),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .outlineVariant
+                            .withValues(alpha: 0.5),
+                      ),
+                    ),
+                    child: SizedBox(
+                      height: 230,
+                      child: _TrendChart(totals: totals),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              StaggeredItem(
+                index: 2,
+                child: Text(
+                  'Histórico mensal',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              for (var i = 0; i < reversed.length; i++)
+                StaggeredItem(
+                  index: i + 3,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: AnimatedPressCard(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              Formatters.monthYear(reversed[i].month),
+                              style: const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            AnimatedNumber(
+                              value: reversed[i].spent,
+                              formatter: Formatters.money,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.expense,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: AppSpacing.lg),
+              StaggeredItem(
+                index: reversed.length + 3,
+                child: AnimatedPressCard(
+                  onTap: () => _export(context, ref),
+                  borderRadius: BorderRadius.circular(16),
+                  child: FilledButton.tonalIcon(
+                    onPressed: () => _export(context, ref),
+                    icon: const Icon(Icons.ios_share_rounded),
+                    label: Text(
+                        'Exportar ${Formatters.monthYear(ref.watch(selectedMonthProvider))} (CSV)'),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -124,9 +223,13 @@ class _TrendChart extends StatelessWidget {
                 final i = value.toInt();
                 if (i < 0 || i >= totals.length) return const SizedBox.shrink();
                 return Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(Formatters.monthShort(totals[i].month),
-                      style: theme.textTheme.bodySmall),
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    Formatters.monthShort(totals[i].month),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 );
               },
             ),
@@ -137,14 +240,23 @@ class _TrendChart extends StatelessWidget {
             BarChartGroupData(x: i, barRods: [
               BarChartRodData(
                 toY: totals[i].spent,
-                color: theme.colorScheme.primary,
-                width: 18,
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [
+                    theme.colorScheme.primary.withValues(alpha: 0.6),
+                    theme.colorScheme.primary,
+                  ],
+                ),
+                width: 22,
                 borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(6)),
+                    top: Radius.circular(8)),
               ),
             ]),
         ],
       ),
+      duration: const Duration(milliseconds: 700),
+      curve: Curves.easeOutCubic,
     );
   }
 }

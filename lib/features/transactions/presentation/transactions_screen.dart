@@ -8,7 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
-import '../../../core/widgets/money_field.dart';
+import '../../../core/widgets/animations/animated_number.dart';
+import '../../../core/widgets/animations/animated_press_card.dart';
+import '../../../core/widgets/animations/staggered_item.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../accounts/domain/account.dart';
@@ -62,68 +65,92 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         ),
         const Divider(height: 1),
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
+          padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
           child: TextField(
             controller: _searchController,
             decoration: InputDecoration(
               hintText: 'Buscar por descrição ou categoria...',
-              prefixIcon: const Icon(Icons.search, size: 20),
+              prefixIcon: const Icon(Icons.search_rounded, size: 20),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
-                      icon: const Icon(Icons.clear, size: 18),
+                      icon: const Icon(Icons.clear_rounded, size: 18),
                       onPressed: () => _searchController.clear(),
                     )
                   : null,
               isDense: true,
-              contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.md),
+              contentPadding: const EdgeInsets.symmetric(
+                  vertical: AppSpacing.sm, horizontal: AppSpacing.md),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .outlineVariant
+                        .withValues(alpha: 0.5)),
               ),
             ),
           ),
         ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
+          padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md, 4, AppSpacing.md, AppSpacing.sm),
           child: Row(
             children: [
-              ChoiceChip(
-                label: const Text('Todos'),
-                selected: _filterType == null,
-                onSelected: (selected) {
-                  if (selected) setState(() => _filterType = null);
-                },
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              ChoiceChip(
-                label: const Text('Despesas'),
-                selected: _filterType == TxType.expense,
-                selectedColor: AppColors.expense.withValues(alpha: 0.15),
-                labelStyle: TextStyle(
-                  color: _filterType == TxType.expense ? AppColors.expense : null,
-                  fontWeight: _filterType == TxType.expense ? FontWeight.bold : null,
+              AnimatedPressCard(
+                onTap: () => setState(() => _filterType = null),
+                borderRadius: BorderRadius.circular(20),
+                child: ChoiceChip(
+                  label: const Text('Todos'),
+                  selected: _filterType == null,
+                  onSelected: (selected) {
+                    if (selected) setState(() => _filterType = null);
+                  },
                 ),
-                onSelected: (selected) {
-                  if (selected) setState(() => _filterType = TxType.expense);
-                },
               ),
-              const SizedBox(width: AppSpacing.xs),
-              ChoiceChip(
-                label: const Text('Receitas'),
-                selected: _filterType == TxType.income,
-                selectedColor: AppColors.income.withValues(alpha: 0.15),
-                labelStyle: TextStyle(
-                  color: _filterType == TxType.income ? AppColors.income : null,
-                  fontWeight: _filterType == TxType.income ? FontWeight.bold : null,
+              const SizedBox(width: AppSpacing.sm),
+              AnimatedPressCard(
+                onTap: () => setState(() => _filterType = TxType.expense),
+                borderRadius: BorderRadius.circular(20),
+                child: ChoiceChip(
+                  label: const Text('Despesas'),
+                  selected: _filterType == TxType.expense,
+                  selectedColor: AppColors.expense.withValues(alpha: 0.15),
+                  labelStyle: TextStyle(
+                    color:
+                        _filterType == TxType.expense ? AppColors.expense : null,
+                    fontWeight:
+                        _filterType == TxType.expense ? FontWeight.bold : null,
+                  ),
+                  onSelected: (selected) {
+                    if (selected) setState(() => _filterType = TxType.expense);
+                  },
                 ),
-                onSelected: (selected) {
-                  if (selected) setState(() => _filterType = TxType.income);
-                },
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              AnimatedPressCard(
+                onTap: () => setState(() => _filterType = TxType.income),
+                borderRadius: BorderRadius.circular(20),
+                child: ChoiceChip(
+                  label: const Text('Receitas'),
+                  selected: _filterType == TxType.income,
+                  selectedColor: AppColors.income.withValues(alpha: 0.15),
+                  labelStyle: TextStyle(
+                    color:
+                        _filterType == TxType.income ? AppColors.income : null,
+                    fontWeight:
+                        _filterType == TxType.income ? FontWeight.bold : null,
+                  ),
+                  onSelected: (selected) {
+                    if (selected) setState(() => _filterType = TxType.income);
+                  },
+                ),
               ),
             ],
           ),
@@ -146,8 +173,13 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               }
 
               final filteredTxs = txs.where((tx) {
-                final matchesSearch = tx.description.toLowerCase().contains(_searchQuery) ||
-                    (lookup[tx.categoryId]?.name.toLowerCase().contains(_searchQuery) ?? false);
+                final matchesSearch =
+                    tx.description.toLowerCase().contains(_searchQuery) ||
+                        (lookup[tx.categoryId]
+                                ?.name
+                                .toLowerCase()
+                                .contains(_searchQuery) ??
+                            false);
                 final matchesType = _filterType == null || tx.type == _filterType;
                 return matchesSearch && matchesType;
               }).toList();
@@ -155,7 +187,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               if (filteredTxs.isEmpty) {
                 return const EmptyView(
                   icon: Icons.search_off_outlined,
-                  message: 'Nenhum lançamento encontrado para os filtros selecionados.',
+                  message:
+                      'Nenhum lançamento encontrado para os filtros selecionados.',
                 );
               }
 
@@ -163,11 +196,15 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 padding: const EdgeInsets.fromLTRB(
                     AppSpacing.md, AppSpacing.sm, AppSpacing.md, 96),
                 itemCount: filteredTxs.length,
-                separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
-                itemBuilder: (context, i) => _TxTile(
-                  tx: filteredTxs[i],
-                  category: lookup[filteredTxs[i].categoryId],
-                  account: accounts[filteredTxs[i].accountId],
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.sm),
+                itemBuilder: (context, i) => StaggeredItem(
+                  index: i,
+                  child: _TxTile(
+                    tx: filteredTxs[i],
+                    category: lookup[filteredTxs[i].categoryId],
+                    account: accounts[filteredTxs[i].accountId],
+                  ),
                 ),
               );
             },
@@ -198,8 +235,6 @@ class _TxTile extends ConsumerWidget {
       if (tx.installmentLabel != null) 'parcela ${tx.installmentLabel}',
     ].join(' • ');
 
-    // Shared between confirmDismiss and onDismissed to know the user's choice
-    // for installment purchases (this parcel vs. the whole group).
     var deleteAll = false;
 
     return Dismissible(
@@ -232,33 +267,77 @@ class _TxTile extends ConsumerWidget {
         padding: const EdgeInsets.only(right: AppSpacing.lg),
         decoration: BoxDecoration(
           color: theme.colorScheme.errorContainer,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
-        child: Icon(Icons.delete_outline,
+        child: Icon(Icons.delete_outline_rounded,
             color: theme.colorScheme.onErrorContainer),
       ),
-      child: Card(
-        child: ListTile(
-          onTap: () => showAddTransactionSheet(context, existing: tx),
-          leading: CircleAvatar(
-            backgroundColor: iconColor.withValues(alpha: 0.15),
-            child: Icon(
-              category != null
-                  ? CategoryIcons.resolve(category!.iconKey)
-                  : (isExpense ? Icons.south_west : Icons.north_east),
-              color: iconColor,
+      child: AnimatedPressCard(
+        onTap: () => showAddTransactionSheet(context, existing: tx),
+        borderRadius: BorderRadius.circular(16),
+        child: Card(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md, vertical: 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: iconColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    category != null
+                        ? CategoryIcons.resolve(category!.iconKey)
+                        : (isExpense
+                            ? Icons.south_west_rounded
+                            : Icons.north_east_rounded),
+                    color: iconColor,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tx.description.isEmpty
+                            ? subtitle.split(' • ').first
+                            : tx.description,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                AnimatedNumber(
+                  value: tx.amount,
+                  formatter: (v) => '${isExpense ? '-' : '+'} ${Formatters.money(v)}',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
             ),
-          ),
-          title: Text(
-            tx.description.isEmpty ? subtitle.split(' • ').first : tx.description,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-          trailing: Text(
-            '${isExpense ? '-' : '+'} ${Formatters.money(tx.amount)}',
-            style: theme.textTheme.titleMedium
-                ?.copyWith(color: color, fontWeight: FontWeight.w600),
           ),
         ),
       ),
@@ -270,6 +349,7 @@ Future<bool> _confirmDelete(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: const Text('Excluir lançamento'),
       content: const Text('Deseja excluir este lançamento?'),
       actions: [
@@ -291,11 +371,11 @@ Future<bool> _confirmDelete(BuildContext context) async {
 
 enum _DeleteChoice { one, all }
 
-/// Asks whether to delete just this parcel or the whole installment purchase.
 Future<_DeleteChoice?> _confirmInstallmentDelete(BuildContext context) {
   return showDialog<_DeleteChoice>(
     context: context,
     builder: (ctx) => AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: const Text('Excluir parcela'),
       content: const Text(
           'Este lançamento é parcelado. Excluir só esta parcela ou todas?'),
