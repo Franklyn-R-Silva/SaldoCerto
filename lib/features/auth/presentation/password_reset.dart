@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/widgets/money_field.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
 
 /// Sheet to request a password-reset email.
@@ -69,12 +70,12 @@ class _ForgotPasswordFormState extends ConsumerState<_ForgotPasswordForm> {
       // (which watches authControllerProvider) doesn't react.
       await ref.read(authRepositoryProvider).resetPassword(_email.text.trim());
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-            content: Text(
-                'Se o e-mail existir, enviamos um link de redefinição.')));
+        ..showSnackBar(SnackBar(
+            content: Text(l10n.authResetLinkSent)));
     } catch (e) {
       if (mounted) showErrorSnackBar(context, mapError(e).message);
     } finally {
@@ -84,6 +85,7 @@ class _ForgotPasswordFormState extends ConsumerState<_ForgotPasswordForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -94,13 +96,13 @@ class _ForgotPasswordFormState extends ConsumerState<_ForgotPasswordForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Recuperar senha',
+            Text(l10n.authForgotPasswordTitle,
                 style: Theme.of(context)
                     .textTheme
                     .titleLarge
                     ?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: AppSpacing.xs),
-            Text('Enviaremos um link para redefinir sua senha.',
+            Text(l10n.authForgotPasswordSubtitle,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant)),
             const SizedBox(height: AppSpacing.md),
@@ -108,12 +110,12 @@ class _ForgotPasswordFormState extends ConsumerState<_ForgotPasswordForm> {
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               autofocus: true,
-              decoration: const InputDecoration(labelText: 'E-mail'),
+              decoration: InputDecoration(labelText: l10n.authEmailLabel),
               validator: (v) {
                 final value = v?.trim() ?? '';
-                if (value.isEmpty) return 'Informe seu e-mail';
+                if (value.isEmpty) return l10n.authEmailRequired;
                 if (!value.contains('@') || !value.contains('.')) {
-                  return 'E-mail inválido';
+                  return l10n.authEmailInvalid;
                 }
                 return null;
               },
@@ -126,7 +128,7 @@ class _ForgotPasswordFormState extends ConsumerState<_ForgotPasswordForm> {
                       height: 22,
                       width: 22,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Enviar link'),
+                  : Text(l10n.authSendLink),
             ),
           ],
         ),
@@ -160,10 +162,11 @@ class _UpdatePasswordFormState extends ConsumerState<_UpdatePasswordForm> {
     try {
       await ref.read(authRepositoryProvider).updatePassword(_password.text);
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Senha atualizada.')));
+        ..showSnackBar(SnackBar(content: Text(l10n.authPasswordUpdated)));
     } catch (e) {
       if (mounted) showErrorSnackBar(context, mapError(e).message);
     } finally {
@@ -173,6 +176,7 @@ class _UpdatePasswordFormState extends ConsumerState<_UpdatePasswordForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -183,7 +187,7 @@ class _UpdatePasswordFormState extends ConsumerState<_UpdatePasswordForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Definir nova senha',
+            Text(l10n.authUpdatePasswordTitle,
                 style: Theme.of(context)
                     .textTheme
                     .titleLarge
@@ -193,12 +197,12 @@ class _UpdatePasswordFormState extends ConsumerState<_UpdatePasswordForm> {
               controller: _password,
               obscureText: true,
               autofocus: true,
-              decoration: const InputDecoration(
-                labelText: 'Nova senha',
-                helperText: 'Mínimo de 6 caracteres',
+              decoration: InputDecoration(
+                labelText: l10n.authNewPasswordLabel,
+                helperText: l10n.authPasswordMinHelper,
               ),
               validator: (v) => (v == null || v.length < 6)
-                  ? 'A senha deve ter no mínimo 6 caracteres'
+                  ? l10n.authPasswordMinLength
                   : null,
               onFieldSubmitted: (_) => _submit(),
             ),
@@ -210,7 +214,7 @@ class _UpdatePasswordFormState extends ConsumerState<_UpdatePasswordForm> {
                       height: 22,
                       width: 22,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Salvar senha'),
+                  : Text(l10n.authSavePassword),
             ),
           ],
         ),

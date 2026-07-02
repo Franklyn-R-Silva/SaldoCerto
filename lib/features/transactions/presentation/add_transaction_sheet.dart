@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
@@ -26,24 +27,24 @@ import 'transactions_controller.dart';
 Future<void> showAddTransactionSheet(BuildContext context, {Tx? existing}) async {
   var editWholePlan = false;
   if (existing != null && existing.isInstallment) {
+    final l10n = AppLocalizations.of(context);
     final choice = await showDialog<_EditScope>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Compra parcelada'),
+        title: Text(l10n.txInstallmentEditTitle),
         content: Text(
-            'Esta compra tem ${existing.installmentTotal} parcelas. '
-            'O que deseja editar?'),
+            l10n.txInstallmentEditBody(existing.installmentTotal ?? 0)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar')),
+              child: Text(l10n.commonCancel)),
           TextButton(
               onPressed: () => Navigator.pop(ctx, _EditScope.one),
-              child: const Text('Só esta parcela')),
+              child: Text(l10n.txEditScopeOne)),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, _EditScope.all),
-              child: const Text('Todo o parcelamento')),
+              child: Text(l10n.txEditScopeAll)),
         ],
       ),
     );
@@ -137,7 +138,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
     if (!_formKey.currentState!.validate()) return;
     final amount = Formatters.parseAmount(_amount.text);
     if (amount == null || amount <= 0) {
-      showErrorSnackBar(context, 'Informe um valor maior que zero.');
+      showErrorSnackBar(context, AppLocalizations.of(context).txAmountPositive);
       return;
     }
     setState(() => _saving = true);
@@ -191,6 +192,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final categories =
         ref.watch(categoriesControllerProvider).asData?.value ?? const <Category>[];
     final accounts =
@@ -210,8 +212,8 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               index: 0,
               child: Text(
                 _editPlan
-                    ? 'Editar Parcelamento'
-                    : (_isEdit ? 'Editar Lançamento' : 'Novo Lançamento'),
+                    ? l10n.txEditPlanTitle
+                    : (_isEdit ? l10n.txEditTitle : l10n.txNewTitle),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -224,15 +226,15 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               StaggeredItem(
                 index: 1,
                 child: SegmentedButton<TxType>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                         value: TxType.expense,
-                        icon: Icon(Icons.south_west_rounded),
-                        label: Text('Despesa')),
+                        icon: const Icon(Icons.south_west_rounded),
+                        label: Text(l10n.txExpense)),
                     ButtonSegment(
                         value: TxType.income,
-                        icon: Icon(Icons.north_east_rounded),
-                        label: Text('Receita')),
+                        icon: const Icon(Icons.north_east_rounded),
+                        label: Text(l10n.txIncome)),
                   ],
                   selected: {_type},
                   onSelectionChanged: (s) => setState(() => _type = s.first),
@@ -245,7 +247,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               child: MoneyField(
                 controller: _amount,
                 autofocus: true,
-                label: _editPlan ? 'Valor total' : 'Valor',
+                label: _editPlan ? l10n.txAmountTotal : l10n.txAmount,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -254,7 +256,8 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               child: TextFormField(
                 controller: _description,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: 'Descrição ou título'),
+                decoration:
+                    InputDecoration(labelText: l10n.txDescriptionLabel),
               ),
             ),
             if (accounts.isNotEmpty) ...[
@@ -263,9 +266,10 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                 index: 4,
                 child: DropdownButtonFormField<String?>(
                   initialValue: _accountId,
-                  decoration: const InputDecoration(labelText: 'Carteira ou Cartão'),
+                  decoration: InputDecoration(labelText: l10n.txAccountLabel),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('Nenhum selecionado')),
+                    DropdownMenuItem(
+                        value: null, child: Text(l10n.txNoneSelected)),
                     for (final a in accounts)
                       DropdownMenuItem(
                         value: a.id,
@@ -288,9 +292,10 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                 index: 5,
                 child: DropdownButtonFormField<String?>(
                   initialValue: _categoryId,
-                  decoration: const InputDecoration(labelText: 'Categoria de gasto'),
+                  decoration: InputDecoration(labelText: l10n.txCategoryLabel),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('Sem categoria')),
+                    DropdownMenuItem(
+                        value: null, child: Text(l10n.txNoCategory)),
                     for (final c in categories)
                       DropdownMenuItem(
                         value: c.id,
@@ -313,15 +318,17 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                   index: 6,
                   child: DropdownButtonFormField<int>(
                     initialValue: _installments,
-                    decoration: const InputDecoration(
-                      labelText: 'Parcelas',
-                      helperText: 'Divisão mensal do valor total',
+                    decoration: InputDecoration(
+                      labelText: l10n.txInstallmentsLabel,
+                      helperText: l10n.txInstallmentsHelper,
                     ),
                     items: [
                       for (var n = 1; n <= 24; n++)
                         DropdownMenuItem(
                           value: n,
-                          child: Text(n == 1 ? 'À vista (1x)' : '${n}x no cartão/mensal'),
+                          child: Text(n == 1
+                              ? l10n.txInstallmentCash
+                              : l10n.txInstallmentCount(n)),
                         ),
                     ],
                     onChanged: (v) => setState(() => _installments = v ?? 1),
@@ -335,7 +342,8 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                       final total = Formatters.parseAmount(_amount.text);
                       if (total == null || total <= 0) return const SizedBox.shrink();
                       return Text(
-                        'Serão $_installments parcelas de ${Formatters.money(total / _installments)} por mês',
+                        l10n.txInstallmentPreview(_installments,
+                            Formatters.money(total / _installments)),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
                             fontWeight: FontWeight.w600),
@@ -356,7 +364,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                   child: OutlinedButton.icon(
                     onPressed: _pickDate,
                     icon: const Icon(Icons.calendar_today_rounded),
-                    label: Text('Data: ${Formatters.date(_date)}'),
+                    label: Text(l10n.txDateLabel(Formatters.date(_date))),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
                       alignment: Alignment.centerLeft,
@@ -389,8 +397,8 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                           child: CircularProgressIndicator(
                               strokeWidth: 2.5, color: Colors.white))
                       : Text(_editPlan
-                          ? 'Salvar Parcelamento'
-                          : (_isEdit ? 'Salvar Alterações' : 'Lançar Transação')),
+                          ? l10n.txSavePlan
+                          : (_isEdit ? l10n.txSaveChanges : l10n.txSaveNew)),
                 ),
               ),
             ),

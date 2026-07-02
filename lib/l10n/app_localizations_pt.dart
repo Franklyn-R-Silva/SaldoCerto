@@ -155,4 +155,418 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteAccountError => 'Não foi possível abrir o link.';
+
+  @override
+  String get authWelcomeBack => 'Bem-vindo de volta';
+
+  @override
+  String get authLoginSubtitle => 'Entre para organizar seu saldo.';
+
+  @override
+  String get authEmailLabel => 'E-mail';
+
+  @override
+  String get authPasswordLabel => 'Senha';
+
+  @override
+  String get authPasswordRequired => 'Informe sua senha';
+
+  @override
+  String get authSignIn => 'Entrar';
+
+  @override
+  String get authForgotPassword => 'Esqueci minha senha';
+
+  @override
+  String get authContinueWithGoogle => 'Continuar com Google';
+
+  @override
+  String get authNoAccountSignUp => 'Não tem conta? Cadastre-se';
+
+  @override
+  String get authEmailRequired => 'Informe seu e-mail';
+
+  @override
+  String get authEmailInvalid => 'E-mail inválido';
+
+  @override
+  String get authSignupTitle => 'Criar conta';
+
+  @override
+  String get authSignupSubtitle => 'Comece a organizar sua vida financeira.';
+
+  @override
+  String get authNameLabel => 'Nome';
+
+  @override
+  String get authNameRequired => 'Informe seu nome';
+
+  @override
+  String get authPasswordMinHelper => 'Mínimo de 6 caracteres';
+
+  @override
+  String get authPasswordMinLength => 'A senha deve ter no mínimo 6 caracteres';
+
+  @override
+  String get authSignUp => 'Cadastrar';
+
+  @override
+  String get authAlreadyHaveAccount => 'Já tenho conta';
+
+  @override
+  String get authAccountCreatedConfirmEmail => 'Conta criada! Confirme seu e-mail para entrar.';
+
+  @override
+  String get authForgotPasswordTitle => 'Recuperar senha';
+
+  @override
+  String get authForgotPasswordSubtitle => 'Enviaremos um link para redefinir sua senha.';
+
+  @override
+  String get authSendLink => 'Enviar link';
+
+  @override
+  String get authResetLinkSent => 'Se o e-mail existir, enviamos um link de redefinição.';
+
+  @override
+  String get authUpdatePasswordTitle => 'Definir nova senha';
+
+  @override
+  String get authNewPasswordLabel => 'Nova senha';
+
+  @override
+  String get authSavePassword => 'Salvar senha';
+
+  @override
+  String get authPasswordUpdated => 'Senha atualizada.';
+
+  @override
+  String get homeTabDashboard => 'Início';
+
+  @override
+  String get homeTabTransactions => 'Lançamentos';
+
+  @override
+  String get homeTabBudget => 'Orçamento';
+
+  @override
+  String get homeTabBills => 'Contas Fixas';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Olá, $name 👋';
+  }
+
+  @override
+  String get homeGreetingEmpty => 'Olá';
+
+  @override
+  String homeGreetingA11y(String name) {
+    return 'Olá, $name';
+  }
+
+  @override
+  String get homeFabAdd => 'Lançar';
+
+  @override
+  String get homeShowValues => 'Mostrar valores';
+
+  @override
+  String get homeHideValues => 'Ocultar valores';
+
+  @override
+  String get homeSearchTooltip => 'Busca avançada e filtros';
+
+  @override
+  String get homeNewCategory => 'Nova categoria';
+
+  @override
+  String get homeNewBill => 'Nova conta';
+
+  @override
+  String get drawerSectionAccount => 'Conta';
+
+  @override
+  String get drawerProfile => 'Perfil';
+
+  @override
+  String get drawerWallets => 'Carteiras';
+
+  @override
+  String get drawerSavingsGoals => 'Metas de economia';
+
+  @override
+  String get drawerSectionAnalysis => 'Análise';
+
+  @override
+  String get drawerReports => 'Relatórios';
+
+  @override
+  String get drawerCalendar => 'Calendário Financeiro';
+
+  @override
+  String get drawerInsights => 'Assistente & Insights';
+
+  @override
+  String get drawerSectionApp => 'App';
+
+  @override
+  String get drawerSettings => 'Configurações';
+
+  @override
+  String get drawerAbout => 'Sobre';
+
+  @override
+  String get drawerLogout => 'Sair';
+
+  @override
+  String get drawerLogoutTitle => 'Sair da conta?';
+
+  @override
+  String get drawerLogoutBody => 'Você precisará entrar novamente para acessar o app.';
+
+  @override
+  String get dashboardBalanceTitle => 'Saldo disponível';
+
+  @override
+  String get dashboardShowValues => 'Mostrar valores';
+
+  @override
+  String get dashboardHideValues => 'Ocultar valores';
+
+  @override
+  String get dashboardEditIncome => 'Editar renda';
+
+  @override
+  String get dashboardIncomeLabel => 'Entradas';
+
+  @override
+  String get dashboardFixedBills => 'Contas fixas';
+
+  @override
+  String get dashboardExpensesLabel => 'Gastos';
+
+  @override
+  String get dashboardAssistantTip => 'DICA DO ASSISTENTE';
+
+  @override
+  String get dashboardSpentToday => 'Gasto hoje';
+
+  @override
+  String get dashboardThisWeek => 'Esta semana';
+
+  @override
+  String get dashboardCreditCards => 'Cartões de crédito';
+
+  @override
+  String get dashboardInvoice => 'Fatura';
+
+  @override
+  String dashboardLimit(String value) {
+    return 'Limite $value';
+  }
+
+  @override
+  String dashboardPercentUsed(int percent) {
+    return '$percent% usado';
+  }
+
+  @override
+  String get dashboardUncategorized => 'Sem categoria';
+
+  @override
+  String get dashboardSpendingByCategory => 'Gastos por categoria';
+
+  @override
+  String get dashboardNoSpending => 'Nenhum gasto registrado neste mês.';
+
+  @override
+  String get dashboardTotal => 'Total';
+
+  @override
+  String dashboardChartSemantics(String details) {
+    return 'Gráfico de gastos por categoria. $details';
+  }
+
+  @override
+  String get dashboardBudgetsByCategory => 'Orçamentos por categoria';
+
+  @override
+  String get txSearchHint => 'Buscar por descrição ou categoria...';
+
+  @override
+  String get txClearSearch => 'Limpar busca';
+
+  @override
+  String get txFilterAll => 'Todos';
+
+  @override
+  String get txFilterExpenses => 'Despesas';
+
+  @override
+  String get txFilterIncomes => 'Receitas';
+
+  @override
+  String get txEmptyMonth => 'Nenhum lançamento neste mês.\nToque em \"Lançar\" para adicionar.';
+
+  @override
+  String get txEmptyFiltered => 'Nenhum lançamento encontrado para os filtros selecionados.';
+
+  @override
+  String get txNoCategory => 'Sem categoria';
+
+  @override
+  String get txIncomeLabel => 'Receita';
+
+  @override
+  String txInstallmentLabel(String label) {
+    return 'parcela $label';
+  }
+
+  @override
+  String get txHiddenValue => 'valor oculto';
+
+  @override
+  String get txDeleteTitle => 'Excluir lançamento';
+
+  @override
+  String get txDeleteBody => 'Deseja excluir este lançamento?';
+
+  @override
+  String get txTransferDeleteTitle => 'Excluir transferência';
+
+  @override
+  String get txTransferDeleteBody =>
+      'Este lançamento faz parte de uma transferência. As duas pernas (saída e entrada) serão excluídas juntas.';
+
+  @override
+  String get txDeleteBoth => 'Excluir ambas';
+
+  @override
+  String get txInstallmentDeleteTitle => 'Excluir parcela';
+
+  @override
+  String get txInstallmentDeleteBody => 'Este lançamento é parcelado. Excluir só esta parcela ou todas?';
+
+  @override
+  String get txDeleteOnlyThis => 'Só esta';
+
+  @override
+  String get txDeleteAll => 'Todas';
+
+  @override
+  String get txInstallmentEditTitle => 'Compra parcelada';
+
+  @override
+  String txInstallmentEditBody(int count) {
+    return 'Esta compra tem $count parcelas. O que deseja editar?';
+  }
+
+  @override
+  String get txEditScopeOne => 'Só esta parcela';
+
+  @override
+  String get txEditScopeAll => 'Todo o parcelamento';
+
+  @override
+  String get txAmountPositive => 'Informe um valor maior que zero.';
+
+  @override
+  String get txEditPlanTitle => 'Editar Parcelamento';
+
+  @override
+  String get txEditTitle => 'Editar Lançamento';
+
+  @override
+  String get txNewTitle => 'Novo Lançamento';
+
+  @override
+  String get txExpense => 'Despesa';
+
+  @override
+  String get txIncome => 'Receita';
+
+  @override
+  String get txAmountTotal => 'Valor total';
+
+  @override
+  String get txAmount => 'Valor';
+
+  @override
+  String get txDescriptionLabel => 'Descrição ou título';
+
+  @override
+  String get txAccountLabel => 'Carteira ou Cartão';
+
+  @override
+  String get txNoneSelected => 'Nenhum selecionado';
+
+  @override
+  String get txCategoryLabel => 'Categoria de gasto';
+
+  @override
+  String get txInstallmentsLabel => 'Parcelas';
+
+  @override
+  String get txInstallmentsHelper => 'Divisão mensal do valor total';
+
+  @override
+  String get txInstallmentCash => 'À vista (1x)';
+
+  @override
+  String txInstallmentCount(int count) {
+    return '${count}x no cartão/mensal';
+  }
+
+  @override
+  String txInstallmentPreview(int count, String value) {
+    return 'Serão $count parcelas de $value por mês';
+  }
+
+  @override
+  String txDateLabel(String date) {
+    return 'Data: $date';
+  }
+
+  @override
+  String get txSavePlan => 'Salvar Parcelamento';
+
+  @override
+  String get txSaveChanges => 'Salvar Alterações';
+
+  @override
+  String get txSaveNew => 'Lançar Transação';
+
+  @override
+  String get txTransferDefaultDescription => 'Transferência entre contas';
+
+  @override
+  String get txTransferSelectAccounts => 'Selecione a conta de origem e a de destino.';
+
+  @override
+  String get txTransferSameAccount => 'A conta de origem e destino devem ser diferentes.';
+
+  @override
+  String get txTransferTitle => 'Transferir / Pagar Fatura';
+
+  @override
+  String get txTransferSubtitle => 'Movimente saldo sem distorcer despesas';
+
+  @override
+  String get txTransferSourceLabel => 'Conta de Origem (Sai o valor)';
+
+  @override
+  String get txTransferDestLabel => 'Conta de Destino (Entra o valor)';
+
+  @override
+  String get txTransferAmountLabel => 'Valor a transferir (R\$)';
+
+  @override
+  String get txTransferDescriptionLabel => 'Descrição ou Motivo';
+
+  @override
+  String get txTransferDescriptionHint => 'Ex.: Pagamento Fatura Nubank';
+
+  @override
+  String get txTransferSubmit => 'Realizar Transferência';
 }

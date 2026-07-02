@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../core/notifications/notification_service.dart';
@@ -43,9 +44,8 @@ class _MainShellState extends ConsumerState<MainShell> {
     CategoriesScreen(),
     RecurringScreen(),
   ];
-  static const _titles = ['Início', 'Lançamentos', 'Orçamento', 'Contas Fixas'];
-
   List<Widget> _actions() {
+    final l10n = AppLocalizations.of(context);
     switch (_index) {
       case 0:
         return [
@@ -54,7 +54,8 @@ class _MainShellState extends ConsumerState<MainShell> {
               final isPrivate = ref.watch(privacyProvider);
               return AnimatedPressCard(
                 child: IconButton(
-                  tooltip: isPrivate ? 'Mostrar valores' : 'Ocultar valores',
+                  tooltip:
+                      isPrivate ? l10n.homeShowValues : l10n.homeHideValues,
                   icon: Icon(isPrivate
                       ? Icons.visibility_off_rounded
                       : Icons.visibility_rounded),
@@ -69,7 +70,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         return [
           AnimatedPressCard(
             child: IconButton(
-              tooltip: 'Busca avançada e filtros',
+              tooltip: l10n.homeSearchTooltip,
               icon: const Icon(Icons.search_rounded),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const SearchScreen()),
@@ -81,7 +82,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         return [
           AnimatedPressCard(
             child: IconButton(
-              tooltip: 'Nova categoria',
+              tooltip: l10n.homeNewCategory,
               icon: const Icon(Icons.add_circle_outline_rounded),
               onPressed: () => showCategoryFormSheet(context),
             ),
@@ -91,7 +92,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         return [
           AnimatedPressCard(
             child: IconButton(
-              tooltip: 'Nova conta',
+              tooltip: l10n.homeNewBill,
               icon: const Icon(Icons.add_circle_outline_rounded),
               onPressed: () => showRecurringFormSheet(context),
             ),
@@ -131,14 +132,22 @@ class _MainShellState extends ConsumerState<MainShell> {
       }
     });
 
+    final l10n = AppLocalizations.of(context);
+    final titles = [
+      l10n.homeTabDashboard,
+      l10n.homeTabTransactions,
+      l10n.homeTabBudget,
+      l10n.homeTabBills,
+    ];
+
     final firstName =
         (ref.watch(profileProvider).asData?.value.fullName ?? '').split(' ').first;
     final title = _index == 0
-        ? (firstName.isEmpty ? 'Olá' : 'Olá, $firstName 👋')
-        : _titles[_index];
+        ? (firstName.isEmpty ? l10n.homeGreetingEmpty : l10n.homeGreeting(firstName))
+        : titles[_index];
     // Screen readers announce the clean text (no decorative emoji).
     final titleSemantics = _index == 0 && firstName.isNotEmpty
-        ? 'Olá, $firstName'
+        ? l10n.homeGreetingA11y(firstName)
         : title;
 
     final showFab = _index == 0 || _index == 1;
@@ -176,34 +185,34 @@ class _MainShellState extends ConsumerState<MainShell> {
               child: FloatingActionButton.extended(
                 onPressed: () => showAddTransactionSheet(context),
                 icon: const Icon(Icons.add_rounded, size: 22),
-                label: const Text('Lançar',
-                    style: TextStyle(fontWeight: FontWeight.w700)),
+                label: Text(l10n.homeFabAdd,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
             )
           : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard_rounded),
-            label: 'Início',
+            icon: const Icon(Icons.dashboard_outlined),
+            selectedIcon: const Icon(Icons.dashboard_rounded),
+            label: l10n.homeTabDashboard,
           ),
           NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long_rounded),
-            label: 'Lançamentos',
+            icon: const Icon(Icons.receipt_long_outlined),
+            selectedIcon: const Icon(Icons.receipt_long_rounded),
+            label: l10n.homeTabTransactions,
           ),
           NavigationDestination(
-            icon: Icon(Icons.pie_chart_outline_rounded),
-            selectedIcon: Icon(Icons.pie_chart_rounded),
-            label: 'Orçamento',
+            icon: const Icon(Icons.pie_chart_outline_rounded),
+            selectedIcon: const Icon(Icons.pie_chart_rounded),
+            label: l10n.homeTabBudget,
           ),
           NavigationDestination(
-            icon: Icon(Icons.event_repeat_outlined),
-            selectedIcon: Icon(Icons.event_repeat_rounded),
-            label: 'Contas Fixas',
+            icon: const Icon(Icons.event_repeat_outlined),
+            selectedIcon: const Icon(Icons.event_repeat_rounded),
+            label: l10n.homeTabBills,
           ),
         ],
       ),

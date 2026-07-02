@@ -11,6 +11,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/widgets/animations/animated_number.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
 import '../dashboard_providers.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// One slice's worth of chart data.
 class _Slice {
@@ -33,6 +34,7 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final categorySpends = ref.watch(categorySpendProvider);
     final byCategory = ref.watch(spentByCategoryProvider);
@@ -42,7 +44,8 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
         if (s.spent > 0)
           _Slice(s.category.name, s.spent, Color(s.category.colorValue)),
       if ((byCategory[null] ?? 0) > 0)
-        _Slice('Sem categoria', byCategory[null]!, theme.colorScheme.outline),
+        _Slice(l10n.dashboardUncategorized, byCategory[null]!,
+            theme.colorScheme.outline),
     ]..sort((a, b) => b.value.compareTo(a.value));
 
     final total = slices.fold<double>(0, (sum, s) => sum + s.value);
@@ -68,7 +71,7 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Text(
-                    'Gastos por categoria',
+                    l10n.dashboardSpendingByCategory,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -89,7 +92,7 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
-                          'Nenhum gasto registrado neste mês.',
+                          l10n.dashboardNoSpending,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -169,6 +172,7 @@ class _Donut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final selected = touchedIndex >= 0 && touchedIndex < slices.length
         ? slices[touchedIndex]
@@ -177,11 +181,10 @@ class _Donut extends StatelessWidget {
     return Semantics(
       // O donut é decorativo para leitores de tela; expomos o detalhamento
       // textual para os dados não ficarem apenas em cores.
-      label: 'Gráfico de gastos por categoria. '
-          '${[
+      label: l10n.dashboardChartSemantics([
         for (final s in slices)
           '${s.label}: ${total == 0 ? 0 : (s.value / total * 100).round()}%',
-      ].join(', ')}',
+      ].join(', ')),
       excludeSemantics: true,
       child: SizedBox(
         height: 170,
@@ -228,7 +231,7 @@ class _Donut extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      selected?.label ?? 'Total',
+                      selected?.label ?? l10n.dashboardTotal,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,

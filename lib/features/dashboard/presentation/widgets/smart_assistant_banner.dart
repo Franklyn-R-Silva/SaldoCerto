@@ -9,12 +9,14 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
 import '../../../insights/presentation/insights_controller.dart';
 import '../../../insights/presentation/insights_screen.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 class SmartAssistantBanner extends ConsumerWidget {
   const SmartAssistantBanner({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final insights = ref.watch(insightsControllerProvider);
     if (insights.isEmpty) return const SizedBox.shrink();
 
@@ -57,7 +59,7 @@ class SmartAssistantBanner extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'DICA DO ASSISTENTE',
+                    l10n.dashboardAssistantTip,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: color,
                       fontWeight: FontWeight.w800,
