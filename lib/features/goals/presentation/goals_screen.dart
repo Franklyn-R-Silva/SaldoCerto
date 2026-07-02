@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
@@ -30,17 +31,18 @@ class GoalsScreen extends ConsumerWidget {
     // which would trigger a rebuild during layout and cause assertion errors.
     final isPrivate = ref.watch(privacyProvider);
     final surplus = ref.watch(remainingProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Metas de Economia'),
+        title: Text(l10n.goalsTitle),
         centerTitle: true,
       ),
       floatingActionButton: AnimatedPressCard(
         child: FloatingActionButton.extended(
           onPressed: () => showGoalFormSheet(context),
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Nova meta'),
+          label: Text(l10n.goalsNewGoal),
         ),
       ),
       body: AsyncValueView(
@@ -50,12 +52,11 @@ class GoalsScreen extends ConsumerWidget {
           if (goals.isEmpty) {
             return EmptyView(
               icon: Icons.savings_outlined,
-              message: 'Nenhuma meta ainda.\n'
-                  'Crie uma meta para guardar o que sobra do salário.',
+              message: l10n.goalsEmpty,
               action: FilledButton.icon(
                 onPressed: () => showGoalFormSheet(context),
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('Nova meta'),
+                label: Text(l10n.goalsNewGoal),
               ),
             );
           }
@@ -101,6 +102,7 @@ class _GoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
     final progress = goal.progress.clamp(0.0, 1.0).toDouble();
 
     final monthsNeeded = (surplusShare > 0 && goal.remaining > 0)
@@ -151,10 +153,10 @@ class _GoalCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           goal.achieved
-                              ? 'Meta conquistada! 🎉'
+                              ? l10n.goalsAchieved
                               // Trunca (floor) para nunca exibir "100%" enquanto
                               // a meta não foi de fato concluída (achieved).
-                              : '${(progress * 100).floor()}% do objetivo',
+                              : l10n.goalsProgressPercent((progress * 100).floor()),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: goal.achieved
                                 ? AppColors.income
@@ -201,8 +203,7 @@ class _GoalCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Previsão: com a sobra atual, conclua em ~$monthsNeeded '
-                          '${monthsNeeded == 1 ? 'mês' : 'meses'}!',
+                          l10n.goalsForecast(monthsNeeded),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: scheme.onPrimaryContainer,
                             fontWeight: FontWeight.w600,
@@ -239,9 +240,9 @@ class _GoalCard extends StatelessWidget {
                               ),
                       ),
                       Text(
-                        isPrivate
-                            ? ' de R\$ •••••'
-                            : ' de ${Formatters.money(goal.targetAmount)}',
+                        l10n.goalsOfAmount(isPrivate
+                            ? 'R\$ •••••'
+                            : Formatters.money(goal.targetAmount)),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -250,9 +251,9 @@ class _GoalCard extends StatelessWidget {
                   ),
                   if (!goal.achieved)
                     Text(
-                      isPrivate
-                          ? 'Faltam R\$ •••••'
-                          : 'Faltam ${Formatters.money(goal.remaining)}',
+                      l10n.goalsRemainingAmount(isPrivate
+                          ? 'R\$ •••••'
+                          : Formatters.money(goal.remaining)),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
@@ -266,7 +267,7 @@ class _GoalCard extends StatelessWidget {
                 child: FilledButton.tonalIcon(
                   onPressed: () => showDepositSheet(context, goal),
                   icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
-                  label: const Text('Guardar valor'),
+                  label: Text(l10n.goalsSaveAmount),
                   style: FilledButton.styleFrom(
                     // Override global theme Size.fromHeight(52) = Size(∞, 52),
                     // which crashes when button is NOT in a full-width context.
@@ -291,6 +292,7 @@ class _GoalMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return PopupMenuButton<String>(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       onSelected: (value) async {
@@ -303,19 +305,19 @@ class _GoalMenu extends ConsumerWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              title: const Text('Excluir meta'),
-              content: Text('Deseja realmente excluir "${goal.name}"?'),
+              title: Text(l10n.goalsDeleteTitle),
+              content: Text(l10n.goalsDeleteConfirm(goal.name)),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(ctx, false),
-                    child: const Text('Cancelar')),
+                    child: Text(l10n.commonCancel)),
                 FilledButton(
                     style: FilledButton.styleFrom(
                       backgroundColor: Theme.of(ctx).colorScheme.error,
                       foregroundColor: Theme.of(ctx).colorScheme.onError,
                     ),
                     onPressed: () => Navigator.pop(ctx, true),
-                    child: const Text('Excluir')),
+                    child: Text(l10n.commonDelete)),
               ],
             ),
           );
@@ -327,14 +329,14 @@ class _GoalMenu extends ConsumerWidget {
           }
         }
       },
-      itemBuilder: (_) => const [
+      itemBuilder: (_) => [
         PopupMenuItem(
           value: 'edit',
           child: Row(
             children: [
-              Icon(Icons.edit_outlined, size: 18),
-              SizedBox(width: 8),
-              Text('Editar'),
+              const Icon(Icons.edit_outlined, size: 18),
+              const SizedBox(width: 8),
+              Text(l10n.goalsEdit),
             ],
           ),
         ),
@@ -342,9 +344,9 @@ class _GoalMenu extends ConsumerWidget {
           value: 'delete',
           child: Row(
             children: [
-              Icon(Icons.delete_outline_rounded, size: 18),
-              SizedBox(width: 8),
-              Text('Excluir'),
+              const Icon(Icons.delete_outline_rounded, size: 18),
+              const SizedBox(width: 8),
+              Text(l10n.commonDelete),
             ],
           ),
         ),

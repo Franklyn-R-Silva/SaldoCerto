@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
+
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
@@ -21,10 +23,11 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final profile = ref.watch(profileProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Perfil do Usuário'),
+        title: Text(l10n.profileTitle),
         centerTitle: true,
       ),
       body: AsyncValueView(
@@ -77,7 +80,8 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           .updateSalary(salary, fullName: _name.text.trim());
       ref.invalidate(profileProvider);
       if (mounted) {
-        showSuccessSnackBar(context, 'Perfil atualizado com sucesso!');
+        showSuccessSnackBar(
+            context, AppLocalizations.of(context).profileUpdateSuccess);
       }
     } catch (e) {
       if (mounted) showErrorSnackBar(context, mapError(e).message);
@@ -88,6 +92,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
@@ -130,7 +135,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                     const SizedBox(height: AppSpacing.md),
                     Text(
                       _name.text.trim().isEmpty
-                          ? 'Usuário SaldoCerto'
+                          ? l10n.profileDefaultName
                           : _name.text.trim(),
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
@@ -145,7 +150,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        'Conta Ativa',
+                        l10n.profileActiveAccount,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: scheme.primary,
                           fontWeight: FontWeight.w700,
@@ -160,7 +165,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             StaggeredItem(
               index: 1,
               child: Text(
-                'Informações pessoais',
+                l10n.profilePersonalInfo,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -174,12 +179,13 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                 textCapitalization: TextCapitalization.words,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  labelText: 'Nome completo',
+                  labelText: l10n.profileFullNameLabel,
                   prefixIcon: Icon(Icons.person_outline_rounded,
                       color: scheme.primary),
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Informe seu nome' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? l10n.profileFullNameValidation
+                    : null,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -187,7 +193,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
               index: 3,
               child: MoneyField(
                 controller: _salary,
-                label: 'Renda mensal esperada',
+                label: l10n.profileExpectedMonthlyIncomeLabel,
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -212,9 +218,9 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                               color: scheme.onPrimary,
                             ),
                           )
-                        : const Text(
-                            'Salvar alterações',
-                            key: ValueKey('save'),
+                        : Text(
+                            l10n.profileSaveChanges,
+                            key: const ValueKey('save'),
                           ),
                   ),
                 ),

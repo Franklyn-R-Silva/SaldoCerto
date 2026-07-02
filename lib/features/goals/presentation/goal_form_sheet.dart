@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
@@ -96,6 +97,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -106,7 +108,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(_isEdit ? 'Editar meta' : 'Nova meta',
+            Text(_isEdit ? l10n.goalsEditGoal : l10n.goalsNewGoal,
                 style: Theme.of(context)
                     .textTheme
                     .titleLarge
@@ -115,13 +117,15 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
             TextFormField(
               controller: _name,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                  labelText: 'Nome', hintText: 'Reserva, viagem...'),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Informe um nome' : null,
+              decoration: InputDecoration(
+                  labelText: l10n.goalsNameLabel,
+                  hintText: l10n.goalsNameHint),
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? l10n.goalsNameRequired
+                  : null,
             ),
             const SizedBox(height: AppSpacing.md),
-            MoneyField(controller: _target, label: 'Valor da meta'),
+            MoneyField(controller: _target, label: l10n.goalsTargetLabel),
             const SizedBox(height: AppSpacing.lg),
             FilledButton(
               onPressed: _saving ? null : _save,
@@ -130,7 +134,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
                       height: 22,
                       width: 22,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(_isEdit ? 'Salvar' : 'Criar meta'),
+                  : Text(_isEdit ? l10n.commonSave : l10n.goalsCreateGoal),
             ),
           ],
         ),
@@ -177,6 +181,7 @@ class _DepositFormState extends ConsumerState<_DepositForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -187,7 +192,7 @@ class _DepositFormState extends ConsumerState<_DepositForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Guardar em "${widget.goal.name}"',
+            Text(l10n.goalsDepositTitle(widget.goal.name),
                 style: Theme.of(context)
                     .textTheme
                     .titleLarge
@@ -202,7 +207,7 @@ class _DepositFormState extends ConsumerState<_DepositForm> {
                       height: 22,
                       width: 22,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Guardar'),
+                  : Text(l10n.goalsDeposit),
             ),
           ],
         ),

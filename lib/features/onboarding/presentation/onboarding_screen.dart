@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
@@ -47,6 +48,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
 
     final onboardingState = ref.watch(onboardingControllerProvider);
     final saving = onboardingState.isLoading;
@@ -91,7 +93,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       StaggeredItem(
                         index: 1,
                         child: Text(
-                          'Vamos começar o SaldoCerto 🚀',
+                          l10n.onboardingTitle,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w800,
@@ -102,7 +104,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       StaggeredItem(
                         index: 2,
                         child: Text(
-                          'Para calcular seu saldo disponível em tempo real, precisamos saber qual é a sua renda mensal.',
+                          l10n.onboardingSubtitle,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: scheme.onSurfaceVariant,
@@ -115,7 +117,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         index: 3,
                         child: MoneyField(
                           controller: _salary,
-                          label: 'Renda mensal líquida (R\$)',
+                          label: l10n.onboardingSalaryLabel,
                           autofocus: true,
                         ),
                       ),
@@ -123,7 +125,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       StaggeredItem(
                         index: 4,
                         child: Text(
-                          'Categorias iniciais',
+                          l10n.onboardingCategoriesTitle,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -133,7 +135,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       StaggeredItem(
                         index: 5,
                         child: Text(
-                          'Toque para ativar ou desativar as categorias que deseja acompanhar:',
+                          l10n.onboardingCategoriesHint,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
@@ -203,7 +205,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                       color: Colors.white,
                                     ),
                                   )
-                                : const Text('Concluir e Começar'),
+                                : Text(l10n.onboardingFinishButton),
                           ),
                         ),
                       ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
@@ -14,6 +15,15 @@ import '../../../core/widgets/money_field.dart';
 import '../../budget/domain/category_icons.dart';
 import '../domain/account.dart';
 import 'accounts_controller.dart';
+
+/// Localized label for an [AccountType] (the domain `type.label` is pt-BR only).
+String _accountTypeLabel(AppLocalizations l10n, AccountType type) =>
+    switch (type) {
+      AccountType.checking => l10n.accountTypeChecking,
+      AccountType.savings => l10n.accountTypeSavings,
+      AccountType.cash => l10n.accountTypeCash,
+      AccountType.creditCard => l10n.accountTypeCreditCard,
+    };
 
 /// Add/edit account sheet. Pass [existing] to edit.
 Future<void> showAccountFormSheet(BuildContext context, {Account? existing}) {
@@ -151,6 +161,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final isCard = _type == AccountType.creditCard;
 
@@ -166,7 +177,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
             StaggeredItem(
               index: 0,
               child: Text(
-                _isEdit ? 'Editar Conta' : 'Nova Conta',
+                _isEdit ? l10n.accountsEditTitle : l10n.accountsNewTitle,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -179,10 +190,12 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                 controller: _name,
                 autofocus: true,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                    labelText: 'Nome', hintText: 'Nubank, Carteira, Itaú...'),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Informe um nome' : null,
+                decoration: InputDecoration(
+                    labelText: l10n.accountsNameLabel,
+                    hintText: l10n.accountsNameHint),
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? l10n.accountsNameRequired
+                    : null,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -190,7 +203,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
               index: 2,
               child: DropdownButtonFormField<AccountType>(
                 initialValue: _type,
-                decoration: const InputDecoration(labelText: 'Tipo de Conta'),
+                decoration: InputDecoration(labelText: l10n.accountsTypeLabel),
                 items: [
                   for (final t in AccountType.values)
                     DropdownMenuItem(
@@ -199,7 +212,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                         children: [
                           Icon(t.icon, size: 20),
                           const SizedBox(width: AppSpacing.sm),
-                          Text(t.label),
+                          Text(_accountTypeLabel(l10n, t)),
                         ],
                       ),
                     ),
@@ -211,7 +224,8 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
               const SizedBox(height: AppSpacing.md),
               StaggeredItem(
                 index: 3,
-                child: MoneyField(controller: _limit, label: 'Limite do Cartão'),
+                child:
+                    MoneyField(controller: _limit, label: l10n.accountsCardLimitLabel),
               ),
               const SizedBox(height: AppSpacing.md),
               StaggeredItem(
@@ -221,11 +235,12 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                     Expanded(
                       child: DropdownButtonFormField<int>(
                         initialValue: _closingDay,
-                        decoration:
-                            const InputDecoration(labelText: 'Dia Fechamento'),
+                        decoration: InputDecoration(
+                            labelText: l10n.accountsClosingDayLabel),
                         items: [
                           for (var d = 1; d <= 31; d++)
-                            DropdownMenuItem(value: d, child: Text('Dia $d')),
+                            DropdownMenuItem(
+                                value: d, child: Text(l10n.accountsDayOption(d))),
                         ],
                         onChanged: (v) =>
                             setState(() => _closingDay = v ?? _closingDay),
@@ -235,11 +250,12 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                     Expanded(
                       child: DropdownButtonFormField<int>(
                         initialValue: _dueDay,
-                        decoration:
-                            const InputDecoration(labelText: 'Dia Vencimento'),
+                        decoration: InputDecoration(
+                            labelText: l10n.accountsDueDayLabel),
                         items: [
                           for (var d = 1; d <= 31; d++)
-                            DropdownMenuItem(value: d, child: Text('Dia $d')),
+                            DropdownMenuItem(
+                                value: d, child: Text(l10n.accountsDayOption(d))),
                         ],
                         onChanged: (v) => setState(() => _dueDay = v ?? _dueDay),
                       ),
@@ -252,7 +268,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
             StaggeredItem(
               index: 5,
               child: Text(
-                'Cor identificadora',
+                l10n.accountsColorLabel,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
@@ -307,7 +323,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
             StaggeredItem(
               index: 7,
               child: Text(
-                'Ícone',
+                l10n.accountsIconLabel,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
@@ -358,7 +374,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                           width: 22,
                           child: CircularProgressIndicator(
                               strokeWidth: 2.5, color: Colors.white))
-                      : Text(_isEdit ? 'Salvar Alterações' : 'Criar Conta'),
+                      : Text(_isEdit ? l10n.accountsSaveChanges : l10n.accountsCreate),
                 ),
               ),
             ),

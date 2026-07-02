@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
@@ -25,6 +26,7 @@ class CategoriesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final categoriesAsync = ref.watch(categoriesControllerProvider);
     final spends = ref.watch(categorySpendProvider);
 
@@ -35,12 +37,11 @@ class CategoriesScreen extends ConsumerWidget {
         if (categories.isEmpty) {
           return EmptyView(
             icon: Icons.pie_chart_outline_rounded,
-            message: 'Nenhuma categoria ainda.\n'
-                'Crie categorias para organizar seus gastos.',
+            message: l10n.budgetEmptyMessage,
             action: FilledButton.icon(
               onPressed: () => showCategoryFormSheet(context),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Nova categoria'),
+              label: Text(l10n.budgetNewCategory),
             ),
           );
         }
@@ -76,6 +77,7 @@ class _BudgetSummaryHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final salary = ref.watch(salaryProvider);
     final budgeted = ref.watch(totalBudgetedProvider);
     final unbudgeted = ref.watch(unbudgetedProvider);
@@ -96,21 +98,21 @@ class _BudgetSummaryHeader extends ConsumerWidget {
         children: [
           Expanded(
             child: _SummaryItem(
-              label: 'Renda esperada',
+              label: l10n.budgetExpectedIncome,
               value: salary,
               color: theme.colorScheme.onSurface,
             ),
           ),
           Expanded(
             child: _SummaryItem(
-              label: 'Total orçado',
+              label: l10n.budgetTotalBudgeted,
               value: budgeted,
               color: theme.colorScheme.primary,
             ),
           ),
           Expanded(
             child: _SummaryItem(
-              label: overAllocated ? 'Excedido' : 'Livre a orçar',
+              label: overAllocated ? l10n.budgetExceeded : l10n.budgetFreeToBudget,
               value: unbudgeted.abs(),
               color: overAllocated ? AppColors.expense : AppColors.income,
             ),
@@ -166,6 +168,7 @@ class _CategoryTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final category = spend.category;
     final color = Color(category.colorValue);
@@ -206,10 +209,13 @@ class _CategoryTile extends ConsumerWidget {
                         const SizedBox(height: 2),
                         Text(
                           hasLimit
-                              ? '${Formatters.money(spend.spent)} de '
-                                  '${Formatters.money(category.monthlyLimit)}'
-                              : '${Formatters.money(spend.spent)} gasto '
-                                  '(sem limite)',
+                              ? l10n.budgetSpentOfLimit(
+                                  Formatters.money(spend.spent),
+                                  Formatters.money(category.monthlyLimit),
+                                )
+                              : l10n.budgetSpentNoLimit(
+                                  Formatters.money(spend.spent),
+                                ),
                           style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                               fontWeight: FontWeight.w500),
@@ -243,8 +249,12 @@ class _CategoryTile extends ConsumerWidget {
                   children: [
                     Text(
                       spend.overBudget
-                          ? 'Excedido em ${Formatters.money(spend.spent - spend.limit)}'
-                          : 'Resta ${Formatters.money(spend.remaining)}',
+                          ? l10n.budgetExceededBy(
+                              Formatters.money(spend.spent - spend.limit),
+                            )
+                          : l10n.budgetRemaining(
+                              Formatters.money(spend.remaining),
+                            ),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: spend.overBudget
                             ? AppColors.expense
@@ -278,6 +288,7 @@ class _TileMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return PopupMenuButton<String>(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       onSelected: (value) async {
@@ -295,14 +306,14 @@ class _TileMenu extends ConsumerWidget {
           }
         }
       },
-      itemBuilder: (_) => const [
+      itemBuilder: (_) => [
         PopupMenuItem(
           value: 'edit',
           child: Row(
             children: [
-              Icon(Icons.edit_outlined, size: 18),
-              SizedBox(width: 8),
-              Text('Editar'),
+              const Icon(Icons.edit_outlined, size: 18),
+              const SizedBox(width: 8),
+              Text(l10n.budgetEdit),
             ],
           ),
         ),
@@ -310,9 +321,9 @@ class _TileMenu extends ConsumerWidget {
           value: 'delete',
           child: Row(
             children: [
-              Icon(Icons.delete_outline_rounded, size: 18),
-              SizedBox(width: 8),
-              Text('Excluir'),
+              const Icon(Icons.delete_outline_rounded, size: 18),
+              const SizedBox(width: 8),
+              Text(l10n.commonDelete),
             ],
           ),
         ),
@@ -322,24 +333,24 @@ class _TileMenu extends ConsumerWidget {
 }
 
 Future<bool?> _confirmDelete(BuildContext context, String name) {
+  final l10n = AppLocalizations.of(context);
   return showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: const Text('Excluir categoria'),
-      content: Text('Excluir "$name"? Os lançamentos ligados a ela '
-          'ficarão sem categoria.'),
+      title: Text(l10n.budgetDeleteCategoryTitle),
+      content: Text(l10n.budgetDeleteCategoryConfirm(name)),
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar')),
+            child: Text(l10n.commonCancel)),
         FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(ctx).colorScheme.error,
               foregroundColor: Theme.of(ctx).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir')),
+            child: Text(l10n.commonDelete)),
       ],
     ),
   );

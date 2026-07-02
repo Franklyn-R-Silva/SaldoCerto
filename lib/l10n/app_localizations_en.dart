@@ -570,4 +570,439 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get txTransferSubmit => 'Make Transfer';
+
+  @override
+  String get onboardingTitle => 'Let\'s get started with SaldoCerto 🚀';
+
+  @override
+  String get onboardingSubtitle =>
+      'To calculate your available balance in real time, we need to know your monthly income.';
+
+  @override
+  String get onboardingSalaryLabel => 'Net monthly income (R\$)';
+
+  @override
+  String get onboardingCategoriesTitle => 'Starter categories';
+
+  @override
+  String get onboardingCategoriesHint => 'Tap to enable or disable the categories you want to track:';
+
+  @override
+  String get onboardingFinishButton => 'Finish and Start';
+
+  @override
+  String get profileTitle => 'User Profile';
+
+  @override
+  String get profileUpdateSuccess => 'Profile updated successfully!';
+
+  @override
+  String get profileDefaultName => 'SaldoCerto User';
+
+  @override
+  String get profileActiveAccount => 'Active Account';
+
+  @override
+  String get profilePersonalInfo => 'Personal information';
+
+  @override
+  String get profileFullNameLabel => 'Full name';
+
+  @override
+  String get profileFullNameValidation => 'Enter your name';
+
+  @override
+  String get profileExpectedMonthlyIncomeLabel => 'Expected monthly income';
+
+  @override
+  String get profileSaveChanges => 'Save changes';
+
+  @override
+  String get profileMonthlyIncome => 'Monthly income';
+
+  @override
+  String get profileMonthlyIncomeSubtitle => 'Update your monthly salary/income.';
+
+  @override
+  String get budgetEmptyMessage => 'No categories yet.\nCreate categories to organize your spending.';
+
+  @override
+  String get budgetNewCategory => 'New category';
+
+  @override
+  String get budgetExpectedIncome => 'Expected income';
+
+  @override
+  String get budgetTotalBudgeted => 'Total budgeted';
+
+  @override
+  String get budgetExceeded => 'Exceeded';
+
+  @override
+  String get budgetFreeToBudget => 'Free to budget';
+
+  @override
+  String budgetSpentOfLimit(String spent, String limit) {
+    return '$spent of $limit';
+  }
+
+  @override
+  String budgetSpentNoLimit(String spent) {
+    return '$spent spent (no limit)';
+  }
+
+  @override
+  String budgetExceededBy(String amount) {
+    return 'Exceeded by $amount';
+  }
+
+  @override
+  String budgetRemaining(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String get budgetEdit => 'Edit';
+
+  @override
+  String get budgetDeleteCategoryTitle => 'Delete category';
+
+  @override
+  String budgetDeleteCategoryConfirm(String name) {
+    return 'Delete \"$name\"? Transactions linked to it will be left without a category.';
+  }
+
+  @override
+  String get budgetEditCategory => 'Edit Category';
+
+  @override
+  String get budgetNewCategoryTitle => 'New Category';
+
+  @override
+  String get budgetCategoryNameLabel => 'Category name';
+
+  @override
+  String get budgetCategoryNameRequired => 'Enter a name';
+
+  @override
+  String get budgetMonthlyLimitLabel => 'Planned monthly limit (R\$)';
+
+  @override
+  String get budgetInvalidValue => 'Invalid value';
+
+  @override
+  String get budgetIconLabel => 'Representative icon';
+
+  @override
+  String get budgetColorLabel => 'Theme color';
+
+  @override
+  String get budgetSaveChanges => 'Save Changes';
+
+  @override
+  String get budgetAddCategory => 'Add Category';
+
+  @override
+  String get goalsTitle => 'Savings Goals';
+
+  @override
+  String get goalsNewGoal => 'New goal';
+
+  @override
+  String get goalsEmpty => 'No goals yet.\nCreate a goal to save what\'s left of your salary.';
+
+  @override
+  String get goalsAchieved => 'Goal achieved! 🎉';
+
+  @override
+  String goalsProgressPercent(int percent) {
+    return '$percent% of goal';
+  }
+
+  @override
+  String goalsForecast(int months) {
+    String _temp0 = intl.Intl.pluralLogic(months, locale: localeName, other: '$months months', one: '$months month');
+    return 'Forecast: at the current surplus, finish in ~$_temp0!';
+  }
+
+  @override
+  String goalsOfAmount(String amount) {
+    return ' of $amount';
+  }
+
+  @override
+  String goalsRemainingAmount(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String get goalsSaveAmount => 'Save amount';
+
+  @override
+  String get goalsDeleteTitle => 'Delete goal';
+
+  @override
+  String goalsDeleteConfirm(String name) {
+    return 'Really delete \"$name\"?';
+  }
+
+  @override
+  String get goalsEdit => 'Edit';
+
+  @override
+  String get goalsEditGoal => 'Edit goal';
+
+  @override
+  String get goalsNameLabel => 'Name';
+
+  @override
+  String get goalsNameHint => 'Reserve, trip...';
+
+  @override
+  String get goalsNameRequired => 'Enter a name';
+
+  @override
+  String get goalsTargetLabel => 'Goal amount';
+
+  @override
+  String get goalsCreateGoal => 'Create goal';
+
+  @override
+  String goalsDepositTitle(String name) {
+    return 'Save in \"$name\"';
+  }
+
+  @override
+  String get goalsDeposit => 'Save';
+
+  @override
+  String get recurringEmptyMessage => 'No fixed bills yet.\nAdd rent, subscriptions and other monthly bills.';
+
+  @override
+  String get recurringNewBill => 'New bill';
+
+  @override
+  String get recurringFixedCommitments => 'Fixed Commitments';
+
+  @override
+  String get recurringMonthlyActiveTotal => 'Monthly total of active bills';
+
+  @override
+  String get recurringPausedBadge => 'PAUSED';
+
+  @override
+  String recurringDueOnDay(int day) {
+    return 'due on day $day';
+  }
+
+  @override
+  String get recurringStatusPausedPeriod => 'Paused · period';
+
+  @override
+  String get recurringStatusPausedPermanent => 'Paused · permanent';
+
+  @override
+  String recurringStatusPermanent(String due) {
+    return 'Permanent · $due';
+  }
+
+  @override
+  String recurringStatusInstallment(int current, int total, String due) {
+    return 'Installment $current/$total · $due';
+  }
+
+  @override
+  String recurringStatusStartsIn(String month) {
+    return 'Starts in $month';
+  }
+
+  @override
+  String recurringStatusEndedIn(String month) {
+    return 'Ended in $month';
+  }
+
+  @override
+  String recurringStatusPeriod(String due) {
+    return 'Period · $due';
+  }
+
+  @override
+  String get recurringStartMonthHelp => 'Start month';
+
+  @override
+  String get recurringDeleteTitle => 'Delete bill';
+
+  @override
+  String recurringDeleteConfirm(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get recurringEditTitle => 'Edit fixed bill';
+
+  @override
+  String get recurringNewTitle => 'New fixed bill';
+
+  @override
+  String get recurringNameLabel => 'Name';
+
+  @override
+  String get recurringNameHint => 'Rent, Netflix, financing...';
+
+  @override
+  String get recurringNameRequired => 'Enter a name';
+
+  @override
+  String get recurringDueDayLabel => 'Due day';
+
+  @override
+  String recurringDayOption(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get recurringCategoryLabel => 'Category';
+
+  @override
+  String get recurringNoCategory => 'No category';
+
+  @override
+  String get recurringTypePermanent => 'Permanent';
+
+  @override
+  String get recurringTypePeriod => 'Period';
+
+  @override
+  String recurringStartMonthButton(String month) {
+    return 'Start month: $month';
+  }
+
+  @override
+  String get recurringMonthsCountLabel => 'Number of months';
+
+  @override
+  String recurringMonthsOption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count months', one: '$count month');
+    return '$_temp0';
+  }
+
+  @override
+  String recurringActiveUntil(String month, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count installments',
+      one: '$count installment',
+    );
+    return 'Active until $month ($_temp0)';
+  }
+
+  @override
+  String get recurringAdd => 'Add';
+
+  @override
+  String get recurringResume => 'Resume';
+
+  @override
+  String get recurringPause => 'Pause';
+
+  @override
+  String get accountTypeChecking => 'Checking account';
+
+  @override
+  String get accountTypeSavings => 'Savings';
+
+  @override
+  String get accountTypeCash => 'Cash';
+
+  @override
+  String get accountTypeCreditCard => 'Credit card';
+
+  @override
+  String get accountsTitle => 'Wallets & Accounts';
+
+  @override
+  String get accountsTransferTooltip => 'Transfer / Pay invoice';
+
+  @override
+  String get accountsNew => 'New account';
+
+  @override
+  String get accountsEmpty => 'No accounts yet.\nCreate accounts, wallets or cards to organize your money.';
+
+  @override
+  String get accountsTransferButton => 'Transfer balance or pay invoice';
+
+  @override
+  String accountsMonthMovement(String income, String expense) {
+    return 'Month: +$income / -$expense';
+  }
+
+  @override
+  String get accountsMonthMovementPrivate => 'Month: +R\$ ••••• / -R\$ •••••';
+
+  @override
+  String get accountsHiddenAmount => 'R\$ •••••';
+
+  @override
+  String get accountsMonthInvoice => 'This month\'s invoice';
+
+  @override
+  String accountsLimit(String amount) {
+    return 'Limit $amount';
+  }
+
+  @override
+  String accountsClosingDaySuffix(int day) {
+    return ' · closes on day $day';
+  }
+
+  @override
+  String accountsDueDaySuffix(int day) {
+    return ' · due on day $day';
+  }
+
+  @override
+  String get accountsEditTitle => 'Edit Account';
+
+  @override
+  String get accountsNewTitle => 'New Account';
+
+  @override
+  String get accountsNameLabel => 'Name';
+
+  @override
+  String get accountsNameHint => 'Nubank, Wallet, Itaú...';
+
+  @override
+  String get accountsNameRequired => 'Enter a name';
+
+  @override
+  String get accountsTypeLabel => 'Account Type';
+
+  @override
+  String get accountsCardLimitLabel => 'Card Limit';
+
+  @override
+  String get accountsClosingDayLabel => 'Closing Day';
+
+  @override
+  String get accountsDueDayLabel => 'Due Day';
+
+  @override
+  String accountsDayOption(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get accountsColorLabel => 'Identifying color';
+
+  @override
+  String get accountsIconLabel => 'Icon';
+
+  @override
+  String get accountsSaveChanges => 'Save Changes';
+
+  @override
+  String get accountsCreate => 'Create Account';
 }
