@@ -36,6 +36,22 @@ class TransactionRepository {
     }
   }
 
+  /// Fetches up to [limit] most recent transactions across all months for search.
+  Future<List<Tx>> fetchAll({int limit = 250}) async {
+    try {
+      final rows = await _client
+          .from('transactions')
+          .select()
+          .eq('user_id', _uid)
+          .order('occurred_on', ascending: false)
+          .order('created_at', ascending: false)
+          .limit(limit);
+      return rows.map(Tx.fromMap).toList();
+    } catch (e) {
+      throw mapError(e);
+    }
+  }
+
   /// Transactions with `occurred_on` in [startInclusive, endExclusive),
   /// oldest first — for reports over several months.
   Future<List<Tx>> fetchBetween(

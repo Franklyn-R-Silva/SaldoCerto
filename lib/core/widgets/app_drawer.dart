@@ -8,7 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/about/presentation/about_screen.dart';
 import '../../features/accounts/presentation/accounts_screen.dart';
 import '../../features/auth/presentation/auth_controller.dart';
+import '../../features/calendar/presentation/calendar_screen.dart';
 import '../../features/goals/presentation/goals_screen.dart';
+import '../../features/insights/presentation/insights_screen.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/reports/presentation/reports_screen.dart';
@@ -138,12 +140,28 @@ class AppDrawer extends ConsumerWidget {
                     onTap: () => _open(context, const ReportsScreen()),
                   ),
                 ),
-                const StaggeredItem(
+                StaggeredItem(
                   index: 6,
-                  child: _SectionLabel('App'),
+                  child: _DrawerItem(
+                    icon: Icons.calendar_month_rounded,
+                    label: 'Calendário Financeiro',
+                    onTap: () => _open(context, const CalendarScreen()),
+                  ),
                 ),
                 StaggeredItem(
                   index: 7,
+                  child: _DrawerItem(
+                    icon: Icons.auto_awesome_rounded,
+                    label: 'Assistente & Insights',
+                    onTap: () => _open(context, const InsightsScreen()),
+                  ),
+                ),
+                const StaggeredItem(
+                  index: 8,
+                  child: _SectionLabel('App'),
+                ),
+                StaggeredItem(
+                  index: 9,
                   child: _DrawerItem(
                     icon: Icons.settings_outlined,
                     label: 'Configurações',
@@ -151,7 +169,7 @@ class AppDrawer extends ConsumerWidget {
                   ),
                 ),
                 StaggeredItem(
-                  index: 8,
+                  index: 10,
                   child: _DrawerItem(
                     icon: Icons.info_outline_rounded,
                     label: 'Sobre',

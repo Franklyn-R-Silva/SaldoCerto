@@ -15,6 +15,7 @@ import '../../profile/data/profile_repository.dart';
 import '../../recurring/presentation/recurring_controller.dart';
 import '../../recurring/presentation/recurring_form_sheet.dart';
 import '../../recurring/presentation/recurring_screen.dart';
+import '../../search/presentation/search_screen.dart';
 import '../../transactions/presentation/add_transaction_sheet.dart';
 import '../../transactions/presentation/transactions_screen.dart';
 
@@ -40,6 +41,18 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   List<Widget> _actions() {
     switch (_index) {
+      case 1:
+        return [
+          AnimatedPressCard(
+            child: IconButton(
+              tooltip: 'Busca avançada e filtros',
+              icon: const Icon(Icons.search_rounded),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const SearchScreen()),
+              ),
+            ),
+          ),
+        ];
       case 2:
         return [
           AnimatedPressCard(

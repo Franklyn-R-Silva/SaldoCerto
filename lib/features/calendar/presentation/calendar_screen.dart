@@ -1,0 +1,410 @@
+// Flutter imports:
+import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+// Project imports:
+import '../../../app/theme/app_theme.dart';
+import '../../../core/error/error_mapper.dart';
+import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/animations/animated_press_card.dart';
+import '../../../core/widgets/animations/staggered_item.dart';
+import '../../../core/widgets/month_switcher.dart';
+import '../../../core/widgets/state_views.dart';
+import '../../accounts/domain/account.dart';
+import '../../accounts/presentation/accounts_controller.dart';
+import '../../budget/domain/category.dart';
+import '../../budget/domain/category_icons.dart';
+import '../../budget/presentation/categories_controller.dart';
+import '../../recurring/domain/recurring_bill.dart';
+import '../../recurring/presentation/recurring_controller.dart';
+import '../../recurring/presentation/recurring_form_sheet.dart';
+import '../../transactions/domain/transaction.dart';
+import '../../transactions/presentation/add_transaction_sheet.dart';
+import '../../transactions/presentation/transactions_controller.dart';
+
+class CalendarScreen extends ConsumerStatefulWidget {
+  const CalendarScreen({super.key});
+
+  @override
+  ConsumerState<CalendarScreen> createState() => _CalendarScreenState();
+}
+
+class _CalendarScreenState extends ConsumerState<CalendarScreen> {
+  DateTime? _selectedDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final month = ref.watch(selectedMonthProvider);
+    final txsAsync = ref.watch(transactionsControllerProvider);
+    final billsAsync = ref.watch(recurringControllerProvider);
+    final categories =
+        ref.watch(categoriesControllerProvider).asData?.value ?? const <Category>[];
+    final accounts =
+        ref.watch(accountsControllerProvider).asData?.value ?? const <Account>[];
+
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    // Ensure _selectedDate matches current month if null or changed month
+    if (_selectedDate == null ||
+        _selectedDate!.year != month.year ||
+        _selectedDate!.month != month.month) {
+      final now = DateTime.now();
+      if (now.year == month.year && now.month == month.month) {
+        _selectedDate = DateTime(now.year, now.month, now.day);
+      } else {
+        _selectedDate = DateTime(month.year, month.month, 1);
+      }
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Calendário Financeiro'),
+        centerTitle: true,
+      ),
+      body: txsAsync.when(
+        loading: () => const LoadingView(),
+        error: (e, _) => ErrorView(
+          message: mapError(e).message,
+          onRetry: () => ref.invalidate(transactionsControllerProvider),
+        ),
+        data: (txs) {
+          final bills = billsAsync.asData?.value
+                  .where((b) => b.isActiveInMonth(month))
+                  .toList() ??
+              const <RecurringBill>[];
+
+          final firstDayOfMonth = DateTime(month.year, month.month, 1);
+          final daysInMonth =
+              DateTime(month.year, month.month + 1, 0).day;
+          // Weekday in Dart: 1 (Mon) to 7 (Sun). We map Sun -> 0, Mon -> 1, etc.
+          final firstWeekdayOffset = firstDayOfMonth.weekday % 7;
+
+          final txsForDay = txs
+              .where((t) =>
+                  t.occurredOn.year == _selectedDate!.year &&
+                  t.occurredOn.month == _selectedDate!.month &&
+                  t.occurredOn.day == _selectedDate!.day)
+              .toList();
+
+          final billsForDay = bills
+              .where((b) => b.dueDay == _selectedDate!.day)
+              .toList();
+
+          return Column(
+            children: [
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: MonthSwitcher(),
+              ),
+              const Divider(height: 1),
+              // Day of week headers
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md, vertical: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: const [
+                    _WeekDayLabel('Dom'),
+                    _WeekDayLabel('Seg'),
+                    _WeekDayLabel('Ter'),
+                    _WeekDayLabel('Qua'),
+                    _WeekDayLabel('Qui'),
+                    _WeekDayLabel('Sex'),
+                    _WeekDayLabel('Sáb'),
+                  ],
+                ),
+              ),
+              // Calendar Grid
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 7,
+                    mainAxisSpacing: 6,
+                    crossAxisSpacing: 6,
+                    childAspectRatio: 1.0,
+                  ),
+                  itemCount: firstWeekdayOffset + daysInMonth,
+                  itemBuilder: (context, index) {
+                    if (index < firstWeekdayOffset) {
+                      return const SizedBox.shrink();
+                    }
+                    final dayNumber = index - firstWeekdayOffset + 1;
+                    final dayDate =
+                        DateTime(month.year, month.month, dayNumber);
+                    final isSelected = dayDate.day == _selectedDate!.day;
+
+                    final hasIncome = txs.any((t) =>
+                        t.occurredOn.day == dayNumber &&
+                        t.type == TxType.income);
+                    final hasExpense = txs.any((t) =>
+                        t.occurredOn.day == dayNumber &&
+                        t.type == TxType.expense);
+                    final hasBill = bills.any((b) => b.dueDay == dayNumber);
+
+                    final isToday = DateTime.now().year == dayDate.year &&
+                        DateTime.now().month == dayDate.month &&
+                        DateTime.now().day == dayDate.day;
+
+                    return AnimatedPressCard(
+                      pressedScale: 0.88,
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => setState(() => _selectedDate = dayDate),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? scheme.primary
+                              : (isToday
+                                  ? scheme.primary.withValues(alpha: 0.12)
+                                  : scheme.surfaceContainerLow),
+                          borderRadius: BorderRadius.circular(12),
+                          border: isToday && !isSelected
+                              ? Border.all(color: scheme.primary, width: 1.5)
+                              : null,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              '$dayNumber',
+                              style: TextStyle(
+                                fontWeight: isSelected || isToday
+                                    ? FontWeight.w800
+                                    : FontWeight.w600,
+                                color: isSelected
+                                    ? scheme.onPrimary
+                                    : scheme.onSurface,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (hasIncome)
+                                  _Dot(color: isSelected ? Colors.white : AppColors.income),
+                                if (hasExpense)
+                                  _Dot(color: isSelected ? Colors.white70 : AppColors.expense),
+                                if (hasBill)
+                                  _Dot(color: isSelected ? Colors.amberAccent : Colors.orange),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              const Divider(height: 1),
+              // Day details header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md, AppSpacing.sm, AppSpacing.md, 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Dia ${_selectedDate!.day} de ${Formatters.monthYear(_selectedDate!).split(' ').first}',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      '${txsForDay.length} lançamentos • ${billsForDay.length} contas fixas',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Day details list
+              Expanded(
+                child: txsForDay.isEmpty && billsForDay.isEmpty
+                    ? Center(
+                        child: Text(
+                          'Nenhuma movimentação neste dia.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      )
+                    : ListView(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        children: [
+                          if (billsForDay.isNotEmpty) ...[
+                            Text('Contas Fixas com Vencimento',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                    color: Colors.orange,
+                                    fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 6),
+                            for (var i = 0; i < billsForDay.length; i++)
+                              StaggeredItem(
+                                index: i,
+                                child: AnimatedPressCard(
+                                  onTap: () => showRecurringFormSheet(context,
+                                      existing: billsForDay[i]),
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: Card(
+                                    color: Colors.orange.withValues(alpha: 0.1),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(14)),
+                                    child: ListTile(
+                                      leading: const Icon(
+                                          Icons.event_repeat_rounded,
+                                          color: Colors.orange),
+                                      title: Text(billsForDay[i].name,
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.w700)),
+                                      trailing: Text(
+                                        Formatters.money(billsForDay[i].amount),
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w800,
+                                            color: Colors.orange),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(height: AppSpacing.md),
+                          ],
+                          if (txsForDay.isNotEmpty) ...[
+                            Text('Lançamentos Realizados',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                    color: scheme.primary,
+                                    fontWeight: FontWeight.w700)),
+                            for (var i = 0; i < txsForDay.length; i++)
+                              _TxDayTile(
+                                tx: txsForDay[i],
+                                index: i,
+                                categories: categories,
+                                accounts: accounts,
+                              ),
+                          ],
+                        ],
+                      ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _TxDayTile extends StatelessWidget {
+  const _TxDayTile({
+    required this.tx,
+    required this.index,
+    required this.categories,
+    required this.accounts,
+  });
+
+  final Tx tx;
+  final int index;
+  final List<Category> categories;
+  final List<Account> accounts;
+
+  @override
+  Widget build(BuildContext context) {
+    final isExpense = tx.type == TxType.expense;
+    final category = categories
+        .cast<Category?>()
+        .firstWhere((c) => c?.id == tx.categoryId, orElse: () => null);
+    final account = accounts
+        .cast<Account?>()
+        .firstWhere((a) => a?.id == tx.accountId, orElse: () => null);
+    final color = category != null
+        ? Color(category.colorValue)
+        : (isExpense ? AppColors.expense : AppColors.income);
+
+    return StaggeredItem(
+      index: index,
+      child: AnimatedPressCard(
+        onTap: () => showAddTransactionSheet(context, existing: tx),
+        borderRadius: BorderRadius.circular(14),
+        child: Card(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          child: ListTile(
+            leading: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                category != null
+                    ? CategoryIcons.resolve(category.iconKey)
+                    : (isExpense
+                        ? Icons.south_west_rounded
+                        : Icons.north_east_rounded),
+                color: color,
+                size: 20,
+              ),
+            ),
+            title: Text(
+              tx.description.isEmpty
+                  ? (category?.name ?? 'Lançamento')
+                  : tx.description,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: account != null ? Text(account.name) : null,
+            trailing: Text(
+              '${isExpense ? "- " : "+ "}${Formatters.money(tx.amount)}',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: isExpense ? AppColors.expense : AppColors.income,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WeekDayLabel extends StatelessWidget {
+  const _WeekDayLabel(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 36,
+      child: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+class _Dot extends StatelessWidget {
+  const _Dot({required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 5,
+      height: 5,
+      margin: const EdgeInsets.symmetric(horizontal: 1.5),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+  }
+}

@@ -13,6 +13,7 @@ import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../transactions/presentation/transfer_sheet.dart';
 import '../domain/account.dart';
 import 'account_form_sheet.dart';
 import 'accounts_controller.dart';
@@ -30,6 +31,11 @@ class AccountsScreen extends ConsumerWidget {
         title: const Text('Carteiras & Contas'),
         centerTitle: true,
         actions: [
+          IconButton(
+            tooltip: 'Transferir / Pagar fatura',
+            icon: const Icon(Icons.sync_alt_rounded),
+            onPressed: () => showTransferSheet(context),
+          ),
           IconButton(
             tooltip: 'Nova conta',
             icon: const Icon(Icons.add_circle_outline_rounded),
@@ -62,6 +68,24 @@ class AccountsScreen extends ConsumerWidget {
                 padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 child: MonthSwitcher(),
               ),
+              if (accounts.length > 1) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
+                  child: AnimatedPressCard(
+                    onTap: () => showTransferSheet(context),
+                    borderRadius: BorderRadius.circular(14),
+                    child: OutlinedButton.icon(
+                      onPressed: () => showTransferSheet(context),
+                      icon: const Icon(Icons.sync_alt_rounded),
+                      label: const Text('Transferir saldo ou pagar fatura'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(44),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               const Divider(height: 1),
               Expanded(
                 child: ListView.separated(
