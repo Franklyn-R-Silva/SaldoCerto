@@ -101,11 +101,6 @@ class _AuthScaffoldState extends State<AuthScaffold>
                             ),
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.md),
-                        Text('SaldoCerto',
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.headlineMedium
-                                ?.copyWith(fontWeight: FontWeight.w800)),
                         const SizedBox(height: AppSpacing.xl),
                         Card(
                           elevation: 0,
