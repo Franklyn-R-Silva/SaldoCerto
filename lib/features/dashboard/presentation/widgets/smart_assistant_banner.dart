@@ -68,7 +68,7 @@ class SmartAssistantBanner extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    top.title,
+                    top.resolveTitle(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -76,7 +76,7 @@ class SmartAssistantBanner extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    top.description,
+                    top.resolveDescription(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(

@@ -335,7 +335,7 @@ class _TxTile extends ConsumerWidget {
                   duration: const Duration(milliseconds: 300),
                   child: isPrivate
                       ? Text(
-                          'R\$ •••••',
+                          Formatters.masked(),
                           key: ValueKey('hidden_tx_${tx.id}'),
                           semanticsLabel: l10n.txHiddenValue,
                           style: theme.textTheme.titleSmall?.copyWith(

@@ -1182,11 +1182,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reportsHighestSpending(String month) {
-    return 'Highest Spending ($month)';
+    return 'Maior Gasto ($month)';
   }
 
   @override
   String reportsLowestSpending(String month) {
     return 'Lowest Spending ($month)';
   }
+
+  @override
+  String insightLimitExceededTitle(String category) {
+    return 'Budget exceeded in $category';
+  }
+
+  @override
+  String insightLimitExceededDesc(String spent, String limit) {
+    return 'You spent $spent, exceeding your planned limit of $limit.';
+  }
+
+  @override
+  String insightLimitWarningTitle(String category) {
+    return 'Budget alert for $category';
+  }
+
+  @override
+  String insightLimitWarningDesc(int percent, String spent) {
+    return 'You have consumed $percent% ($spent) of your monthly budget for this category.';
+  }
+
+  @override
+  String insightUpcomingBillsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills due soon',
+      one: '1 bill due soon',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightUpcomingBillsDesc(String amount) {
+    return 'You have fixed bills totaling $amount due within the next 5 days.';
+  }
+
+  @override
+  String get insightExpenseOverIncomeTitle => 'Expenses exceed income';
+
+  @override
+  String insightExpenseOverIncomeDesc(String amount, String amount2) {
+    return 'Your expenses this month ($amount) already exceed your registered income ($amount2).';
+  }
+
+  @override
+  String get insightHealthySavingsTitle => 'Excellent financial health';
+
+  @override
+  String insightHealthySavingsDesc(int percent) {
+    return 'You have committed only $percent% of your income so far, maintaining a safe margin for savings.';
+  }
+
+  @override
+  String get insightAllGoodTitle => 'Everything under control!';
+
+  @override
+  String get insightAllGoodDesc => 'Your cash flow and budgets are within plan for this month. Keep it up!';
 }

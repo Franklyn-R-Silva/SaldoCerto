@@ -213,7 +213,10 @@ class _WalletMovement extends ConsumerWidget {
           Expanded(
             child: Text(
               isPrivate
-                  ? l10n.accountsMonthMovementPrivate
+                  ? l10n.accountsMonthMovement(
+                      Formatters.masked(),
+                      Formatters.masked(),
+                    )
                   : l10n.accountsMonthMovement(
                       Formatters.money(income),
                       Formatters.money(expense),
@@ -230,7 +233,7 @@ class _WalletMovement extends ConsumerWidget {
             duration: const Duration(milliseconds: 300),
             child: isPrivate
                 ? Text(
-                    l10n.accountsHiddenAmount,
+                    Formatters.masked(),
                     key: const ValueKey('hidden_wallet'),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w800,
@@ -289,7 +292,7 @@ class _CardInvoice extends ConsumerWidget {
                 duration: const Duration(milliseconds: 300),
                 child: isPrivate
                     ? Text(
-                        l10n.accountsHiddenAmount,
+                        Formatters.masked(),
                         key: const ValueKey('hidden_card'),
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,

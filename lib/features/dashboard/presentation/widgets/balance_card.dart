@@ -143,7 +143,7 @@ class BalanceCard extends ConsumerWidget {
               duration: const Duration(milliseconds: 300),
               child: isPrivate
                   ? Text(
-                      'R\$ •••••',
+                      Formatters.masked(),
                       key: const ValueKey('hidden_balance'),
                       style: theme.textTheme.displaySmall?.copyWith(
                         fontWeight: FontWeight.w800,
@@ -259,7 +259,7 @@ class _BreakdownRow extends StatelessWidget {
           duration: const Duration(milliseconds: 300),
           child: isPrivate
               ? Text(
-                  'R\$ •••••',
+                  Formatters.masked(),
                   key: ValueKey('hidden_$label'),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,

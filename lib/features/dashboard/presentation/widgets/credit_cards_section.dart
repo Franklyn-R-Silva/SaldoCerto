@@ -121,7 +121,7 @@ class _CardTile extends ConsumerWidget {
                         duration: const Duration(milliseconds: 300),
                         child: isPrivate
                             ? Text(
-                                'R\$ •••••',
+                                Formatters.masked(),
                                 key: ValueKey('hidden_${card.id}'),
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   fontWeight: FontWeight.w800,
@@ -165,7 +165,7 @@ class _CardTile extends ConsumerWidget {
                   children: [
                     Text(
                       l10n.dashboardLimit(
-                          isPrivate ? 'R\$ •••••' : Formatters.money(limit)),
+                          isPrivate ? Formatters.masked() : Formatters.money(limit)),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),

@@ -2234,6 +2234,78 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Menor Gasto ({month})'**
   String reportsLowestSpending(String month);
+
+  /// No description provided for @insightLimitExceededTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Orçamento estourado em {category}'**
+  String insightLimitExceededTitle(String category);
+
+  /// No description provided for @insightLimitExceededDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você gastou {spent}, superando o limite planejado de {limit}.'**
+  String insightLimitExceededDesc(String spent, String limit);
+
+  /// No description provided for @insightLimitWarningTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atenção ao limite de {category}'**
+  String insightLimitWarningTitle(String category);
+
+  /// No description provided for @insightLimitWarningDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já consumiu {percent}% ({spent}) do seu orçamento mensal para esta categoria.'**
+  String insightLimitWarningDesc(int percent, String spent);
+
+  /// No description provided for @insightUpcomingBillsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 conta vencendo em breve} other{{count} contas vencendo em breve}}'**
+  String insightUpcomingBillsTitle(int count);
+
+  /// No description provided for @insightUpcomingBillsDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você tem contas fixas somando {amount} para vencer nos próximos 5 dias.'**
+  String insightUpcomingBillsDesc(String amount);
+
+  /// No description provided for @insightExpenseOverIncomeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gastos acima da receita'**
+  String get insightExpenseOverIncomeTitle;
+
+  /// No description provided for @insightExpenseOverIncomeDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas despesas neste mês ({amount}) já superam sua renda cadastrada ({amount2}).'**
+  String insightExpenseOverIncomeDesc(String amount, String amount2);
+
+  /// No description provided for @insightHealthySavingsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excelente saúde financeira'**
+  String get insightHealthySavingsTitle;
+
+  /// No description provided for @insightHealthySavingsDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você comprometeu apenas {percent}% da sua renda até agora, mantendo margem segura para economias.'**
+  String insightHealthySavingsDesc(int percent);
+
+  /// No description provided for @insightAllGoodTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo sob controle!'**
+  String get insightAllGoodTitle;
+
+  /// No description provided for @insightAllGoodDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu fluxo de caixa e orçamentos estão dentro do planejado para este mês. Continue assim!'**
+  String get insightAllGoodDesc;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

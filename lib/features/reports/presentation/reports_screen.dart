@@ -156,10 +156,10 @@ class ReportsScreen extends ConsumerWidget {
                             AnimatedSwitcher(
                               duration: const Duration(milliseconds: 300),
                               child: isPrivate
-                                  ? const Text(
-                                      'R\$ •••••',
-                                      key: ValueKey('hidden_rep'),
-                                      style: TextStyle(
+                                  ? Text(
+                                      Formatters.masked(),
+                                      key: const ValueKey('hidden_rep'),
+                                      style: const TextStyle(
                                         fontWeight: FontWeight.w800,
                                         color: AppColors.expense,
                                       ),
@@ -529,7 +529,7 @@ class _SummaryStat extends StatelessWidget {
           duration: const Duration(milliseconds: 300),
           child: isPrivate
               ? Text(
-                  'R\$ •••••',
+                  Formatters.masked(),
                   key: ValueKey('hidden_$label'),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,

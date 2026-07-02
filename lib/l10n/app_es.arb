@@ -355,6 +355,17 @@
   "reportsEntries": "Movimientos",
   "reportsExecutiveSummary": "Resumen Ejecutivo del Período",
   "reportsMonthlyAverage": "Promedio Mensual",
-  "reportsHighestSpending": "Mayor Gasto ({month})",
-  "reportsLowestSpending": "Menor Gasto ({month})"
+  "reportsLowestSpending": "Menor Gasto ({month})",
+  "insightLimitExceededTitle": "Presupuesto superado en {category}",
+  "insightLimitExceededDesc": "Has gastado {spent}, superando el límite planificado de {limit}.",
+  "insightLimitWarningTitle": "Atención al límite de {category}",
+  "insightLimitWarningDesc": "Ya has consumido el {percent}% ({spent}) de tu presupuesto mensual para esta categoría.",
+  "insightUpcomingBillsTitle": "{count, plural, =1{1 cuenta vence pronto} other{{count} cuentas vencen pronto}}",
+  "insightUpcomingBillsDesc": "Tienes cuentas fijas que suman {amount} por vencer en los próximos 5 días.",
+  "insightExpenseOverIncomeTitle": "Gastos superiores a los ingresos",
+  "insightExpenseOverIncomeDesc": "Tus gastos de este mes ({amount}) ya superan tus ingresos registrados ({amount2}).",
+  "insightHealthySavingsTitle": "Excelente salud financiera",
+  "insightHealthySavingsDesc": "Solo has comprometido el {percent}% de tus ingresos hasta ahora, manteniendo un margen seguro para ahorrar.",
+  "insightAllGoodTitle": "¡Todo bajo control!",
+  "insightAllGoodDesc": "Tu flujo de caja y presupuestos están dentro de lo planificado para este mes. ¡Sigue así!"
 }

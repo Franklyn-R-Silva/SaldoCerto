@@ -95,7 +95,7 @@ class _BudgetTile extends ConsumerWidget {
                     duration: const Duration(milliseconds: 300),
                     child: isPrivate
                         ? Text(
-                            'R\$ •••••',
+                            Formatters.masked(),
                             key: ValueKey('hidden_budget_${cat.id}'),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w800,
@@ -136,7 +136,7 @@ class _BudgetTile extends ConsumerWidget {
                   children: [
                     Text(
                       l10n.dashboardLimit(isPrivate
-                          ? 'R\$ •••••'
+                          ? Formatters.masked()
                           : Formatters.money(spend.limit)),
                       style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
                     ),

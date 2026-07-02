@@ -133,7 +133,7 @@ class _TotalHeader extends ConsumerWidget {
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
             child: isPrivate
-                ? Text('R\$ •••••',
+                ? Text(Formatters.masked(),
                     key: const ValueKey('hidden_total'),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
@@ -249,7 +249,7 @@ class _BillTile extends ConsumerWidget {
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
                   child: isPrivate
-                      ? Text('R\$ •••••',
+                      ? Text(Formatters.masked(),
                           key: ValueKey('hidden_bill_${bill.id}'),
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w800,

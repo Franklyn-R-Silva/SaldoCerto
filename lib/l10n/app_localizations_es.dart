@@ -1183,11 +1183,70 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String reportsHighestSpending(String month) {
-    return 'Mayor Gasto ($month)';
+    return 'Maior Gasto ($month)';
   }
 
   @override
   String reportsLowestSpending(String month) {
     return 'Menor Gasto ($month)';
   }
+
+  @override
+  String insightLimitExceededTitle(String category) {
+    return 'Presupuesto superado en $category';
+  }
+
+  @override
+  String insightLimitExceededDesc(String spent, String limit) {
+    return 'Has gastado $spent, superando el límite planificado de $limit.';
+  }
+
+  @override
+  String insightLimitWarningTitle(String category) {
+    return 'Atención al límite de $category';
+  }
+
+  @override
+  String insightLimitWarningDesc(int percent, String spent) {
+    return 'Ya has consumido el $percent% ($spent) de tu presupuesto mensual para esta categoría.';
+  }
+
+  @override
+  String insightUpcomingBillsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cuentas vencen pronto',
+      one: '1 cuenta vence pronto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightUpcomingBillsDesc(String amount) {
+    return 'Tienes cuentas fijas que suman $amount por vencer en los próximos 5 días.';
+  }
+
+  @override
+  String get insightExpenseOverIncomeTitle => 'Gastos superiores a los ingresos';
+
+  @override
+  String insightExpenseOverIncomeDesc(String amount, String amount2) {
+    return 'Tus gastos de este mes ($amount) ya superan tus ingresos registrados ($amount2).';
+  }
+
+  @override
+  String get insightHealthySavingsTitle => 'Excelente salud financiera';
+
+  @override
+  String insightHealthySavingsDesc(int percent) {
+    return 'Solo has comprometido el $percent% de tus ingresos hasta ahora, manteniendo un margen seguro para ahorrar.';
+  }
+
+  @override
+  String get insightAllGoodTitle => '¡Todo bajo control!';
+
+  @override
+  String get insightAllGoodDesc =>
+      'Tu flujo de caja y presupuestos están dentro de lo planificado para este mes. ¡Sigue así!';
 }

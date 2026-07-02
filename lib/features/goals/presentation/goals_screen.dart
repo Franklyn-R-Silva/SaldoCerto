@@ -224,7 +224,7 @@ class _GoalCard extends StatelessWidget {
                         duration: const Duration(milliseconds: 300),
                         child: isPrivate
                             ? Text(
-                                'R\$ •••••',
+                                Formatters.masked(),
                                 key: ValueKey('hidden_saved_${goal.id}'),
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   fontWeight: FontWeight.w800,
@@ -241,7 +241,7 @@ class _GoalCard extends StatelessWidget {
                       ),
                       Text(
                         l10n.goalsOfAmount(isPrivate
-                            ? 'R\$ •••••'
+                            ? Formatters.masked()
                             : Formatters.money(goal.targetAmount)),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: scheme.onSurfaceVariant,
@@ -252,7 +252,7 @@ class _GoalCard extends StatelessWidget {
                   if (!goal.achieved)
                     Text(
                       l10n.goalsRemainingAmount(isPrivate
-                          ? 'R\$ •••••'
+                          ? Formatters.masked()
                           : Formatters.money(goal.remaining)),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,

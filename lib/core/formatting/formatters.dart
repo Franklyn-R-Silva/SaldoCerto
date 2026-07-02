@@ -41,6 +41,9 @@ class Formatters {
   /// `R$ 1,2 mil` — for tight spaces like chart labels.
   static String moneyCompact(num value) => _compactCurrency.format(value);
 
+  /// Masked money representation respecting active currency symbol: e.g. `R$ •••••`.
+  static String masked() => '${currency.symbol} •••••';
+
   /// `31/07/2026`
   static String date(DateTime value) => _date.format(value);
 

@@ -131,6 +131,7 @@ class _InsightCardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     Color tintColor;
     Color bgTint;
 
@@ -148,6 +149,9 @@ class _InsightCardView extends StatelessWidget {
         bgTint = theme.colorScheme.primary.withValues(alpha: 0.12);
         break;
     }
+
+    final title = item.resolveTitle(l10n);
+    final description = item.resolveDescription(l10n);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -184,7 +188,7 @@ class _InsightCardView extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            item.title,
+                            title,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w800,
                               color: item.severity == InsightSeverity.warning
@@ -197,7 +201,7 @@ class _InsightCardView extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      item.description,
+                      description,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                         height: 1.35,

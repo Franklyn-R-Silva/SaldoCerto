@@ -98,7 +98,7 @@ class _PeriodCard extends ConsumerWidget {
                 duration: const Duration(milliseconds: 300),
                 child: isPrivate
                     ? Text(
-                        'R\$ •••••',
+                        Formatters.masked(),
                         key: ValueKey('hidden_$label'),
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w800,

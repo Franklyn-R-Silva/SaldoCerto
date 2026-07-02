@@ -355,6 +355,17 @@
   "reportsEntries": "Entries",
   "reportsExecutiveSummary": "Executive Summary of the Period",
   "reportsMonthlyAverage": "Monthly Average",
-  "reportsHighestSpending": "Highest Spending ({month})",
-  "reportsLowestSpending": "Lowest Spending ({month})"
+  "reportsLowestSpending": "Lowest Spending ({month})",
+  "insightLimitExceededTitle": "Budget exceeded in {category}",
+  "insightLimitExceededDesc": "You spent {spent}, exceeding your planned limit of {limit}.",
+  "insightLimitWarningTitle": "Budget alert for {category}",
+  "insightLimitWarningDesc": "You have consumed {percent}% ({spent}) of your monthly budget for this category.",
+  "insightUpcomingBillsTitle": "{count, plural, =1{1 bill due soon} other{{count} bills due soon}}",
+  "insightUpcomingBillsDesc": "You have fixed bills totaling {amount} due within the next 5 days.",
+  "insightExpenseOverIncomeTitle": "Expenses exceed income",
+  "insightExpenseOverIncomeDesc": "Your expenses this month ({amount}) already exceed your registered income ({amount2}).",
+  "insightHealthySavingsTitle": "Excellent financial health",
+  "insightHealthySavingsDesc": "You have committed only {percent}% of your income so far, maintaining a safe margin for savings.",
+  "insightAllGoodTitle": "Everything under control!",
+  "insightAllGoodDesc": "Your cash flow and budgets are within plan for this month. Keep it up!"
 }

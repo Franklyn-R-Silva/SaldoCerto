@@ -1190,4 +1190,63 @@ class AppLocalizationsPt extends AppLocalizations {
   String reportsLowestSpending(String month) {
     return 'Menor Gasto ($month)';
   }
+
+  @override
+  String insightLimitExceededTitle(String category) {
+    return 'Orçamento estourado em $category';
+  }
+
+  @override
+  String insightLimitExceededDesc(String spent, String limit) {
+    return 'Você gastou $spent, superando o limite planejado de $limit.';
+  }
+
+  @override
+  String insightLimitWarningTitle(String category) {
+    return 'Atenção ao limite de $category';
+  }
+
+  @override
+  String insightLimitWarningDesc(int percent, String spent) {
+    return 'Você já consumiu $percent% ($spent) do seu orçamento mensal para esta categoria.';
+  }
+
+  @override
+  String insightUpcomingBillsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contas vencendo em breve',
+      one: '1 conta vencendo em breve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightUpcomingBillsDesc(String amount) {
+    return 'Você tem contas fixas somando $amount para vencer nos próximos 5 dias.';
+  }
+
+  @override
+  String get insightExpenseOverIncomeTitle => 'Gastos acima da receita';
+
+  @override
+  String insightExpenseOverIncomeDesc(String amount, String amount2) {
+    return 'Suas despesas neste mês ($amount) já superam sua renda cadastrada ($amount2).';
+  }
+
+  @override
+  String get insightHealthySavingsTitle => 'Excelente saúde financeira';
+
+  @override
+  String insightHealthySavingsDesc(int percent) {
+    return 'Você comprometeu apenas $percent% da sua renda até agora, mantendo margem segura para economias.';
+  }
+
+  @override
+  String get insightAllGoodTitle => 'Tudo sob controle!';
+
+  @override
+  String get insightAllGoodDesc =>
+      'Seu fluxo de caixa e orçamentos estão dentro do planejado para este mês. Continue assim!';
 }
