@@ -254,6 +254,7 @@ class ReportsScreen extends ConsumerWidget {
     try {
       if (asPdf) {
         await exportTransactionsPdf(
+          l10n: l10n,
           txs: txs,
           categories: categories,
           title: title,
@@ -261,6 +262,7 @@ class ReportsScreen extends ConsumerWidget {
         );
       } else {
         await exportTransactionsCsv(
+          l10n: l10n,
           txs: txs,
           categories: categories,
           fileName: '$fileBase.csv',

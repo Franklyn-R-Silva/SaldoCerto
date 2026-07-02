@@ -8,6 +8,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 // Project imports:
 import '../../features/recurring/domain/recurring_bill.dart';
+import '../../l10n/app_localizations.dart';
 import '../formatting/formatters.dart';
 import '../logging/app_logger.dart';
 import 'notification_preferences.dart';
@@ -57,56 +58,60 @@ class NotificationService {
   }
 
   /// Dispatches an immediate test notification to verify OS settings.
-  Future<void> showTestNotification() async {
+  Future<void> showTestNotification(AppLocalizations l10n) async {
     if (kIsWeb || !_ready) return;
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: AndroidNotificationDetails(
         'test_channel',
-        'Testes e Alertas do Sistema',
-        channelDescription: 'Canal para teste instantâneo de notificações',
+        l10n.notifTestChannelName,
+        channelDescription: l10n.notifTestChannelDesc,
         importance: Importance.max,
         priority: Priority.high,
       ),
-      iOS: DarwinNotificationDetails(),
+      iOS: const DarwinNotificationDetails(),
     );
     await _plugin.show(
       id: 999999,
-      title: 'Teste — SaldoCerto',
-      body: 'Suas notificações estão ativas e funcionando perfeitamente!',
+      title: l10n.notifTestTitle,
+      body: l10n.notifTestBody,
       notificationDetails: details,
     );
   }
 
   /// Immediate alert fired when a category's spending passes its budget limit.
   Future<void> showBudgetAlert({
+    required AppLocalizations l10n,
     required String categoryName,
     required double spent,
     required double limit,
   }) async {
     if (kIsWeb || !_ready) return;
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: AndroidNotificationDetails(
         'budget_alerts',
-        'Alertas de Orçamento',
-        channelDescription:
-            'Avisa quando uma categoria ultrapassa o limite do mês',
+        l10n.notifBudgetChannelName,
+        channelDescription: l10n.notifBudgetChannelDesc,
         importance: Importance.high,
         priority: Priority.high,
       ),
-      iOS: DarwinNotificationDetails(),
+      iOS: const DarwinNotificationDetails(),
     );
     await _plugin.show(
       // Stable per-category id so re-alerts replace the previous one.
       id: 700000 + (categoryName.hashCode & 0xffff),
-      title: 'Orçamento estourado: $categoryName',
-      body: 'Você gastou ${Formatters.money(spent)} de '
-          '${Formatters.money(limit)} em $categoryName neste mês.',
+      title: l10n.notifBudgetTitle(categoryName),
+      body: l10n.notifBudgetBody(
+        Formatters.money(spent),
+        Formatters.money(limit),
+        categoryName,
+      ),
       notificationDetails: details,
     );
   }
 
   /// Reschedules all alerts based on user preferences.
   Future<void> scheduleAll({
+    required AppLocalizations l10n,
     required List<RecurringBill> bills,
     required NotificationPreferences prefs,
   }) async {
@@ -114,15 +119,15 @@ class NotificationService {
     await _plugin.cancelAll();
     if (!prefs.enabled) return;
 
-    const billsDetails = NotificationDetails(
+    final billsDetails = NotificationDetails(
       android: AndroidNotificationDetails(
         'bills',
-        'Contas fixas',
-        channelDescription: 'Lembretes de vencimento das contas fixas',
+        l10n.notifBillsChannelName,
+        channelDescription: l10n.notifBillsChannelDesc,
         importance: Importance.high,
         priority: Priority.high,
       ),
-      iOS: DarwinNotificationDetails(),
+      iOS: const DarwinNotificationDetails(),
     );
 
     // 1. Schedule bills reminders
@@ -140,13 +145,14 @@ class NotificationService {
       }
 
       final advanceText = prefs.daysInAdvance == 0
-          ? 'vence hoje (dia ${b.dueDay})'
-          : 'vence em ${prefs.daysInAdvance} dia(s) (dia ${b.dueDay})';
+          ? l10n.notifBillDueToday(b.dueDay)
+          : l10n.notifBillDueInDays(prefs.daysInAdvance, b.dueDay);
 
       await _plugin.zonedSchedule(
         id: b.id.hashCode & 0x7fffffff,
-        title: 'Lembrete: ${b.name}',
-        body: '${b.name} $advanceText — ${Formatters.money(b.amount)}',
+        title: l10n.notifBillReminderTitle(b.name),
+        body: l10n.notifBillBody(
+            b.name, advanceText, Formatters.money(b.amount)),
         scheduledDate: when,
         notificationDetails: billsDetails,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -162,21 +168,21 @@ class NotificationService {
         minute: prefs.dailySummaryMinute,
       );
 
-      const dailyDetails = NotificationDetails(
+      final dailyDetails = NotificationDetails(
         android: AndroidNotificationDetails(
           'daily_summary',
-          'Lembrete Diário',
-          channelDescription: 'Lembrete diário para registro de gastos',
+          l10n.notifDailyChannelName,
+          channelDescription: l10n.notifDailyChannelDesc,
           importance: Importance.defaultImportance,
           priority: Priority.defaultPriority,
         ),
-        iOS: DarwinNotificationDetails(),
+        iOS: const DarwinNotificationDetails(),
       );
 
       await _plugin.zonedSchedule(
         id: 888888,
-        title: 'Resumo — SaldoCerto',
-        body: 'Que tal separar 1 minuto para registrar seus gastos de hoje?',
+        title: l10n.notifDailyTitle,
+        body: l10n.notifDailyBody,
         scheduledDate: dailyWhen,
         notificationDetails: dailyDetails,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

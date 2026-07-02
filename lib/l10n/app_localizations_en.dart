@@ -1298,4 +1298,140 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errUnknown => 'Something went wrong. Please try again.';
+
+  @override
+  String get notifTestChannelName => 'System Tests & Alerts';
+
+  @override
+  String get notifTestChannelDesc => 'Channel for instant notification testing';
+
+  @override
+  String get notifTestTitle => 'Test — SaldoCerto';
+
+  @override
+  String get notifTestBody => 'Your notifications are active and working perfectly!';
+
+  @override
+  String get notifBudgetChannelName => 'Budget Alerts';
+
+  @override
+  String get notifBudgetChannelDesc => 'Warns when a category exceeds the month\'s limit';
+
+  @override
+  String notifBudgetTitle(String category) {
+    return 'Budget exceeded: $category';
+  }
+
+  @override
+  String notifBudgetBody(String spent, String limit, String category) {
+    return 'You spent $spent of $limit on $category this month.';
+  }
+
+  @override
+  String get notifBillsChannelName => 'Recurring bills';
+
+  @override
+  String get notifBillsChannelDesc => 'Due-date reminders for recurring bills';
+
+  @override
+  String notifBillReminderTitle(String name) {
+    return 'Reminder: $name';
+  }
+
+  @override
+  String notifBillDueToday(int day) {
+    return 'due today (day $day)';
+  }
+
+  @override
+  String notifBillDueInDays(int days, int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'due in $days days (day $day)',
+      one: 'due in $days day (day $day)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifBillBody(String name, String advance, String amount) {
+    return '$name $advance — $amount';
+  }
+
+  @override
+  String get notifDailyChannelName => 'Daily Reminder';
+
+  @override
+  String get notifDailyChannelDesc => 'Daily reminder to log expenses';
+
+  @override
+  String get notifDailyTitle => 'Summary — SaldoCerto';
+
+  @override
+  String get notifDailyBody => 'How about taking 1 minute to log today\'s expenses?';
+
+  @override
+  String get exportColDate => 'Date';
+
+  @override
+  String get exportColDescription => 'Description';
+
+  @override
+  String get exportColCategory => 'Category';
+
+  @override
+  String get exportColType => 'Type';
+
+  @override
+  String get exportColAmount => 'Amount';
+
+  @override
+  String get exportStatCount => 'Transactions';
+
+  @override
+  String get exportCsvShareText => 'Transactions — SaldoCerto';
+
+  @override
+  String get exportPdfShareText => 'Report — SaldoCerto';
+
+  @override
+  String get onboardingCategoryHousing => 'Housing';
+
+  @override
+  String get onboardingCategoryFood => 'Food';
+
+  @override
+  String get onboardingCategoryTransport => 'Transport';
+
+  @override
+  String get onboardingCategoryHealth => 'Health';
+
+  @override
+  String get onboardingCategoryLeisure => 'Leisure';
+
+  @override
+  String get onboardingCategoryBills => 'Bills';
+
+  @override
+  String get configMissingTitle => 'Missing configuration.';
+
+  @override
+  String get configMissingBody =>
+      'Check that the .env file exists in the project root with the SUPABASE_URL and SUPABASE_ANON_KEY variables.';
+
+  @override
+  String get commonRetry => 'Try again';
+
+  @override
+  String get currencyRealName => 'Brazilian Real';
+
+  @override
+  String get currencyDollarName => 'US Dollar';
+
+  @override
+  String get currencyEuroName => 'Euro';
+
+  @override
+  String get currencyPoundName => 'Pound';
 }

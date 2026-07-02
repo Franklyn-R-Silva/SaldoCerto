@@ -124,6 +124,7 @@ class _MainShellState extends ConsumerState<MainShell> {
       for (final c in next) {
         if (c.overBudget && !wasOver.contains(c.category.id)) {
           unawaited(NotificationService.instance.showBudgetAlert(
+            l10n: AppLocalizations.of(context),
             categoryName: c.category.name,
             spent: c.spent,
             limit: c.limit,

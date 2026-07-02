@@ -2408,6 +2408,240 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Algo deu errado. Tente novamente.'**
   String get errUnknown;
+
+  /// No description provided for @notifTestChannelName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Testes e Alertas do Sistema'**
+  String get notifTestChannelName;
+
+  /// No description provided for @notifTestChannelDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Canal para teste instantâneo de notificações'**
+  String get notifTestChannelDesc;
+
+  /// No description provided for @notifTestTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Teste — SaldoCerto'**
+  String get notifTestTitle;
+
+  /// No description provided for @notifTestBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas notificações estão ativas e funcionando perfeitamente!'**
+  String get notifTestBody;
+
+  /// No description provided for @notifBudgetChannelName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alertas de Orçamento'**
+  String get notifBudgetChannelName;
+
+  /// No description provided for @notifBudgetChannelDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisa quando uma categoria ultrapassa o limite do mês'**
+  String get notifBudgetChannelDesc;
+
+  /// No description provided for @notifBudgetTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Orçamento estourado: {category}'**
+  String notifBudgetTitle(String category);
+
+  /// No description provided for @notifBudgetBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você gastou {spent} de {limit} em {category} neste mês.'**
+  String notifBudgetBody(String spent, String limit, String category);
+
+  /// No description provided for @notifBillsChannelName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas fixas'**
+  String get notifBillsChannelName;
+
+  /// No description provided for @notifBillsChannelDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembretes de vencimento das contas fixas'**
+  String get notifBillsChannelDesc;
+
+  /// No description provided for @notifBillReminderTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrete: {name}'**
+  String notifBillReminderTitle(String name);
+
+  /// No description provided for @notifBillDueToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'vence hoje (dia {day})'**
+  String notifBillDueToday(int day);
+
+  /// No description provided for @notifBillDueInDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'{days, plural, one{vence em {days} dia (dia {day})} other{vence em {days} dias (dia {day})}}'**
+  String notifBillDueInDays(int days, int day);
+
+  /// No description provided for @notifBillBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} {advance} — {amount}'**
+  String notifBillBody(String name, String advance, String amount);
+
+  /// No description provided for @notifDailyChannelName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrete Diário'**
+  String get notifDailyChannelName;
+
+  /// No description provided for @notifDailyChannelDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrete diário para registro de gastos'**
+  String get notifDailyChannelDesc;
+
+  /// No description provided for @notifDailyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resumo — SaldoCerto'**
+  String get notifDailyTitle;
+
+  /// No description provided for @notifDailyBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Que tal separar 1 minuto para registrar seus gastos de hoje?'**
+  String get notifDailyBody;
+
+  /// No description provided for @exportColDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data'**
+  String get exportColDate;
+
+  /// No description provided for @exportColDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descrição'**
+  String get exportColDescription;
+
+  /// No description provided for @exportColCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categoria'**
+  String get exportColCategory;
+
+  /// No description provided for @exportColType.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo'**
+  String get exportColType;
+
+  /// No description provided for @exportColAmount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor'**
+  String get exportColAmount;
+
+  /// No description provided for @exportStatCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançamentos'**
+  String get exportStatCount;
+
+  /// No description provided for @exportCsvShareText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançamentos — SaldoCerto'**
+  String get exportCsvShareText;
+
+  /// No description provided for @exportPdfShareText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Relatório — SaldoCerto'**
+  String get exportPdfShareText;
+
+  /// No description provided for @onboardingCategoryHousing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moradia'**
+  String get onboardingCategoryHousing;
+
+  /// No description provided for @onboardingCategoryFood.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alimentação'**
+  String get onboardingCategoryFood;
+
+  /// No description provided for @onboardingCategoryTransport.
+  ///
+  /// In pt, this message translates to:
+  /// **'Transporte'**
+  String get onboardingCategoryTransport;
+
+  /// No description provided for @onboardingCategoryHealth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saúde'**
+  String get onboardingCategoryHealth;
+
+  /// No description provided for @onboardingCategoryLeisure.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lazer'**
+  String get onboardingCategoryLeisure;
+
+  /// No description provided for @onboardingCategoryBills.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas'**
+  String get onboardingCategoryBills;
+
+  /// No description provided for @configMissingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Configuração ausente.'**
+  String get configMissingTitle;
+
+  /// No description provided for @configMissingBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verifique se o arquivo .env existe na raiz do projeto contendo as variáveis SUPABASE_URL e SUPABASE_ANON_KEY.'**
+  String get configMissingBody;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar novamente'**
+  String get commonRetry;
+
+  /// No description provided for @currencyRealName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Real'**
+  String get currencyRealName;
+
+  /// No description provided for @currencyDollarName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dólar'**
+  String get currencyDollarName;
+
+  /// No description provided for @currencyEuroName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Euro'**
+  String get currencyEuroName;
+
+  /// No description provided for @currencyPoundName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Libra'**
+  String get currencyPoundName;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

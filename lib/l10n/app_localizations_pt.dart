@@ -1300,4 +1300,140 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get errUnknown => 'Algo deu errado. Tente novamente.';
+
+  @override
+  String get notifTestChannelName => 'Testes e Alertas do Sistema';
+
+  @override
+  String get notifTestChannelDesc => 'Canal para teste instantâneo de notificações';
+
+  @override
+  String get notifTestTitle => 'Teste — SaldoCerto';
+
+  @override
+  String get notifTestBody => 'Suas notificações estão ativas e funcionando perfeitamente!';
+
+  @override
+  String get notifBudgetChannelName => 'Alertas de Orçamento';
+
+  @override
+  String get notifBudgetChannelDesc => 'Avisa quando uma categoria ultrapassa o limite do mês';
+
+  @override
+  String notifBudgetTitle(String category) {
+    return 'Orçamento estourado: $category';
+  }
+
+  @override
+  String notifBudgetBody(String spent, String limit, String category) {
+    return 'Você gastou $spent de $limit em $category neste mês.';
+  }
+
+  @override
+  String get notifBillsChannelName => 'Contas fixas';
+
+  @override
+  String get notifBillsChannelDesc => 'Lembretes de vencimento das contas fixas';
+
+  @override
+  String notifBillReminderTitle(String name) {
+    return 'Lembrete: $name';
+  }
+
+  @override
+  String notifBillDueToday(int day) {
+    return 'vence hoje (dia $day)';
+  }
+
+  @override
+  String notifBillDueInDays(int days, int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'vence em $days dias (dia $day)',
+      one: 'vence em $days dia (dia $day)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifBillBody(String name, String advance, String amount) {
+    return '$name $advance — $amount';
+  }
+
+  @override
+  String get notifDailyChannelName => 'Lembrete Diário';
+
+  @override
+  String get notifDailyChannelDesc => 'Lembrete diário para registro de gastos';
+
+  @override
+  String get notifDailyTitle => 'Resumo — SaldoCerto';
+
+  @override
+  String get notifDailyBody => 'Que tal separar 1 minuto para registrar seus gastos de hoje?';
+
+  @override
+  String get exportColDate => 'Data';
+
+  @override
+  String get exportColDescription => 'Descrição';
+
+  @override
+  String get exportColCategory => 'Categoria';
+
+  @override
+  String get exportColType => 'Tipo';
+
+  @override
+  String get exportColAmount => 'Valor';
+
+  @override
+  String get exportStatCount => 'Lançamentos';
+
+  @override
+  String get exportCsvShareText => 'Lançamentos — SaldoCerto';
+
+  @override
+  String get exportPdfShareText => 'Relatório — SaldoCerto';
+
+  @override
+  String get onboardingCategoryHousing => 'Moradia';
+
+  @override
+  String get onboardingCategoryFood => 'Alimentação';
+
+  @override
+  String get onboardingCategoryTransport => 'Transporte';
+
+  @override
+  String get onboardingCategoryHealth => 'Saúde';
+
+  @override
+  String get onboardingCategoryLeisure => 'Lazer';
+
+  @override
+  String get onboardingCategoryBills => 'Contas';
+
+  @override
+  String get configMissingTitle => 'Configuração ausente.';
+
+  @override
+  String get configMissingBody =>
+      'Verifique se o arquivo .env existe na raiz do projeto contendo as variáveis SUPABASE_URL e SUPABASE_ANON_KEY.';
+
+  @override
+  String get commonRetry => 'Tentar novamente';
+
+  @override
+  String get currencyRealName => 'Real';
+
+  @override
+  String get currencyDollarName => 'Dólar';
+
+  @override
+  String get currencyEuroName => 'Euro';
+
+  @override
+  String get currencyPoundName => 'Libra';
 }

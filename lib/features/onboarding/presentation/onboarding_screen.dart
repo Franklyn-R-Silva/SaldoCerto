@@ -165,12 +165,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                     on ? _selected.add(i) : _selected.remove(i);
                                   }),
                                   avatar: Icon(
-                                    CategoryIcons.resolve(starterCategories[i].$2),
-                                    color: Color(starterCategories[i].$3),
+                                    CategoryIcons.resolve(starterCategories[i].$1),
+                                    color: Color(starterCategories[i].$2),
                                     size: 18,
                                   ),
                                   label: Text(
-                                    starterCategories[i].$1,
+                                    starterCategoryName(l10n, i),
                                     style: TextStyle(
                                       fontWeight: _selected.contains(i)
                                           ? FontWeight.w700

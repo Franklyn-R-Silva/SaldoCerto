@@ -23,6 +23,17 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/password_reset.dart';
 
+/// Localized picker label for a currency, e.g. "Real (R$)" / "US Dollar (US$)".
+String _currencyLabel(AppLocalizations l10n, AppCurrency c) {
+  final name = switch (c.code) {
+    'USD' => l10n.currencyDollarName,
+    'EUR' => l10n.currencyEuroName,
+    'GBP' => l10n.currencyPoundName,
+    _ => l10n.currencyRealName,
+  };
+  return '$name (${c.symbol})';
+}
+
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -276,7 +287,7 @@ class SettingsScreen extends ConsumerWidget {
                         child: AnimatedPressCard(
                           onTap: () async {
                             await NotificationService.instance
-                                .showTestNotification();
+                                .showTestNotification(l10n);
                             if (context.mounted) {
                               showSuccessSnackBar(
                                   context, l10n.settingsTestNotifSent);
@@ -350,7 +361,7 @@ class SettingsScreen extends ConsumerWidget {
                       for (final c in AppCurrency.all)
                         DropdownMenuItem(
                           value: c.code,
-                          child: Text(c.label),
+                          child: Text(_currencyLabel(l10n, c)),
                         ),
                     ],
                     onChanged: (code) {

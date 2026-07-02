@@ -13,23 +13,31 @@ import 'package:share_plus/share_plus.dart';
 
 // Project imports:
 import '../../../core/formatting/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../budget/domain/category.dart';
 import '../../transactions/domain/transaction.dart';
 
 /// Builds a CSV of [txs] and opens the system share sheet (or a download on web).
 Future<void> exportTransactionsCsv({
+  required AppLocalizations l10n,
   required List<Tx> txs,
   required Map<String, Category> categories,
   required String fileName,
 }) async {
   final rows = <List<dynamic>>[
-    ['Data', 'Descrição', 'Categoria', 'Tipo', 'Valor'],
+    [
+      l10n.exportColDate,
+      l10n.exportColDescription,
+      l10n.exportColCategory,
+      l10n.exportColType,
+      l10n.exportColAmount,
+    ],
     for (final t in txs)
       [
         Formatters.date(t.occurredOn),
         t.description,
         categories[t.categoryId]?.name ?? '',
-        t.type == TxType.expense ? 'Despesa' : 'Receita',
+        t.type == TxType.expense ? l10n.txExpense : l10n.txIncome,
         // pt-BR decimal separator so Excel/Sheets read the number correctly.
         t.amount.toStringAsFixed(2).replaceAll('.', ','),
       ],
@@ -49,6 +57,6 @@ Future<void> exportTransactionsCsv({
   }
 
   await SharePlus.instance.share(
-    ShareParams(files: [file], text: 'Lançamentos — SaldoCerto'),
+    ShareParams(files: [file], text: l10n.exportCsvShareText),
   );
 }
