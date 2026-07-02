@@ -1247,4 +1247,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightAllGoodDesc => 'Your cash flow and budgets are within plan for this month. Keep it up!';
+
+  @override
+  String get errAuthGeneric => 'Authentication failed.';
+
+  @override
+  String get errAuthGoogle => 'Google sign-in failed.';
+
+  @override
+  String get errAuthGoogleToken => 'Could not obtain the Google token.';
+
+  @override
+  String get errAuthInvalidLogin => 'Invalid email or password.';
+
+  @override
+  String get errAuthAlreadyRegistered => 'This email is already registered.';
+
+  @override
+  String get errAuthWeakPassword => 'The password must be at least 6 characters.';
+
+  @override
+  String get errAuthEmailNotConfirmed => 'Confirm your email before signing in.';
+
+  @override
+  String get errAuthSessionExpired => 'Session expired. Please sign in again.';
+
+  @override
+  String get errNetwork => 'No connection. Please try again.';
+
+  @override
+  String get errDataGeneric => 'An error occurred while processing your data. Please try again later.';
+
+  @override
+  String get errDataDuplicate => 'This record already exists or is in conflict.';
+
+  @override
+  String get errDataMissingField => 'Please fill in all required fields.';
+
+  @override
+  String get errDataForeignKey => 'The operation could not be completed due to a data dependency.';
+
+  @override
+  String get errDataPermission => 'You don\'t have permission to perform this operation.';
+
+  @override
+  String get errDataNotFound => 'The requested record was not found.';
+
+  @override
+  String get errDataSessionExpired => 'Your session expired. Please sign in again.';
+
+  @override
+  String get errUnknown => 'Something went wrong. Please try again.';
 }

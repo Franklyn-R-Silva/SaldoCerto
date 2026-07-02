@@ -118,7 +118,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
       }
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
+      if (mounted) showErrorSnackBar(context, localizeError(context, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -154,7 +154,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
           .remove(widget.existing!.id);
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
+      if (mounted) showErrorSnackBar(context, localizeError(context, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

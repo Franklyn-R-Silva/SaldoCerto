@@ -63,7 +63,7 @@ class _EditSalaryFormState extends ConsumerState<_EditSalaryForm> {
       ref.invalidate(profileProvider);
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
+      if (mounted) showErrorSnackBar(context, localizeError(context, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

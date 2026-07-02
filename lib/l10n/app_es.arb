@@ -367,5 +367,22 @@
   "insightHealthySavingsTitle": "Excelente salud financiera",
   "insightHealthySavingsDesc": "Solo has comprometido el {percent}% de tus ingresos hasta ahora, manteniendo un margen seguro para ahorrar.",
   "insightAllGoodTitle": "¡Todo bajo control!",
-  "insightAllGoodDesc": "Tu flujo de caja y presupuestos están dentro de lo planificado para este mes. ¡Sigue así!"
+  "insightAllGoodDesc": "Tu flujo de caja y presupuestos están dentro de lo planificado para este mes. ¡Sigue así!",
+  "errAuthGeneric": "Error de autenticación.",
+  "errAuthGoogle": "Error al iniciar sesión con Google.",
+  "errAuthGoogleToken": "No se pudo obtener el token de Google.",
+  "errAuthInvalidLogin": "Correo o contraseña inválidos.",
+  "errAuthAlreadyRegistered": "Este correo ya está registrado.",
+  "errAuthWeakPassword": "La contraseña debe tener al menos 6 caracteres.",
+  "errAuthEmailNotConfirmed": "Confirma tu correo antes de iniciar sesión.",
+  "errAuthSessionExpired": "Sesión expirada. Inicia sesión de nuevo.",
+  "errNetwork": "Sin conexión. Inténtalo de nuevo.",
+  "errDataGeneric": "Ocurrió un error al procesar los datos. Inténtalo más tarde.",
+  "errDataDuplicate": "Este registro ya existe o está en conflicto.",
+  "errDataMissingField": "Por favor, completa todos los campos obligatorios.",
+  "errDataForeignKey": "No se pudo completar la operación debido a una dependencia de datos.",
+  "errDataPermission": "No tienes permiso para realizar esta operación.",
+  "errDataNotFound": "No se encontró el registro solicitado.",
+  "errDataSessionExpired": "Tu sesión expiró. Inicia sesión de nuevo.",
+  "errUnknown": "Algo salió mal. Inténtalo de nuevo."
 }

@@ -262,7 +262,7 @@ class _TxTile extends ConsumerWidget {
             await controller.remove(tx.id);
           }
         } catch (e) {
-          if (context.mounted) showErrorSnackBar(context, mapError(e).message);
+          if (context.mounted) showErrorSnackBar(context, localizeError(context, e));
         }
       },
       background: Container(

@@ -540,7 +540,7 @@ Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
   } catch (e) {
     if (context.mounted) {
       Navigator.of(context, rootNavigator: true).pop(); // dismiss spinner
-      showErrorSnackBar(context, mapError(e).message);
+      showErrorSnackBar(context, localizeError(context, e));
     }
   }
 }

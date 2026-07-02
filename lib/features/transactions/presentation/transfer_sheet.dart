@@ -125,7 +125,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
 
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
+      if (mounted) showErrorSnackBar(context, localizeError(context, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

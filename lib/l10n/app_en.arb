@@ -367,5 +367,22 @@
   "insightHealthySavingsTitle": "Excellent financial health",
   "insightHealthySavingsDesc": "You have committed only {percent}% of your income so far, maintaining a safe margin for savings.",
   "insightAllGoodTitle": "Everything under control!",
-  "insightAllGoodDesc": "Your cash flow and budgets are within plan for this month. Keep it up!"
+  "insightAllGoodDesc": "Your cash flow and budgets are within plan for this month. Keep it up!",
+  "errAuthGeneric": "Authentication failed.",
+  "errAuthGoogle": "Google sign-in failed.",
+  "errAuthGoogleToken": "Could not obtain the Google token.",
+  "errAuthInvalidLogin": "Invalid email or password.",
+  "errAuthAlreadyRegistered": "This email is already registered.",
+  "errAuthWeakPassword": "The password must be at least 6 characters.",
+  "errAuthEmailNotConfirmed": "Confirm your email before signing in.",
+  "errAuthSessionExpired": "Session expired. Please sign in again.",
+  "errNetwork": "No connection. Please try again.",
+  "errDataGeneric": "An error occurred while processing your data. Please try again later.",
+  "errDataDuplicate": "This record already exists or is in conflict.",
+  "errDataMissingField": "Please fill in all required fields.",
+  "errDataForeignKey": "The operation could not be completed due to a data dependency.",
+  "errDataPermission": "You don't have permission to perform this operation.",
+  "errDataNotFound": "The requested record was not found.",
+  "errDataSessionExpired": "Your session expired. Please sign in again.",
+  "errUnknown": "Something went wrong. Please try again."
 }

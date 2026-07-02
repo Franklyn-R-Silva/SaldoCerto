@@ -89,7 +89,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
       }
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
+      if (mounted) showErrorSnackBar(context, localizeError(context, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -173,7 +173,7 @@ class _DepositFormState extends ConsumerState<_DepositForm> {
           .deposit(widget.goal, amount);
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
+      if (mounted) showErrorSnackBar(context, localizeError(context, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

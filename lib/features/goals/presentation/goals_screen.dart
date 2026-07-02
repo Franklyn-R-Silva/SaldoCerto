@@ -325,7 +325,7 @@ class _GoalMenu extends ConsumerWidget {
           try {
             await ref.read(goalsControllerProvider.notifier).remove(goal.id);
           } catch (e) {
-            if (context.mounted) showErrorSnackBar(context, mapError(e).message);
+            if (context.mounted) showErrorSnackBar(context, localizeError(context, e));
           }
         }
       },

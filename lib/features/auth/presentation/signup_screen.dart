@@ -65,7 +65,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
     ref.listen(authControllerProvider, (_, next) {
       if (next.hasError) {
-        showErrorSnackBar(context, mapError(next.error!).message);
+        showErrorSnackBar(context, localizeError(context, next.error!));
       }
     });
 

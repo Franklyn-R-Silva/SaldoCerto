@@ -423,5 +423,22 @@
   "insightHealthySavingsDesc": "Você comprometeu apenas {percent}% da sua renda até agora, mantendo margem segura para economias.",
   "@insightHealthySavingsDesc": { "placeholders": { "percent": { "type": "int" } } },
   "insightAllGoodTitle": "Tudo sob controle!",
-  "insightAllGoodDesc": "Seu fluxo de caixa e orçamentos estão dentro do planejado para este mês. Continue assim!"
+  "insightAllGoodDesc": "Seu fluxo de caixa e orçamentos estão dentro do planejado para este mês. Continue assim!",
+  "errAuthGeneric": "Falha na autenticação.",
+  "errAuthGoogle": "Falha no login com Google.",
+  "errAuthGoogleToken": "Não foi possível obter o token do Google.",
+  "errAuthInvalidLogin": "E-mail ou senha inválidos.",
+  "errAuthAlreadyRegistered": "Este e-mail já está cadastrado.",
+  "errAuthWeakPassword": "A senha deve ter no mínimo 6 caracteres.",
+  "errAuthEmailNotConfirmed": "Confirme seu e-mail antes de entrar.",
+  "errAuthSessionExpired": "Sessão expirada. Entre novamente.",
+  "errNetwork": "Sem conexão. Tente novamente.",
+  "errDataGeneric": "Ocorreu um erro ao processar os dados. Tente novamente mais tarde.",
+  "errDataDuplicate": "Este registro já existe ou está em conflito.",
+  "errDataMissingField": "Por favor, preencha todos os campos obrigatórios.",
+  "errDataForeignKey": "Não foi possível concluir a operação devido a uma dependência de dados.",
+  "errDataPermission": "Você não tem permissão para realizar esta operação.",
+  "errDataNotFound": "O registro solicitado não foi encontrado.",
+  "errDataSessionExpired": "Sua sessão expirou. Por favor, faça login novamente.",
+  "errUnknown": "Algo deu errado. Tente novamente."
 }

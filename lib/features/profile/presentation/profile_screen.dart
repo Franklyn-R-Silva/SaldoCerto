@@ -84,7 +84,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             context, AppLocalizations.of(context).profileUpdateSuccess);
       }
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
+      if (mounted) showErrorSnackBar(context, localizeError(context, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

@@ -2306,6 +2306,108 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Seu fluxo de caixa e orçamentos estão dentro do planejado para este mês. Continue assim!'**
   String get insightAllGoodDesc;
+
+  /// No description provided for @errAuthGeneric.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha na autenticação.'**
+  String get errAuthGeneric;
+
+  /// No description provided for @errAuthGoogle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha no login com Google.'**
+  String get errAuthGoogle;
+
+  /// No description provided for @errAuthGoogleToken.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível obter o token do Google.'**
+  String get errAuthGoogleToken;
+
+  /// No description provided for @errAuthInvalidLogin.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail ou senha inválidos.'**
+  String get errAuthInvalidLogin;
+
+  /// No description provided for @errAuthAlreadyRegistered.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este e-mail já está cadastrado.'**
+  String get errAuthAlreadyRegistered;
+
+  /// No description provided for @errAuthWeakPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'A senha deve ter no mínimo 6 caracteres.'**
+  String get errAuthWeakPassword;
+
+  /// No description provided for @errAuthEmailNotConfirmed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirme seu e-mail antes de entrar.'**
+  String get errAuthEmailNotConfirmed;
+
+  /// No description provided for @errAuthSessionExpired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sessão expirada. Entre novamente.'**
+  String get errAuthSessionExpired;
+
+  /// No description provided for @errNetwork.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem conexão. Tente novamente.'**
+  String get errNetwork;
+
+  /// No description provided for @errDataGeneric.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ocorreu um erro ao processar os dados. Tente novamente mais tarde.'**
+  String get errDataGeneric;
+
+  /// No description provided for @errDataDuplicate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este registro já existe ou está em conflito.'**
+  String get errDataDuplicate;
+
+  /// No description provided for @errDataMissingField.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por favor, preencha todos os campos obrigatórios.'**
+  String get errDataMissingField;
+
+  /// No description provided for @errDataForeignKey.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível concluir a operação devido a uma dependência de dados.'**
+  String get errDataForeignKey;
+
+  /// No description provided for @errDataPermission.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você não tem permissão para realizar esta operação.'**
+  String get errDataPermission;
+
+  /// No description provided for @errDataNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'O registro solicitado não foi encontrado.'**
+  String get errDataNotFound;
+
+  /// No description provided for @errDataSessionExpired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua sessão expirou. Por favor, faça login novamente.'**
+  String get errDataSessionExpired;
+
+  /// No description provided for @errUnknown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Algo deu errado. Tente novamente.'**
+  String get errUnknown;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -90,7 +90,9 @@ class AuthRepository {
       final idToken = account.authentication.idToken;
       if (idToken == null) {
         log.e('[GoogleSignIn] Token ID retornou nulo! Verifique se o GOOGLE_WEB_CLIENT_ID configurado no .env é do tipo "Cliente Web" (não Android) no Google Cloud Console.');
-        throw const AuthFailure('Não foi possível obter o token do Google.');
+        throw const AuthFailure(
+            'Não foi possível obter o token do Google.',
+            FailureCode.authGoogleToken);
       }
 
       log.i('[GoogleSignIn] Token ID obtido com sucesso. Autenticando no Supabase (signInWithIdToken)...');

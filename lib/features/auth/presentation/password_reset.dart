@@ -77,7 +77,7 @@ class _ForgotPasswordFormState extends ConsumerState<_ForgotPasswordForm> {
         ..showSnackBar(SnackBar(
             content: Text(l10n.authResetLinkSent)));
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
+      if (mounted) showErrorSnackBar(context, localizeError(context, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -168,7 +168,7 @@ class _UpdatePasswordFormState extends ConsumerState<_UpdatePasswordForm> {
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(l10n.authPasswordUpdated)));
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
+      if (mounted) showErrorSnackBar(context, localizeError(context, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

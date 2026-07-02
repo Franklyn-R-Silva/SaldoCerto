@@ -28,7 +28,7 @@ class AsyncValueView<T> extends StatelessWidget {
       data: data,
       loading: () => const LoadingView(),
       error: (error, _) => ErrorView(
-        message: mapError(error).message,
+        message: localizeError(context, error),
         onRetry: onRetry,
       ),
     );

@@ -55,7 +55,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
     ref.listen(onboardingControllerProvider, (_, next) {
       if (next.hasError) {
-        showErrorSnackBar(context, mapError(next.error!).message);
+        showErrorSnackBar(context, localizeError(context, next.error!));
       }
     });
 

@@ -1249,4 +1249,55 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get insightAllGoodDesc =>
       'Seu fluxo de caixa e orçamentos estão dentro do planejado para este mês. Continue assim!';
+
+  @override
+  String get errAuthGeneric => 'Falha na autenticação.';
+
+  @override
+  String get errAuthGoogle => 'Falha no login com Google.';
+
+  @override
+  String get errAuthGoogleToken => 'Não foi possível obter o token do Google.';
+
+  @override
+  String get errAuthInvalidLogin => 'E-mail ou senha inválidos.';
+
+  @override
+  String get errAuthAlreadyRegistered => 'Este e-mail já está cadastrado.';
+
+  @override
+  String get errAuthWeakPassword => 'A senha deve ter no mínimo 6 caracteres.';
+
+  @override
+  String get errAuthEmailNotConfirmed => 'Confirme seu e-mail antes de entrar.';
+
+  @override
+  String get errAuthSessionExpired => 'Sessão expirada. Entre novamente.';
+
+  @override
+  String get errNetwork => 'Sem conexão. Tente novamente.';
+
+  @override
+  String get errDataGeneric => 'Ocorreu um erro ao processar os dados. Tente novamente mais tarde.';
+
+  @override
+  String get errDataDuplicate => 'Este registro já existe ou está em conflito.';
+
+  @override
+  String get errDataMissingField => 'Por favor, preencha todos os campos obrigatórios.';
+
+  @override
+  String get errDataForeignKey => 'Não foi possível concluir a operação devido a uma dependência de dados.';
+
+  @override
+  String get errDataPermission => 'Você não tem permissão para realizar esta operação.';
+
+  @override
+  String get errDataNotFound => 'O registro solicitado não foi encontrado.';
+
+  @override
+  String get errDataSessionExpired => 'Sua sessão expirou. Por favor, faça login novamente.';
+
+  @override
+  String get errUnknown => 'Algo deu errado. Tente novamente.';
 }
