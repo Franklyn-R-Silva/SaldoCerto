@@ -6,6 +6,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
@@ -28,21 +29,22 @@ class ReportsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final totalsAsync = ref.watch(monthlyTotalsProvider);
     final isPrivate = ref.watch(privacyProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Análise & Relatórios'),
+        title: Text(l10n.reportsTitle),
         centerTitle: true,
         actions: [
           PopupMenuButton<String>(
-            tooltip: 'Exportar',
+            tooltip: l10n.reportsExportTooltip,
             icon: const Icon(Icons.ios_share_rounded),
             onSelected: (v) => _export(context, ref, asPdf: v == 'pdf'),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'csv', child: Text('Exportar CSV')),
-              PopupMenuItem(value: 'pdf', child: Text('Exportar PDF')),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'csv', child: Text(l10n.reportsExportCsv)),
+              PopupMenuItem(value: 'pdf', child: Text(l10n.reportsExportPdf)),
             ],
           ),
         ],
@@ -52,9 +54,9 @@ class ReportsScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(monthlyTotalsProvider),
         data: (totals) {
           if (totals.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.analytics_outlined,
-              message: 'Nenhum histórico disponível para gerar relatórios.',
+              message: l10n.reportsEmpty,
             );
           }
           final reversed = totals.reversed.toList();
@@ -76,7 +78,7 @@ class ReportsScreen extends ConsumerWidget {
                         color: Theme.of(context).colorScheme.primary),
                     const SizedBox(width: AppSpacing.sm),
                     Text(
-                      'Gastos dos últimos 6 meses',
+                      l10n.reportsLast6Months,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -123,7 +125,7 @@ class ReportsScreen extends ConsumerWidget {
               StaggeredItem(
                 index: 3,
                 child: Text(
-                  'Histórico mensal detalhado',
+                  l10n.reportsMonthlyHistory,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -154,10 +156,10 @@ class ReportsScreen extends ConsumerWidget {
                             AnimatedSwitcher(
                               duration: const Duration(milliseconds: 300),
                               child: isPrivate
-                                  ? const Text(
-                                      'R\$ •••••',
-                                      key: ValueKey('hidden_rep'),
-                                      style: TextStyle(
+                                  ? Text(
+                                      Formatters.masked(),
+                                      key: const ValueKey('hidden_rep'),
+                                      style: const TextStyle(
                                         fontWeight: FontWeight.w800,
                                         color: AppColors.expense,
                                       ),
@@ -223,6 +225,7 @@ class ReportsScreen extends ConsumerWidget {
   /// Exports the custom range when one is selected, otherwise the current month.
   Future<void> _export(BuildContext context, WidgetRef ref,
       {required bool asPdf}) async {
+    final l10n = AppLocalizations.of(context);
     final range = ref.read(reportRangeProvider);
     final categories = ref.read(categoryLookupProvider);
 
@@ -231,24 +234,27 @@ class ReportsScreen extends ConsumerWidget {
     final String fileBase;
     if (range != null) {
       txs = ref.read(rangeReportProvider).asData?.value?.txs ?? const [];
-      title = 'Período: ${Formatters.date(range.start)} a '
-          '${Formatters.date(range.end)}';
+      title = l10n.reportsPeriodRange(
+        Formatters.date(range.start),
+        Formatters.date(range.end),
+      );
       fileBase = 'saldocerto_${_iso(range.start)}_a_${_iso(range.end)}';
     } else {
       txs = ref.read(transactionsControllerProvider).asData?.value ?? const [];
       final month = ref.read(selectedMonthProvider);
-      title = 'Relatório de ${Formatters.monthYear(month)}';
+      title = l10n.reportsReportOf(Formatters.monthYear(month));
       fileBase =
           'saldocerto_${month.year}-${month.month.toString().padLeft(2, '0')}';
     }
 
     if (txs.isEmpty) {
-      showErrorSnackBar(context, 'Nenhum lançamento no período para exportar.');
+      showErrorSnackBar(context, l10n.reportsNothingToExport);
       return;
     }
     try {
       if (asPdf) {
         await exportTransactionsPdf(
+          l10n: l10n,
           txs: txs,
           categories: categories,
           title: title,
@@ -256,13 +262,14 @@ class ReportsScreen extends ConsumerWidget {
         );
       } else {
         await exportTransactionsCsv(
+          l10n: l10n,
           txs: txs,
           categories: categories,
           fileName: '$fileBase.csv',
         );
       }
     } catch (e) {
-      if (context.mounted) showErrorSnackBar(context, mapError(e).message);
+      if (context.mounted) showErrorSnackBar(context, localizeError(context, e));
     }
   }
 
@@ -289,6 +296,7 @@ class _PeriodSelector extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final range = ref.watch(reportRangeProvider);
@@ -297,7 +305,7 @@ class _PeriodSelector extends ConsumerWidget {
       return OutlinedButton.icon(
         onPressed: () => _pick(context, ref),
         icon: const Icon(Icons.date_range_rounded),
-        label: const Text('Escolher período personalizado'),
+        label: Text(l10n.reportsChooseCustomPeriod),
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.fromHeight(48),
           shape:
@@ -329,12 +337,12 @@ class _PeriodSelector extends ConsumerWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Alterar',
+                tooltip: l10n.reportsChange,
                 icon: const Icon(Icons.edit_calendar_rounded, size: 20),
                 onPressed: () => _pick(context, ref),
               ),
               IconButton(
-                tooltip: 'Limpar período',
+                tooltip: l10n.reportsClearPeriod,
                 icon: const Icon(Icons.close_rounded, size: 20),
                 onPressed: () =>
                     ref.read(reportRangeProvider.notifier).clear(),
@@ -346,7 +354,7 @@ class _PeriodSelector extends ConsumerWidget {
               padding: EdgeInsets.symmetric(vertical: 8),
               child: LinearProgressIndicator(),
             ),
-            error: (_, _) => Text('Erro ao carregar o período.',
+            error: (_, _) => Text(l10n.reportsPeriodLoadError,
                 style: TextStyle(color: scheme.error)),
             data: (r) => r == null
                 ? const SizedBox.shrink()
@@ -355,11 +363,14 @@ class _PeriodSelector extends ConsumerWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _RangeStat('Receitas', r.income, AppColors.income),
-                        _RangeStat('Despesas', r.spent, AppColors.expense),
-                        _RangeStat('Saldo', r.income - r.spent,
+                        _RangeStat(l10n.reportsIncome, r.income,
+                            AppColors.income),
+                        _RangeStat(l10n.reportsExpenses, r.spent,
+                            AppColors.expense),
+                        _RangeStat(l10n.reportsBalance, r.income - r.spent,
                             scheme.onSurface),
-                        _RangeStat('Lançamentos', r.txs.length.toDouble(),
+                        _RangeStat(l10n.reportsEntries,
+                            r.txs.length.toDouble(),
                             scheme.onSurfaceVariant,
                             isCount: true),
                       ],
@@ -407,6 +418,7 @@ class _ExecutiveSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final avgSpent = totals.fold<double>(0, (sum, t) => sum + t.spent) / totals.length;
@@ -444,7 +456,7 @@ class _ExecutiveSummaryCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Text(
-                  'Resumo Executivo do Período',
+                  l10n.reportsExecutiveSummary,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -456,7 +468,7 @@ class _ExecutiveSummaryCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _SummaryStat(
-                    label: 'Média Mensal',
+                    label: l10n.reportsMonthlyAverage,
                     value: avgSpent,
                     isPrivate: isPrivate,
                     color: scheme.onSurface,
@@ -464,7 +476,8 @@ class _ExecutiveSummaryCard extends StatelessWidget {
                 ),
                 Expanded(
                   child: _SummaryStat(
-                    label: 'Maior Gasto (${Formatters.monthShort(maxMonth.month)})',
+                    label: l10n.reportsHighestSpending(
+                        Formatters.monthShort(maxMonth.month)),
                     value: maxMonth.spent,
                     isPrivate: isPrivate,
                     color: AppColors.expense,
@@ -474,7 +487,8 @@ class _ExecutiveSummaryCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             _SummaryStat(
-              label: 'Menor Gasto (${Formatters.monthShort(minMonth.month)})',
+              label: l10n.reportsLowestSpending(
+                  Formatters.monthShort(minMonth.month)),
               value: minMonth.spent,
               isPrivate: isPrivate,
               color: AppColors.income,
@@ -517,7 +531,7 @@ class _SummaryStat extends StatelessWidget {
           duration: const Duration(milliseconds: 300),
           child: isPrivate
               ? Text(
-                  'R\$ •••••',
+                  Formatters.masked(),
                   key: ValueKey('hidden_$label'),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,

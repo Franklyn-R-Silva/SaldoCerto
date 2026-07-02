@@ -15,7 +15,8 @@ final supabaseClientProvider = Provider<SupabaseClient>((ref) {
 String requireUserId(SupabaseClient client) {
   final user = client.auth.currentUser;
   if (user == null) {
-    throw const AuthFailure('Sessão expirada. Entre novamente.');
+    throw const AuthFailure(
+        'Sessão expirada. Entre novamente.', FailureCode.authSessionExpired);
   }
   return user.id;
 }

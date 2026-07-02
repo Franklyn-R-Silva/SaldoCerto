@@ -11,6 +11,7 @@ import '../../../../core/privacy/privacy_provider.dart';
 import '../../../../core/widgets/animations/animated_number.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
 import '../dashboard_providers.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// "Hoje" and "Esta semana" spending — only meaningful for the current month.
 class PeriodSpendingCards extends ConsumerWidget {
@@ -19,13 +20,14 @@ class PeriodSpendingCards extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(isCurrentMonthProvider)) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
     final today = ref.watch(todaySpentProvider);
     final week = ref.watch(weekSpentProvider);
     return Row(
       children: [
         Expanded(
           child: _PeriodCard(
-            label: 'Gasto hoje',
+            label: l10n.dashboardSpentToday,
             value: today,
             icon: Icons.today_rounded,
           ),
@@ -33,7 +35,7 @@ class PeriodSpendingCards extends ConsumerWidget {
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: _PeriodCard(
-            label: 'Esta semana',
+            label: l10n.dashboardThisWeek,
             value: week,
             icon: Icons.date_range_rounded,
           ),
@@ -96,7 +98,7 @@ class _PeriodCard extends ConsumerWidget {
                 duration: const Duration(milliseconds: 300),
                 child: isPrivate
                     ? Text(
-                        'R\$ •••••',
+                        Formatters.masked(),
                         key: ValueKey('hidden_$label'),
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w800,

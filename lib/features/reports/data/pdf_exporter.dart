@@ -12,12 +12,14 @@ import 'package:share_plus/share_plus.dart';
 
 // Project imports:
 import '../../../core/formatting/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../budget/domain/category.dart';
 import '../../transactions/domain/transaction.dart';
 
 /// Builds a PDF report of [txs] (with a summary header) and opens the system
 /// share sheet (or a download on web). Mirrors [exportTransactionsCsv].
 Future<void> exportTransactionsPdf({
+  required AppLocalizations l10n,
   required List<Tx> txs,
   required Map<String, Category> categories,
   required String title,
@@ -60,10 +62,10 @@ Future<void> exportTransactionsPdf({
           pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
-              stat('Receitas', Formatters.money(income)),
-              stat('Despesas', Formatters.money(expense)),
-              stat('Saldo', Formatters.money(income - expense)),
-              stat('Lançamentos', '${txs.length}'),
+              stat(l10n.reportsIncome, Formatters.money(income)),
+              stat(l10n.reportsExpenses, Formatters.money(expense)),
+              stat(l10n.reportsBalance, Formatters.money(income - expense)),
+              stat(l10n.exportStatCount, '${txs.length}'),
             ],
           ),
           pw.SizedBox(height: 12),
@@ -84,14 +86,20 @@ Future<void> exportTransactionsPdf({
             3: pw.Alignment.centerLeft,
             4: pw.Alignment.centerRight,
           },
-          headers: const ['Data', 'Descrição', 'Categoria', 'Tipo', 'Valor'],
+          headers: [
+            l10n.exportColDate,
+            l10n.exportColDescription,
+            l10n.exportColCategory,
+            l10n.exportColType,
+            l10n.exportColAmount,
+          ],
           data: [
             for (final t in txs)
               [
                 Formatters.date(t.occurredOn),
                 t.description,
                 categories[t.categoryId]?.name ?? '',
-                t.type == TxType.expense ? 'Despesa' : 'Receita',
+                t.type == TxType.expense ? l10n.txExpense : l10n.txIncome,
                 Formatters.money(t.amount),
               ],
           ],
@@ -113,6 +121,6 @@ Future<void> exportTransactionsPdf({
   }
 
   await SharePlus.instance.share(
-    ShareParams(files: [file], text: 'Relatório — SaldoCerto'),
+    ShareParams(files: [file], text: l10n.exportPdfShareText),
   );
 }

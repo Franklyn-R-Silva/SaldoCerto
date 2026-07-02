@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/version/app_version.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
@@ -23,17 +24,18 @@ class AboutScreen extends ConsumerWidget {
     final uri = Uri.parse(_privacyPolicyUrl);
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok && context.mounted) {
-      showErrorSnackBar(context, 'Não foi possível abrir o link.');
+      showErrorSnackBar(context, AppLocalizations.of(context).aboutOpenLinkError);
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final version = ref.watch(appVersionProvider).asData?.value ?? '';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sobre o SaldoCerto'), centerTitle: true),
+      appBar: AppBar(title: Text(l10n.aboutTitle), centerTitle: true),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -92,7 +94,7 @@ class AboutScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'Versão $version',
+                      l10n.aboutVersion(version),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w700,
@@ -110,9 +112,7 @@ class AboutScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    'Organize sua vida financeira com precisão a partir do seu salário: '
-                    'defina metas, registre transações mensais e acompanhe '
-                    'seu saldo disponível em tempo real.',
+                    l10n.aboutDescription,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       height: 1.5,
@@ -126,7 +126,7 @@ class AboutScreen extends ConsumerWidget {
                 child: TextButton.icon(
                   onPressed: () => _openPrivacyPolicy(context),
                   icon: const Icon(Icons.privacy_tip_outlined, size: 20),
-                  label: const Text('Política de Privacidade'),
+                  label: Text(l10n.aboutPrivacyPolicy),
                 ),
               ),
             ],

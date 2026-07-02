@@ -12,12 +12,14 @@ import '../../../../core/widgets/animations/animated_number.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
 import '../../../budget/domain/category_icons.dart';
 import '../dashboard_providers.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 class BudgetProgressSection extends ConsumerWidget {
   const BudgetProgressSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final all = ref.watch(categorySpendProvider);
     final theme = Theme.of(context);
 
@@ -31,7 +33,7 @@ class BudgetProgressSection extends ConsumerWidget {
           children: [
             Icon(Icons.donut_large_rounded, size: 20, color: theme.colorScheme.primary),
             const SizedBox(width: AppSpacing.sm),
-            Text('Orçamentos por categoria', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+            Text(l10n.dashboardBudgetsByCategory, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -51,6 +53,7 @@ class _BudgetTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final cat = spend.category;
@@ -92,7 +95,7 @@ class _BudgetTile extends ConsumerWidget {
                     duration: const Duration(milliseconds: 300),
                     child: isPrivate
                         ? Text(
-                            'R\$ •••••',
+                            Formatters.masked(),
                             key: ValueKey('hidden_budget_${cat.id}'),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w800,
@@ -132,11 +135,13 @@ class _BudgetTile extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      isPrivate ? 'Limite R\$ •••••' : 'Limite ${Formatters.money(spend.limit)}',
+                      l10n.dashboardLimit(isPrivate
+                          ? Formatters.masked()
+                          : Formatters.money(spend.limit)),
                       style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
                     ),
                     Text(
-                      '${(pct * 100).round()}% usado',
+                      l10n.dashboardPercentUsed((pct * 100).round()),
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: over ? AppColors.expense : color,

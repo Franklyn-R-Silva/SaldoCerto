@@ -2,20 +2,44 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../app/locale_provider.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/l10n_resolver.dart';
 import '../../budget/data/category_repository.dart';
 import '../../budget/domain/category.dart';
 import '../../profile/data/profile_repository.dart';
 
 /// Preset categories offered on first run. `id` is empty — filled by the DB.
-/// Tuple: (name, iconKey, ARGB color).
-const starterCategories = <(String name, String icon, int color)>[
-  ('Moradia', 'home', 0xFF2563EB),
-  ('Alimentação', 'food', 0xFF1E8E5A),
-  ('Transporte', 'transport', 0xFFE0A106),
-  ('Saúde', 'health', 0xFFD64545),
-  ('Lazer', 'entertainment', 0xFF7C3AED),
-  ('Contas', 'bills', 0xFF0891B2),
+/// Tuple: (iconKey, ARGB color). The display/persisted name is localized via
+/// [starterCategoryName] (indexed to match this list).
+const starterCategories = <(String icon, int color)>[
+  ('home', 0xFF2563EB),
+  ('food', 0xFF1E8E5A),
+  ('transport', 0xFFE0A106),
+  ('health', 0xFFD64545),
+  ('entertainment', 0xFF7C3AED),
+  ('bills', 0xFF0891B2),
 ];
+
+/// Localized name of the starter category at [index] in [starterCategories].
+String starterCategoryName(AppLocalizations l10n, int index) {
+  switch (index) {
+    case 0:
+      return l10n.onboardingCategoryHousing;
+    case 1:
+      return l10n.onboardingCategoryFood;
+    case 2:
+      return l10n.onboardingCategoryTransport;
+    case 3:
+      return l10n.onboardingCategoryHealth;
+    case 4:
+      return l10n.onboardingCategoryLeisure;
+    case 5:
+      return l10n.onboardingCategoryBills;
+    default:
+      return '';
+  }
+}
 
 final onboardingControllerProvider =
     AsyncNotifierProvider<OnboardingController, void>(OnboardingController.new);
@@ -37,15 +61,15 @@ class OnboardingController extends AsyncNotifier<void> {
     required Set<int> selectedIndices,
   }) async {
     state = const AsyncLoading();
+    final l10n = resolveL10n(ref.read(localeProvider));
     state = await AsyncValue.guard(() async {
       await ref.read(profileRepositoryProvider).updateSalary(salary);
       final chosen = selectedIndices
-          .map((i) => starterCategories[i])
-          .map((s) => Category(
+          .map((i) => Category(
                 id: '',
-                name: s.$1,
-                colorValue: s.$3,
-                iconKey: s.$2,
+                name: starterCategoryName(l10n, i),
+                colorValue: starterCategories[i].$2,
+                iconKey: starterCategories[i].$1,
                 monthlyLimit: 0,
               ))
           .toList();

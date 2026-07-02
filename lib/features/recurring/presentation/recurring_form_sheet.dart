@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
@@ -83,7 +84,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
       firstDate: DateTime(now.year - 2),
       lastDate: DateTime(now.year + 5, 12),
       locale: const Locale('pt', 'BR'),
-      helpText: 'Mês inicial',
+      helpText: AppLocalizations.of(context).recurringStartMonthHelp,
     );
     if (picked != null) {
       setState(() => _startMonth = DateTime(picked.year, picked.month, 1));
@@ -117,29 +118,30 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
       }
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
+      if (mounted) showErrorSnackBar(context, localizeError(context, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
 
   Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir conta'),
-        content: Text('Excluir "${widget.existing!.name}"?'),
+        title: Text(l10n.recurringDeleteTitle),
+        content: Text(l10n.recurringDeleteConfirm(widget.existing!.name)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(l10n.commonCancel)),
           FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: Theme.of(ctx).colorScheme.error,
                 foregroundColor: Theme.of(ctx).colorScheme.onError,
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Excluir')),
+              child: Text(l10n.commonDelete)),
         ],
       ),
     );
@@ -152,7 +154,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
           .remove(widget.existing!.id);
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
+      if (mounted) showErrorSnackBar(context, localizeError(context, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -161,6 +163,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final categories = ref.watch(categoriesControllerProvider).asData?.value ??
         const <Category>[];
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
@@ -175,36 +178,40 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(_isEdit ? 'Editar conta fixa' : 'Nova conta fixa',
+            Text(_isEdit ? l10n.recurringEditTitle : l10n.recurringNewTitle,
                 style: theme.textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: AppSpacing.md),
             TextFormField(
               controller: _name,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                  labelText: 'Nome', hintText: 'Aluguel, Netflix, financiamento...'),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Informe um nome' : null,
+              decoration: InputDecoration(
+                  labelText: l10n.recurringNameLabel,
+                  hintText: l10n.recurringNameHint),
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? l10n.recurringNameRequired
+                  : null,
             ),
             const SizedBox(height: AppSpacing.md),
             MoneyField(controller: _amount),
             const SizedBox(height: AppSpacing.md),
             DropdownButtonFormField<int>(
               initialValue: _dueDay,
-              decoration: const InputDecoration(labelText: 'Dia do vencimento'),
+              decoration:
+                  InputDecoration(labelText: l10n.recurringDueDayLabel),
               items: [
                 for (var d = 1; d <= 31; d++)
-                  DropdownMenuItem(value: d, child: Text('Dia $d')),
+                  DropdownMenuItem(value: d, child: Text(l10n.recurringDayOption(d))),
               ],
               onChanged: (v) => setState(() => _dueDay = v ?? _dueDay),
             ),
             const SizedBox(height: AppSpacing.md),
             DropdownButtonFormField<String?>(
               initialValue: _categoryId,
-              decoration: const InputDecoration(labelText: 'Categoria'),
+              decoration:
+                  InputDecoration(labelText: l10n.recurringCategoryLabel),
               items: [
-                const DropdownMenuItem(value: null, child: Text('Sem categoria')),
+                DropdownMenuItem(value: null, child: Text(l10n.recurringNoCategory)),
                 for (final c in categories)
                   DropdownMenuItem(
                     value: c.id,
@@ -223,15 +230,15 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
             const SizedBox(height: AppSpacing.lg),
             // Type: permanent vs period.
             SegmentedButton<bool>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                     value: false,
-                    icon: Icon(Icons.all_inclusive),
-                    label: Text('Permanente')),
+                    icon: const Icon(Icons.all_inclusive),
+                    label: Text(l10n.recurringTypePermanent)),
                 ButtonSegment(
                     value: true,
-                    icon: Icon(Icons.event_repeat),
-                    label: Text('Período')),
+                    icon: const Icon(Icons.event_repeat),
+                    label: Text(l10n.recurringTypePeriod)),
               ],
               selected: {_isPeriod},
               onSelectionChanged: (s) => setState(() => _isPeriod = s.first),
@@ -241,7 +248,8 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
               OutlinedButton.icon(
                 onPressed: _pickStartMonth,
                 icon: const Icon(Icons.calendar_month_outlined),
-                label: Text('Mês inicial: ${Formatters.monthYear(_startMonth)}'),
+                label: Text(l10n
+                    .recurringStartMonthButton(Formatters.monthYear(_startMonth))),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
                   alignment: Alignment.centerLeft,
@@ -250,16 +258,18 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<int>(
                 initialValue: _months,
-                decoration: const InputDecoration(labelText: 'Quantidade de meses'),
+                decoration:
+                    InputDecoration(labelText: l10n.recurringMonthsCountLabel),
                 items: [
                   for (var n = 2; n <= 60; n++)
-                    DropdownMenuItem(value: n, child: Text('$n meses')),
+                    DropdownMenuItem(value: n, child: Text(l10n.recurringMonthsOption(n))),
                 ],
                 onChanged: (v) => setState(() => _months = v ?? _months),
               ),
               const SizedBox(height: AppSpacing.xs),
-              Text('Ativa até ${Formatters.monthYear(_endMonth)} '
-                  '($_months parcelas)',
+              Text(
+                  l10n.recurringActiveUntil(
+                      Formatters.monthYear(_endMonth), _months),
                   style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant)),
             ],
@@ -271,7 +281,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
                       height: 22,
                       width: 22,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(_isEdit ? 'Salvar' : 'Adicionar'),
+                  : Text(_isEdit ? l10n.commonSave : l10n.recurringAdd),
             ),
             if (_isEdit) ...[
               const SizedBox(height: AppSpacing.sm),
@@ -285,7 +295,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
                       icon: Icon(isPaused
                           ? Icons.play_arrow_outlined
                           : Icons.pause_outlined),
-                      label: Text(isPaused ? 'Retomar' : 'Pausar'),
+                      label: Text(isPaused ? l10n.recurringResume : l10n.recurringPause),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -293,7 +303,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
                     child: OutlinedButton.icon(
                       onPressed: _saving ? null : _delete,
                       icon: const Icon(Icons.delete_outline),
-                      label: const Text('Excluir'),
+                      label: Text(l10n.commonDelete),
                       style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.expense),
                     ),

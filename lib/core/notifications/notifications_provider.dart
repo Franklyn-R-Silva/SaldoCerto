@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
+import '../../app/locale_provider.dart';
 import '../../features/recurring/presentation/recurring_controller.dart';
+import '../../l10n/l10n_resolver.dart';
 import 'notification_preferences.dart';
 import 'notification_service.dart';
 
@@ -135,6 +137,7 @@ class NotificationPreferencesController
   Future<void> _reschedule() async {
     final bills = ref.read(recurringControllerProvider).asData?.value ?? [];
     await NotificationService.instance.scheduleAll(
+      l10n: resolveL10n(ref.read(localeProvider)),
       bills: bills,
       prefs: state,
     );

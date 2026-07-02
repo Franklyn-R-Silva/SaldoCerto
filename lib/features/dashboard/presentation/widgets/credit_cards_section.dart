@@ -14,6 +14,7 @@ import '../../../accounts/domain/account.dart';
 import '../../../accounts/presentation/account_form_sheet.dart';
 import '../../../accounts/presentation/accounts_controller.dart';
 import '../../../accounts/presentation/accounts_providers.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// Credit cards with their month invoice and limit usage.
 class CreditCardsSection extends ConsumerWidget {
@@ -26,6 +27,7 @@ class CreditCardsSection extends ConsumerWidget {
     if (cards.isEmpty) return const SizedBox.shrink();
 
     final invoices = ref.watch(cardInvoiceProvider).asData?.value ?? const {};
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
     return Padding(
@@ -39,7 +41,7 @@ class CreditCardsSection extends ConsumerWidget {
                   size: 20, color: theme.colorScheme.primary),
               const SizedBox(width: AppSpacing.sm),
               Text(
-                'Cartões de crédito',
+                l10n.dashboardCreditCards,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -68,6 +70,7 @@ class _CardTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final color = Color(card.colorValue);
     final limit = card.creditLimit ?? 0;
@@ -110,7 +113,7 @@ class _CardTile extends ConsumerWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text('Fatura',
+                      Text(l10n.dashboardInvoice,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           )),
@@ -118,7 +121,7 @@ class _CardTile extends ConsumerWidget {
                         duration: const Duration(milliseconds: 300),
                         child: isPrivate
                             ? Text(
-                                'R\$ •••••',
+                                Formatters.masked(),
                                 key: ValueKey('hidden_${card.id}'),
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   fontWeight: FontWeight.w800,
@@ -161,13 +164,14 @@ class _CardTile extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      isPrivate ? 'Limite R\$ •••••' : 'Limite ${Formatters.money(limit)}',
+                      l10n.dashboardLimit(
+                          isPrivate ? Formatters.masked() : Formatters.money(limit)),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                     Text(
-                      '${(progress * 100).round()}% usado',
+                      l10n.dashboardPercentUsed((progress * 100).round()),
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: over ? AppColors.expense : color,

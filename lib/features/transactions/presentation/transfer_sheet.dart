@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
@@ -48,13 +49,24 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
   String? _destAccountId;
   DateTime _date = DateTime.now();
   bool _saving = false;
+  bool _descInitialized = false;
 
   @override
   void initState() {
     super.initState();
     _amount = TextEditingController();
-    _description = TextEditingController(text: 'Transferência entre contas');
+    _description = TextEditingController();
     _sourceAccountId = widget.initialSource?.id;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_descInitialized) {
+      _descInitialized = true;
+      _description.text =
+          AppLocalizations.of(context).txTransferDefaultDescription;
+    }
   }
 
   @override
@@ -77,17 +89,18 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
   Future<void> _save(List<Account> accounts) async {
     if (!_formKey.currentState!.validate()) return;
 
+    final l10n = AppLocalizations.of(context);
     final amount = Formatters.parseAmount(_amount.text);
     if (amount == null || amount <= 0) {
-      showErrorSnackBar(context, 'Informe um valor maior que zero.');
+      showErrorSnackBar(context, l10n.txAmountPositive);
       return;
     }
     if (_sourceAccountId == null || _destAccountId == null) {
-      showErrorSnackBar(context, 'Selecione a conta de origem e a de destino.');
+      showErrorSnackBar(context, l10n.txTransferSelectAccounts);
       return;
     }
     if (_sourceAccountId == _destAccountId) {
-      showErrorSnackBar(context, 'A conta de origem e destino devem ser diferentes.');
+      showErrorSnackBar(context, l10n.txTransferSameAccount);
       return;
     }
 
@@ -112,7 +125,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
 
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
+      if (mounted) showErrorSnackBar(context, localizeError(context, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -120,6 +133,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final accounts =
         ref.watch(accountsControllerProvider).asData?.value ?? const <Account>[];
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
@@ -159,10 +173,10 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Transferir / Pagar Fatura',
+                        Text(l10n.txTransferTitle,
                             style: theme.textTheme.titleLarge
                                 ?.copyWith(fontWeight: FontWeight.w700)),
-                        Text('Movimente saldo sem distorcer despesas',
+                        Text(l10n.txTransferSubtitle,
                             style: theme.textTheme.bodySmall?.copyWith(
                                 color: scheme.onSurfaceVariant)),
                       ],
@@ -176,9 +190,9 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
               index: 1,
               child: DropdownButtonFormField<String?>(
                 initialValue: _sourceAccountId,
-                decoration: const InputDecoration(
-                  labelText: 'Conta de Origem (Sai o valor)',
-                  prefixIcon: Icon(Icons.outbound_outlined),
+                decoration: InputDecoration(
+                  labelText: l10n.txTransferSourceLabel,
+                  prefixIcon: const Icon(Icons.outbound_outlined),
                 ),
                 items: [
                   for (final a in accounts)
@@ -206,9 +220,9 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
               index: 2,
               child: DropdownButtonFormField<String?>(
                 initialValue: _destAccountId,
-                decoration: const InputDecoration(
-                  labelText: 'Conta de Destino (Entra o valor)',
-                  prefixIcon: Icon(Icons.inbox_outlined),
+                decoration: InputDecoration(
+                  labelText: l10n.txTransferDestLabel,
+                  prefixIcon: const Icon(Icons.inbox_outlined),
                 ),
                 items: [
                   for (final a in accounts)
@@ -231,7 +245,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
               index: 3,
               child: MoneyField(
                 controller: _amount,
-                label: 'Valor a transferir (R\$)',
+                label: l10n.txTransferAmountLabel,
                 autofocus: true,
               ),
             ),
@@ -241,9 +255,9 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
               child: TextFormField(
                 controller: _description,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Descrição ou Motivo',
-                  hintText: 'Ex.: Pagamento Fatura Nubank',
+                decoration: InputDecoration(
+                  labelText: l10n.txTransferDescriptionLabel,
+                  hintText: l10n.txTransferDescriptionHint,
                 ),
               ),
             ),
@@ -255,7 +269,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
                 child: OutlinedButton.icon(
                   onPressed: _pickDate,
                   icon: const Icon(Icons.calendar_today_rounded),
-                  label: Text('Data: ${Formatters.date(_date)}'),
+                  label: Text(l10n.txDateLabel(Formatters.date(_date))),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
                     alignment: Alignment.centerLeft,
@@ -287,8 +301,8 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
                           width: 22,
                           child: CircularProgressIndicator(
                               strokeWidth: 2.5, color: Colors.white))
-                      : const Text('Realizar Transferência',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      : Text(l10n.txTransferSubmit,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
               ),
             ),

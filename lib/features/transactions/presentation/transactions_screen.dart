@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
@@ -59,6 +60,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final txsAsync = ref.watch(transactionsControllerProvider);
     final filteredTxs = ref.watch(filteredTransactionsProvider);
     final searchQuery = ref.watch(transactionSearchProvider);
@@ -79,12 +81,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           child: TextField(
             controller: _searchController,
             decoration: InputDecoration(
-              hintText: 'Buscar por descrição ou categoria...',
+              hintText: l10n.txSearchHint,
               prefixIcon: const Icon(Icons.search_rounded, size: 20),
               suffixIcon: searchQuery.isNotEmpty
                   ? IconButton(
                       icon: const Icon(Icons.clear_rounded, size: 18),
-                      tooltip: 'Limpar busca',
+                      tooltip: l10n.txClearSearch,
                       onPressed: () => _searchController.clear(),
                     )
                   : null,
@@ -117,7 +119,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 onTap: () => _setFilter(null),
                 borderRadius: BorderRadius.circular(20),
                 child: ChoiceChip(
-                  label: const Text('Todos'),
+                  label: Text(l10n.txFilterAll),
                   selected: filterType == null,
                   onSelected: (selected) {
                     if (selected) _setFilter(null);
@@ -129,7 +131,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 onTap: () => _setFilter(TxType.expense),
                 borderRadius: BorderRadius.circular(20),
                 child: ChoiceChip(
-                  label: const Text('Despesas'),
+                  label: Text(l10n.txFilterExpenses),
                   selected: filterType == TxType.expense,
                   selectedColor: AppColors.expense.withValues(alpha: 0.15),
                   labelStyle: TextStyle(
@@ -148,7 +150,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 onTap: () => _setFilter(TxType.income),
                 borderRadius: BorderRadius.circular(20),
                 child: ChoiceChip(
-                  label: const Text('Receitas'),
+                  label: Text(l10n.txFilterIncomes),
                   selected: filterType == TxType.income,
                   selectedColor: AppColors.income.withValues(alpha: 0.15),
                   labelStyle: TextStyle(
@@ -172,18 +174,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             onRetry: () => ref.invalidate(transactionsControllerProvider),
             data: (txs) {
               if (txs.isEmpty) {
-                return const EmptyView(
+                return EmptyView(
                   icon: Icons.receipt_long_outlined,
-                  message: 'Nenhum lançamento neste mês.\n'
-                      'Toque em "Lançar" para adicionar.',
+                  message: l10n.txEmptyMonth,
                 );
               }
 
               if (filteredTxs.isEmpty) {
-                return const EmptyView(
+                return EmptyView(
                   icon: Icons.search_off_outlined,
-                  message:
-                      'Nenhum lançamento encontrado para os filtros selecionados.',
+                  message: l10n.txEmptyFiltered,
                 );
               }
 
@@ -218,6 +218,7 @@ class _TxTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final isPrivate = ref.watch(privacyProvider);
     final isExpense = tx.type == TxType.expense;
@@ -225,10 +226,11 @@ class _TxTile extends ConsumerWidget {
     final iconColor =
         category != null ? Color(category!.colorValue) : color;
     final subtitle = [
-      category?.name ?? (isExpense ? 'Sem categoria' : 'Receita'),
+      category?.name ?? (isExpense ? l10n.txNoCategory : l10n.txIncomeLabel),
       Formatters.date(tx.occurredOn),
       if (account != null) account!.name,
-      if (tx.installmentLabel != null) 'parcela ${tx.installmentLabel}',
+      if (tx.installmentLabel != null)
+        l10n.txInstallmentLabel(tx.installmentLabel!),
     ].join(' • ');
 
     var deleteAll = false;
@@ -260,7 +262,7 @@ class _TxTile extends ConsumerWidget {
             await controller.remove(tx.id);
           }
         } catch (e) {
-          if (context.mounted) showErrorSnackBar(context, mapError(e).message);
+          if (context.mounted) showErrorSnackBar(context, localizeError(context, e));
         }
       },
       background: Container(
@@ -333,9 +335,9 @@ class _TxTile extends ConsumerWidget {
                   duration: const Duration(milliseconds: 300),
                   child: isPrivate
                       ? Text(
-                          'R\$ •••••',
+                          Formatters.masked(),
                           key: ValueKey('hidden_tx_${tx.id}'),
-                          semanticsLabel: 'valor oculto',
+                          semanticsLabel: l10n.txHiddenValue,
                           style: theme.textTheme.titleSmall?.copyWith(
                             color: color,
                             fontWeight: FontWeight.w800,
@@ -362,23 +364,24 @@ class _TxTile extends ConsumerWidget {
 }
 
 Future<bool> _confirmDelete(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: const Text('Excluir lançamento'),
-      content: const Text('Deseja excluir este lançamento?'),
+      title: Text(l10n.txDeleteTitle),
+      content: Text(l10n.txDeleteBody),
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar')),
+            child: Text(l10n.commonCancel)),
         FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(ctx).colorScheme.error,
               foregroundColor: Theme.of(ctx).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir')),
+            child: Text(l10n.commonDelete)),
       ],
     ),
   );
@@ -386,25 +389,24 @@ Future<bool> _confirmDelete(BuildContext context) async {
 }
 
 Future<bool> _confirmTransferDelete(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: const Text('Excluir transferência'),
-      content: const Text(
-          'Este lançamento faz parte de uma transferência. As duas pernas '
-          '(saída e entrada) serão excluídas juntas.'),
+      title: Text(l10n.txTransferDeleteTitle),
+      content: Text(l10n.txTransferDeleteBody),
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar')),
+            child: Text(l10n.commonCancel)),
         FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(ctx).colorScheme.error,
               foregroundColor: Theme.of(ctx).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir ambas')),
+            child: Text(l10n.txDeleteBoth)),
       ],
     ),
   );
@@ -414,23 +416,23 @@ Future<bool> _confirmTransferDelete(BuildContext context) async {
 enum _DeleteChoice { one, all }
 
 Future<_DeleteChoice?> _confirmInstallmentDelete(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
   return showDialog<_DeleteChoice>(
     context: context,
     builder: (ctx) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: const Text('Excluir parcela'),
-      content: const Text(
-          'Este lançamento é parcelado. Excluir só esta parcela ou todas?'),
+      title: Text(l10n.txInstallmentDeleteTitle),
+      content: Text(l10n.txInstallmentDeleteBody),
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar')),
+            child: Text(l10n.commonCancel)),
         TextButton(
             onPressed: () => Navigator.pop(ctx, _DeleteChoice.one),
-            child: const Text('Só esta')),
+            child: Text(l10n.txDeleteOnlyThis)),
         FilledButton(
             onPressed: () => Navigator.pop(ctx, _DeleteChoice.all),
-            child: const Text('Todas')),
+            child: Text(l10n.txDeleteAll)),
       ],
     ),
   );

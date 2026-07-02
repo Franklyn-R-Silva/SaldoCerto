@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
+
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
@@ -61,7 +63,7 @@ class _EditSalaryFormState extends ConsumerState<_EditSalaryForm> {
       ref.invalidate(profileProvider);
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
+      if (mounted) showErrorSnackBar(context, localizeError(context, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -69,6 +71,7 @@ class _EditSalaryFormState extends ConsumerState<_EditSalaryForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -79,19 +82,19 @@ class _EditSalaryFormState extends ConsumerState<_EditSalaryForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Renda mensal',
+            Text(l10n.profileMonthlyIncome,
                 style: Theme.of(context)
                     .textTheme
                     .titleLarge
                     ?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: AppSpacing.xs),
-            Text('Atualize seu salário/renda do mês.',
+            Text(l10n.profileMonthlyIncomeSubtitle,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant)),
             const SizedBox(height: AppSpacing.md),
             MoneyField(
               controller: _salary,
-              label: 'Renda mensal',
+              label: l10n.profileMonthlyIncome,
               autofocus: true,
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -102,7 +105,7 @@ class _EditSalaryFormState extends ConsumerState<_EditSalaryForm> {
                       height: 22,
                       width: 22,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Salvar'),
+                  : Text(l10n.commonSave),
             ),
           ],
         ),

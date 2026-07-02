@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
@@ -92,7 +93,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
       }
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
+      if (mounted) showErrorSnackBar(context, localizeError(context, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -100,6 +101,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return SingleChildScrollView(
@@ -114,7 +116,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
             StaggeredItem(
               index: 0,
               child: Text(
-                _isEdit ? 'Editar Categoria' : 'Nova Categoria',
+                _isEdit ? l10n.budgetEditCategory : l10n.budgetNewCategoryTitle,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -127,9 +129,11 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                 controller: _name,
                 autofocus: true,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: 'Nome da categoria'),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Informe um nome' : null,
+                decoration:
+                    InputDecoration(labelText: l10n.budgetCategoryNameLabel),
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? l10n.budgetCategoryNameRequired
+                    : null,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -137,10 +141,12 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
               index: 2,
               child: MoneyField(
                 controller: _limit,
-                label: 'Limite mensal planejado (R\$)',
+                label: l10n.budgetMonthlyLimitLabel,
                 validator: (value) {
                   final parsed = Formatters.parseAmount(value ?? '');
-                  if (parsed == null || parsed < 0) return 'Valor inválido';
+                  if (parsed == null || parsed < 0) {
+                    return l10n.budgetInvalidValue;
+                  }
                   return null;
                 },
               ),
@@ -149,7 +155,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
             StaggeredItem(
               index: 3,
               child: Text(
-                'Ícone representativo',
+                l10n.budgetIconLabel,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
@@ -169,7 +175,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
             StaggeredItem(
               index: 5,
               child: Text(
-                'Cor temática',
+                l10n.budgetColorLabel,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
@@ -204,7 +210,9 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                           width: 22,
                           child: CircularProgressIndicator(
                               strokeWidth: 2.5, color: Colors.white))
-                      : Text(_isEdit ? 'Salvar Alterações' : 'Adicionar Categoria'),
+                      : Text(_isEdit
+                          ? l10n.budgetSaveChanges
+                          : l10n.budgetAddCategory),
                 ),
               ),
             ),

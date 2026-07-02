@@ -8,7 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../app/locale_provider.dart';
 import '../../../app/theme/theme_mode_provider.dart';
+import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/currency.dart';
 import '../../../core/formatting/currency_provider.dart';
 import '../../../core/notifications/notification_service.dart';
@@ -16,16 +18,28 @@ import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
-import '../../../core/error/error_mapper.dart';
 import '../../../core/widgets/app_snackbar.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/password_reset.dart';
+
+/// Localized picker label for a currency, e.g. "Real (R$)" / "US Dollar (US$)".
+String _currencyLabel(AppLocalizations l10n, AppCurrency c) {
+  final name = switch (c.code) {
+    'USD' => l10n.currencyDollarName,
+    'EUR' => l10n.currencyEuroName,
+    'GBP' => l10n.currencyPoundName,
+    _ => l10n.currencyRealName,
+  };
+  return '$name (${c.symbol})';
+}
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final mode = ref.watch(themeModeProvider);
     final themeController = ref.read(themeModeProvider.notifier);
     final notifPrefs = ref.watch(notificationPreferencesProvider);
@@ -37,18 +51,19 @@ class SettingsScreen extends ConsumerWidget {
     final privacyController = ref.read(privacyProvider.notifier);
 
     final currency = ref.watch(currencyProvider);
+    final locale = ref.watch(localeProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Configurações'),
+        title: Text(l10n.settingsTitle),
         centerTitle: true,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const StaggeredItem(
+          StaggeredItem(
             index: 0,
-            child: _SectionHeader('Privacidade'),
+            child: _SectionHeader(l10n.settingsPrivacySection),
           ),
           StaggeredItem(
             index: 1,
@@ -75,19 +90,18 @@ class SettingsScreen extends ConsumerWidget {
                       size: 20,
                     ),
                   ),
-                  title: const Text('Modo Privacidade',
-                      style: TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: const Text(
-                      'Oculta saldos e valores em todas as telas'),
+                  title: Text(l10n.settingsPrivacyMode,
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text(l10n.settingsPrivacyModeDesc),
                   onChanged: (_) => privacyController.toggle(),
                 ),
               ),
             ),
           ),
           const SizedBox(height: 20),
-          const StaggeredItem(
+          StaggeredItem(
             index: 2,
-            child: _SectionHeader('Aparência visual'),
+            child: _SectionHeader(l10n.settingsAppearanceSection),
           ),
           StaggeredItem(
             index: 3,
@@ -101,14 +115,17 @@ class SettingsScreen extends ConsumerWidget {
                   onChanged: (m) {
                     if (m != null) themeController.setMode(m);
                   },
-                  child: const Column(
+                  child: Column(
                     children: [
                       _ThemeTile(
-                          mode: ThemeMode.system, label: 'Padrão do sistema'),
-                      Divider(height: 1),
-                      _ThemeTile(mode: ThemeMode.light, label: 'Claro'),
-                      Divider(height: 1),
-                      _ThemeTile(mode: ThemeMode.dark, label: 'Escuro'),
+                          mode: ThemeMode.system,
+                          label: l10n.settingsThemeSystem),
+                      const Divider(height: 1),
+                      _ThemeTile(
+                          mode: ThemeMode.light, label: l10n.settingsThemeLight),
+                      const Divider(height: 1),
+                      _ThemeTile(
+                          mode: ThemeMode.dark, label: l10n.settingsThemeDark),
                     ],
                   ),
                 ),
@@ -116,9 +133,9 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const StaggeredItem(
+          StaggeredItem(
             index: 4,
-            child: _SectionHeader('Notificações e Alertas'),
+            child: _SectionHeader(l10n.settingsNotificationsSection),
           ),
           StaggeredItem(
             index: 5,
@@ -131,27 +148,25 @@ class SettingsScreen extends ConsumerWidget {
                   children: [
                     SwitchListTile(
                       value: notifPrefs.enabled,
-                      title: const Text('Ativar notificações no app',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: const Text(
-                          'Controle total de lembretes e avisos financeiros'),
+                      title: Text(l10n.settingsNotifEnable,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(l10n.settingsNotifEnableDesc),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18)),
                       onChanged: (value) async {
                         final ok = await notifController.setMasterEnabled(value);
                         if (!ok && context.mounted) {
                           showErrorSnackBar(
-                              context, 'Permissão de notificação negada no SO.');
+                              context, l10n.settingsNotifPermissionDenied);
                         }
                       },
                     ),
                     if (notifPrefs.enabled) ...[
                       const Divider(height: 1),
                       ListTile(
-                        title: const Text('Horário das Contas Fixas',
-                            style: TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: const Text(
-                            'Hora exata em que você receberá o alerta de vencimento'),
+                        title: Text(l10n.settingsBillsTime,
+                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: Text(l10n.settingsBillsTimeDesc),
                         trailing: Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 8),
@@ -185,7 +200,7 @@ class SettingsScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Avisar com antecedência',
+                              l10n.settingsAdvanceLabel,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
@@ -198,8 +213,8 @@ class SettingsScreen extends ConsumerWidget {
                                 final isSelected =
                                     notifPrefs.daysInAdvance == days;
                                 final label = days == 0
-                                    ? 'No dia'
-                                    : '$days dia${days > 1 ? "s" : ""} antes';
+                                    ? l10n.settingsAdvanceSameDay
+                                    : l10n.settingsAdvanceDaysBefore(days);
                                 return ChoiceChip(
                                   label: Text(label),
                                   selected: isSelected,
@@ -217,18 +232,18 @@ class SettingsScreen extends ConsumerWidget {
                       const Divider(height: 1),
                       SwitchListTile(
                         value: notifPrefs.dailySummaryEnabled,
-                        title: const Text('Lembrete Diário de Gastos',
-                            style: TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: const Text(
-                            'Aviso diário para manter seus registros atualizados'),
+                        title: Text(l10n.settingsDailyReminder,
+                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: Text(l10n.settingsDailyReminderDesc),
                         onChanged: (val) {
                           notifController.setDailySummary(enabled: val);
                         },
                       ),
                       if (notifPrefs.dailySummaryEnabled)
                         ListTile(
-                          title: const Text('Horário do Lembrete Diário',
-                              style: TextStyle(fontWeight: FontWeight.w600)),
+                          title: Text(l10n.settingsDailyReminderTime,
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w600)),
                           trailing: Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 14, vertical: 8),
@@ -259,10 +274,9 @@ class SettingsScreen extends ConsumerWidget {
                       const Divider(height: 1),
                       SwitchListTile(
                         value: notifPrefs.budgetAlertsEnabled,
-                        title: const Text('Alerta de Estouro de Orçamento',
-                            style: TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: const Text(
-                            'Avisa quando uma categoria passa do limite do mês'),
+                        title: Text(l10n.settingsBudgetAlert,
+                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: Text(l10n.settingsBudgetAlertDesc),
                         onChanged: (val) {
                           unawaited(notifController.setBudgetAlerts(val));
                         },
@@ -273,10 +287,10 @@ class SettingsScreen extends ConsumerWidget {
                         child: AnimatedPressCard(
                           onTap: () async {
                             await NotificationService.instance
-                                .showTestNotification();
+                                .showTestNotification(l10n);
                             if (context.mounted) {
-                              showSuccessSnackBar(context,
-                                  'Notificação de teste disparada!');
+                              showSuccessSnackBar(
+                                  context, l10n.settingsTestNotifSent);
                             }
                           },
                           borderRadius: BorderRadius.circular(14),
@@ -291,11 +305,10 @@ class SettingsScreen extends ConsumerWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(Icons.notifications_active_rounded,
-                                    color: scheme.onPrimaryContainer,
-                                    size: 20),
+                                    color: scheme.onPrimaryContainer, size: 20),
                                 const SizedBox(width: 8),
                                 Text(
-                                  'Testar Notificação Agora',
+                                  l10n.settingsTestNotif,
                                   style: TextStyle(
                                     color: scheme.onPrimaryContainer,
                                     fontWeight: FontWeight.w700,
@@ -314,9 +327,9 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const StaggeredItem(
+          StaggeredItem(
             index: 6,
-            child: _SectionHeader('Moeda'),
+            child: _SectionHeader(l10n.settingsCurrencySection),
           ),
           StaggeredItem(
             index: 7,
@@ -337,9 +350,9 @@ class SettingsScreen extends ConsumerWidget {
                     child: Icon(Icons.attach_money_rounded,
                         color: scheme.primary, size: 20),
                   ),
-                  title: const Text('Moeda de exibição',
-                      style: TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: const Text('Símbolo usado em todos os valores'),
+                  title: Text(l10n.settingsCurrencyDisplay,
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text(l10n.settingsCurrencyDisplayDesc),
                   trailing: DropdownButton<String>(
                     value: currency.code,
                     underline: const SizedBox.shrink(),
@@ -348,7 +361,7 @@ class SettingsScreen extends ConsumerWidget {
                       for (final c in AppCurrency.all)
                         DropdownMenuItem(
                           value: c.code,
-                          child: Text(c.label),
+                          child: Text(_currencyLabel(l10n, c)),
                         ),
                     ],
                     onChanged: (code) {
@@ -364,12 +377,66 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const StaggeredItem(
+          StaggeredItem(
             index: 8,
-            child: _SectionHeader('Conta'),
+            child: _SectionHeader(l10n.settingsLanguageSection),
           ),
           StaggeredItem(
             index: 9,
+            child: AnimatedPressCard(
+              borderRadius: BorderRadius.circular(18),
+              child: Card(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18)),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18)),
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: scheme.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(Icons.translate_rounded,
+                        color: scheme.primary, size: 20),
+                  ),
+                  title: Text(l10n.settingsLanguageDisplay,
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text(l10n.settingsLanguageDesc),
+                  trailing: DropdownButton<String>(
+                    value: locale?.languageCode ?? 'system',
+                    underline: const SizedBox.shrink(),
+                    borderRadius: BorderRadius.circular(12),
+                    items: [
+                      DropdownMenuItem(
+                          value: 'system',
+                          child: Text(l10n.settingsLanguageSystem)),
+                      const DropdownMenuItem(
+                          value: 'pt', child: Text('Português')),
+                      const DropdownMenuItem(
+                          value: 'en', child: Text('English')),
+                      const DropdownMenuItem(
+                          value: 'es', child: Text('Español')),
+                    ],
+                    onChanged: (code) {
+                      final loc = (code == null || code == 'system')
+                          ? null
+                          : Locale(code);
+                      unawaited(
+                          ref.read(localeProvider.notifier).setLocale(loc));
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          StaggeredItem(
+            index: 10,
+            child: _SectionHeader(l10n.settingsAccountSection),
+          ),
+          StaggeredItem(
+            index: 11,
             child: AnimatedPressCard(
               borderRadius: BorderRadius.circular(18),
               child: Card(
@@ -387,9 +454,9 @@ class SettingsScreen extends ConsumerWidget {
                         child: Icon(Icons.lock_outline_rounded,
                             color: scheme.primary, size: 20),
                       ),
-                      title: const Text('Alterar senha',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: const Text('Defina uma nova senha de acesso'),
+                      title: Text(l10n.settingsChangePassword,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(l10n.settingsChangePasswordDesc),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () =>
                           showUpdatePasswordSheet(context, dismissible: true),
@@ -405,11 +472,10 @@ class SettingsScreen extends ConsumerWidget {
                         child: Icon(Icons.delete_forever_rounded,
                             color: scheme.error, size: 20),
                       ),
-                      title: Text('Excluir minha conta',
+                      title: Text(l10n.settingsDeleteAccount,
                           style: TextStyle(
                               fontWeight: FontWeight.w700, color: scheme.error)),
-                      subtitle: const Text(
-                          'Apaga permanentemente sua conta e todos os dados'),
+                      subtitle: Text(l10n.settingsDeleteAccountDesc),
                       onTap: () => _confirmDeleteAccount(context, ref),
                     ),
                   ],
@@ -428,25 +494,23 @@ class SettingsScreen extends ConsumerWidget {
 /// router redirect back to login.
 Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
   final scheme = Theme.of(context).colorScheme;
+  final l10n = AppLocalizations.of(context);
 
   final step1 = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       icon: Icon(Icons.warning_amber_rounded, color: scheme.error),
-      title: const Text('Excluir sua conta?'),
-      content: const Text(
-        'Isso apaga PERMANENTEMENTE sua conta, lançamentos, orçamentos, metas, '
-        'carteiras e contas fixas. Esta ação não pode ser desfeita.',
-      ),
+      title: Text(l10n.deleteAccountTitle),
+      content: Text(l10n.deleteAccountWarning),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Cancelar'),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: scheme.error),
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Continuar'),
+          child: Text(l10n.commonContinue),
         ),
       ],
     ),
@@ -456,18 +520,17 @@ Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
   final step2 = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Tem certeza absoluta?'),
-      content: const Text(
-          'Confirme para excluir definitivamente sua conta. Não há como voltar.'),
+      title: Text(l10n.deleteAccountConfirmTitle),
+      content: Text(l10n.deleteAccountConfirmBody),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Voltar'),
+          child: Text(l10n.commonBack),
         ),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: scheme.error),
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Excluir definitivamente'),
+          child: Text(l10n.deleteAccountFinal),
         ),
       ],
     ),
@@ -488,7 +551,7 @@ Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
   } catch (e) {
     if (context.mounted) {
       Navigator.of(context, rootNavigator: true).pop(); // dismiss spinner
-      showErrorSnackBar(context, mapError(e).message);
+      showErrorSnackBar(context, localizeError(context, e));
     }
   }
 }

@@ -9,6 +9,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/month_switcher.dart';
+import '../../../l10n/app_localizations.dart';
 import 'insights_controller.dart';
 
 class InsightsScreen extends ConsumerWidget {
@@ -19,10 +20,11 @@ class InsightsScreen extends ConsumerWidget {
     final insights = ref.watch(insightsControllerProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Assistente & Insights'),
+        title: Text(l10n.insightsTitle),
         centerTitle: true,
       ),
       body: Column(
@@ -70,22 +72,22 @@ class InsightsScreen extends ConsumerWidget {
                               color: Colors.white, size: 28),
                         ),
                         const SizedBox(width: 16),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Assistente Inteligente',
-                                style: TextStyle(
+                                l10n.insightsAssistantTitle,
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
-                              SizedBox(height: 4),
+                              const SizedBox(height: 4),
                               Text(
-                                'Recomendações e alertas automáticos em tempo real baseados no seu comportamento.',
-                                style: TextStyle(
+                                l10n.insightsAssistantSubtitle,
+                                style: const TextStyle(
                                   color: Colors.white70,
                                   fontSize: 13,
                                   height: 1.3,
@@ -100,7 +102,7 @@ class InsightsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(
-                  'ANÁLISES E ALERTAS DO MÊS',
+                  l10n.insightsSectionAnalysesAlerts,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: scheme.primary,
                     fontWeight: FontWeight.w800,
@@ -129,6 +131,7 @@ class _InsightCardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     Color tintColor;
     Color bgTint;
 
@@ -146,6 +149,9 @@ class _InsightCardView extends StatelessWidget {
         bgTint = theme.colorScheme.primary.withValues(alpha: 0.12);
         break;
     }
+
+    final title = item.resolveTitle(l10n);
+    final description = item.resolveDescription(l10n);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -182,7 +188,7 @@ class _InsightCardView extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            item.title,
+                            title,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w800,
                               color: item.severity == InsightSeverity.warning
@@ -195,7 +201,7 @@ class _InsightCardView extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      item.description,
+                      description,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                         height: 1.35,

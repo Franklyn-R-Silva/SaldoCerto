@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
@@ -46,6 +47,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ref.watch(accountsControllerProvider).asData?.value ?? const <Account>[];
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -53,7 +55,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           controller: _controller,
           autofocus: true,
           decoration: InputDecoration(
-            hintText: 'Buscar por descrição, valor...',
+            hintText: l10n.searchHint,
             border: InputBorder.none,
             hintStyle: TextStyle(color: scheme.onSurfaceVariant),
             suffixIcon: _controller.text.isNotEmpty
@@ -78,7 +80,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             child: Row(
               children: [
                 FilterChip(
-                  label: const Text('Receitas'),
+                  label: Text(l10n.searchFilterIncomes),
                   selected: filter.type == TxType.income,
                   avatar: const Icon(Icons.north_east_rounded, size: 18),
                   onSelected: (on) => ref
@@ -87,7 +89,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 FilterChip(
-                  label: const Text('Despesas'),
+                  label: Text(l10n.searchFilterExpenses),
                   selected: filter.type == TxType.expense,
                   avatar: const Icon(Icons.south_west_rounded, size: 18),
                   onSelected: (on) => ref
@@ -99,10 +101,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   DropdownButton<String?>(
                     value: filter.accountId,
                     underline: const SizedBox(),
-                    hint: const Text('Carteira'),
+                    hint: Text(l10n.searchWalletHint),
                     items: [
-                      const DropdownMenuItem(
-                          value: null, child: Text('Todas carteiras')),
+                      DropdownMenuItem(
+                          value: null, child: Text(l10n.searchAllWallets)),
                       for (final a in accounts)
                         DropdownMenuItem(value: a.id, child: Text(a.name)),
                     ],
@@ -115,10 +117,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   DropdownButton<String?>(
                     value: filter.categoryId,
                     underline: const SizedBox(),
-                    hint: const Text('Categoria'),
+                    hint: Text(l10n.searchCategoryHint),
                     items: [
-                      const DropdownMenuItem(
-                          value: null, child: Text('Todas categorias')),
+                      DropdownMenuItem(
+                          value: null, child: Text(l10n.searchAllCategories)),
                       for (final c in categories)
                         DropdownMenuItem(value: c.id, child: Text(c.name)),
                     ],
@@ -138,14 +140,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 if (txs.isEmpty) {
                   return EmptyView(
                     icon: Icons.search_off_rounded,
-                    message: 'Nenhum lançamento encontrado.\n'
-                        'Tente alterar os filtros ou o texto buscado.',
+                    message: l10n.searchEmpty,
                     action: OutlinedButton(
                       onPressed: () {
                         _controller.clear();
                         ref.read(searchFilterProvider.notifier).reset();
                       },
-                      child: const Text('Limpar Filtros'),
+                      child: Text(l10n.searchClearFilters),
                     ),
                   );
                 }

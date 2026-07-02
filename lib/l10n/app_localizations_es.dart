@@ -1,0 +1,1439 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get appName => 'SaldoCerto';
+
+  @override
+  String get commonCancel => 'Cancelar';
+
+  @override
+  String get commonSave => 'Guardar';
+
+  @override
+  String get commonDelete => 'Eliminar';
+
+  @override
+  String get commonContinue => 'Continuar';
+
+  @override
+  String get commonBack => 'Volver';
+
+  @override
+  String get settingsTitle => 'Configuración';
+
+  @override
+  String get settingsPrivacySection => 'Privacidad';
+
+  @override
+  String get settingsPrivacyMode => 'Modo Privacidad';
+
+  @override
+  String get settingsPrivacyModeDesc => 'Oculta saldos y montos en todas las pantallas';
+
+  @override
+  String get settingsAppearanceSection => 'Apariencia';
+
+  @override
+  String get settingsThemeSystem => 'Predeterminado del sistema';
+
+  @override
+  String get settingsThemeLight => 'Claro';
+
+  @override
+  String get settingsThemeDark => 'Oscuro';
+
+  @override
+  String get settingsLanguageSection => 'Idioma';
+
+  @override
+  String get settingsLanguageDisplay => 'Idioma de la aplicación';
+
+  @override
+  String get settingsLanguageDesc => 'Elige el idioma de los textos';
+
+  @override
+  String get settingsLanguageSystem => 'Predeterminado del sistema';
+
+  @override
+  String get settingsNotificationsSection => 'Notificaciones y Alertas';
+
+  @override
+  String get settingsNotifEnable => 'Activar notificaciones en la app';
+
+  @override
+  String get settingsNotifEnableDesc => 'Control total de recordatorios y avisos financieros';
+
+  @override
+  String get settingsNotifPermissionDenied => 'Permiso de notificación denegado por el SO.';
+
+  @override
+  String get settingsBillsTime => 'Horario de cuentas fijas';
+
+  @override
+  String get settingsBillsTimeDesc => 'Hora exacta en que recibirás el aviso de vencimiento';
+
+  @override
+  String get settingsAdvanceLabel => 'Avisar con antelación';
+
+  @override
+  String get settingsAdvanceSameDay => 'El mismo día';
+
+  @override
+  String settingsAdvanceDaysBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count días antes', one: '1 día antes');
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsDailyReminder => 'Recordatorio diario de gastos';
+
+  @override
+  String get settingsDailyReminderDesc => 'Aviso diario para mantener tus registros al día';
+
+  @override
+  String get settingsDailyReminderTime => 'Horario del recordatorio diario';
+
+  @override
+  String get settingsBudgetAlert => 'Alerta de exceso de presupuesto';
+
+  @override
+  String get settingsBudgetAlertDesc => 'Avisa cuando una categoría supera el límite del mes';
+
+  @override
+  String get settingsTestNotif => 'Probar notificación ahora';
+
+  @override
+  String get settingsTestNotifSent => '¡Notificación de prueba enviada!';
+
+  @override
+  String get settingsCurrencySection => 'Moneda';
+
+  @override
+  String get settingsCurrencyDisplay => 'Moneda de visualización';
+
+  @override
+  String get settingsCurrencyDisplayDesc => 'Símbolo usado en todos los montos';
+
+  @override
+  String get settingsAccountSection => 'Cuenta';
+
+  @override
+  String get settingsChangePassword => 'Cambiar contraseña';
+
+  @override
+  String get settingsChangePasswordDesc => 'Define una nueva contraseña de acceso';
+
+  @override
+  String get settingsDeleteAccount => 'Eliminar mi cuenta';
+
+  @override
+  String get settingsDeleteAccountDesc => 'Elimina permanentemente tu cuenta y todos los datos';
+
+  @override
+  String get deleteAccountTitle => '¿Eliminar tu cuenta?';
+
+  @override
+  String get deleteAccountWarning =>
+      'Esto elimina PERMANENTEMENTE tu cuenta, movimientos, presupuestos, metas, billeteras y cuentas fijas. Esta acción no se puede deshacer.';
+
+  @override
+  String get deleteAccountConfirmTitle => '¿Estás completamente seguro?';
+
+  @override
+  String get deleteAccountConfirmBody => 'Confirma para eliminar definitivamente tu cuenta. No hay vuelta atrás.';
+
+  @override
+  String get deleteAccountFinal => 'Eliminar definitivamente';
+
+  @override
+  String get deleteAccountError => 'No se pudo abrir el enlace.';
+
+  @override
+  String get authWelcomeBack => 'Bienvenido de nuevo';
+
+  @override
+  String get authLoginSubtitle => 'Inicia sesión para organizar tu saldo.';
+
+  @override
+  String get authEmailLabel => 'Correo electrónico';
+
+  @override
+  String get authPasswordLabel => 'Contraseña';
+
+  @override
+  String get authPasswordRequired => 'Ingresa tu contraseña';
+
+  @override
+  String get authSignIn => 'Iniciar sesión';
+
+  @override
+  String get authForgotPassword => 'Olvidé mi contraseña';
+
+  @override
+  String get authContinueWithGoogle => 'Continuar con Google';
+
+  @override
+  String get authNoAccountSignUp => '¿No tienes cuenta? Regístrate';
+
+  @override
+  String get authEmailRequired => 'Ingresa tu correo electrónico';
+
+  @override
+  String get authEmailInvalid => 'Correo electrónico inválido';
+
+  @override
+  String get authSignupTitle => 'Crear cuenta';
+
+  @override
+  String get authSignupSubtitle => 'Comienza a organizar tu vida financiera.';
+
+  @override
+  String get authNameLabel => 'Nombre';
+
+  @override
+  String get authNameRequired => 'Ingresa tu nombre';
+
+  @override
+  String get authPasswordMinHelper => 'Mínimo de 6 caracteres';
+
+  @override
+  String get authPasswordMinLength => 'La contraseña debe tener al menos 6 caracteres';
+
+  @override
+  String get authSignUp => 'Registrarse';
+
+  @override
+  String get authAlreadyHaveAccount => 'Ya tengo una cuenta';
+
+  @override
+  String get authAccountCreatedConfirmEmail => '¡Cuenta creada! Confirma tu correo electrónico para iniciar sesión.';
+
+  @override
+  String get authForgotPasswordTitle => 'Recuperar contraseña';
+
+  @override
+  String get authForgotPasswordSubtitle => 'Te enviaremos un enlace para restablecer tu contraseña.';
+
+  @override
+  String get authSendLink => 'Enviar enlace';
+
+  @override
+  String get authResetLinkSent => 'Si el correo electrónico existe, hemos enviado un enlace de restablecimiento.';
+
+  @override
+  String get authUpdatePasswordTitle => 'Establecer nueva contraseña';
+
+  @override
+  String get authNewPasswordLabel => 'Nueva contraseña';
+
+  @override
+  String get authSavePassword => 'Guardar contraseña';
+
+  @override
+  String get authPasswordUpdated => 'Contraseña actualizada.';
+
+  @override
+  String get homeTabDashboard => 'Inicio';
+
+  @override
+  String get homeTabTransactions => 'Movimientos';
+
+  @override
+  String get homeTabBudget => 'Presupuesto';
+
+  @override
+  String get homeTabBills => 'Cuentas fijas';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Hola, $name 👋';
+  }
+
+  @override
+  String get homeGreetingEmpty => 'Hola';
+
+  @override
+  String homeGreetingA11y(String name) {
+    return 'Hola, $name';
+  }
+
+  @override
+  String get homeFabAdd => 'Registrar';
+
+  @override
+  String get homeShowValues => 'Mostrar valores';
+
+  @override
+  String get homeHideValues => 'Ocultar valores';
+
+  @override
+  String get homeSearchTooltip => 'Búsqueda avanzada y filtros';
+
+  @override
+  String get homeNewCategory => 'Nueva categoría';
+
+  @override
+  String get homeNewBill => 'Nueva cuenta';
+
+  @override
+  String get drawerSectionAccount => 'Cuenta';
+
+  @override
+  String get drawerProfile => 'Perfil';
+
+  @override
+  String get drawerWallets => 'Carteras';
+
+  @override
+  String get drawerSavingsGoals => 'Metas de ahorro';
+
+  @override
+  String get drawerSectionAnalysis => 'Análisis';
+
+  @override
+  String get drawerReports => 'Informes';
+
+  @override
+  String get drawerCalendar => 'Calendario financiero';
+
+  @override
+  String get drawerInsights => 'Asistente e Insights';
+
+  @override
+  String get drawerSectionApp => 'App';
+
+  @override
+  String get drawerSettings => 'Configuración';
+
+  @override
+  String get drawerAbout => 'Acerca de';
+
+  @override
+  String get drawerLogout => 'Salir';
+
+  @override
+  String get drawerLogoutTitle => '¿Cerrar sesión?';
+
+  @override
+  String get drawerLogoutBody => 'Deberás iniciar sesión de nuevo para acceder a la app.';
+
+  @override
+  String get dashboardBalanceTitle => 'Saldo disponible';
+
+  @override
+  String get dashboardShowValues => 'Mostrar valores';
+
+  @override
+  String get dashboardHideValues => 'Ocultar valores';
+
+  @override
+  String get dashboardEditIncome => 'Editar ingresos';
+
+  @override
+  String get dashboardIncomeLabel => 'Ingresos';
+
+  @override
+  String get dashboardFixedBills => 'Gastos fijos';
+
+  @override
+  String get dashboardExpensesLabel => 'Gastos';
+
+  @override
+  String get dashboardAssistantTip => 'CONSEJO DEL ASISTENTE';
+
+  @override
+  String get dashboardSpentToday => 'Gasto hoy';
+
+  @override
+  String get dashboardThisWeek => 'Esta semana';
+
+  @override
+  String get dashboardCreditCards => 'Tarjetas de crédito';
+
+  @override
+  String get dashboardInvoice => 'Factura';
+
+  @override
+  String dashboardLimit(String value) {
+    return 'Límite $value';
+  }
+
+  @override
+  String dashboardPercentUsed(int percent) {
+    return '$percent% usado';
+  }
+
+  @override
+  String get dashboardUncategorized => 'Sin categoría';
+
+  @override
+  String get dashboardSpendingByCategory => 'Gastos por categoría';
+
+  @override
+  String get dashboardNoSpending => 'No hay gastos registrados este mes.';
+
+  @override
+  String get dashboardTotal => 'Total';
+
+  @override
+  String dashboardChartSemantics(String details) {
+    return 'Gráfico de gastos por categoría. $details';
+  }
+
+  @override
+  String get dashboardBudgetsByCategory => 'Presupuestos por categoría';
+
+  @override
+  String get txSearchHint => 'Buscar por descripción o categoría...';
+
+  @override
+  String get txClearSearch => 'Limpiar búsqueda';
+
+  @override
+  String get txFilterAll => 'Todos';
+
+  @override
+  String get txFilterExpenses => 'Gastos';
+
+  @override
+  String get txFilterIncomes => 'Ingresos';
+
+  @override
+  String get txEmptyMonth => 'No hay movimientos este mes.\nToca \"Registrar\" para añadir uno.';
+
+  @override
+  String get txEmptyFiltered => 'No se encontraron movimientos para los filtros seleccionados.';
+
+  @override
+  String get txNoCategory => 'Sin categoría';
+
+  @override
+  String get txIncomeLabel => 'Ingreso';
+
+  @override
+  String txInstallmentLabel(String label) {
+    return 'cuota $label';
+  }
+
+  @override
+  String get txHiddenValue => 'valor oculto';
+
+  @override
+  String get txDeleteTitle => 'Eliminar movimiento';
+
+  @override
+  String get txDeleteBody => '¿Deseas eliminar este movimiento?';
+
+  @override
+  String get txTransferDeleteTitle => 'Eliminar transferencia';
+
+  @override
+  String get txTransferDeleteBody =>
+      'Este movimiento es parte de una transferencia. Ambas partes (salida y entrada) se eliminarán juntas.';
+
+  @override
+  String get txDeleteBoth => 'Eliminar ambas';
+
+  @override
+  String get txInstallmentDeleteTitle => 'Eliminar cuota';
+
+  @override
+  String get txInstallmentDeleteBody => 'Este movimiento es en cuotas. ¿Eliminar solo esta cuota o todas?';
+
+  @override
+  String get txDeleteOnlyThis => 'Solo esta';
+
+  @override
+  String get txDeleteAll => 'Todas';
+
+  @override
+  String get txInstallmentEditTitle => 'Compra en cuotas';
+
+  @override
+  String txInstallmentEditBody(int count) {
+    return 'Esta compra tiene $count cuotas. ¿Qué deseas editar?';
+  }
+
+  @override
+  String get txEditScopeOne => 'Solo esta cuota';
+
+  @override
+  String get txEditScopeAll => 'Todo el plan de cuotas';
+
+  @override
+  String get txAmountPositive => 'Ingresa un valor mayor que cero.';
+
+  @override
+  String get txEditPlanTitle => 'Editar plan de cuotas';
+
+  @override
+  String get txEditTitle => 'Editar movimiento';
+
+  @override
+  String get txNewTitle => 'Nuevo movimiento';
+
+  @override
+  String get txExpense => 'Gasto';
+
+  @override
+  String get txIncome => 'Ingreso';
+
+  @override
+  String get txAmountTotal => 'Monto total';
+
+  @override
+  String get txAmount => 'Monto';
+
+  @override
+  String get txDescriptionLabel => 'Descripción o título';
+
+  @override
+  String get txAccountLabel => 'Billetera o Tarjeta';
+
+  @override
+  String get txNoneSelected => 'Ninguno seleccionado';
+
+  @override
+  String get txCategoryLabel => 'Categoría de gasto';
+
+  @override
+  String get txInstallmentsLabel => 'Cuotas';
+
+  @override
+  String get txInstallmentsHelper => 'División mensual del monto total';
+
+  @override
+  String get txInstallmentCash => 'Al contado (1x)';
+
+  @override
+  String txInstallmentCount(int count) {
+    return '${count}x en tarjeta/mensual';
+  }
+
+  @override
+  String txInstallmentPreview(int count, String value) {
+    return 'Serán $count cuotas de $value por mes';
+  }
+
+  @override
+  String txDateLabel(String date) {
+    return 'Fecha: $date';
+  }
+
+  @override
+  String get txSavePlan => 'Guardar plan de cuotas';
+
+  @override
+  String get txSaveChanges => 'Guardar cambios';
+
+  @override
+  String get txSaveNew => 'Registrar transacción';
+
+  @override
+  String get txTransferDefaultDescription => 'Transferencia entre cuentas';
+
+  @override
+  String get txTransferSelectAccounts => 'Selecciona la cuenta de origen y la de destino.';
+
+  @override
+  String get txTransferSameAccount => 'Las cuentas de origen y destino deben ser diferentes.';
+
+  @override
+  String get txTransferTitle => 'Transferir / Pagar factura';
+
+  @override
+  String get txTransferSubtitle => 'Mueve saldo sin distorsionar gastos';
+
+  @override
+  String get txTransferSourceLabel => 'Cuenta de origen (Sale el valor)';
+
+  @override
+  String get txTransferDestLabel => 'Cuenta de destino (Entra el valor)';
+
+  @override
+  String get txTransferAmountLabel => 'Monto a transferir (R\$)';
+
+  @override
+  String get txTransferDescriptionLabel => 'Descripción o motivo';
+
+  @override
+  String get txTransferDescriptionHint => 'Ej.: Pago factura Nubank';
+
+  @override
+  String get txTransferSubmit => 'Realizar transferencia';
+
+  @override
+  String get onboardingTitle => 'Vamos a empezar con SaldoCerto 🚀';
+
+  @override
+  String get onboardingSubtitle =>
+      'Para calcular tu saldo disponible en tiempo real, necesitamos saber cuál es tu ingreso mensual.';
+
+  @override
+  String get onboardingSalaryLabel => 'Ingreso mensual neto (R\$)';
+
+  @override
+  String get onboardingCategoriesTitle => 'Categorías iniciales';
+
+  @override
+  String get onboardingCategoriesHint => 'Toca para activar o desactivar las categorías que quieres seguir:';
+
+  @override
+  String get onboardingFinishButton => 'Finalizar y Comenzar';
+
+  @override
+  String get profileTitle => 'Perfil de Usuario';
+
+  @override
+  String get profileUpdateSuccess => '¡Perfil actualizado con éxito!';
+
+  @override
+  String get profileDefaultName => 'Usuario SaldoCerto';
+
+  @override
+  String get profileActiveAccount => 'Cuenta Activa';
+
+  @override
+  String get profilePersonalInfo => 'Información personal';
+
+  @override
+  String get profileFullNameLabel => 'Nombre completo';
+
+  @override
+  String get profileFullNameValidation => 'Ingrese su nombre';
+
+  @override
+  String get profileExpectedMonthlyIncomeLabel => 'Ingreso mensual esperado';
+
+  @override
+  String get profileSaveChanges => 'Guardar cambios';
+
+  @override
+  String get profileMonthlyIncome => 'Ingreso mensual';
+
+  @override
+  String get profileMonthlyIncomeSubtitle => 'Actualiza tu salario/ingreso del mes.';
+
+  @override
+  String get budgetEmptyMessage => 'Aún no hay categorías.\nCrea categorías para organizar tus gastos.';
+
+  @override
+  String get budgetNewCategory => 'Nueva categoría';
+
+  @override
+  String get budgetExpectedIncome => 'Ingreso esperado';
+
+  @override
+  String get budgetTotalBudgeted => 'Total presupuestado';
+
+  @override
+  String get budgetExceeded => 'Excedido';
+
+  @override
+  String get budgetFreeToBudget => 'Libre para presupuestar';
+
+  @override
+  String budgetSpentOfLimit(String spent, String limit) {
+    return '$spent de $limit';
+  }
+
+  @override
+  String budgetSpentNoLimit(String spent) {
+    return '$spent gastado (sin límite)';
+  }
+
+  @override
+  String budgetExceededBy(String amount) {
+    return 'Excedido en $amount';
+  }
+
+  @override
+  String budgetRemaining(String amount) {
+    return 'Queda $amount';
+  }
+
+  @override
+  String get budgetEdit => 'Editar';
+
+  @override
+  String get budgetDeleteCategoryTitle => 'Eliminar categoría';
+
+  @override
+  String budgetDeleteCategoryConfirm(String name) {
+    return '¿Eliminar \"$name\"? Las transacciones vinculadas a ella quedarán sin categoría.';
+  }
+
+  @override
+  String get budgetEditCategory => 'Editar categoría';
+
+  @override
+  String get budgetNewCategoryTitle => 'Nueva categoría';
+
+  @override
+  String get budgetCategoryNameLabel => 'Nombre de la categoría';
+
+  @override
+  String get budgetCategoryNameRequired => 'Ingresa un nombre';
+
+  @override
+  String get budgetMonthlyLimitLabel => 'Límite mensual planificado (R\$)';
+
+  @override
+  String get budgetInvalidValue => 'Valor inválido';
+
+  @override
+  String get budgetIconLabel => 'Icono representativo';
+
+  @override
+  String get budgetColorLabel => 'Color temático';
+
+  @override
+  String get budgetSaveChanges => 'Guardar cambios';
+
+  @override
+  String get budgetAddCategory => 'Agregar categoría';
+
+  @override
+  String get goalsTitle => 'Metas de ahorro';
+
+  @override
+  String get goalsNewGoal => 'Nueva meta';
+
+  @override
+  String get goalsEmpty => 'Aún no hay metas.\nCrea una meta para guardar lo que sobra del salario.';
+
+  @override
+  String get goalsAchieved => '¡Meta lograda! 🎉';
+
+  @override
+  String goalsProgressPercent(int percent) {
+    return '$percent% del objetivo';
+  }
+
+  @override
+  String goalsForecast(int months) {
+    String _temp0 = intl.Intl.pluralLogic(months, locale: localeName, other: '$months meses', one: '$months mes');
+    return 'Previsión: con el excedente actual, termina en ~$_temp0!';
+  }
+
+  @override
+  String goalsOfAmount(String amount) {
+    return ' de $amount';
+  }
+
+  @override
+  String goalsRemainingAmount(String amount) {
+    return 'Faltan $amount';
+  }
+
+  @override
+  String get goalsSaveAmount => 'Guardar importe';
+
+  @override
+  String get goalsDeleteTitle => 'Eliminar meta';
+
+  @override
+  String goalsDeleteConfirm(String name) {
+    return '¿Deseas eliminar \"$name\"?';
+  }
+
+  @override
+  String get goalsEdit => 'Editar';
+
+  @override
+  String get goalsEditGoal => 'Editar meta';
+
+  @override
+  String get goalsNameLabel => 'Nombre';
+
+  @override
+  String get goalsNameHint => 'Reserva, viaje...';
+
+  @override
+  String get goalsNameRequired => 'Ingresa un nombre';
+
+  @override
+  String get goalsTargetLabel => 'Monto de la meta';
+
+  @override
+  String get goalsCreateGoal => 'Crear meta';
+
+  @override
+  String goalsDepositTitle(String name) {
+    return 'Guardar en \"$name\"';
+  }
+
+  @override
+  String get goalsDeposit => 'Guardar';
+
+  @override
+  String get recurringEmptyMessage =>
+      'Aún no hay cuentas fijas.\nAgrega alquiler, suscripciones y otras cuentas mensuales.';
+
+  @override
+  String get recurringNewBill => 'Nueva cuenta';
+
+  @override
+  String get recurringFixedCommitments => 'Compromisos Fijos';
+
+  @override
+  String get recurringMonthlyActiveTotal => 'Total mensual de cuentas activas';
+
+  @override
+  String get recurringPausedBadge => 'PAUSADA';
+
+  @override
+  String recurringDueOnDay(int day) {
+    return 'vence el día $day';
+  }
+
+  @override
+  String get recurringStatusPausedPeriod => 'Pausada · período';
+
+  @override
+  String get recurringStatusPausedPermanent => 'Pausada · permanente';
+
+  @override
+  String recurringStatusPermanent(String due) {
+    return 'Permanente · $due';
+  }
+
+  @override
+  String recurringStatusInstallment(int current, int total, String due) {
+    return 'Cuota $current/$total · $due';
+  }
+
+  @override
+  String recurringStatusStartsIn(String month) {
+    return 'Comienza en $month';
+  }
+
+  @override
+  String recurringStatusEndedIn(String month) {
+    return 'Finalizada en $month';
+  }
+
+  @override
+  String recurringStatusPeriod(String due) {
+    return 'Período · $due';
+  }
+
+  @override
+  String get recurringStartMonthHelp => 'Mes inicial';
+
+  @override
+  String get recurringDeleteTitle => 'Eliminar cuenta';
+
+  @override
+  String recurringDeleteConfirm(String name) {
+    return '¿Eliminar \"$name\"?';
+  }
+
+  @override
+  String get recurringEditTitle => 'Editar cuenta fija';
+
+  @override
+  String get recurringNewTitle => 'Nueva cuenta fija';
+
+  @override
+  String get recurringNameLabel => 'Nombre';
+
+  @override
+  String get recurringNameHint => 'Alquiler, Netflix, financiación...';
+
+  @override
+  String get recurringNameRequired => 'Ingresa un nombre';
+
+  @override
+  String get recurringDueDayLabel => 'Día de vencimiento';
+
+  @override
+  String recurringDayOption(int day) {
+    return 'Día $day';
+  }
+
+  @override
+  String get recurringCategoryLabel => 'Categoría';
+
+  @override
+  String get recurringNoCategory => 'Sin categoría';
+
+  @override
+  String get recurringTypePermanent => 'Permanente';
+
+  @override
+  String get recurringTypePeriod => 'Período';
+
+  @override
+  String recurringStartMonthButton(String month) {
+    return 'Mes inicial: $month';
+  }
+
+  @override
+  String get recurringMonthsCountLabel => 'Cantidad de meses';
+
+  @override
+  String recurringMonthsOption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count meses', one: '$count mes');
+    return '$_temp0';
+  }
+
+  @override
+  String recurringActiveUntil(String month, int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count cuotas', one: '$count cuota');
+    return 'Activa hasta $month ($_temp0)';
+  }
+
+  @override
+  String get recurringAdd => 'Agregar';
+
+  @override
+  String get recurringResume => 'Reanudar';
+
+  @override
+  String get recurringPause => 'Pausar';
+
+  @override
+  String get accountTypeChecking => 'Cuenta corriente';
+
+  @override
+  String get accountTypeSavings => 'Ahorros';
+
+  @override
+  String get accountTypeCash => 'Efectivo';
+
+  @override
+  String get accountTypeCreditCard => 'Tarjeta de crédito';
+
+  @override
+  String get accountsTitle => 'Carteras y cuentas';
+
+  @override
+  String get accountsTransferTooltip => 'Transferir / Pagar factura';
+
+  @override
+  String get accountsNew => 'Nueva cuenta';
+
+  @override
+  String get accountsEmpty => 'Aún no hay cuentas.\nCrea cuentas, carteras o tarjetas para separar tu dinero.';
+
+  @override
+  String get accountsTransferButton => 'Transferir saldo o pagar factura';
+
+  @override
+  String accountsMonthMovement(String income, String expense) {
+    return 'Mes: +$income / -$expense';
+  }
+
+  @override
+  String get accountsMonthMovementPrivate => 'Mes: +R\$ ••••• / -R\$ •••••';
+
+  @override
+  String get accountsHiddenAmount => 'R\$ •••••';
+
+  @override
+  String get accountsMonthInvoice => 'Factura del mes';
+
+  @override
+  String accountsLimit(String amount) {
+    return 'Límite $amount';
+  }
+
+  @override
+  String accountsClosingDaySuffix(int day) {
+    return ' · cierra el día $day';
+  }
+
+  @override
+  String accountsDueDaySuffix(int day) {
+    return ' · vence el día $day';
+  }
+
+  @override
+  String get accountsEditTitle => 'Editar cuenta';
+
+  @override
+  String get accountsNewTitle => 'Nueva cuenta';
+
+  @override
+  String get accountsNameLabel => 'Nombre';
+
+  @override
+  String get accountsNameHint => 'Nubank, Cartera, Itaú...';
+
+  @override
+  String get accountsNameRequired => 'Ingresa un nombre';
+
+  @override
+  String get accountsTypeLabel => 'Tipo de cuenta';
+
+  @override
+  String get accountsCardLimitLabel => 'Límite de la tarjeta';
+
+  @override
+  String get accountsClosingDayLabel => 'Día de cierre';
+
+  @override
+  String get accountsDueDayLabel => 'Día de vencimiento';
+
+  @override
+  String accountsDayOption(int day) {
+    return 'Día $day';
+  }
+
+  @override
+  String get accountsColorLabel => 'Color identificador';
+
+  @override
+  String get accountsIconLabel => 'Icono';
+
+  @override
+  String get accountsSaveChanges => 'Guardar cambios';
+
+  @override
+  String get accountsCreate => 'Crear cuenta';
+
+  @override
+  String get insightsTitle => 'Asistente e Insights';
+
+  @override
+  String get insightsAssistantTitle => 'Asistente Inteligente';
+
+  @override
+  String get insightsAssistantSubtitle =>
+      'Recomendaciones y alertas automáticas en tiempo real basadas en tu comportamiento.';
+
+  @override
+  String get insightsSectionAnalysesAlerts => 'ANÁLISIS Y ALERTAS DEL MES';
+
+  @override
+  String get searchHint => 'Buscar por descripción, importe...';
+
+  @override
+  String get searchFilterIncomes => 'Ingresos';
+
+  @override
+  String get searchFilterExpenses => 'Gastos';
+
+  @override
+  String get searchWalletHint => 'Cartera';
+
+  @override
+  String get searchAllWallets => 'Todas las carteras';
+
+  @override
+  String get searchCategoryHint => 'Categoría';
+
+  @override
+  String get searchAllCategories => 'Todas las categorías';
+
+  @override
+  String get searchEmpty => 'No se encontraron movimientos.\nIntenta cambiar los filtros o el texto buscado.';
+
+  @override
+  String get searchClearFilters => 'Limpiar filtros';
+
+  @override
+  String get aboutTitle => 'Acerca de SaldoCerto';
+
+  @override
+  String get aboutOpenLinkError => 'No se pudo abrir el enlace.';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get aboutDescription =>
+      'Organiza tus finanzas con precisión a partir de tu salario: define metas, registra transacciones mensuales y controla tu saldo disponible en tiempo real.';
+
+  @override
+  String get aboutPrivacyPolicy => 'Política de Privacidad';
+
+  @override
+  String get calendarTitle => 'Calendario Financiero';
+
+  @override
+  String get calendarWeekdaySun => 'Dom';
+
+  @override
+  String get calendarWeekdayMon => 'Lun';
+
+  @override
+  String get calendarWeekdayTue => 'Mar';
+
+  @override
+  String get calendarWeekdayWed => 'Mié';
+
+  @override
+  String get calendarWeekdayThu => 'Jue';
+
+  @override
+  String get calendarWeekdayFri => 'Vie';
+
+  @override
+  String get calendarWeekdaySat => 'Sáb';
+
+  @override
+  String calendarDayHeader(int day, String month) {
+    return 'Día $day de $month';
+  }
+
+  @override
+  String calendarDaySummary(int txCount, int billCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      txCount,
+      locale: localeName,
+      other: '$txCount movimientos',
+      one: '1 movimiento',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      billCount,
+      locale: localeName,
+      other: '$billCount cuentas fijas',
+      one: '1 cuenta fija',
+    );
+    return '$_temp0 • $_temp1';
+  }
+
+  @override
+  String get calendarNoActivity => 'Sin movimientos en este día.';
+
+  @override
+  String get calendarBillsDueSection => 'Cuentas Fijas por Vencer';
+
+  @override
+  String get calendarTransactionsSection => 'Movimientos Realizados';
+
+  @override
+  String get calendarTransactionFallback => 'Movimiento';
+
+  @override
+  String get reportsTitle => 'Análisis e Informes';
+
+  @override
+  String get reportsExportTooltip => 'Exportar';
+
+  @override
+  String get reportsExportCsv => 'Exportar CSV';
+
+  @override
+  String get reportsExportPdf => 'Exportar PDF';
+
+  @override
+  String get reportsEmpty => 'No hay historial disponible para generar informes.';
+
+  @override
+  String get reportsLast6Months => 'Gastos de los últimos 6 meses';
+
+  @override
+  String get reportsMonthlyHistory => 'Historial mensual detallado';
+
+  @override
+  String reportsPeriodRange(String start, String end) {
+    return 'Período: $start a $end';
+  }
+
+  @override
+  String reportsReportOf(String month) {
+    return 'Informe de $month';
+  }
+
+  @override
+  String get reportsNothingToExport => 'No hay movimientos en el período para exportar.';
+
+  @override
+  String get reportsChooseCustomPeriod => 'Elegir período personalizado';
+
+  @override
+  String get reportsChange => 'Cambiar';
+
+  @override
+  String get reportsClearPeriod => 'Borrar período';
+
+  @override
+  String get reportsPeriodLoadError => 'Error al cargar el período.';
+
+  @override
+  String get reportsIncome => 'Ingresos';
+
+  @override
+  String get reportsExpenses => 'Gastos';
+
+  @override
+  String get reportsBalance => 'Saldo';
+
+  @override
+  String get reportsEntries => 'Movimientos';
+
+  @override
+  String get reportsExecutiveSummary => 'Resumen Ejecutivo del Período';
+
+  @override
+  String get reportsMonthlyAverage => 'Promedio Mensual';
+
+  @override
+  String reportsHighestSpending(String month) {
+    return 'Maior Gasto ($month)';
+  }
+
+  @override
+  String reportsLowestSpending(String month) {
+    return 'Menor Gasto ($month)';
+  }
+
+  @override
+  String insightLimitExceededTitle(String category) {
+    return 'Presupuesto superado en $category';
+  }
+
+  @override
+  String insightLimitExceededDesc(String spent, String limit) {
+    return 'Has gastado $spent, superando el límite planificado de $limit.';
+  }
+
+  @override
+  String insightLimitWarningTitle(String category) {
+    return 'Atención al límite de $category';
+  }
+
+  @override
+  String insightLimitWarningDesc(int percent, String spent) {
+    return 'Ya has consumido el $percent% ($spent) de tu presupuesto mensual para esta categoría.';
+  }
+
+  @override
+  String insightUpcomingBillsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cuentas vencen pronto',
+      one: '1 cuenta vence pronto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightUpcomingBillsDesc(String amount) {
+    return 'Tienes cuentas fijas que suman $amount por vencer en los próximos 5 días.';
+  }
+
+  @override
+  String get insightExpenseOverIncomeTitle => 'Gastos superiores a los ingresos';
+
+  @override
+  String insightExpenseOverIncomeDesc(String amount, String amount2) {
+    return 'Tus gastos de este mes ($amount) ya superan tus ingresos registrados ($amount2).';
+  }
+
+  @override
+  String get insightHealthySavingsTitle => 'Excelente salud financiera';
+
+  @override
+  String insightHealthySavingsDesc(int percent) {
+    return 'Solo has comprometido el $percent% de tus ingresos hasta ahora, manteniendo un margen seguro para ahorrar.';
+  }
+
+  @override
+  String get insightAllGoodTitle => '¡Todo bajo control!';
+
+  @override
+  String get insightAllGoodDesc =>
+      'Tu flujo de caja y presupuestos están dentro de lo planificado para este mes. ¡Sigue así!';
+
+  @override
+  String get errAuthGeneric => 'Error de autenticación.';
+
+  @override
+  String get errAuthGoogle => 'Error al iniciar sesión con Google.';
+
+  @override
+  String get errAuthGoogleToken => 'No se pudo obtener el token de Google.';
+
+  @override
+  String get errAuthInvalidLogin => 'Correo o contraseña inválidos.';
+
+  @override
+  String get errAuthAlreadyRegistered => 'Este correo ya está registrado.';
+
+  @override
+  String get errAuthWeakPassword => 'La contraseña debe tener al menos 6 caracteres.';
+
+  @override
+  String get errAuthEmailNotConfirmed => 'Confirma tu correo antes de iniciar sesión.';
+
+  @override
+  String get errAuthSessionExpired => 'Sesión expirada. Inicia sesión de nuevo.';
+
+  @override
+  String get errNetwork => 'Sin conexión. Inténtalo de nuevo.';
+
+  @override
+  String get errDataGeneric => 'Ocurrió un error al procesar los datos. Inténtalo más tarde.';
+
+  @override
+  String get errDataDuplicate => 'Este registro ya existe o está en conflicto.';
+
+  @override
+  String get errDataMissingField => 'Por favor, completa todos los campos obligatorios.';
+
+  @override
+  String get errDataForeignKey => 'No se pudo completar la operación debido a una dependencia de datos.';
+
+  @override
+  String get errDataPermission => 'No tienes permiso para realizar esta operación.';
+
+  @override
+  String get errDataNotFound => 'No se encontró el registro solicitado.';
+
+  @override
+  String get errDataSessionExpired => 'Tu sesión expiró. Inicia sesión de nuevo.';
+
+  @override
+  String get errUnknown => 'Algo salió mal. Inténtalo de nuevo.';
+
+  @override
+  String get notifTestChannelName => 'Pruebas y alertas del sistema';
+
+  @override
+  String get notifTestChannelDesc => 'Canal para prueba instantánea de notificaciones';
+
+  @override
+  String get notifTestTitle => 'Prueba — SaldoCerto';
+
+  @override
+  String get notifTestBody => '¡Tus notificaciones están activas y funcionando perfectamente!';
+
+  @override
+  String get notifBudgetChannelName => 'Alertas de presupuesto';
+
+  @override
+  String get notifBudgetChannelDesc => 'Avisa cuando una categoría supera el límite del mes';
+
+  @override
+  String notifBudgetTitle(String category) {
+    return 'Presupuesto superado: $category';
+  }
+
+  @override
+  String notifBudgetBody(String spent, String limit, String category) {
+    return 'Gastaste $spent de $limit en $category este mes.';
+  }
+
+  @override
+  String get notifBillsChannelName => 'Cuentas fijas';
+
+  @override
+  String get notifBillsChannelDesc => 'Recordatorios de vencimiento de cuentas fijas';
+
+  @override
+  String notifBillReminderTitle(String name) {
+    return 'Recordatorio: $name';
+  }
+
+  @override
+  String notifBillDueToday(int day) {
+    return 'vence hoy (día $day)';
+  }
+
+  @override
+  String notifBillDueInDays(int days, int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'vence en $days días (día $day)',
+      one: 'vence en $days día (día $day)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifBillBody(String name, String advance, String amount) {
+    return '$name $advance — $amount';
+  }
+
+  @override
+  String get notifDailyChannelName => 'Recordatorio diario';
+
+  @override
+  String get notifDailyChannelDesc => 'Recordatorio diario para registrar gastos';
+
+  @override
+  String get notifDailyTitle => 'Resumen — SaldoCerto';
+
+  @override
+  String get notifDailyBody => '¿Qué tal dedicar 1 minuto a registrar tus gastos de hoy?';
+
+  @override
+  String get exportColDate => 'Fecha';
+
+  @override
+  String get exportColDescription => 'Descripción';
+
+  @override
+  String get exportColCategory => 'Categoría';
+
+  @override
+  String get exportColType => 'Tipo';
+
+  @override
+  String get exportColAmount => 'Monto';
+
+  @override
+  String get exportStatCount => 'Transacciones';
+
+  @override
+  String get exportCsvShareText => 'Transacciones — SaldoCerto';
+
+  @override
+  String get exportPdfShareText => 'Informe — SaldoCerto';
+
+  @override
+  String get onboardingCategoryHousing => 'Vivienda';
+
+  @override
+  String get onboardingCategoryFood => 'Alimentación';
+
+  @override
+  String get onboardingCategoryTransport => 'Transporte';
+
+  @override
+  String get onboardingCategoryHealth => 'Salud';
+
+  @override
+  String get onboardingCategoryLeisure => 'Ocio';
+
+  @override
+  String get onboardingCategoryBills => 'Cuentas';
+
+  @override
+  String get configMissingTitle => 'Configuración ausente.';
+
+  @override
+  String get configMissingBody =>
+      'Verifica que el archivo .env exista en la raíz del proyecto con las variables SUPABASE_URL y SUPABASE_ANON_KEY.';
+
+  @override
+  String get commonRetry => 'Intentar de nuevo';
+
+  @override
+  String get currencyRealName => 'Real brasileño';
+
+  @override
+  String get currencyDollarName => 'Dólar estadounidense';
+
+  @override
+  String get currencyEuroName => 'Euro';
+
+  @override
+  String get currencyPoundName => 'Libra';
+}

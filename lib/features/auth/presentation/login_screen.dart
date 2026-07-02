@@ -11,6 +11,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/config/env.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/widgets/money_field.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 import 'auth_controller.dart';
 import 'password_reset.dart';
 import 'widgets/auth_scaffold.dart';
@@ -45,18 +46,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(authControllerProvider);
     final loading = state.isLoading;
 
     ref.listen(authControllerProvider, (_, next) {
       if (next.hasError) {
-        showErrorSnackBar(context, mapError(next.error!).message);
+        showErrorSnackBar(context, localizeError(context, next.error!));
       }
     });
 
     return AuthScaffold(
-      title: 'Bem-vindo de volta',
-      subtitle: 'Entre para organizar seu saldo.',
+      title: l10n.authWelcomeBack,
+      subtitle: l10n.authLoginSubtitle,
       child: Form(
         key: _formKey,
         child: Column(
@@ -66,17 +68,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
-              decoration: const InputDecoration(labelText: 'E-mail'),
-              validator: _validateEmail,
+              decoration: InputDecoration(labelText: l10n.authEmailLabel),
+              validator: (v) => _validateEmail(v, l10n),
             ),
             const SizedBox(height: AppSpacing.md),
             TextFormField(
               controller: _password,
               obscureText: true,
               autofillHints: const [AutofillHints.password],
-              decoration: const InputDecoration(labelText: 'Senha'),
+              decoration: InputDecoration(labelText: l10n.authPasswordLabel),
               validator: (v) =>
-                  (v == null || v.isEmpty) ? 'Informe sua senha' : null,
+                  (v == null || v.isEmpty) ? l10n.authPasswordRequired : null,
               onFieldSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -88,14 +90,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       width: 22,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Entrar'),
+                  : Text(l10n.authSignIn),
             ),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed:
                     loading ? null : () => showForgotPasswordSheet(context),
-                child: const Text('Esqueci minha senha'),
+                child: Text(l10n.authForgotPassword),
               ),
             ),
             if (Env.isGoogleConfigured) ...[
@@ -107,7 +109,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         .read(authControllerProvider.notifier)
                         .signInWithGoogle(),
                 icon: const Icon(Icons.g_mobiledata, size: 28),
-                label: const Text('Continuar com Google'),
+                label: Text(l10n.authContinueWithGoogle),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
                 ),
@@ -117,7 +119,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             TextButton(
               onPressed:
                   loading ? null : () => context.push(AppRoutes.signup),
-              child: const Text('Não tem conta? Cadastre-se'),
+              child: Text(l10n.authNoAccountSignUp),
             ),
           ],
         ),
@@ -126,9 +128,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-String? _validateEmail(String? value) {
+String? _validateEmail(String? value, AppLocalizations l10n) {
   final v = value?.trim() ?? '';
-  if (v.isEmpty) return 'Informe seu e-mail';
-  if (!v.contains('@') || !v.contains('.')) return 'E-mail inválido';
+  if (v.isEmpty) return l10n.authEmailRequired;
+  if (!v.contains('@') || !v.contains('.')) return l10n.authEmailInvalid;
   return null;
 }

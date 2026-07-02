@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 // Project imports:
 import '../../app/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import 'animations/shimmer_loading.dart';
 
 class LoadingView extends StatelessWidget {
@@ -53,7 +54,7 @@ class ErrorView extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Tentar novamente'),
+                label: Text(AppLocalizations.of(context).commonRetry),
               ),
             ],
           ],

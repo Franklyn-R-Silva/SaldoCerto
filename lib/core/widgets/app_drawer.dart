@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../features/about/presentation/about_screen.dart';
@@ -32,6 +33,7 @@ class AppDrawer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final name = ref.watch(profileProvider).asData?.value.fullName ?? '';
@@ -100,15 +102,15 @@ class AppDrawer extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
-                const StaggeredItem(
+                StaggeredItem(
                   index: 0,
-                  child: _SectionLabel('Conta'),
+                  child: _SectionLabel(l10n.drawerSectionAccount),
                 ),
                 StaggeredItem(
                   index: 1,
                   child: _DrawerItem(
                     icon: Icons.person_outline_rounded,
-                    label: 'Perfil',
+                    label: l10n.drawerProfile,
                     onTap: () => _open(context, const ProfileScreen()),
                   ),
                 ),
@@ -116,7 +118,7 @@ class AppDrawer extends ConsumerWidget {
                   index: 2,
                   child: _DrawerItem(
                     icon: Icons.account_balance_wallet_outlined,
-                    label: 'Carteiras',
+                    label: l10n.drawerWallets,
                     onTap: () => _open(context, const AccountsScreen()),
                   ),
                 ),
@@ -124,19 +126,19 @@ class AppDrawer extends ConsumerWidget {
                   index: 3,
                   child: _DrawerItem(
                     icon: Icons.savings_outlined,
-                    label: 'Metas de economia',
+                    label: l10n.drawerSavingsGoals,
                     onTap: () => _open(context, const GoalsScreen()),
                   ),
                 ),
-                const StaggeredItem(
+                StaggeredItem(
                   index: 4,
-                  child: _SectionLabel('Análise'),
+                  child: _SectionLabel(l10n.drawerSectionAnalysis),
                 ),
                 StaggeredItem(
                   index: 5,
                   child: _DrawerItem(
                     icon: Icons.bar_chart_rounded,
-                    label: 'Relatórios',
+                    label: l10n.drawerReports,
                     onTap: () => _open(context, const ReportsScreen()),
                   ),
                 ),
@@ -144,7 +146,7 @@ class AppDrawer extends ConsumerWidget {
                   index: 6,
                   child: _DrawerItem(
                     icon: Icons.calendar_month_rounded,
-                    label: 'Calendário Financeiro',
+                    label: l10n.drawerCalendar,
                     onTap: () => _open(context, const CalendarScreen()),
                   ),
                 ),
@@ -152,19 +154,19 @@ class AppDrawer extends ConsumerWidget {
                   index: 7,
                   child: _DrawerItem(
                     icon: Icons.auto_awesome_rounded,
-                    label: 'Assistente & Insights',
+                    label: l10n.drawerInsights,
                     onTap: () => _open(context, const InsightsScreen()),
                   ),
                 ),
-                const StaggeredItem(
+                StaggeredItem(
                   index: 8,
-                  child: _SectionLabel('App'),
+                  child: _SectionLabel(l10n.drawerSectionApp),
                 ),
                 StaggeredItem(
                   index: 9,
                   child: _DrawerItem(
                     icon: Icons.settings_outlined,
-                    label: 'Configurações',
+                    label: l10n.drawerSettings,
                     onTap: () => _open(context, const SettingsScreen()),
                   ),
                 ),
@@ -172,7 +174,7 @@ class AppDrawer extends ConsumerWidget {
                   index: 10,
                   child: _DrawerItem(
                     icon: Icons.info_outline_rounded,
-                    label: 'Sobre',
+                    label: l10n.drawerAbout,
                     onTap: () => _open(context, const AboutScreen()),
                   ),
                 ),
@@ -184,23 +186,22 @@ class AppDrawer extends ConsumerWidget {
             index: 11,
             child: _DrawerItem(
               icon: Icons.logout_rounded,
-              label: 'Sair',
+              label: l10n.drawerLogout,
               danger: true,
               onTap: () async {
                 final confirmed = await showDialog<bool>(
                   context: context,
                   builder: (dialogCtx) => AlertDialog(
-                    title: const Text('Sair da conta?'),
-                    content: const Text(
-                        'Você precisará entrar novamente para acessar o app.'),
+                    title: Text(l10n.drawerLogoutTitle),
+                    content: Text(l10n.drawerLogoutBody),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(dialogCtx, false),
-                        child: const Text('Cancelar'),
+                        child: Text(l10n.commonCancel),
                       ),
                       FilledButton(
                         onPressed: () => Navigator.pop(dialogCtx, true),
-                        child: const Text('Sair'),
+                        child: Text(l10n.drawerLogout),
                       ),
                     ],
                   ),

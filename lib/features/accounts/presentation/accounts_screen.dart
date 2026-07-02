@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
@@ -20,25 +21,35 @@ import 'account_form_sheet.dart';
 import 'accounts_controller.dart';
 import 'accounts_providers.dart';
 
+/// Localized label for an [AccountType] (the domain `type.label` is pt-BR only).
+String _accountTypeLabel(AppLocalizations l10n, AccountType type) =>
+    switch (type) {
+      AccountType.checking => l10n.accountTypeChecking,
+      AccountType.savings => l10n.accountTypeSavings,
+      AccountType.cash => l10n.accountTypeCash,
+      AccountType.creditCard => l10n.accountTypeCreditCard,
+    };
+
 class AccountsScreen extends ConsumerWidget {
   const AccountsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final accountsAsync = ref.watch(accountsControllerProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Carteiras & Contas'),
+        title: Text(l10n.accountsTitle),
         centerTitle: true,
         actions: [
           IconButton(
-            tooltip: 'Transferir / Pagar fatura',
+            tooltip: l10n.accountsTransferTooltip,
             icon: const Icon(Icons.sync_alt_rounded),
             onPressed: () => showTransferSheet(context),
           ),
           IconButton(
-            tooltip: 'Nova conta',
+            tooltip: l10n.accountsNew,
             icon: const Icon(Icons.add_circle_outline_rounded),
             onPressed: () => showAccountFormSheet(context),
           ),
@@ -51,12 +62,11 @@ class AccountsScreen extends ConsumerWidget {
           if (accounts.isEmpty) {
             return EmptyView(
               icon: Icons.account_balance_wallet_outlined,
-              message: 'Nenhuma conta ainda.\n'
-                  'Crie contas, carteiras ou cartões para separar seu dinheiro.',
+              message: l10n.accountsEmpty,
               action: FilledButton.icon(
                 onPressed: () => showAccountFormSheet(context),
                 icon: const Icon(Icons.add),
-                label: const Text('Nova conta'),
+                label: Text(l10n.accountsNew),
               ),
             );
           }
@@ -75,7 +85,7 @@ class AccountsScreen extends ConsumerWidget {
                     child: OutlinedButton.icon(
                       onPressed: () => showTransferSheet(context),
                       icon: const Icon(Icons.sync_alt_rounded),
-                      label: const Text('Transferir saldo ou pagar fatura'),
+                      label: Text(l10n.accountsTransferButton),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(44),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -153,7 +163,8 @@ class _AccountCard extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          account.type.label,
+                          _accountTypeLabel(
+                              AppLocalizations.of(context), account.type),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w500,
@@ -187,6 +198,7 @@ class _WalletMovement extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final isPrivate = ref.watch(privacyProvider);
     final net = income - expense;
     return Container(
@@ -201,8 +213,14 @@ class _WalletMovement extends ConsumerWidget {
           Expanded(
             child: Text(
               isPrivate
-                  ? 'Mês: +R\$ ••••• / -R\$ •••••'
-                  : 'Mês: +${Formatters.money(income)} / -${Formatters.money(expense)}',
+                  ? l10n.accountsMonthMovement(
+                      Formatters.masked(),
+                      Formatters.masked(),
+                    )
+                  : l10n.accountsMonthMovement(
+                      Formatters.money(income),
+                      Formatters.money(expense),
+                    ),
               style: theme.textTheme.bodySmall?.copyWith(
                 fontWeight: FontWeight.w500,
               ),
@@ -215,7 +233,7 @@ class _WalletMovement extends ConsumerWidget {
             duration: const Duration(milliseconds: 300),
             child: isPrivate
                 ? Text(
-                    'R\$ •••••',
+                    Formatters.masked(),
                     key: const ValueKey('hidden_wallet'),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w800,
@@ -246,6 +264,7 @@ class _CardInvoice extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final isPrivate = ref.watch(privacyProvider);
     final limit = account.creditLimit ?? 0;
     final progress =
@@ -265,7 +284,7 @@ class _CardInvoice extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Fatura do mês',
+              Text(l10n.accountsMonthInvoice,
                   style: theme.textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   )),
@@ -273,7 +292,7 @@ class _CardInvoice extends ConsumerWidget {
                 duration: const Duration(milliseconds: 300),
                 child: isPrivate
                     ? Text(
-                        'R\$ •••••',
+                        Formatters.masked(),
                         key: const ValueKey('hidden_card'),
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,
@@ -310,9 +329,13 @@ class _CardInvoice extends ConsumerWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Limite ${Formatters.money(limit)}'
-              '${account.closingDay != null ? ' · fecha dia ${account.closingDay}' : ''}'
-              '${account.dueDay != null ? ' · vence dia ${account.dueDay}' : ''}',
+              l10n.accountsLimit(Formatters.money(limit)) +
+                  (account.closingDay != null
+                      ? l10n.accountsClosingDaySuffix(account.closingDay!)
+                      : '') +
+                  (account.dueDay != null
+                      ? l10n.accountsDueDaySuffix(account.dueDay!)
+                      : ''),
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

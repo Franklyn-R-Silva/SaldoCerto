@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/privacy/privacy_provider.dart';
@@ -24,6 +25,7 @@ class RecurringScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final billsAsync = ref.watch(recurringControllerProvider);
     final total = ref.watch(monthlyBillsTotalProvider);
     final lookup = ref.watch(categoryLookupProvider);
@@ -35,12 +37,11 @@ class RecurringScreen extends ConsumerWidget {
         if (bills.isEmpty) {
           return EmptyView(
             icon: Icons.event_repeat_rounded,
-            message: 'Nenhuma conta fixa cadastrada.\n'
-                'Adicione aluguel, assinaturas e outras contas mensais.',
+            message: l10n.recurringEmptyMessage,
             action: FilledButton.icon(
               onPressed: () => showRecurringFormSheet(context),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Nova conta'),
+              label: Text(l10n.recurringNewBill),
             ),
           );
         }
@@ -88,6 +89,7 @@ class _TotalHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final isPrivate = ref.watch(privacyProvider);
     return Container(
       margin: const EdgeInsets.all(AppSpacing.md),
@@ -117,11 +119,11 @@ class _TotalHeader extends ConsumerWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Compromissos Fixos',
+                  Text(l10n.recurringFixedCommitments,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       )),
-                  Text('Total mensal de contas ativas',
+                  Text(l10n.recurringMonthlyActiveTotal,
                       style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant)),
                 ],
@@ -131,7 +133,7 @@ class _TotalHeader extends ConsumerWidget {
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
             child: isPrivate
-                ? Text('R\$ •••••',
+                ? Text(Formatters.masked(),
                     key: const ValueKey('hidden_total'),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
@@ -167,6 +169,7 @@ class _BillTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final isPrivate = ref.watch(privacyProvider);
     final tint = color != null ? Color(color!) : theme.colorScheme.primary;
     final now = DateTime.now();
@@ -222,7 +225,7 @@ class _BillTile extends ConsumerWidget {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
-                                'PAUSADA',
+                                l10n.recurringPausedBadge,
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 9,
@@ -233,7 +236,7 @@ class _BillTile extends ConsumerWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        _status(month),
+                        _status(l10n, month),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w500,
@@ -246,7 +249,7 @@ class _BillTile extends ConsumerWidget {
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
                   child: isPrivate
-                      ? Text('R\$ •••••',
+                      ? Text(Formatters.masked(),
                           key: ValueKey('hidden_bill_${bill.id}'),
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w800,
@@ -270,25 +273,29 @@ class _BillTile extends ConsumerWidget {
     );
   }
 
-  String _status(DateTime month) {
-    final due = 'vence dia ${bill.dueDay}';
+  String _status(AppLocalizations l10n, DateTime month) {
+    final due = l10n.recurringDueOnDay(bill.dueDay);
     if (!bill.active) {
-      return 'Pausada · ${bill.isPeriod ? 'período' : 'permanente'}';
+      return bill.isPeriod
+          ? l10n.recurringStatusPausedPeriod
+          : l10n.recurringStatusPausedPermanent;
     }
-    if (!bill.isPeriod) return 'Permanente · $due';
+    if (!bill.isPeriod) return l10n.recurringStatusPermanent(due);
 
     final parcel = bill.installmentNumberFor(month);
-    if (parcel != null) return 'Parcela $parcel/${bill.totalMonths} · $due';
+    if (parcel != null) {
+      return l10n.recurringStatusInstallment(parcel, bill.totalMonths!, due);
+    }
 
     final start = bill.startMonth;
     if (start != null &&
         DateTime(month.year, month.month)
             .isBefore(DateTime(start.year, start.month))) {
-      return 'Começa em ${Formatters.monthYear(start)}';
+      return l10n.recurringStatusStartsIn(Formatters.monthYear(start));
     }
     final end = bill.endMonth;
     return end != null
-        ? 'Encerrada em ${Formatters.monthYear(end)}'
-        : 'Período · $due';
+        ? l10n.recurringStatusEndedIn(Formatters.monthYear(end))
+        : l10n.recurringStatusPeriod(due);
   }
 }

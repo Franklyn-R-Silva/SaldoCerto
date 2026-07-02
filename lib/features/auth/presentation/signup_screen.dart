@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/widgets/money_field.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
 import 'auth_controller.dart';
 import 'widgets/auth_scaffold.dart';
@@ -46,10 +47,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     // If email confirmation is enabled, no session is created yet.
     final signedIn = ref.read(authRepositoryProvider).currentUser != null;
     if (!signedIn) {
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-            content: Text('Conta criada! Confirme seu e-mail para entrar.')));
+        ..showSnackBar(SnackBar(
+            content: Text(l10n.authAccountCreatedConfirmEmail)));
       context.pop();
     }
     // Otherwise the router redirect takes the user into the app.
@@ -57,18 +59,19 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(authControllerProvider);
     final loading = state.isLoading;
 
     ref.listen(authControllerProvider, (_, next) {
       if (next.hasError) {
-        showErrorSnackBar(context, mapError(next.error!).message);
+        showErrorSnackBar(context, localizeError(context, next.error!));
       }
     });
 
     return AuthScaffold(
-      title: 'Criar conta',
-      subtitle: 'Comece a organizar sua vida financeira.',
+      title: l10n.authSignupTitle,
+      subtitle: l10n.authSignupSubtitle,
       child: Form(
         key: _formKey,
         child: Column(
@@ -78,21 +81,22 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               controller: _name,
               textCapitalization: TextCapitalization.words,
               autofillHints: const [AutofillHints.name],
-              decoration: const InputDecoration(labelText: 'Nome'),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Informe seu nome' : null,
+              decoration: InputDecoration(labelText: l10n.authNameLabel),
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? l10n.authNameRequired
+                  : null,
             ),
             const SizedBox(height: AppSpacing.md),
             TextFormField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
-              decoration: const InputDecoration(labelText: 'E-mail'),
+              decoration: InputDecoration(labelText: l10n.authEmailLabel),
               validator: (v) {
                 final value = v?.trim() ?? '';
-                if (value.isEmpty) return 'Informe seu e-mail';
+                if (value.isEmpty) return l10n.authEmailRequired;
                 if (!value.contains('@') || !value.contains('.')) {
-                  return 'E-mail inválido';
+                  return l10n.authEmailInvalid;
                 }
                 return null;
               },
@@ -102,12 +106,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               controller: _password,
               obscureText: true,
               autofillHints: const [AutofillHints.newPassword],
-              decoration: const InputDecoration(
-                labelText: 'Senha',
-                helperText: 'Mínimo de 6 caracteres',
+              decoration: InputDecoration(
+                labelText: l10n.authPasswordLabel,
+                helperText: l10n.authPasswordMinHelper,
               ),
               validator: (v) => (v == null || v.length < 6)
-                  ? 'A senha deve ter no mínimo 6 caracteres'
+                  ? l10n.authPasswordMinLength
                   : null,
               onFieldSubmitted: (_) => _submit(),
             ),
@@ -120,12 +124,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       width: 22,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Cadastrar'),
+                  : Text(l10n.authSignUp),
             ),
             const SizedBox(height: AppSpacing.md),
             TextButton(
               onPressed: loading ? null : () => context.pop(),
-              child: const Text('Já tenho conta'),
+              child: Text(l10n.authAlreadyHaveAccount),
             ),
           ],
         ),

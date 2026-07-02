@@ -57,3 +57,4 @@ GoogleService-Info.plist
 
 # Build artifact from scripts/gen_version.dart (NOT versioned)
 version.json
+lib/l10n/build/

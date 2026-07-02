@@ -10,6 +10,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/privacy/privacy_provider.dart';
 import '../../../../core/widgets/animations/animated_number.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// The hero card: how much is left this month, with a breakdown of income,
 /// fixed bills and variable spending. Tapping the edit icon changes the salary.
@@ -32,6 +33,7 @@ class BalanceCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final positive = remaining >= 0;
@@ -86,7 +88,7 @@ class BalanceCard extends ConsumerWidget {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Text(
-                      'Saldo disponível',
+                      l10n.dashboardBalanceTitle,
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: onContainer.withValues(alpha: 0.9),
                         fontWeight: FontWeight.w600,
@@ -103,7 +105,9 @@ class BalanceCard extends ConsumerWidget {
                       ),
                       child: IconButton(
                         onPressed: privacyController.toggle,
-                        tooltip: isPrivate ? 'Mostrar valores' : 'Ocultar valores',
+                        tooltip: isPrivate
+                            ? l10n.dashboardShowValues
+                            : l10n.dashboardHideValues,
                         visualDensity: VisualDensity.compact,
                         icon: Icon(
                           isPrivate
@@ -123,7 +127,7 @@ class BalanceCard extends ConsumerWidget {
                         ),
                         child: IconButton(
                           onPressed: onEditSalary,
-                          tooltip: 'Editar renda',
+                          tooltip: l10n.dashboardEditIncome,
                           visualDensity: VisualDensity.compact,
                           icon: Icon(Icons.edit_outlined,
                               color: onContainer, size: 18),
@@ -139,7 +143,7 @@ class BalanceCard extends ConsumerWidget {
               duration: const Duration(milliseconds: 300),
               child: isPrivate
                   ? Text(
-                      'R\$ •••••',
+                      Formatters.masked(),
                       key: const ValueKey('hidden_balance'),
                       style: theme.textTheme.displaySmall?.copyWith(
                         fontWeight: FontWeight.w800,
@@ -175,7 +179,7 @@ class BalanceCard extends ConsumerWidget {
             _BreakdownRow(
               icon: Icons.north_east_rounded,
               color: AppColors.income,
-              label: 'Entradas',
+              label: l10n.dashboardIncomeLabel,
               value: income,
               sign: '+',
               onContainer: onContainer,
@@ -185,7 +189,7 @@ class BalanceCard extends ConsumerWidget {
             _BreakdownRow(
               icon: Icons.event_repeat_rounded,
               color: AppColors.warning,
-              label: 'Contas fixas',
+              label: l10n.dashboardFixedBills,
               value: fixedBills,
               sign: '−',
               onContainer: onContainer,
@@ -195,7 +199,7 @@ class BalanceCard extends ConsumerWidget {
             _BreakdownRow(
               icon: Icons.south_west_rounded,
               color: AppColors.expense,
-              label: 'Gastos',
+              label: l10n.dashboardExpensesLabel,
               value: spent,
               sign: '−',
               onContainer: onContainer,
@@ -255,7 +259,7 @@ class _BreakdownRow extends StatelessWidget {
           duration: const Duration(milliseconds: 300),
           child: isPrivate
               ? Text(
-                  'R\$ •••••',
+                  Formatters.masked(),
                   key: ValueKey('hidden_$label'),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,

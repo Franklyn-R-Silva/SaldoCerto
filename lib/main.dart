@@ -12,6 +12,7 @@ import 'app/app.dart';
 import 'core/config/env.dart';
 import 'core/logging/app_logger.dart';
 import 'core/notifications/notification_service.dart';
+import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,16 +52,22 @@ class _MisconfiguredApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       debugShowCheckedModeBanner: false,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: Center(
           child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text(
-              'Configuração ausente.\n\n'
-              'Verifique se o arquivo .env existe na raiz do projeto contendo as variáveis SUPABASE_URL e SUPABASE_ANON_KEY.',
-              textAlign: TextAlign.center,
+            padding: const EdgeInsets.all(24),
+            child: Builder(
+              builder: (context) {
+                final l10n = AppLocalizations.of(context);
+                return Text(
+                  '${l10n.configMissingTitle}\n\n${l10n.configMissingBody}',
+                  textAlign: TextAlign.center,
+                );
+              },
             ),
           ),
         ),
