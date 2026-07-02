@@ -1,3 +1,6 @@
+// Dart imports:
+import 'dart:async';
+
 // Flutter imports:
 import 'package:flutter/material.dart';
 
@@ -11,8 +14,10 @@ import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
+import '../../../core/error/error_mapper.dart';
 import '../../../core/widgets/app_snackbar.dart';
-import '../../../core/widgets/money_field.dart';
+import '../../auth/data/auth_repository.dart';
+import '../../auth/presentation/password_reset.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -108,11 +113,11 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           const StaggeredItem(
-            index: 2,
+            index: 4,
             child: _SectionHeader('Notificações e Alertas'),
           ),
           StaggeredItem(
-            index: 3,
+            index: 5,
             child: AnimatedPressCard(
               borderRadius: BorderRadius.circular(18),
               child: Card(
@@ -293,9 +298,133 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
+          const SizedBox(height: 20),
+          const StaggeredItem(
+            index: 6,
+            child: _SectionHeader('Conta'),
+          ),
+          StaggeredItem(
+            index: 7,
+            child: AnimatedPressCard(
+              borderRadius: BorderRadius.circular(18),
+              child: Card(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18)),
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: scheme.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(Icons.lock_outline_rounded,
+                            color: scheme.primary, size: 20),
+                      ),
+                      title: const Text('Alterar senha',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: const Text('Defina uma nova senha de acesso'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () =>
+                          showUpdatePasswordSheet(context, dismissible: true),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: scheme.error.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(Icons.delete_forever_rounded,
+                            color: scheme.error, size: 20),
+                      ),
+                      title: Text('Excluir minha conta',
+                          style: TextStyle(
+                              fontWeight: FontWeight.w700, color: scheme.error)),
+                      subtitle: const Text(
+                          'Apaga permanentemente sua conta e todos os dados'),
+                      onTap: () => _confirmDeleteAccount(context, ref),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
+  }
+}
+
+/// Two-step destructive confirmation, then permanently deletes the account via
+/// [AuthRepository.deleteAccount]. On success the auth-state change makes the
+/// router redirect back to login.
+Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
+  final scheme = Theme.of(context).colorScheme;
+
+  final step1 = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      icon: Icon(Icons.warning_amber_rounded, color: scheme.error),
+      title: const Text('Excluir sua conta?'),
+      content: const Text(
+        'Isso apaga PERMANENTEMENTE sua conta, lançamentos, orçamentos, metas, '
+        'carteiras e contas fixas. Esta ação não pode ser desfeita.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: scheme.error),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Continuar'),
+        ),
+      ],
+    ),
+  );
+  if (step1 != true || !context.mounted) return;
+
+  final step2 = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Tem certeza absoluta?'),
+      content: const Text(
+          'Confirme para excluir definitivamente sua conta. Não há como voltar.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Voltar'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: scheme.error),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Excluir definitivamente'),
+        ),
+      ],
+    ),
+  );
+  if (step2 != true || !context.mounted) return;
+
+  // Blocking spinner while the RPC runs.
+  unawaited(showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const Center(child: CircularProgressIndicator()),
+  ));
+
+  try {
+    await ref.read(authRepositoryProvider).deleteAccount();
+    // Success: the router redirects to login. Close the spinner if still up.
+    if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
+  } catch (e) {
+    if (context.mounted) {
+      Navigator.of(context, rootNavigator: true).pop(); // dismiss spinner
+      showErrorSnackBar(context, mapError(e).message);
+    }
   }
 }
 

@@ -77,9 +77,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           .updateSalary(salary, fullName: _name.text.trim());
       ref.invalidate(profileProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('Perfil atualizado com sucesso!')));
+        showSuccessSnackBar(context, 'Perfil atualizado com sucesso!');
       }
     } catch (e) {
       if (mounted) showErrorSnackBar(context, mapError(e).message);

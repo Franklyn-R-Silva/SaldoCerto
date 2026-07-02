@@ -142,4 +142,19 @@ class AuthRepository {
       throw mapError(e);
     }
   }
+
+  /// Permanently deletes the signed-in user and all their data.
+  ///
+  /// Calls the `delete_user` Postgres RPC (SECURITY DEFINER — see
+  /// `supabase/migrations/0005_delete_account.sql`), which removes the row from
+  /// `auth.users`; every user table cascades from it, so all data is erased.
+  /// Signs out afterwards so the router redirects back to login.
+  Future<void> deleteAccount() async {
+    try {
+      await _client.rpc<void>('delete_user');
+      await _client.auth.signOut();
+    } catch (e) {
+      throw mapError(e);
+    }
+  }
 }
