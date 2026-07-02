@@ -11,7 +11,6 @@ import '../../../core/formatting/formatters.dart';
 import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
-import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
@@ -66,13 +65,10 @@ class GoalsScreen extends ConsumerWidget {
                 AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
             itemCount: goals.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (context, i) => StaggeredItem(
-              index: i,
-              child: _GoalCard(
-                goal: goals[i],
-                isPrivate: isPrivate,
-                surplus: surplus,
-              ),
+            itemBuilder: (context, i) => _GoalCard(
+              goal: goals[i],
+              isPrivate: isPrivate,
+              surplus: surplus,
             ),
           );
         },
@@ -254,25 +250,21 @@ class _GoalCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  AnimatedPressCard(
-                    onTap: () => showDepositSheet(context, goal),
-                    borderRadius: BorderRadius.circular(12),
-                    child: FilledButton.tonalIcon(
-                      onPressed: () => showDepositSheet(context, goal),
-                      icon: const Icon(Icons.add_circle_outline_rounded,
-                          size: 18),
-                      label: const Text('Guardar valor'),
-                      style: FilledButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton.tonalIcon(
+                  onPressed: () => showDepositSheet(context, goal),
+                  icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+                  label: const Text('Guardar valor'),
+                  style: FilledButton.styleFrom(
+                    // Override global theme Size.fromHeight(52) = Size(∞, 52),
+                    // which crashes when button is NOT in a full-width context.
+                    minimumSize: const Size(0, 44),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                ],
+                ),
               ),
             ],
           ),
