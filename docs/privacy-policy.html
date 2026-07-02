@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Política de Privacidade — SaldoCerto</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1a1a1a;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #121212; color: #e6e6e6; }
+      a { color: #7bb0ff; }
+    }
+    h1 { color: #1E8E5A; }
+    h2 { margin-top: 32px; }
+    .updated { color: #666; font-size: 0.9em; }
+    code { background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Política de Privacidade — SaldoCerto</h1>
+  <p class="updated">Última atualização: 2 de julho de 2026</p>
+
+  <p>
+    O <strong>SaldoCerto</strong> é um aplicativo de finanças pessoais que ajuda
+    você a organizar seu salário, orçamento, despesas, contas fixas e metas. Esta
+    política explica quais dados o app coleta, como são usados e quais são os seus
+    direitos.
+  </p>
+
+  <h2>1. Dados que coletamos</h2>
+  <ul>
+    <li><strong>Conta:</strong> seu e-mail (login por e-mail/senha ou pela conta
+      Google) e, opcionalmente, seu nome.</li>
+    <li><strong>Dados financeiros que você insere:</strong> salário mensal,
+      categorias de orçamento, lançamentos (despesas e receitas), contas fixas,
+      metas de economia, carteiras/cartões e a moeda de exibição preferida.</li>
+  </ul>
+  <p>
+    Não coletamos localização, contatos, nem dados de terceiros. O app
+    <strong>não exibe anúncios</strong> e <strong>não vende</strong> seus dados.
+  </p>
+
+  <h2>2. Como os dados são armazenados</h2>
+  <p>
+    Os dados ficam na plataforma <strong>Supabase</strong> (banco de dados
+    PostgreSQL) protegidos por <em>Row Level Security</em>: cada usuário só
+    acessa os próprios registros, isolados pelo seu identificador de conta. A
+    autenticação também é feita pelo Supabase.
+  </p>
+
+  <h2>3. Login com Google</h2>
+  <p>
+    Se você escolher entrar com o Google, usamos apenas o e-mail da sua conta
+    Google para criar/identificar seu acesso. Não acessamos outros dados do seu
+    perfil Google.
+  </p>
+
+  <h2>4. Notificações</h2>
+  <p>
+    Os lembretes (contas a vencer, lembrete diário e alertas de orçamento) são
+    <strong>notificações locais</strong>, geradas no próprio aparelho. Não
+    enviamos seus dados financeiros para servidores de notificação.
+  </p>
+
+  <h2>5. Exclusão da conta e dos dados</h2>
+  <p>
+    Você pode <strong>excluir permanentemente</strong> sua conta e todos os dados
+    a qualquer momento dentro do app, em
+    <code>Configurações → Conta → Excluir minha conta</code>. A exclusão remove
+    seu registro de autenticação e, em cascata, todos os dados associados
+    (perfil, categorias, lançamentos, contas fixas, metas e carteiras). A ação é
+    irreversível.
+  </p>
+
+  <h2>6. Retenção</h2>
+  <p>
+    Mantemos seus dados enquanto sua conta existir. Ao excluir a conta, os dados
+    são removidos do banco.
+  </p>
+
+  <h2>7. Segurança</h2>
+  <p>
+    O tráfego é feito por conexões seguras (HTTPS) e o acesso aos dados é
+    restrito por regras de segurança por linha (RLS). Ainda assim, nenhum sistema
+    é 100% infalível; mantenha sua senha protegida.
+  </p>
+
+  <h2>8. Menores de idade</h2>
+  <p>
+    O app não é direcionado a menores de 13 anos e não coletamos
+    intencionalmente dados dessa faixa etária.
+  </p>
+
+  <h2>9. Alterações nesta política</h2>
+  <p>
+    Podemos atualizar esta política. A data de "última atualização" no topo
+    indica a versão vigente.
+  </p>
+
+  <h2>10. Contato</h2>
+  <p>
+    Dúvidas sobre privacidade? Fale com o desenvolvedor:
+    <a href="mailto:SEU_EMAIL_DE_CONTATO@exemplo.com">SEU_EMAIL_DE_CONTATO@exemplo.com</a>.
+  </p>
+  <!--
+    AJUSTE ANTES DE PUBLICAR:
+    - Troque "SEU_EMAIL_DE_CONTATO@exemplo.com" pelo seu e-mail real (2 ocorrências).
+    - Para hospedar de graça: Settings → Pages → Source = "main" / pasta "/docs".
+      A página ficará em https://franklyn-r-silva.github.io/SaldoCerto/privacy-policy.html
+      (esse é o link já usado no app, em about_screen.dart). Ajuste se o caminho mudar.
+  -->
+</body>
+</html>
