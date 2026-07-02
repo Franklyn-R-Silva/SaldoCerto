@@ -27,13 +27,6 @@ enum AccountType {
         AccountType.creditCard => 'credit_card',
       };
 
-  String get label => switch (this) {
-        AccountType.checking => 'Conta corrente',
-        AccountType.savings => 'Poupança',
-        AccountType.cash => 'Dinheiro',
-        AccountType.creditCard => 'Cartão de crédito',
-      };
-
   IconData get icon => switch (this) {
         AccountType.checking => Icons.account_balance_outlined,
         AccountType.savings => Icons.savings_outlined,

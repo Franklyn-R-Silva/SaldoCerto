@@ -21,7 +21,7 @@ import 'account_form_sheet.dart';
 import 'accounts_controller.dart';
 import 'accounts_providers.dart';
 
-/// Localized label for an [AccountType] (the domain `type.label` is pt-BR only).
+/// Localized label for an [AccountType].
 String _accountTypeLabel(AppLocalizations l10n, AccountType type) =>
     switch (type) {
       AccountType.checking => l10n.accountTypeChecking,
