@@ -8,6 +8,18 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.12.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.11.0...v1.12.0) (2026-07-02)
+
+
+### Features
+
+* add AuthScaffold widget with animated entrance and branded layout ([9ac84ae](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/9ac84aea6fdf84b49eb88fcd9dd683fdfd4af3d3))
+* add AuthScaffold widget with animated entrance and branded layout for auth pages ([cab3f1a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/cab3f1ab1ad30cde87c2032d09405e5bb5124314))
+* add platform-specific icons and launch assets for Android, iOS, and Web ([21afe5d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/21afe5d3f6353fb8a47acf8a5f9aa6f62230f41b))
+* add project assets and update README with documentation and visual improvements ([0d9c193](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0d9c1934350822a9d1307ecba637c6d4e0a8de29))
+* implement core feature screens, controllers, and MonthRange utility with unit tests ([eb3afef](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/eb3afefaf90fec90af839706ce4b001e427c8607))
+* implement interactive spending category pie chart and register asset directory ([c5b0e10](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c5b0e10966feb58aa5d9552c5bac3c3f40d3c91d))
+
 ## [1.11.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.10.0...v1.11.0) (2026-07-02)
 
 
