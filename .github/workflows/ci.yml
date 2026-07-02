@@ -1,0 +1,37 @@
+name: CI
+
+# Garante qualidade em cada PR/push para main: análise estática limpa e testes
+# verdes. Não builda nem publica nada (isso é papel do release-please.yml).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-and-test:
+    name: Analyze & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      # `.env` é declarado como asset no pubspec.yaml, então precisa existir em
+      # tempo de build/test. Usamos placeholders do .env.example (o app não
+      # conecta ao Supabase durante `flutter test`).
+      - name: Create placeholder .env
+        run: cp .env.example .env
+
+      - run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test

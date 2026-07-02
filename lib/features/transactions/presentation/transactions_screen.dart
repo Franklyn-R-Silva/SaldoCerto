@@ -13,6 +13,7 @@ import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/app_snackbar.dart';
+import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../accounts/domain/account.dart';
@@ -32,17 +33,18 @@ class TransactionsScreen extends ConsumerStatefulWidget {
 }
 
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
-  final _searchController = TextEditingController();
-  String _searchQuery = '';
-  TxType? _filterType;
+  late final TextEditingController _searchController;
 
   @override
   void initState() {
     super.initState();
+    // Seed from the provider so the field and the active filter stay in sync
+    // when returning to this screen. The controller is pure UI state; the
+    // search/filter *values* and the filtering logic live in providers.
+    _searchController =
+        TextEditingController(text: ref.read(transactionSearchProvider));
     _searchController.addListener(() {
-      setState(() {
-        _searchQuery = _searchController.text.trim().toLowerCase();
-      });
+      ref.read(transactionSearchProvider.notifier).set(_searchController.text);
     });
   }
 
@@ -52,9 +54,15 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     super.dispose();
   }
 
+  void _setFilter(TxType? type) =>
+      ref.read(transactionFilterTypeProvider.notifier).set(type);
+
   @override
   Widget build(BuildContext context) {
     final txsAsync = ref.watch(transactionsControllerProvider);
+    final filteredTxs = ref.watch(filteredTransactionsProvider);
+    final searchQuery = ref.watch(transactionSearchProvider);
+    final filterType = ref.watch(transactionFilterTypeProvider);
     final lookup = ref.watch(categoryLookupProvider);
     final accounts = ref.watch(accountLookupProvider);
 
@@ -73,9 +81,10 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             decoration: InputDecoration(
               hintText: 'Buscar por descrição ou categoria...',
               prefixIcon: const Icon(Icons.search_rounded, size: 20),
-              suffixIcon: _searchQuery.isNotEmpty
+              suffixIcon: searchQuery.isNotEmpty
                   ? IconButton(
                       icon: const Icon(Icons.clear_rounded, size: 18),
+                      tooltip: 'Limpar busca',
                       onPressed: () => _searchController.clear(),
                     )
                   : null,
@@ -105,51 +114,51 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           child: Row(
             children: [
               AnimatedPressCard(
-                onTap: () => setState(() => _filterType = null),
+                onTap: () => _setFilter(null),
                 borderRadius: BorderRadius.circular(20),
                 child: ChoiceChip(
                   label: const Text('Todos'),
-                  selected: _filterType == null,
+                  selected: filterType == null,
                   onSelected: (selected) {
-                    if (selected) setState(() => _filterType = null);
+                    if (selected) _setFilter(null);
                   },
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               AnimatedPressCard(
-                onTap: () => setState(() => _filterType = TxType.expense),
+                onTap: () => _setFilter(TxType.expense),
                 borderRadius: BorderRadius.circular(20),
                 child: ChoiceChip(
                   label: const Text('Despesas'),
-                  selected: _filterType == TxType.expense,
+                  selected: filterType == TxType.expense,
                   selectedColor: AppColors.expense.withValues(alpha: 0.15),
                   labelStyle: TextStyle(
                     color:
-                        _filterType == TxType.expense ? AppColors.expense : null,
+                        filterType == TxType.expense ? AppColors.expense : null,
                     fontWeight:
-                        _filterType == TxType.expense ? FontWeight.bold : null,
+                        filterType == TxType.expense ? FontWeight.bold : null,
                   ),
                   onSelected: (selected) {
-                    if (selected) setState(() => _filterType = TxType.expense);
+                    if (selected) _setFilter(TxType.expense);
                   },
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               AnimatedPressCard(
-                onTap: () => setState(() => _filterType = TxType.income),
+                onTap: () => _setFilter(TxType.income),
                 borderRadius: BorderRadius.circular(20),
                 child: ChoiceChip(
                   label: const Text('Receitas'),
-                  selected: _filterType == TxType.income,
+                  selected: filterType == TxType.income,
                   selectedColor: AppColors.income.withValues(alpha: 0.15),
                   labelStyle: TextStyle(
                     color:
-                        _filterType == TxType.income ? AppColors.income : null,
+                        filterType == TxType.income ? AppColors.income : null,
                     fontWeight:
-                        _filterType == TxType.income ? FontWeight.bold : null,
+                        filterType == TxType.income ? FontWeight.bold : null,
                   ),
                   onSelected: (selected) {
-                    if (selected) setState(() => _filterType = TxType.income);
+                    if (selected) _setFilter(TxType.income);
                   },
                 ),
               ),
@@ -158,12 +167,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         ),
         const Divider(height: 1),
         Expanded(
-          child: txsAsync.when(
-            loading: () => const LoadingView(),
-            error: (e, _) => ErrorView(
-              message: mapError(e).message,
-              onRetry: () => ref.invalidate(transactionsControllerProvider),
-            ),
+          child: AsyncValueView(
+            value: txsAsync,
+            onRetry: () => ref.invalidate(transactionsControllerProvider),
             data: (txs) {
               if (txs.isEmpty) {
                 return const EmptyView(
@@ -172,18 +178,6 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       'Toque em "Lançar" para adicionar.',
                 );
               }
-
-              final filteredTxs = txs.where((tx) {
-                final matchesSearch =
-                    tx.description.toLowerCase().contains(_searchQuery) ||
-                        (lookup[tx.categoryId]
-                                ?.name
-                                .toLowerCase()
-                                .contains(_searchQuery) ??
-                            false);
-                final matchesType = _filterType == null || tx.type == _filterType;
-                return matchesSearch && matchesType;
-              }).toList();
 
               if (filteredTxs.isEmpty) {
                 return const EmptyView(

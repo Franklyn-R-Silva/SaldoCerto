@@ -11,7 +11,9 @@ import '../../../core/formatting/formatters.dart';
 import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
+import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/app_snackbar.dart';
+import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
 import '../domain/savings_goal.dart';
@@ -41,12 +43,9 @@ class GoalsScreen extends ConsumerWidget {
           label: const Text('Nova meta'),
         ),
       ),
-      body: goalsAsync.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(
-          message: mapError(e).message,
-          onRetry: () => ref.invalidate(goalsControllerProvider),
-        ),
+      body: AsyncValueView(
+        value: goalsAsync,
+        onRetry: () => ref.invalidate(goalsControllerProvider),
         data: (goals) {
           if (goals.isEmpty) {
             return EmptyView(
@@ -60,15 +59,23 @@ class GoalsScreen extends ConsumerWidget {
               ),
             );
           }
+          // A sobra do mês é dividida entre as metas ainda não concluídas, para
+          // que a previsão de meses de cada card seja coletivamente coerente
+          // (cada meta recebe uma fatia da sobra, não a sobra inteira).
+          final pending = goals.where((g) => !g.achieved).length;
+          final surplusPerGoal = pending > 0 ? surplus / pending : 0.0;
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
             itemCount: goals.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (context, i) => _GoalCard(
-              goal: goals[i],
-              isPrivate: isPrivate,
-              surplus: surplus,
+            itemBuilder: (context, i) => StaggeredItem(
+              index: i,
+              child: _GoalCard(
+                goal: goals[i],
+                isPrivate: isPrivate,
+                surplusShare: surplusPerGoal,
+              ),
             ),
           );
         },
@@ -81,12 +88,14 @@ class _GoalCard extends StatelessWidget {
   const _GoalCard({
     required this.goal,
     required this.isPrivate,
-    required this.surplus,
+    required this.surplusShare,
   });
 
   final SavingsGoal goal;
   final bool isPrivate;
-  final double surplus;
+
+  /// Fatia da sobra mensal atribuída a esta meta (sobra ÷ metas pendentes).
+  final double surplusShare;
 
   @override
   Widget build(BuildContext context) {
@@ -94,8 +103,8 @@ class _GoalCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final progress = goal.progress.clamp(0.0, 1.0).toDouble();
 
-    final monthsNeeded = (surplus > 0 && goal.remaining > 0)
-        ? (goal.remaining / surplus).ceil()
+    final monthsNeeded = (surplusShare > 0 && goal.remaining > 0)
+        ? (goal.remaining / surplusShare).ceil()
         : null;
 
     return AnimatedPressCard(
@@ -143,7 +152,9 @@ class _GoalCard extends StatelessWidget {
                         Text(
                           goal.achieved
                               ? 'Meta conquistada! 🎉'
-                              : '${(progress * 100).round()}% do objetivo',
+                              // Trunca (floor) para nunca exibir "100%" enquanto
+                              // a meta não foi de fato concluída (achieved).
+                              : '${(progress * 100).floor()}% do objetivo',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: goal.achieved
                                 ? AppColors.income

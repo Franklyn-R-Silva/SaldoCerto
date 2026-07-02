@@ -100,10 +100,20 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
               else
                 Row(
                   children: [
-                    SizedBox(
-                      height: 170,
-                      width: 170,
-                      child: PieChart(
+                    // The donut is decorative for screen readers; expose a
+                    // textual breakdown instead so the data isn't color-only.
+                    Semantics(
+                      label: 'Gráfico de gastos por categoria. '
+                          '${[
+                        for (final s in slices)
+                          '${s.label}: '
+                              '${total == 0 ? 0 : (s.value / total * 100).round()}%',
+                      ].join(', ')}',
+                      excludeSemantics: true,
+                      child: SizedBox(
+                        height: 170,
+                        width: 170,
+                        child: PieChart(
                         PieChartData(
                           pieTouchData: PieTouchData(
                             touchCallback:
@@ -132,8 +142,9 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
                               ),
                           ],
                         ),
-                        duration: const Duration(milliseconds: 350),
-                        curve: Curves.easeOutCubic,
+                          duration: const Duration(milliseconds: 350),
+                          curve: Curves.easeOutCubic,
+                        ),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.lg),

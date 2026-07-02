@@ -2,6 +2,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../transactions/data/transaction_repository.dart';
+import '../../transactions/domain/transaction.dart';
+import '../../transactions/presentation/transactions_controller.dart';
 import '../data/goals_repository.dart';
 import '../domain/savings_goal.dart';
 
@@ -30,10 +33,24 @@ class GoalsController extends AsyncNotifier<List<SavingsGoal>> {
     await _reload();
   }
 
-  /// Adds [amount] to a goal's saved total (can be negative to withdraw).
+  /// Guarda [amount] numa meta: soma ao total guardado E registra uma despesa
+  /// datada de hoje, para que o dinheiro guardado saia do saldo disponível do
+  /// mês (o dashboard calcula o saldo a partir das transações). [amount] > 0.
+  ///
+  /// Nota: a despesa e o `saved_amount` são tabelas separadas; excluir a
+  /// transação manualmente não reduz o total guardado da meta. A unificação
+  /// exigiria uma FK `goal_id` nas transações (fora do escopo atual).
   Future<void> deposit(SavingsGoal goal, double amount) async {
-    final updated = (goal.savedAmount + amount).clamp(0, double.infinity);
-    await _repo.update(goal.copyWith(savedAmount: updated.toDouble()));
+    await _repo.update(
+        goal.copyWith(savedAmount: goal.savedAmount + amount));
+    await ref.read(transactionRepositoryProvider).add(
+          categoryId: null,
+          amount: amount,
+          description: 'Guardado: ${goal.name}',
+          occurredOn: DateTime.now(),
+          type: TxType.expense,
+        );
+    ref.invalidate(transactionsControllerProvider);
     await _reload();
   }
 
