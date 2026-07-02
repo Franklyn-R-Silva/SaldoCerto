@@ -10,6 +10,7 @@ import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/money_field.dart';
+import '../../../core/widgets/user_avatar.dart';
 import '../data/profile_repository.dart';
 import '../domain/profile.dart';
 
@@ -91,6 +92,10 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const Center(
+              child: UserAvatar(radius: 44),
+            ),
+            const SizedBox(height: AppSpacing.xl),
             TextFormField(
               controller: _name,
               textCapitalization: TextCapitalization.words,

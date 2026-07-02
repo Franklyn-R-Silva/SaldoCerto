@@ -15,6 +15,7 @@ import '../../features/reports/presentation/reports_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../supabase/supabase_providers.dart';
 import '../version/app_version.dart';
+import 'user_avatar.dart';
 
 /// App navigation drawer (hamburger menu) with the secondary pages.
 class AppDrawer extends ConsumerWidget {
@@ -51,14 +52,13 @@ class AppDrawer extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
+                UserAvatar(
                   radius: 28,
-                  backgroundColor: scheme.onPrimary.withValues(alpha: 0.2),
-                  child: Text(initials,
-                      style: TextStyle(
-                          color: scheme.onPrimary,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 20)),
+                  style: TextStyle(
+                    color: scheme.onPrimaryContainer,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 20,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Text(
