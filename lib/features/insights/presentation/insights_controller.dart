@@ -14,20 +14,41 @@ import '../../transactions/presentation/transactions_controller.dart';
 
 enum InsightSeverity { warning, success, info }
 
+/// The kind of insight; the localized title/description are resolved in the UI
+/// (see `insights_screen.dart`) from this type + the numeric params below.
+enum InsightType {
+  limitExceeded,
+  limitWarning,
+  upcomingBills,
+  expenseOverIncome,
+  healthySavings,
+  allGood,
+}
+
 class InsightCardData {
   const InsightCardData({
     required this.id,
-    required this.title,
-    required this.description,
+    required this.type,
     required this.severity,
     required this.icon,
+    this.categoryName,
+    this.amount,
+    this.amount2,
+    this.percent,
+    this.count,
   });
 
   final String id;
-  final String title;
-  final String description;
+  final InsightType type;
   final InsightSeverity severity;
   final IconData icon;
+
+  // Params for the localized message (money is pre-formatted, locale-agnostic).
+  final String? categoryName;
+  final String? amount;
+  final String? amount2;
+  final int? percent;
+  final int? count;
 }
 
 final insightsControllerProvider = Provider<List<InsightCardData>>((ref) {
