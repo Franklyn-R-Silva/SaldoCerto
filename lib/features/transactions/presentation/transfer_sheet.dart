@@ -10,7 +10,6 @@ import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
-import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/accounts_controller.dart';

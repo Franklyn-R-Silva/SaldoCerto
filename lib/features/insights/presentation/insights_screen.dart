@@ -70,10 +70,10 @@ class InsightsScreen extends ConsumerWidget {
                               color: Colors.white, size: 28),
                         ),
                         const SizedBox(width: 16),
-                        Expanded(
+                        const Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
+                            children: [
                               Text(
                                 'Assistente Inteligente',
                                 style: TextStyle(

@@ -101,12 +101,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               ),
               const Divider(height: 1),
               // Day of week headers
-              Padding(
-                padding: const EdgeInsets.symmetric(
+              const Padding(
+                padding: EdgeInsets.symmetric(
                     horizontal: AppSpacing.md, vertical: 10),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: const [
+                  children: [
                     _WeekDayLabel('Dom'),
                     _WeekDayLabel('Seg'),
                     _WeekDayLabel('Ter'),
