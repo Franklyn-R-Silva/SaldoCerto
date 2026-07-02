@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/animations/animated_press_card.dart';
+import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../budget/domain/category_icons.dart';
 import '../domain/account.dart';
@@ -20,6 +22,9 @@ Future<void> showAccountFormSheet(BuildContext context, {Account? existing}) {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
     builder: (_) => _AccountForm(existing: existing),
   );
 }
@@ -97,8 +102,8 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
 
   @override
   Widget build(BuildContext context) {
-    final isCard = _type == AccountType.creditCard;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final isCard = _type == AccountType.creditCard;
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -109,162 +114,173 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(_isEdit ? 'Editar conta' : 'Nova conta',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _name,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                  labelText: 'Nome', hintText: 'Nubank, Carteira, Poupança...'),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Informe um nome' : null,
+            StaggeredItem(
+              index: 0,
+              child: Text(
+                _isEdit ? 'Editar Conta' : 'Nova Conta',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
-            DropdownButtonFormField<AccountType>(
-              initialValue: _type,
-              decoration: const InputDecoration(labelText: 'Tipo'),
-              items: [
-                for (final t in AccountType.values)
-                  DropdownMenuItem(
-                    value: t,
-                    child: Row(
-                      children: [
-                        Icon(t.icon, size: 20),
-                        const SizedBox(width: AppSpacing.sm),
-                        Text(t.label),
-                      ],
+            StaggeredItem(
+              index: 1,
+              child: TextFormField(
+                controller: _name,
+                autofocus: true,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                    labelText: 'Nome', hintText: 'Nubank, Carteira, Itaú...'),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Informe um nome' : null,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            StaggeredItem(
+              index: 2,
+              child: DropdownButtonFormField<AccountType>(
+                initialValue: _type,
+                decoration: const InputDecoration(labelText: 'Tipo de Conta'),
+                items: [
+                  for (final t in AccountType.values)
+                    DropdownMenuItem(
+                      value: t,
+                      child: Row(
+                        children: [
+                          Icon(t.icon, size: 20),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(t.label),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
-              onChanged: (v) => setState(() => _type = v ?? _type),
+                ],
+                onChanged: (v) => setState(() => _type = v ?? _type),
+              ),
             ),
             if (isCard) ...[
               const SizedBox(height: AppSpacing.md),
-              MoneyField(controller: _limit, label: 'Limite'),
+              StaggeredItem(
+                index: 3,
+                child: MoneyField(controller: _limit, label: 'Limite do Cartão'),
+              ),
               const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: DropdownButtonFormField<int>(
-                      initialValue: _closingDay,
-                      decoration:
-                          const InputDecoration(labelText: 'Fechamento'),
-                      items: [
-                        for (var d = 1; d <= 31; d++)
-                          DropdownMenuItem(value: d, child: Text('Dia $d')),
-                      ],
-                      onChanged: (v) =>
-                          setState(() => _closingDay = v ?? _closingDay),
+              StaggeredItem(
+                index: 4,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<int>(
+                        initialValue: _closingDay,
+                        decoration:
+                            const InputDecoration(labelText: 'Dia Fechamento'),
+                        items: [
+                          for (var d = 1; d <= 31; d++)
+                            DropdownMenuItem(value: d, child: Text('Dia $d')),
+                        ],
+                        onChanged: (v) =>
+                            setState(() => _closingDay = v ?? _closingDay),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: DropdownButtonFormField<int>(
-                      initialValue: _dueDay,
-                      decoration:
-                          const InputDecoration(labelText: 'Vencimento'),
-                      items: [
-                        for (var d = 1; d <= 31; d++)
-                          DropdownMenuItem(value: d, child: Text('Dia $d')),
-                      ],
-                      onChanged: (v) => setState(() => _dueDay = v ?? _dueDay),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: DropdownButtonFormField<int>(
+                        initialValue: _dueDay,
+                        decoration:
+                            const InputDecoration(labelText: 'Dia Vencimento'),
+                        items: [
+                          for (var d = 1; d <= 31; d++)
+                            DropdownMenuItem(value: d, child: Text('Dia $d')),
+                        ],
+                        onChanged: (v) => setState(() => _dueDay = v ?? _dueDay),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
             const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                for (final c in CategoryIcons.palette)
-                  InkWell(
-                    borderRadius: BorderRadius.circular(24),
-                    onTap: () => setState(() => _color = c),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: Color(c),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: _color == c
-                              ? Theme.of(context).colorScheme.onSurface
-                              : Colors.transparent,
-                          width: 3,
-                        ),
-                      ),
-                      child: _color == c
-                          ? const Icon(Icons.check,
-                              color: Colors.white, size: 20)
-                          : null,
+            StaggeredItem(
+              index: 5,
+              child: Text(
+                'Cor identificadora',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
                     ),
-                  ),
-              ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            StaggeredItem(
+              index: 6,
+              child: Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final c in CategoryIcons.palette)
+                    AnimatedPressCard(
+                      pressedScale: 0.88,
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () => setState(() => _color = c),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: Color(c),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: _color == c
+                                ? Theme.of(context).colorScheme.onSurface
+                                : Colors.transparent,
+                            width: _color == c ? 3.5 : 0,
+                          ),
+                          boxShadow: _color == c
+                              ? [
+                                  BoxShadow(
+                                    color: Color(c).withValues(alpha: 0.4),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  )
+                                ]
+                              : [],
+                        ),
+                        child: _color == c
+                            ? const Icon(Icons.check_rounded,
+                                color: Colors.white, size: 20)
+                            : null,
+                      ),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(_isEdit ? 'Salvar' : 'Adicionar'),
-            ),
-            if (_isEdit) ...[
-              const SizedBox(height: AppSpacing.sm),
-              OutlinedButton.icon(
-                onPressed: _saving ? null : _delete,
-                icon: const Icon(Icons.delete_outline),
-                label: const Text('Excluir conta'),
-                style:
-                    OutlinedButton.styleFrom(foregroundColor: AppColors.expense),
+            StaggeredItem(
+              index: 7,
+              child: AnimatedPressCard(
+                onTap: _saving ? null : _save,
+                borderRadius: BorderRadius.circular(16),
+                child: FilledButton(
+                  onPressed: _saving ? null : _save,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: _saving
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2.5, color: Colors.white))
+                      : Text(_isEdit ? 'Salvar Alterações' : 'Criar Conta'),
+                ),
               ),
-            ],
+            ),
           ],
         ),
       ),
     );
-  }
-
-  Future<void> _delete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Excluir conta'),
-        content: Text('Excluir "${widget.existing!.name}"? Os lançamentos '
-            'ligados a ela ficarão sem conta.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
-          FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(ctx).colorScheme.error,
-                foregroundColor: Theme.of(ctx).colorScheme.onError,
-              ),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Excluir')),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    setState(() => _saving = true);
-    try {
-      await ref
-          .read(accountsControllerProvider.notifier)
-          .remove(widget.existing!.id);
-      if (mounted) Navigator.of(context).pop();
-    } catch (e) {
-      if (mounted) showErrorSnackBar(context, mapError(e).message);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
   }
 }
