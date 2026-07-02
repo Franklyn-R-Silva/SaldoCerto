@@ -8,6 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/animations/animated_number.dart';
+import '../../../core/widgets/animations/animated_press_card.dart';
+import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../../core/widgets/state_views.dart';
 import '../domain/savings_goal.dart';
@@ -21,11 +24,16 @@ class GoalsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final goalsAsync = ref.watch(goalsControllerProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Metas de economia')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showGoalFormSheet(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Nova meta'),
+      appBar: AppBar(
+        title: const Text('Metas de Economia'),
+        centerTitle: true,
+      ),
+      floatingActionButton: AnimatedPressCard(
+        child: FloatingActionButton.extended(
+          onPressed: () => showGoalFormSheet(context),
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Nova meta'),
+        ),
       ),
       body: goalsAsync.when(
         loading: () => const LoadingView(),
@@ -41,7 +49,7 @@ class GoalsScreen extends ConsumerWidget {
                   'Crie uma meta para guardar o que sobra do salário.',
               action: FilledButton.icon(
                 onPressed: () => showGoalFormSheet(context),
-                icon: const Icon(Icons.add),
+                icon: const Icon(Icons.add_rounded),
                 label: const Text('Nova meta'),
               ),
             );
@@ -50,8 +58,11 @@ class GoalsScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
             itemCount: goals.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-            itemBuilder: (context, i) => _GoalCard(goal: goals[i]),
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+            itemBuilder: (context, i) => StaggeredItem(
+              index: i,
+              child: _GoalCard(goal: goals[i]),
+            ),
           );
         },
       ),
@@ -66,78 +77,138 @@ class _GoalCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor:
-                      AppColors.income.withValues(alpha: 0.15),
-                  child: Icon(
-                    goal.achieved ? Icons.check : Icons.savings_outlined,
-                    color: AppColors.income,
+    final scheme = theme.colorScheme;
+    final progress = goal.progress.clamp(0.0, 1.0).toDouble();
+
+    return AnimatedPressCard(
+      onTap: () => showGoalFormSheet(context, existing: goal),
+      borderRadius: BorderRadius.circular(20),
+      child: Card(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: goal.achieved
+                          ? AppColors.income.withValues(alpha: 0.18)
+                          : scheme.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      goal.achieved
+                          ? Icons.emoji_events_rounded
+                          : Icons.track_changes_rounded,
+                      color: goal.achieved ? AppColors.income : scheme.primary,
+                      size: 24,
+                    ),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(goal.name,
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600)),
-                ),
-                _GoalMenu(goal: goal),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(
-                value: goal.progress,
-                minHeight: 8,
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                color: AppColors.income,
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          goal.name,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          goal.achieved
+                              ? 'Meta conquistada! 🎉'
+                              : '${(progress * 100).round()}% do objetivo',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: goal.achieved
+                                ? AppColors.income
+                                : scheme.onSurfaceVariant,
+                            fontWeight: goal.achieved
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  _GoalMenu(goal: goal),
+                ],
               ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    '${Formatters.money(goal.savedAmount)} de '
-                    '${Formatters.money(goal.targetAmount)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall,
+              const SizedBox(height: AppSpacing.md),
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: progress),
+                duration: const Duration(milliseconds: 700),
+                curve: Curves.easeOutCubic,
+                builder: (context, val, _) => ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: val,
+                    minHeight: 10,
+                    backgroundColor: scheme.surfaceContainerHighest,
+                    color: goal.achieved ? AppColors.income : scheme.primary,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  goal.achieved
-                      ? 'Concluída!'
-                      : 'Faltam ${Formatters.money(goal.remaining)}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: goal.achieved
-                        ? AppColors.income
-                        : theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton.tonalIcon(
-                onPressed: () => showDepositSheet(context, goal),
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('Guardar'),
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      AnimatedNumber(
+                        value: goal.savedAmount,
+                        formatter: Formatters.money,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        ' de ${Formatters.money(goal.targetAmount)}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (!goal.achieved)
+                    Text(
+                      'Faltam ${Formatters.money(goal.remaining)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  AnimatedPressCard(
+                    onTap: () => showDepositSheet(context, goal),
+                    borderRadius: BorderRadius.circular(12),
+                    child: FilledButton.tonalIcon(
+                      onPressed: () => showDepositSheet(context, goal),
+                      icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+                      label: const Text('Guardar valor'),
+                      style: FilledButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -151,6 +222,7 @@ class _GoalMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return PopupMenuButton<String>(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       onSelected: (value) async {
         if (value == 'edit') {
           await showGoalFormSheet(context, existing: goal);
@@ -158,8 +230,11 @@ class _GoalMenu extends ConsumerWidget {
           final ok = await showDialog<bool>(
             context: context,
             builder: (ctx) => AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               title: const Text('Excluir meta'),
-              content: Text('Excluir "${goal.name}"?'),
+              content: Text('Deseja realmente excluir "${goal.name}"?'),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(ctx, false),
@@ -183,8 +258,26 @@ class _GoalMenu extends ConsumerWidget {
         }
       },
       itemBuilder: (_) => const [
-        PopupMenuItem(value: 'edit', child: Text('Editar')),
-        PopupMenuItem(value: 'delete', child: Text('Excluir')),
+        PopupMenuItem(
+          value: 'edit',
+          child: Row(
+            children: [
+              Icon(Icons.edit_outlined, size: 18),
+              SizedBox(width: 8),
+              Text('Editar'),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'delete',
+          child: Row(
+            children: [
+              Icon(Icons.delete_outline_rounded, size: 18),
+              SizedBox(width: 8),
+              Text('Excluir'),
+            ],
+          ),
+        ),
       ],
     );
   }

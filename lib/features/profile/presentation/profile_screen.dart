@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/animations/animated_press_card.dart';
+import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../../core/widgets/user_avatar.dart';
@@ -21,7 +23,10 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Perfil')),
+      appBar: AppBar(
+        title: const Text('Perfil do Usuário'),
+        centerTitle: true,
+      ),
       body: AsyncValueView(
         value: profile,
         onRetry: () => ref.invalidate(profileProvider),
@@ -74,7 +79,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
       if (mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('Perfil atualizado')));
+          ..showSnackBar(const SnackBar(content: Text('Perfil atualizado com sucesso!')));
       }
     } catch (e) {
       if (mounted) showErrorSnackBar(context, mapError(e).message);
@@ -85,6 +90,9 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Form(
@@ -92,28 +100,127 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Center(
-              child: UserAvatar(radius: 44),
+            StaggeredItem(
+              index: 0,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.lg, horizontal: AppSpacing.md),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      scheme.primaryContainer,
+                      Color.lerp(scheme.primaryContainer, scheme.surface, 0.3)!,
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: scheme.primary.withValues(alpha: 0.08),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    const Hero(
+                      tag: 'user_profile_avatar',
+                      child: UserAvatar(radius: 48),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      _name.text.trim().isEmpty
+                          ? 'Usuário SaldoCerto'
+                          : _name.text.trim(),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: scheme.primary.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'Conta Ativa',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            TextFormField(
-              controller: _name,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Nome'),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Informe seu nome' : null,
+            StaggeredItem(
+              index: 1,
+              child: Text(
+                'Informações pessoais',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
-            MoneyField(controller: _salary, label: 'Renda mensal'),
-            const SizedBox(height: AppSpacing.lg),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Salvar'),
+            StaggeredItem(
+              index: 2,
+              child: TextFormField(
+                controller: _name,
+                textCapitalization: TextCapitalization.words,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: 'Nome completo',
+                  prefixIcon: Icon(Icons.person_outline_rounded,
+                      color: scheme.primary),
+                ),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Informe seu nome' : null,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            StaggeredItem(
+              index: 3,
+              child: MoneyField(
+                controller: _salary,
+                label: 'Renda mensal esperada',
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            StaggeredItem(
+              index: 4,
+              child: AnimatedPressCard(
+                onTap: _saving ? null : _save,
+                child: FilledButton(
+                  onPressed: _saving ? null : _save,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    child: _saving
+                        ? SizedBox(
+                            key: const ValueKey('saving'),
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: scheme.onPrimary,
+                            ),
+                          )
+                        : const Text(
+                            'Salvar alterações',
+                            key: ValueKey('save'),
+                          ),
+                  ),
+                ),
+              ),
             ),
           ],
         ),

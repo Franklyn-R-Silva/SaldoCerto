@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 // Project imports:
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/widgets/animations/animated_number.dart';
+import '../../../../core/widgets/animations/animated_press_card.dart';
 
 /// The hero card: how much is left this month, with a breakdown of income,
 /// fixed bills and variable spending. Tapping the edit icon changes the salary.
@@ -30,9 +32,28 @@ class BalanceCard extends StatelessWidget {
     final positive = remaining >= 0;
     final onContainer = scheme.onPrimaryContainer;
 
-    return Card(
-      color: scheme.primaryContainer,
-      child: Padding(
+    return AnimatedPressCard(
+      onTap: onEditSalary,
+      borderRadius: const BorderRadius.all(Radius.circular(20)),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: const BorderRadius.all(Radius.circular(20)),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              scheme.primaryContainer,
+              Color.lerp(scheme.primaryContainer, scheme.surface, 0.15)!,
+            ],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: scheme.primary.withValues(alpha: 0.08),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,54 +61,92 @@ class BalanceCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Saldo disponível',
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: onContainer)),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: onContainer.withValues(alpha: 0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        positive
+                            ? Icons.account_balance_wallet
+                            : Icons.warning_amber_rounded,
+                        size: 16,
+                        color: positive ? onContainer : AppColors.expense,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      'Saldo disponível',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: onContainer.withValues(alpha: 0.9),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
                 if (onEditSalary != null)
-                  IconButton(
-                    onPressed: onEditSalary,
-                    tooltip: 'Editar renda',
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(Icons.edit_outlined, color: onContainer, size: 20),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: onContainer.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: IconButton(
+                      onPressed: onEditSalary,
+                      tooltip: 'Editar renda',
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(Icons.edit_outlined,
+                          color: onContainer, size: 18),
+                    ),
                   ),
               ],
             ),
-            // Animated count-up when the balance changes.
-            TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0, end: remaining),
-              duration: const Duration(milliseconds: 650),
-              curve: Curves.easeOutCubic,
-              builder: (context, value, _) => Text(
-                Formatters.money(value),
-                style: theme.textTheme.displaySmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: positive ? onContainer : AppColors.expense,
+            const SizedBox(height: AppSpacing.sm),
+            AnimatedNumber(
+              value: remaining,
+              formatter: Formatters.money,
+              style: theme.textTheme.displaySmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.5,
+                color: positive ? onContainer : AppColors.expense,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Container(
+              height: 1,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    onContainer.withValues(alpha: 0.02),
+                    onContainer.withValues(alpha: 0.2),
+                    onContainer.withValues(alpha: 0.02),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            Divider(color: onContainer.withValues(alpha: 0.2), height: 1),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
             _BreakdownRow(
-              icon: Icons.north_east,
+              icon: Icons.north_east_rounded,
               color: AppColors.income,
               label: 'Entradas',
               value: income,
               sign: '+',
               onContainer: onContainer,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.md),
             _BreakdownRow(
-              icon: Icons.event_repeat,
+              icon: Icons.event_repeat_rounded,
               color: AppColors.warning,
               label: 'Contas fixas',
               value: fixedBills,
               sign: '−',
               onContainer: onContainer,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.md),
             _BreakdownRow(
-              icon: Icons.south_west,
+              icon: Icons.south_west_rounded,
               color: AppColors.expense,
               label: 'Gastos',
               value: spent,
@@ -123,19 +182,33 @@ class _BreakdownRow extends StatelessWidget {
     final theme = Theme.of(context);
     return Row(
       children: [
-        CircleAvatar(
-          radius: 15,
-          backgroundColor: color.withValues(alpha: 0.18),
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.18),
+            borderRadius: BorderRadius.circular(10),
+          ),
           child: Icon(icon, color: color, size: 16),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.md),
         Expanded(
-          child: Text(label,
-              style: theme.textTheme.bodyMedium?.copyWith(color: onContainer)),
+          child: Text(
+            label,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: onContainer.withValues(alpha: 0.85),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ),
-        Text('$sign ${Formatters.money(value)}',
-            style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700, color: onContainer)),
+        AnimatedNumber(
+          value: value,
+          formatter: (v) => '$sign ${Formatters.money(v)}',
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: onContainer,
+          ),
+        ),
       ],
     );
   }

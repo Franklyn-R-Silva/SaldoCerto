@@ -15,6 +15,8 @@ import '../../features/reports/presentation/reports_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../supabase/supabase_providers.dart';
 import '../version/app_version.dart';
+import 'animations/animated_press_card.dart';
+import 'animations/staggered_item.dart';
 import 'user_avatar.dart';
 
 /// App navigation drawer (hamburger menu) with the secondary pages.
@@ -33,7 +35,6 @@ class AppDrawer extends ConsumerWidget {
     final name = ref.watch(profileProvider).asData?.value.fullName ?? '';
     final email = ref.watch(currentUserProvider)?.email ?? '';
     final version = ref.watch(appVersionProvider).asData?.value ?? '';
-    final initials = _initials(name, email);
 
     return Drawer(
       child: Column(
@@ -46,36 +47,50 @@ class AppDrawer extends ConsumerWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [scheme.primary, scheme.primary.withValues(alpha: 0.75)],
+                colors: [
+                  scheme.primary,
+                  Color.lerp(scheme.primary, scheme.tertiary, 0.4)!,
+                ],
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: scheme.primary.withValues(alpha: 0.25),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                UserAvatar(
-                  radius: 28,
-                  style: TextStyle(
-                    color: scheme.onPrimaryContainer,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 20,
+                const Hero(
+                  tag: 'user_profile_avatar',
+                  child: UserAvatar(
+                    radius: 30,
+                    showBorder: true,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Text(
                   name.isEmpty ? 'SaldoCerto' : name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      color: scheme.onPrimary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700),
+                    color: scheme.onPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 if (email.isNotEmpty)
-                  Text(email,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          color: scheme.onPrimary.withValues(alpha: 0.85))),
+                  Text(
+                    email,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: scheme.onPrimary.withValues(alpha: 0.85),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -83,51 +98,81 @@ class AppDrawer extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
-                const _SectionLabel('Conta'),
-                _DrawerItem(
-                  icon: Icons.person_outline,
-                  label: 'Perfil',
-                  onTap: () => _open(context, const ProfileScreen()),
+                const StaggeredItem(
+                  index: 0,
+                  child: _SectionLabel('Conta'),
                 ),
-                _DrawerItem(
-                  icon: Icons.account_balance_wallet_outlined,
-                  label: 'Carteiras',
-                  onTap: () => _open(context, const AccountsScreen()),
+                StaggeredItem(
+                  index: 1,
+                  child: _DrawerItem(
+                    icon: Icons.person_outline_rounded,
+                    label: 'Perfil',
+                    onTap: () => _open(context, const ProfileScreen()),
+                  ),
                 ),
-                _DrawerItem(
-                  icon: Icons.savings_outlined,
-                  label: 'Metas de economia',
-                  onTap: () => _open(context, const GoalsScreen()),
+                StaggeredItem(
+                  index: 2,
+                  child: _DrawerItem(
+                    icon: Icons.account_balance_wallet_outlined,
+                    label: 'Carteiras',
+                    onTap: () => _open(context, const AccountsScreen()),
+                  ),
                 ),
-                const _SectionLabel('Análise'),
-                _DrawerItem(
-                  icon: Icons.bar_chart_outlined,
-                  label: 'Relatórios',
-                  onTap: () => _open(context, const ReportsScreen()),
+                StaggeredItem(
+                  index: 3,
+                  child: _DrawerItem(
+                    icon: Icons.savings_outlined,
+                    label: 'Metas de economia',
+                    onTap: () => _open(context, const GoalsScreen()),
+                  ),
                 ),
-                const _SectionLabel('App'),
-                _DrawerItem(
-                  icon: Icons.settings_outlined,
-                  label: 'Configurações',
-                  onTap: () => _open(context, const SettingsScreen()),
+                const StaggeredItem(
+                  index: 4,
+                  child: _SectionLabel('Análise'),
                 ),
-                _DrawerItem(
-                  icon: Icons.info_outline,
-                  label: 'Sobre',
-                  onTap: () => _open(context, const AboutScreen()),
+                StaggeredItem(
+                  index: 5,
+                  child: _DrawerItem(
+                    icon: Icons.bar_chart_rounded,
+                    label: 'Relatórios',
+                    onTap: () => _open(context, const ReportsScreen()),
+                  ),
+                ),
+                const StaggeredItem(
+                  index: 6,
+                  child: _SectionLabel('App'),
+                ),
+                StaggeredItem(
+                  index: 7,
+                  child: _DrawerItem(
+                    icon: Icons.settings_outlined,
+                    label: 'Configurações',
+                    onTap: () => _open(context, const SettingsScreen()),
+                  ),
+                ),
+                StaggeredItem(
+                  index: 8,
+                  child: _DrawerItem(
+                    icon: Icons.info_outline_rounded,
+                    label: 'Sobre',
+                    onTap: () => _open(context, const AboutScreen()),
+                  ),
                 ),
               ],
             ),
           ),
           const Divider(height: 1),
-          _DrawerItem(
-            icon: Icons.logout,
-            label: 'Sair',
-            danger: true,
-            onTap: () {
-              Navigator.pop(context);
-              ref.read(authControllerProvider.notifier).signOut();
-            },
+          StaggeredItem(
+            index: 9,
+            child: _DrawerItem(
+              icon: Icons.logout_rounded,
+              label: 'Sair',
+              danger: true,
+              onTap: () {
+                Navigator.pop(context);
+                ref.read(authControllerProvider.notifier).signOut();
+              },
+            ),
           ),
           Padding(
             padding: const EdgeInsets.only(bottom: 12, top: 4),
@@ -141,16 +186,6 @@ class AppDrawer extends ConsumerWidget {
       ),
     );
   }
-
-  String _initials(String name, String email) {
-    final source = name.trim().isNotEmpty ? name.trim() : email;
-    if (source.isEmpty) return 'S';
-    final parts = source.split(RegExp(r'[\s@.]+')).where((p) => p.isNotEmpty);
-    if (parts.isEmpty) return source[0].toUpperCase();
-    final first = parts.first[0];
-    final last = parts.length > 1 ? parts.elementAt(1)[0] : '';
-    return (first + last).toUpperCase();
-  }
 }
 
 class _SectionLabel extends StatelessWidget {
@@ -161,13 +196,15 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-      child: Text(label.toUpperCase(),
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
-          )),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+      child: Text(
+        label.toUpperCase(),
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.primary,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 1.0,
+        ),
+      ),
     );
   }
 }
@@ -190,25 +227,32 @@ class _DrawerItem extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final tint = danger ? scheme.error : scheme.primary;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: ListTile(
-        leading: Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: tint.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(icon, size: 20, color: tint),
-        ),
-        title: Text(label,
-            style: TextStyle(
-                fontWeight: FontWeight.w500,
-                color: danger ? scheme.error : null)),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(14)),
-        ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      child: AnimatedPressCard(
         onTap: onTap,
+        borderRadius: const BorderRadius.all(Radius.circular(14)),
+        child: ListTile(
+          leading: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: tint.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 20, color: tint),
+          ),
+          title: Text(
+            label,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: danger ? scheme.error : null,
+            ),
+          ),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(14)),
+          ),
+          onTap: onTap,
+        ),
       ),
     );
   }

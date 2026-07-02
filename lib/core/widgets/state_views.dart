@@ -3,13 +3,32 @@ import 'package:flutter/material.dart';
 
 // Project imports:
 import '../../app/theme/app_theme.dart';
+import 'animations/shimmer_loading.dart';
 
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const Center(child: CircularProgressIndicator());
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      child: Column(
+        children: const [
+          ShimmerLoading(height: 140, borderRadius: BorderRadius.all(Radius.circular(20))),
+          SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(child: ShimmerLoading(height: 80, borderRadius: BorderRadius.all(Radius.circular(16)))),
+              SizedBox(width: AppSpacing.md),
+              Expanded(child: ShimmerLoading(height: 80, borderRadius: BorderRadius.all(Radius.circular(16)))),
+            ],
+          ),
+          SizedBox(height: AppSpacing.md),
+          ShimmerLoading(height: 180, borderRadius: BorderRadius.all(Radius.circular(16))),
+        ],
+      ),
+    );
+  }
 }
 
 class ErrorView extends StatelessWidget {

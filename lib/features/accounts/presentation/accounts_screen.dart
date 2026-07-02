@@ -8,6 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/animations/animated_number.dart';
+import '../../../core/widgets/animations/animated_press_card.dart';
+import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
 import '../domain/account.dart';
@@ -24,11 +27,12 @@ class AccountsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Carteiras'),
+        title: const Text('Carteiras & Contas'),
+        centerTitle: true,
         actions: [
           IconButton(
             tooltip: 'Nova conta',
-            icon: const Icon(Icons.add),
+            icon: const Icon(Icons.add_circle_outline_rounded),
             onPressed: () => showAccountFormSheet(context),
           ),
         ],
@@ -65,7 +69,10 @@ class AccountsScreen extends ConsumerWidget {
                   itemCount: accounts.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(height: AppSpacing.sm),
-                  itemBuilder: (context, i) => _AccountCard(account: accounts[i]),
+                  itemBuilder: (context, i) => StaggeredItem(
+                    index: i,
+                    child: _AccountCard(account: accounts[i]),
+                  ),
                 ),
               ),
             ],
@@ -91,10 +98,10 @@ class _AccountCard extends ConsumerWidget {
         ? (ref.watch(cardInvoiceProvider).asData?.value[account.id] ?? 0)
         : 0.0;
 
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => showAccountFormSheet(context, existing: account),
+    return AnimatedPressCard(
+      onTap: () => showAccountFormSheet(context, existing: account),
+      child: Card(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
@@ -102,27 +109,42 @@ class _AccountCard extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  CircleAvatar(
-                    backgroundColor: color.withValues(alpha: 0.15),
-                    child: Icon(account.type.icon, color: color),
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(account.type.icon, color: color, size: 22),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(account.name,
-                            style: theme.textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w600)),
-                        Text(account.type.label,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant)),
+                        Text(
+                          account.name,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          account.type.label,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ],
                     ),
                   ),
+                  Icon(Icons.chevron_right_rounded,
+                      color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
                 ],
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.md),
               if (account.isCard)
                 _CardInvoice(account: account, invoice: invoice)
               else
@@ -144,23 +166,36 @@ class _WalletMovement extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final net = income - expense;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(
-            'Mês: +${Formatters.money(income)} / -${Formatters.money(expense)}',
-            style: theme.textTheme.bodySmall,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              'Mês: +${Formatters.money(income)} / -${Formatters.money(expense)}',
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Text(Formatters.money(net),
+          const SizedBox(width: AppSpacing.sm),
+          AnimatedNumber(
+            value: net,
+            formatter: Formatters.money,
             style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: net >= 0 ? AppColors.income : AppColors.expense)),
-      ],
+              fontWeight: FontWeight.w800,
+              color: net >= 0 ? AppColors.income : AppColors.expense,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -177,40 +212,62 @@ class _CardInvoice extends StatelessWidget {
     final progress =
         limit <= 0 ? 0.0 : (invoice / limit).clamp(0.0, 1.0).toDouble();
     final over = limit > 0 && invoice > limit;
+    final color = Color(account.colorValue);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('Fatura do mês', style: theme.textTheme.bodySmall),
-            Text(Formatters.money(invoice),
-                style: theme.textTheme.titleSmall
-                    ?.copyWith(fontWeight: FontWeight.w700)),
-          ],
-        ),
-        if (limit > 0) ...[
-          const SizedBox(height: AppSpacing.xs),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 8,
-              backgroundColor: theme.colorScheme.surfaceContainerHighest,
-              color: over ? AppColors.expense : Color(account.colorValue),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Fatura do mês',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  )),
+              AnimatedNumber(
+                value: invoice,
+                formatter: Formatters.money,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: over ? AppColors.expense : null,
+                ),
+              ),
+            ],
+          ),
+          if (limit > 0) ...[
+            const SizedBox(height: AppSpacing.sm),
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: progress),
+              duration: const Duration(milliseconds: 650),
+              curve: Curves.easeOutCubic,
+              builder: (context, val, _) => ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: val,
+                  minHeight: 8,
+                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                  color: over ? AppColors.expense : color,
+                ),
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Limite ${Formatters.money(limit)}'
-            '${account.closingDay != null ? ' · fecha dia ${account.closingDay}' : ''}'
-            '${account.dueDay != null ? ' · vence dia ${account.dueDay}' : ''}',
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
+            const SizedBox(height: 6),
+            Text(
+              'Limite ${Formatters.money(limit)}'
+              '${account.closingDay != null ? ' · fecha dia ${account.closingDay}' : ''}'
+              '${account.dueDay != null ? ' · vence dia ${account.dueDay}' : ''}',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

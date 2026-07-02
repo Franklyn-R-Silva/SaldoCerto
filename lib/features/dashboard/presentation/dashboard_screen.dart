@@ -7,6 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Project imports:
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/animations/animated_number.dart';
+import '../../../core/widgets/animations/animated_press_card.dart';
+import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../accounts/domain/account.dart';
@@ -52,7 +55,7 @@ class DashboardScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(
             AppSpacing.md, AppSpacing.sm, AppSpacing.md, 96),
         children: [
-          const MonthSwitcher(),
+          const StaggeredItem(index: 0, child: MonthSwitcher()),
           const SizedBox(height: AppSpacing.sm),
           if (txsAsync.isLoading && !txsAsync.hasValue)
             const Padding(
@@ -60,14 +63,14 @@ class DashboardScreen extends ConsumerWidget {
               child: LoadingView(),
             )
           else ...[
-            const _BalanceSection(),
+            const StaggeredItem(index: 1, child: _BalanceSection()),
             const SizedBox(height: AppSpacing.md),
-            const _PeriodSpending(),
-            const _CardsSection(),
+            const StaggeredItem(index: 2, child: _PeriodSpending()),
+            const StaggeredItem(index: 3, child: _CardsSection()),
             const SizedBox(height: AppSpacing.lg),
-            const SpendingPie(),
+            const StaggeredItem(index: 4, child: SpendingPie()),
             const SizedBox(height: AppSpacing.lg),
-            const _BudgetProgressSection(),
+            const StaggeredItem(index: 5, child: _BudgetProgressSection()),
           ],
         ],
       ),
@@ -105,7 +108,7 @@ class _PeriodSpending extends ConsumerWidget {
           child: _PeriodCard(
             label: 'Gasto hoje',
             value: today,
-            icon: Icons.today_outlined,
+            icon: Icons.today_rounded,
           ),
         ),
         const SizedBox(width: AppSpacing.md),
@@ -113,7 +116,7 @@ class _PeriodSpending extends ConsumerWidget {
           child: _PeriodCard(
             label: 'Esta semana',
             value: week,
-            icon: Icons.date_range_outlined,
+            icon: Icons.date_range_rounded,
           ),
         ),
       ],
@@ -135,30 +138,48 @@ class _PeriodCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Text(label,
+    return AnimatedPressCard(
+      child: Card(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(icon, size: 16, color: theme.colorScheme.primary),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant)),
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AnimatedNumber(
+                value: value,
+                formatter: Formatters.money,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(Formatters.money(value),
-                style: theme.textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700)),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -183,9 +204,19 @@ class _CardsSection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Cartões',
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w600)),
+          Row(
+            children: [
+              Icon(Icons.credit_card_rounded,
+                  size: 20, color: theme.colorScheme.primary),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                'Cartões de crédito',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.sm),
           for (final card in cards)
             Padding(
@@ -215,10 +246,10 @@ class _CardTile extends StatelessWidget {
         limit <= 0 ? 0.0 : (invoice / limit).clamp(0.0, 1.0).toDouble();
     final over = limit > 0 && invoice > limit;
 
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => showAccountFormSheet(context, existing: card),
+    return AnimatedPressCard(
+      onTap: () => showAccountFormSheet(context, existing: card),
+      child: Card(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
@@ -226,35 +257,79 @@ class _CardTile extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.credit_card, color: color, size: 20),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(card.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w600)),
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(Icons.credit_card_rounded, color: color, size: 20),
                   ),
-                  Text('Fatura ${Formatters.money(invoice)}',
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text(
+                      card.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text('Fatura',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          )),
+                      AnimatedNumber(
+                        value: invoice,
+                        formatter: Formatters.money,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: over ? AppColors.expense : null,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
               if (limit > 0) ...[
-                const SizedBox(height: AppSpacing.sm),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    minHeight: 8,
-                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                    color: over ? AppColors.expense : color,
+                const SizedBox(height: AppSpacing.md),
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: progress),
+                  duration: const Duration(milliseconds: 650),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, val, _) => ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: val,
+                      minHeight: 8,
+                      backgroundColor:
+                          theme.colorScheme.surfaceContainerHighest,
+                      color: over ? AppColors.expense : color,
+                    ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Text('Limite ${Formatters.money(limit)}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant)),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Limite ${Formatters.money(limit)}',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        )),
+                    Text(
+                      '${(progress * 100).round()}% usado',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: over ? AppColors.expense : color,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ],
           ),
@@ -272,8 +347,6 @@ class _BudgetProgressSection extends ConsumerWidget {
     final all = ref.watch(categorySpendProvider);
     final theme = Theme.of(context);
 
-    // Show categories the user actually cares about this month: those with a
-    // limit set, or with some spending. Limited ones first (highest use).
     final spends = all.where((s) => s.hasLimit || s.spent > 0).toList()
       ..sort((a, b) {
         if (a.hasLimit != b.hasLimit) return a.hasLimit ? -1 : 1;
@@ -285,9 +358,19 @@ class _BudgetProgressSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Orçamento por categoria',
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w600)),
+        Row(
+          children: [
+            Icon(Icons.pie_chart_outline_rounded,
+                size: 20, color: theme.colorScheme.primary),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              'Orçamento por categoria',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: AppSpacing.sm),
         for (final s in spends)
           Padding(
@@ -307,41 +390,84 @@ class _CategoryProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = Color(spend.category.colorValue);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(spend.category.name,
-                  maxLines: 1, overflow: TextOverflow.ellipsis),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              spend.hasLimit
-                  ? '${Formatters.money(spend.spent)} / ${Formatters.money(spend.limit)}'
-                  : '${Formatters.money(spend.spent)} · sem limite',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: spend.overBudget
-                    ? AppColors.expense
-                    : theme.colorScheme.onSurfaceVariant,
+    final progress = spend.hasLimit ? spend.progress.clamp(0.0, 1.0).toDouble() : 0.0;
+
+    return AnimatedPressCard(
+      child: Card(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(Icons.category_rounded, size: 14, color: color),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(
+                        spend.category.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      AnimatedNumber(
+                        value: spend.spent,
+                        formatter: Formatters.money,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: spend.overBudget
+                              ? AppColors.expense
+                              : theme.colorScheme.onSurface,
+                        ),
+                      ),
+                      Text(
+                        spend.hasLimit
+                            ? ' / ${Formatters.money(spend.limit)}'
+                            : ' · sem limite',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: LinearProgressIndicator(
-            // No limit → keep the bar empty as a subtle "set a limit" cue.
-            value: spend.hasLimit ? spend.progress : 0,
-            minHeight: 8,
-            backgroundColor: theme.colorScheme.surfaceContainerHighest,
-            color: spend.overBudget ? AppColors.expense : color,
+              const SizedBox(height: AppSpacing.sm),
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: progress),
+                duration: const Duration(milliseconds: 650),
+                curve: Curves.easeOutCubic,
+                builder: (context, val, _) => ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: val,
+                    minHeight: 8,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                    color: spend.overBudget ? AppColors.expense : color,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
