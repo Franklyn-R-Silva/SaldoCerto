@@ -126,16 +126,27 @@ class TransactionRepository {
 
   /// [firstDate] advanced by [monthsAhead] months, clamping the day so it never
   /// spills into the following month (Jan 31 + 1 month → Feb 28/29).
-  static DateTime _installmentDate(DateTime firstDate, int monthsAhead) {
+  static DateTime installmentDate(DateTime firstDate, int monthsAhead) {
     final base = DateTime(firstDate.year, firstDate.month + monthsAhead, 1);
     final lastDay = DateTime(base.year, base.month + 1, 0).day;
     final day = firstDate.day < lastDay ? firstDate.day : lastDay;
     return DateTime(base.year, base.month, day);
   }
 
-  /// Builds the [count] parcel rows sharing [groupId]. Split in cents so the
-  /// parcels sum exactly to the total; the remainder (e.g. 100/3) is spread one
-  /// cent at a time over the first parcels.
+  /// Splits [totalAmount] into [count] parcels that sum back to it exactly.
+  /// Works in cents; the remainder (e.g. 100/3) is spread one cent at a time
+  /// over the first parcels.
+  static List<double> splitInstallmentAmounts(double totalAmount, int count) {
+    final totalCents = (totalAmount * 100).round();
+    final baseCents = totalCents ~/ count;
+    final remainder = totalCents - baseCents * count;
+    return [
+      for (var i = 0; i < count; i++)
+        (baseCents + (i < remainder ? 1 : 0)) / 100,
+    ];
+  }
+
+  /// Builds the [count] parcel rows sharing [groupId].
   List<Map<String, dynamic>> _installmentRows({
     required String groupId,
     required String? categoryId,
@@ -145,19 +156,17 @@ class TransactionRepository {
     required int count,
     String? accountId,
   }) {
-    final totalCents = (totalAmount * 100).round();
-    final baseCents = totalCents ~/ count;
-    final remainder = totalCents - baseCents * count;
+    final amounts = splitInstallmentAmounts(totalAmount, count);
     return [
       for (var i = 0; i < count; i++)
         Tx.insertMap(
           userId: _uid,
           categoryId: categoryId,
-          amount: (baseCents + (i < remainder ? 1 : 0)) / 100,
+          amount: amounts[i],
           description: description,
           // Advance one month per parcel, clamping the day to the target
           // month's length so e.g. Jan 31 → Feb 28 (not Mar 2/3).
-          occurredOn: _installmentDate(firstDate, i),
+          occurredOn: installmentDate(firstDate, i),
           type: TxType.expense,
           accountId: accountId,
           installmentGroup: groupId,

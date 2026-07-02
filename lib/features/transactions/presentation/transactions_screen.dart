@@ -335,6 +335,7 @@ class _TxTile extends ConsumerWidget {
                       ? Text(
                           'R\$ •••••',
                           key: ValueKey('hidden_tx_${tx.id}'),
+                          semanticsLabel: 'valor oculto',
                           style: theme.textTheme.titleSmall?.copyWith(
                             color: color,
                             fontWeight: FontWeight.w800,

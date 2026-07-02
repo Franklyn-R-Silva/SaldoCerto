@@ -136,13 +136,19 @@ class _MainShellState extends ConsumerState<MainShell> {
     final title = _index == 0
         ? (firstName.isEmpty ? 'Olá' : 'Olá, $firstName 👋')
         : _titles[_index];
+    // Screen readers announce the clean text (no decorative emoji).
+    final titleSemantics = _index == 0 && firstName.isNotEmpty
+        ? 'Olá, $firstName'
+        : title;
 
     final showFab = _index == 0 || _index == 1;
 
     return Scaffold(
       drawer: const AppDrawer(),
       appBar: AppBar(
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(title,
+            semanticsLabel: titleSemantics,
+            style: const TextStyle(fontWeight: FontWeight.w700)),
         actions: _actions(),
       ),
       body: AnimatedSwitcher(

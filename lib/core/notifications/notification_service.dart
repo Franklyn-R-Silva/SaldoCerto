@@ -71,7 +71,7 @@ class NotificationService {
     );
     await _plugin.show(
       id: 999999,
-      title: '🔔 Teste SaldoCerto',
+      title: 'Teste — SaldoCerto',
       body: 'Suas notificações estão ativas e funcionando perfeitamente!',
       notificationDetails: details,
     );
@@ -175,7 +175,7 @@ class NotificationService {
 
       await _plugin.zonedSchedule(
         id: 888888,
-        title: '📊 Resumo SaldoCerto',
+        title: 'Resumo — SaldoCerto',
         body: 'Que tal separar 1 minuto para registrar seus gastos de hoje?',
         scheduledDate: dailyWhen,
         notificationDetails: dailyDetails,
