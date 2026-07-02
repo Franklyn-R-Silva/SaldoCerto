@@ -1,18 +1,42 @@
-# SaldoCerto
+<div align="center">
 
-App Flutter para organizar sua vida financeira a partir do salário: você define
-sua renda mensal, distribui em categorias de orçamento, registra despesas e contas
-fixas, e acompanha quanto ainda sobra ("saldo certo") em um painel com gráficos.
+  <img src="assets/images/saldocerto_logo.png" alt="Logo do SaldoCerto" width="160" />
 
-Backend: **Supabase** (auth + Postgres com RLS). UI em **pt-BR**.
+  <h1>SaldoCerto</h1>
+
+  <p>
+    App Flutter para organizar sua vida financeira a partir do salário: defina sua renda
+    mensal, distribua em categorias de orçamento, registre despesas e contas fixas, e
+    acompanhe quanto ainda sobra (o <b>"saldo certo"</b>) em um painel com gráficos.
+  </p>
+
+  <p><b>Backend:</b> Supabase (auth + Postgres com RLS) &middot; <b>UI</b> em pt-BR</p>
+
+  <p>
+    <img src="https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter" />
+    <img src="https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white" alt="Dart" />
+    <img src="https://img.shields.io/badge/Riverpod-1867C0?style=for-the-badge&logo=flutter&logoColor=white" alt="Riverpod" />
+    <img src="https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
+    <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+    <img src="https://img.shields.io/badge/Material%203-757575?style=for-the-badge&logo=materialdesign&logoColor=white" alt="Material 3" />
+  </p>
+
+</div>
+
+## Links
+
+- **App (web):** _preencha aqui a URL do deploy quando existir_
+- **Repositório:** https://github.com/Franklyn-R-Silva/SaldoCerto
+- **Supabase (painel do projeto):** https://supabase.com/dashboard/project/your-project-ref
+- **Google Cloud (credenciais OAuth):** https://console.cloud.google.com/apis/credentials
 
 ## Stack
 
-- Flutter 3.44+ / Dart 3.12+
-- **Riverpod** (`flutter_riverpod`) para estado
-- **go_router** para navegação (com guard de autenticação)
-- **supabase_flutter** (auth por e-mail/senha + Google, dados via PostgREST)
-- **fl_chart** para o gráfico de gastos, **google_fonts** (IBM Plex Sans), **intl** (pt-BR)
+- 💙 **Flutter 3.44+ / Dart 3.12+**
+- 🧩 **Riverpod** (`flutter_riverpod`) para estado
+- 🧭 **go_router** para navegação (com guard de autenticação)
+- ⚡ **supabase_flutter** (auth por e-mail/senha + Google, dados via PostgREST)
+- 📊 **fl_chart** para o gráfico de gastos, 🔤 **google_fonts** (IBM Plex Sans), 🌎 **intl** (pt-BR)
 
 ## Arquitetura
 
@@ -72,16 +96,32 @@ parcelamento em `transactions` e a tabela `savings_goals` (metas). A `0003` adic
 `start_month`/`total_months` em `recurring_bills` (contas fixas permanentes ou por período).
 Rode as três, em ordem, antes de usar o app.
 
-### 3. Rodar
+### 3. Rodar (modo desenvolvimento)
+
+Checklist rápido ao clonar / trocar de computador:
 
 ```bash
-flutter pub get
-flutter run                                   # usa o .env (Opção A)
-# ou, no navegador com porta fixa (para testar o login Google no web):
+flutter pub get              # baixa as dependências
+cp .env.example .env         # crie o .env e preencha (passo 1) — sem ele o build falha
+flutter run                  # roda no celular/emulador usando o .env
+```
+
+> ℹ️ O `.env` é empacotado como **asset** (`pubspec.yaml`), então ele **precisa existir**
+> antes do build e uma mudança nele só vale com **rebuild** (`flutter run` de novo, não
+> hot reload).
+
+Outras formas de rodar:
+
+```bash
+# no navegador com porta fixa (para testar o login Google no web):
 flutter run -d chrome --web-port=8080
-# ou com a Opção B:
+# usando a Opção B (env.json) em vez do .env:
 flutter run --dart-define-from-file=env.json
 ```
+
+> ⚠️ **Login com Google no celular parou de funcionar ao trocar de PC?** Isso é
+> esperado — cada computador tem uma `debug.keystore` diferente. Veja
+> [Trocou de computador?](#trocou-de-computador-erro-16-account-reauth-failed) abaixo.
 
 ## Login com Google (opcional)
 
@@ -89,24 +129,70 @@ O login por e-mail/senha funciona assim que a migração roda. O Google usa **si
 nativo no celular** (seletor de contas do Android, sem navegador, via `google_sign_in` +
 `signInWithIdToken`) e **OAuth por navegador na web**. Para habilitar:
 
-1. No **Google Cloud Console**, crie **dois** clientes OAuth:
-   - **Aplicativo da Web** (gera o **Client Secret** `GOCSPX-...`). Em **URIs de
-     redirecionamento autorizados**, adicione `https://<seu-ref>.supabase.co/auth/v1/callback`;
-     para testar no Chrome, adicione `http://localhost:8080` em **Origens JavaScript
-     autorizadas**.
-   - **Android**, com o **package** `com.franklyn.saldocerto` e o **SHA-1** do app
-     (`keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey
-     -storepass android`). Para release/Play Store, adicione depois o SHA-1 da chave de release.
-2. No **Supabase → Authentication → Providers → Google**: habilite, informe o **Client ID
+São necessários **dois clientes OAuth diferentes** no [Google Cloud Console](https://console.cloud.google.com/apis/credentials), cada um com um papel — **os dois precisam existir ao mesmo tempo**:
+
+| Cliente OAuth | Para que serve | O ID dele vai onde |
+|---|---|---|
+| **Aplicativo da Web** | Gera o token (`idToken`) que o Supabase aceita | `GOOGLE_WEB_CLIENT_ID` no `.env` **e** Client ID + Secret no Supabase |
+| **Android** | Faz o Google confiar no app pela assinatura (package + SHA-1) | **Em lugar nenhum do código** — só existe no Console |
+
+> 🔑 **Mesmo rodando sempre no Android**, o `GOOGLE_WEB_CLIENT_ID` é sempre o ID do
+> cliente **Web** (é o `serverClientId` do `google_sign_in`). O "WEB" no nome **não**
+> significa "versão web do app". Nunca use o ID do cliente Android no `.env`.
+
+Passos:
+
+1. **Cliente Aplicativo da Web** — anote o **Client ID** e gere o **Client Secret** (`GOCSPX-...`).
+   Em **URIs de redirecionamento autorizados**, adicione `https://<seu-ref>.supabase.co/auth/v1/callback`;
+   para testar no Chrome, adicione `http://localhost:8080` em **Origens JavaScript autorizadas**.
+2. **Cliente Android** — com o **package** `com.franklyn.saldocerto` e o **SHA-1** da sua
+   máquina (veja [Trocou de computador?](#trocou-de-computador-erro-16-account-reauth-failed)).
+   Para release/Play Store, adicione depois o SHA-1 da chave de release.
+3. No **Supabase → Authentication → Providers → Google**: habilite, informe o **Client ID
    e o Client Secret do cliente Web**, e **ative "Skip nonce checks"** (o fluxo nativo não
-   envia nonce — sem isso o login no celular pode falhar).
-3. Preencha `GOOGLE_WEB_CLIENT_ID` no `.env` com o **Client ID do cliente Web** (usado como
-   `serverClientId` no Android). O botão do Google só aparece quando esse valor está definido.
-4. Para o login Google **na web**, adicione `http://localhost:8080` em
+   envia nonce — sem isso o login no celular falha).
+4. Preencha `GOOGLE_WEB_CLIENT_ID` no `.env` com o **Client ID do cliente Web**. O botão do
+   Google só aparece quando esse valor está definido.
+5. Para o login Google **na web**, adicione `http://localhost:8080` em
    **Authentication → URL Configuration → Redirect URLs** e rode com `--web-port=8080`.
 
 > No **celular** abre a folha nativa de contas (nenhum navegador). Na **web**, o retorno é
 > pela origem `http://localhost:8080`.
+
+### Trocou de computador? (erro `[16] Account reauth failed`)
+
+Se o login com Google no celular **para de funcionar numa máquina nova** — o log mostra
+`GoogleSignInException: code=canceled, description=[16] Account reauth failed` — a causa é
+quase sempre esta: **cada computador gera a sua própria `~/.android/debug.keystore`, com um
+SHA-1 diferente**. Como o build de desenvolvimento é assinado com essa chave de debug, o
+Google não reconhece o app até você **cadastrar o SHA-1 daquele PC** no cliente OAuth Android.
+
+**Correção (uma vez por computador):**
+
+1. Descubra o SHA-1 de debug da máquina atual:
+
+   ```bash
+   # Linux/macOS (keytool no PATH):
+   keytool -list -v -keystore ~/.android/debug.keystore \
+     -alias androiddebugkey -storepass android -keypass android | grep SHA1
+
+   # Windows (keytool costuma vir só com o Android Studio):
+   & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -v \
+     -keystore "$env:USERPROFILE\.android\debug.keystore" \
+     -alias androiddebugkey -storepass android -keypass android
+   ```
+
+2. No [Google Cloud Console → Credenciais](https://console.cloud.google.com/apis/credentials),
+   abra o **cliente OAuth do tipo Android** (package `com.franklyn.saldocerto`) e **adicione
+   o novo SHA-1**. Um mesmo cliente aceita vários SHA-1, então você pode ir acumulando o de
+   cada PC — ou criar um cliente Android por máquina. **Não mexa no `.env`.**
+3. Aguarde alguns minutos (pode levar de 5 min a horas para propagar), **desinstale** o app
+   do celular e rode `flutter run` de novo.
+
+> 💡 **Cansou de repetir isso a cada PC?** Uma alternativa é versionar uma `debug.keystore`
+> fixa no repositório e apontar o `signingConfig` de debug do Gradle para ela — assim o
+> SHA-1 fica **igual em todas as máquinas** e você cadastra uma vez só. É seguro para uma
+> keystore de *debug* (não é a de release). Peça ajuda se quiser configurar isso.
 
 ## Versionamento (automático)
 
