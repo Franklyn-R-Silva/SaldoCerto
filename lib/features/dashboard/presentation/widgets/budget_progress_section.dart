@@ -1,0 +1,154 @@
+// Flutter imports:
+import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+// Project imports:
+import '../../../../app/theme/app_theme.dart';
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/privacy/privacy_provider.dart';
+import '../../../../core/widgets/animations/animated_number.dart';
+import '../../../../core/widgets/animations/animated_press_card.dart';
+import '../../../budget/domain/category_icons.dart';
+import '../dashboard_providers.dart';
+
+class BudgetProgressSection extends ConsumerWidget {
+  const BudgetProgressSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final all = ref.watch(categorySpendProvider);
+    final theme = Theme.of(context);
+
+    final spends = all.where((s) => s.hasLimit || s.spent > 0).toList()..sort((a, b) => b.spent.compareTo(a.spent));
+    if (spends.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.donut_large_rounded, size: 20, color: theme.colorScheme.primary),
+            const SizedBox(width: AppSpacing.sm),
+            Text('Orçamentos por categoria', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        for (final s in spends)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: _BudgetTile(spend: s),
+          ),
+      ],
+    );
+  }
+}
+
+class _BudgetTile extends ConsumerWidget {
+  const _BudgetTile({required this.spend});
+  final CategorySpend spend;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final cat = spend.category;
+    final color = Color(cat.colorValue);
+    final isPrivate = ref.watch(privacyProvider);
+
+    final pct = spend.hasLimit ? (spend.spent / spend.limit).clamp(0.0, 1.0) : 0.0;
+    final over = spend.hasLimit && spend.spent > spend.limit;
+
+    return AnimatedPressCard(
+      child: Card(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(CategoryIcons.resolve(cat.iconKey), color: color, size: 20),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text(
+                      cat.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    child: isPrivate
+                        ? Text(
+                            'R\$ •••••',
+                            key: ValueKey('hidden_budget_${cat.id}'),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: over ? AppColors.expense : null,
+                            ),
+                          )
+                        : AnimatedNumber(
+                            key: ValueKey('visible_budget_${cat.id}'),
+                            value: spend.spent,
+                            formatter: Formatters.money,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: over ? AppColors.expense : null,
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+              if (spend.hasLimit) ...[
+                const SizedBox(height: AppSpacing.md),
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: pct),
+                  duration: const Duration(milliseconds: 650),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, val, _) => ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: val,
+                      minHeight: 8,
+                      backgroundColor: scheme.surfaceContainerHighest,
+                      color: over ? AppColors.expense : color,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      isPrivate ? 'Limite R\$ •••••' : 'Limite ${Formatters.money(spend.limit)}',
+                      style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                    Text(
+                      '${(pct * 100).round()}% usado',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: over ? AppColors.expense : color,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

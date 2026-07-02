@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
@@ -83,13 +84,14 @@ class RecurringScreen extends ConsumerWidget {
   }
 }
 
-class _TotalHeader extends StatelessWidget {
+class _TotalHeader extends ConsumerWidget {
   const _TotalHeader({required this.total});
   final double total;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final isPrivate = ref.watch(privacyProvider);
     return Container(
       margin: const EdgeInsets.all(AppSpacing.md),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
@@ -129,13 +131,24 @@ class _TotalHeader extends StatelessWidget {
               ),
             ],
           ),
-          AnimatedNumber(
-            value: total,
-            formatter: Formatters.money,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: AppColors.expense,
-            ),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: isPrivate
+                ? Text('R\$ •••••',
+                    key: const ValueKey('hidden_total'),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.expense,
+                    ))
+                : AnimatedNumber(
+                    key: const ValueKey('visible_total'),
+                    value: total,
+                    formatter: Formatters.money,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.expense,
+                    ),
+                  ),
           ),
         ],
       ),
@@ -143,7 +156,7 @@ class _TotalHeader extends StatelessWidget {
   }
 }
 
-class _BillTile extends StatelessWidget {
+class _BillTile extends ConsumerWidget {
   const _BillTile({
     required this.bill,
     required this.iconKey,
@@ -155,8 +168,9 @@ class _BillTile extends StatelessWidget {
   final int? color;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final isPrivate = ref.watch(privacyProvider);
     final tint = color != null ? Color(color!) : theme.colorScheme.primary;
     final now = DateTime.now();
     final month = DateTime(now.year, now.month, 1);
@@ -232,13 +246,24 @@ class _BillTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                AnimatedNumber(
-                  value: bill.amount,
-                  formatter: Formatters.money,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: paused ? theme.colorScheme.onSurfaceVariant : null,
-                  ),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  child: isPrivate
+                      ? Text('R\$ •••••',
+                          key: ValueKey('hidden_bill_${bill.id}'),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: paused ? theme.colorScheme.onSurfaceVariant : null,
+                          ))
+                      : AnimatedNumber(
+                          key: ValueKey('visible_bill_${bill.id}'),
+                          value: bill.amount,
+                          formatter: Formatters.money,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: paused ? theme.colorScheme.onSurfaceVariant : null,
+                          ),
+                        ),
                 ),
               ],
             ),

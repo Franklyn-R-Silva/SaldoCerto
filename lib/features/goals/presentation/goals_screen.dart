@@ -8,11 +8,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
-import '../../../core/widgets/money_field.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../dashboard/presentation/dashboard_providers.dart';
 import '../domain/savings_goal.dart';
 import 'goal_form_sheet.dart';
 import 'goals_controller.dart';
@@ -79,6 +81,12 @@ class _GoalCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final progress = goal.progress.clamp(0.0, 1.0).toDouble();
+    final isPrivate = ref.watch(privacyProvider);
+    final surplus = ref.watch(remainingProvider);
+
+    final monthsNeeded = (surplus > 0 && goal.remaining > 0)
+        ? (goal.remaining / surplus).ceil()
+        : null;
 
     return AnimatedPressCard(
       onTap: () => showGoalFormSheet(context, existing: goal),
@@ -156,21 +164,58 @@ class _GoalCard extends ConsumerWidget {
                   ),
                 ),
               ),
+              if (!goal.achieved && monthsNeeded != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.insights_rounded, size: 15, color: scheme.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Previsão IA: no seu saldo atual de sobra, conclua em ~$monthsNeeded ${monthsNeeded == 1 ? 'mês' : 'meses'}!',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: scheme.onPrimaryContainer,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: AppSpacing.sm),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
                     children: [
-                      AnimatedNumber(
-                        value: goal.savedAmount,
-                        formatter: Formatters.money,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        child: isPrivate
+                            ? Text(
+                                'R\$ •••••',
+                                key: ValueKey('hidden_saved_${goal.id}'),
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              )
+                            : AnimatedNumber(
+                                key: ValueKey('visible_saved_${goal.id}'),
+                                value: goal.savedAmount,
+                                formatter: Formatters.money,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
                       ),
                       Text(
-                        ' de ${Formatters.money(goal.targetAmount)}',
+                        isPrivate ? ' de R\$ •••••' : ' de ${Formatters.money(goal.targetAmount)}',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -179,7 +224,7 @@ class _GoalCard extends ConsumerWidget {
                   ),
                   if (!goal.achieved)
                     Text(
-                      'Faltam ${Formatters.money(goal.remaining)}',
+                      isPrivate ? 'Faltam R\$ •••••' : 'Faltam ${Formatters.money(goal.remaining)}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                         fontWeight: FontWeight.w600,

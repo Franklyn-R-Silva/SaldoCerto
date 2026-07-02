@@ -9,10 +9,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
-import '../../../core/widgets/money_field.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../../transactions/presentation/transactions_controller.dart';
@@ -25,6 +26,7 @@ class ReportsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final totalsAsync = ref.watch(monthlyTotalsProvider);
+    final isPrivate = ref.watch(privacyProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -45,12 +47,23 @@ class ReportsScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(monthlyTotalsProvider),
         ),
         data: (totals) {
+          if (totals.isEmpty) {
+            return const EmptyView(
+              icon: Icons.analytics_outlined,
+              message: 'Nenhum histórico disponível para gerar relatórios.',
+            );
+          }
           final reversed = totals.reversed.toList();
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
               StaggeredItem(
                 index: 0,
+                child: _ExecutiveSummaryCard(totals: totals, isPrivate: isPrivate),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              StaggeredItem(
+                index: 1,
                 child: Row(
                   children: [
                     Icon(Icons.trending_up_rounded,
@@ -67,7 +80,7 @@ class ReportsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               StaggeredItem(
-                index: 1,
+                index: 2,
                 child: AnimatedPressCard(
                   pressedScale: 0.99,
                   borderRadius: BorderRadius.circular(24),
@@ -102,9 +115,9 @@ class ReportsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xl),
               StaggeredItem(
-                index: 2,
+                index: 3,
                 child: Text(
-                  'Histórico mensal',
+                  'Histórico mensal detalhado',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -113,7 +126,7 @@ class ReportsScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.sm),
               for (var i = 0; i < reversed.length; i++)
                 StaggeredItem(
-                  index: i + 3,
+                  index: i + 4,
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: AnimatedPressCard(
@@ -132,13 +145,26 @@ class ReportsScreen extends ConsumerWidget {
                               Formatters.monthYear(reversed[i].month),
                               style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
-                            AnimatedNumber(
-                              value: reversed[i].spent,
-                              formatter: Formatters.money,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.expense,
-                              ),
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 300),
+                              child: isPrivate
+                                  ? const Text(
+                                      'R\$ •••••',
+                                      key: ValueKey('hidden_rep'),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.expense,
+                                      ),
+                                    )
+                                  : AnimatedNumber(
+                                      key: ValueKey('visible_${reversed[i].month}'),
+                                      value: reversed[i].spent,
+                                      formatter: Formatters.money,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.expense,
+                                      ),
+                                    ),
                             ),
                           ],
                         ),
@@ -148,7 +174,7 @@ class ReportsScreen extends ConsumerWidget {
                 ),
               const SizedBox(height: AppSpacing.lg),
               StaggeredItem(
-                index: reversed.length + 3,
+                index: reversed.length + 4,
                 child: AnimatedPressCard(
                   onTap: () => _export(context, ref),
                   borderRadius: BorderRadius.circular(16),
@@ -190,6 +216,145 @@ class ReportsScreen extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) showErrorSnackBar(context, mapError(e).message);
     }
+  }
+}
+
+class _ExecutiveSummaryCard extends StatelessWidget {
+  const _ExecutiveSummaryCard({required this.totals, required this.isPrivate});
+  final List<MonthTotal> totals;
+  final bool isPrivate;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final avgSpent = totals.fold<double>(0, (sum, t) => sum + t.spent) / totals.length;
+    final maxMonth = totals.reduce((a, b) => a.spent > b.spent ? a : b);
+    final minMonth = totals.reduce((a, b) => a.spent < b.spent ? a : b);
+
+    return AnimatedPressCard(
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              scheme.primaryContainer.withValues(alpha: 0.6),
+              scheme.surfaceContainerHighest.withValues(alpha: 0.8),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: scheme.primary.withValues(alpha: 0.2)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(Icons.insights_rounded, color: scheme.primary, size: 20),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Text(
+                  'Resumo Executivo do Período',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: _SummaryStat(
+                    label: 'Média Mensal',
+                    value: avgSpent,
+                    isPrivate: isPrivate,
+                    color: scheme.onSurface,
+                  ),
+                ),
+                Expanded(
+                  child: _SummaryStat(
+                    label: 'Maior Gasto (${Formatters.monthShort(maxMonth.month)})',
+                    value: maxMonth.spent,
+                    isPrivate: isPrivate,
+                    color: AppColors.expense,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            _SummaryStat(
+              label: 'Menor Gasto (${Formatters.monthShort(minMonth.month)})',
+              value: minMonth.spent,
+              isPrivate: isPrivate,
+              color: AppColors.income,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryStat extends StatelessWidget {
+  const _SummaryStat({
+    required this.label,
+    required this.value,
+    required this.isPrivate,
+    required this.color,
+  });
+
+  final String label;
+  final double value;
+  final bool isPrivate;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 2),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          child: isPrivate
+              ? Text(
+                  'R\$ •••••',
+                  key: ValueKey('hidden_$label'),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: color,
+                  ),
+                )
+              : AnimatedNumber(
+                  key: ValueKey('visible_$label'),
+                  value: value,
+                  formatter: Formatters.money,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: color,
+                  ),
+                ),
+        ),
+      ],
+    );
   }
 }
 
