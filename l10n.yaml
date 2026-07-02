@@ -1,0 +1,6 @@
+# gen-l10n config. pt-BR is the source (template); en/es are translations.
+arb-dir: lib/l10n
+template-arb-file: app_pt.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false

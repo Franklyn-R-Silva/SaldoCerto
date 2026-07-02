@@ -73,6 +73,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Generate the AppLocalizations class from the ARB files in lib/l10n
+  # (see l10n.yaml). pt-BR is the source; en/es are translations.
+  generate: true
+
   # Bundle the .env so flutter_dotenv can read config at runtime.
   # (.env is gitignored; secrets are supplied per environment.)
   assets:
