@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Project imports:
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
@@ -16,7 +17,10 @@ import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/account_form_sheet.dart';
 import '../../accounts/presentation/accounts_controller.dart';
 import '../../accounts/presentation/accounts_providers.dart';
+import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
+import '../../insights/presentation/insights_controller.dart';
+import '../../insights/presentation/insights_screen.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../profile/presentation/edit_salary_sheet.dart';
 import '../../recurring/presentation/recurring_controller.dart';
@@ -65,14 +69,99 @@ class DashboardScreen extends ConsumerWidget {
           else ...[
             const StaggeredItem(index: 1, child: _BalanceSection()),
             const SizedBox(height: AppSpacing.md),
-            const StaggeredItem(index: 2, child: _PeriodSpending()),
-            const StaggeredItem(index: 3, child: _CardsSection()),
+            const StaggeredItem(index: 2, child: _SmartAssistantBanner()),
+            const SizedBox(height: AppSpacing.sm),
+            const StaggeredItem(index: 3, child: _PeriodSpending()),
+            const StaggeredItem(index: 4, child: _CardsSection()),
             const SizedBox(height: AppSpacing.lg),
-            const StaggeredItem(index: 4, child: SpendingPie()),
+            const StaggeredItem(index: 5, child: SpendingPie()),
             const SizedBox(height: AppSpacing.lg),
-            const StaggeredItem(index: 5, child: _BudgetProgressSection()),
+            const StaggeredItem(index: 6, child: _BudgetProgressSection()),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _SmartAssistantBanner extends ConsumerWidget {
+  const _SmartAssistantBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final insights = ref.watch(insightsControllerProvider);
+    if (insights.isEmpty) return const SizedBox.shrink();
+
+    final top = insights.first;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final color = top.severity == InsightSeverity.warning
+        ? AppColors.expense
+        : (top.severity == InsightSeverity.success
+            ? AppColors.income
+            : scheme.primary);
+
+    return AnimatedPressCard(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute<void>(builder: (_) => const InsightsScreen()),
+      ),
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.2),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(top.icon, color: color, size: 20),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'DICA DO ASSISTENTE',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    top.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    top.description,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(Icons.arrow_forward_ios_rounded, color: color, size: 14),
+          ],
+        ),
       ),
     );
   }
@@ -124,7 +213,7 @@ class _PeriodSpending extends ConsumerWidget {
   }
 }
 
-class _PeriodCard extends StatelessWidget {
+class _PeriodCard extends ConsumerWidget {
   const _PeriodCard({
     required this.label,
     required this.value,
@@ -136,8 +225,10 @@ class _PeriodCard extends StatelessWidget {
   final IconData icon;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final isPrivate = ref.watch(privacyProvider);
+
     return AnimatedPressCard(
       child: Card(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -171,12 +262,24 @@ class _PeriodCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              AnimatedNumber(
-                value: value,
-                formatter: Formatters.money,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                child: isPrivate
+                    ? Text(
+                        'R\$ •••••',
+                        key: ValueKey('hidden_$label'),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      )
+                    : AnimatedNumber(
+                        key: ValueKey('visible_$label'),
+                        value: value,
+                        formatter: Formatters.money,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
               ),
             ],
           ),
@@ -232,19 +335,20 @@ class _CardsSection extends ConsumerWidget {
   }
 }
 
-class _CardTile extends StatelessWidget {
+class _CardTile extends ConsumerWidget {
   const _CardTile({required this.card, required this.invoice});
   final Account card;
   final double invoice;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final color = Color(card.colorValue);
     final limit = card.creditLimit ?? 0;
     final progress =
         limit <= 0 ? 0.0 : (invoice / limit).clamp(0.0, 1.0).toDouble();
     final over = limit > 0 && invoice > limit;
+    final isPrivate = ref.watch(privacyProvider);
 
     return AnimatedPressCard(
       onTap: () => showAccountFormSheet(context, existing: card),
@@ -284,13 +388,26 @@ class _CardTile extends StatelessWidget {
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           )),
-                      AnimatedNumber(
-                        value: invoice,
-                        formatter: Formatters.money,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: over ? AppColors.expense : null,
-                        ),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        child: isPrivate
+                            ? Text(
+                                'R\$ •••••',
+                                key: ValueKey('hidden_${card.id}'),
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: over ? AppColors.expense : null,
+                                ),
+                              )
+                            : AnimatedNumber(
+                                key: ValueKey('visible_${card.id}'),
+                                value: invoice,
+                                formatter: Formatters.money,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: over ? AppColors.expense : null,
+                                ),
+                              ),
                       ),
                     ],
                   ),
@@ -317,10 +434,12 @@ class _CardTile extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Limite ${Formatters.money(limit)}',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        )),
+                    Text(
+                      isPrivate ? 'Limite R\$ •••••' : 'Limite ${Formatters.money(limit)}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                     Text(
                       '${(progress * 100).round()}% usado',
                       style: theme.textTheme.labelSmall?.copyWith(
@@ -348,11 +467,7 @@ class _BudgetProgressSection extends ConsumerWidget {
     final theme = Theme.of(context);
 
     final spends = all.where((s) => s.hasLimit || s.spent > 0).toList()
-      ..sort((a, b) {
-        if (a.hasLimit != b.hasLimit) return a.hasLimit ? -1 : 1;
-        return b.progress.compareTo(a.progress);
-      });
-
+      ..sort((a, b) => b.spent.compareTo(a.spent));
     if (spends.isEmpty) return const SizedBox.shrink();
 
     return Column(
@@ -360,11 +475,11 @@ class _BudgetProgressSection extends ConsumerWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.pie_chart_outline_rounded,
+            Icon(Icons.donut_large_rounded,
                 size: 20, color: theme.colorScheme.primary),
             const SizedBox(width: AppSpacing.sm),
             Text(
-              'Orçamento por categoria',
+              'Orçamentos por categoria',
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -374,23 +489,28 @@ class _BudgetProgressSection extends ConsumerWidget {
         const SizedBox(height: AppSpacing.sm),
         for (final s in spends)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: _CategoryProgress(spend: s),
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: _BudgetTile(spend: s),
           ),
       ],
     );
   }
 }
 
-class _CategoryProgress extends StatelessWidget {
-  const _CategoryProgress({required this.spend});
+class _BudgetTile extends ConsumerWidget {
+  const _BudgetTile({required this.spend});
   final CategorySpend spend;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final color = Color(spend.category.colorValue);
-    final progress = spend.hasLimit ? spend.progress.clamp(0.0, 1.0).toDouble() : 0.0;
+    final scheme = theme.colorScheme;
+    final cat = spend.category;
+    final color = Color(cat.colorValue);
+    final isPrivate = ref.watch(privacyProvider);
+
+    final pct = spend.hasLimit ? (spend.spent / spend.limit).clamp(0.0, 1.0) : 0.0;
+    final over = spend.hasLimit && spend.spent > spend.limit;
 
     return AnimatedPressCard(
       child: Card(
@@ -401,69 +521,88 @@ class _CategoryProgress extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(Icons.category_rounded, size: 14, color: color),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Text(
-                        spend.category.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(CategoryIcons.resolve(cat.iconKey), color: color, size: 20),
                   ),
-                  Row(
-                    children: [
-                      AnimatedNumber(
-                        value: spend.spent,
-                        formatter: Formatters.money,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: spend.overBudget
-                              ? AppColors.expense
-                              : theme.colorScheme.onSurface,
-                        ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text(
+                      cat.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
-                      Text(
-                        spend.hasLimit
-                            ? ' / ${Formatters.money(spend.limit)}'
-                            : ' · sem limite',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                    ),
+                  ),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    child: isPrivate
+                        ? Text(
+                            'R\$ •••••',
+                            key: ValueKey('hidden_budget_${cat.id}'),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: over ? AppColors.expense : null,
+                            ),
+                          )
+                        : AnimatedNumber(
+                            key: ValueKey('visible_budget_${cat.id}'),
+                            value: spend.spent,
+                            formatter: Formatters.money,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: over ? AppColors.expense : null,
+                            ),
+                          ),
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.sm),
-              TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0, end: progress),
-                duration: const Duration(milliseconds: 650),
-                curve: Curves.easeOutCubic,
-                builder: (context, val, _) => ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(
-                    value: val,
-                    minHeight: 8,
-                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                    color: spend.overBudget ? AppColors.expense : color,
+              if (spend.hasLimit) ...[
+                const SizedBox(height: AppSpacing.md),
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: pct),
+                  duration: const Duration(milliseconds: 650),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, val, _) => ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: val,
+                      minHeight: 8,
+                      backgroundColor: scheme.surfaceContainerHighest,
+                      color: over ? AppColors.expense : color,
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      isPrivate
+                          ? 'Limite R\$ •••••'
+                          : 'Limite ${Formatters.money(spend.limit)}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      '${(pct * 100).round()}% usado',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: over ? AppColors.expense : color,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
@@ -181,14 +182,15 @@ class _AccountCard extends ConsumerWidget {
   }
 }
 
-class _WalletMovement extends StatelessWidget {
+class _WalletMovement extends ConsumerWidget {
   const _WalletMovement({required this.income, required this.expense});
   final double income;
   final double expense;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final isPrivate = ref.watch(privacyProvider);
     final net = income - expense;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -201,7 +203,9 @@ class _WalletMovement extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              'Mês: +${Formatters.money(income)} / -${Formatters.money(expense)}',
+              isPrivate
+                  ? 'Mês: +R\$ ••••• / -R\$ •••••'
+                  : 'Mês: +${Formatters.money(income)} / -${Formatters.money(expense)}',
               style: theme.textTheme.bodySmall?.copyWith(
                 fontWeight: FontWeight.w500,
               ),
@@ -210,13 +214,26 @@ class _WalletMovement extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          AnimatedNumber(
-            value: net,
-            formatter: Formatters.money,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: net >= 0 ? AppColors.income : AppColors.expense,
-            ),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: isPrivate
+                ? Text(
+                    'R\$ •••••',
+                    key: const ValueKey('hidden_wallet'),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: net >= 0 ? AppColors.income : AppColors.expense,
+                    ),
+                  )
+                : AnimatedNumber(
+                    key: const ValueKey('visible_wallet'),
+                    value: net,
+                    formatter: Formatters.money,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: net >= 0 ? AppColors.income : AppColors.expense,
+                    ),
+                  ),
           ),
         ],
       ),
@@ -224,14 +241,15 @@ class _WalletMovement extends StatelessWidget {
   }
 }
 
-class _CardInvoice extends StatelessWidget {
+class _CardInvoice extends ConsumerWidget {
   const _CardInvoice({required this.account, required this.invoice});
   final Account account;
   final double invoice;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final isPrivate = ref.watch(privacyProvider);
     final limit = account.creditLimit ?? 0;
     final progress =
         limit <= 0 ? 0.0 : (invoice / limit).clamp(0.0, 1.0).toDouble();
@@ -254,13 +272,26 @@ class _CardInvoice extends StatelessWidget {
                   style: theme.textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   )),
-              AnimatedNumber(
-                value: invoice,
-                formatter: Formatters.money,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: over ? AppColors.expense : null,
-                ),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                child: isPrivate
+                    ? Text(
+                        'R\$ •••••',
+                        key: const ValueKey('hidden_card'),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: over ? AppColors.expense : null,
+                        ),
+                      )
+                    : AnimatedNumber(
+                        key: const ValueKey('visible_card'),
+                        value: invoice,
+                        formatter: Formatters.money,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: over ? AppColors.expense : null,
+                        ),
+                      ),
               ),
             ],
           ),

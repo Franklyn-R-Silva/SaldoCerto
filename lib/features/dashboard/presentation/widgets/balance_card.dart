@@ -1,15 +1,20 @@
 // Flutter imports:
 import 'package:flutter/material.dart';
 
+// Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 // Project imports:
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/privacy/privacy_provider.dart';
 import '../../../../core/widgets/animations/animated_number.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
 
 /// The hero card: how much is left this month, with a breakdown of income,
 /// fixed bills and variable spending. Tapping the edit icon changes the salary.
-class BalanceCard extends StatelessWidget {
+/// Includes privacy mode toggle to hide sensitive balances.
+class BalanceCard extends ConsumerWidget {
   const BalanceCard({
     super.key,
     required this.remaining,
@@ -26,11 +31,13 @@ class BalanceCard extends StatelessWidget {
   final VoidCallback? onEditSalary;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final positive = remaining >= 0;
     final onContainer = scheme.onPrimaryContainer;
+    final isPrivate = ref.watch(privacyProvider);
+    final privacyController = ref.read(privacyProvider.notifier);
 
     return AnimatedPressCard(
       onTap: onEditSalary,
@@ -87,31 +94,69 @@ class BalanceCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (onEditSalary != null)
-                  Container(
-                    decoration: BoxDecoration(
-                      color: onContainer.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(10),
+                Row(
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: onContainer.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: IconButton(
+                        onPressed: privacyController.toggle,
+                        tooltip: isPrivate ? 'Mostrar valores' : 'Ocultar valores',
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(
+                          isPrivate
+                              ? Icons.visibility_off_rounded
+                              : Icons.visibility_rounded,
+                          color: onContainer,
+                          size: 18,
+                        ),
+                      ),
                     ),
-                    child: IconButton(
-                      onPressed: onEditSalary,
-                      tooltip: 'Editar renda',
-                      visualDensity: VisualDensity.compact,
-                      icon: Icon(Icons.edit_outlined,
-                          color: onContainer, size: 18),
-                    ),
-                  ),
+                    if (onEditSalary != null) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: onContainer.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: IconButton(
+                          onPressed: onEditSalary,
+                          tooltip: 'Editar renda',
+                          visualDensity: VisualDensity.compact,
+                          icon: Icon(Icons.edit_outlined,
+                              color: onContainer, size: 18),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            AnimatedNumber(
-              value: remaining,
-              formatter: Formatters.money,
-              style: theme.textTheme.displaySmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.5,
-                color: positive ? onContainer : AppColors.expense,
-              ),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: isPrivate
+                  ? Text(
+                      'R\$ •••••',
+                      key: const ValueKey('hidden_balance'),
+                      style: theme.textTheme.displaySmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                        color: positive ? onContainer : AppColors.expense,
+                      ),
+                    )
+                  : AnimatedNumber(
+                      key: const ValueKey('visible_balance'),
+                      value: remaining,
+                      formatter: Formatters.money,
+                      style: theme.textTheme.displaySmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                        color: positive ? onContainer : AppColors.expense,
+                      ),
+                    ),
             ),
             const SizedBox(height: AppSpacing.lg),
             Container(
@@ -134,6 +179,7 @@ class BalanceCard extends StatelessWidget {
               value: income,
               sign: '+',
               onContainer: onContainer,
+              isPrivate: isPrivate,
             ),
             const SizedBox(height: AppSpacing.md),
             _BreakdownRow(
@@ -143,6 +189,7 @@ class BalanceCard extends StatelessWidget {
               value: fixedBills,
               sign: '−',
               onContainer: onContainer,
+              isPrivate: isPrivate,
             ),
             const SizedBox(height: AppSpacing.md),
             _BreakdownRow(
@@ -152,6 +199,7 @@ class BalanceCard extends StatelessWidget {
               value: spent,
               sign: '−',
               onContainer: onContainer,
+              isPrivate: isPrivate,
             ),
           ],
         ),
@@ -168,6 +216,7 @@ class _BreakdownRow extends StatelessWidget {
     required this.value,
     required this.sign,
     required this.onContainer,
+    required this.isPrivate,
   });
 
   final IconData icon;
@@ -176,6 +225,7 @@ class _BreakdownRow extends StatelessWidget {
   final double value;
   final String sign;
   final Color onContainer;
+  final bool isPrivate;
 
   @override
   Widget build(BuildContext context) {
@@ -201,13 +251,26 @@ class _BreakdownRow extends StatelessWidget {
             ),
           ),
         ),
-        AnimatedNumber(
-          value: value,
-          formatter: (v) => '$sign ${Formatters.money(v)}',
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: onContainer,
-          ),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          child: isPrivate
+              ? Text(
+                  'R\$ •••••',
+                  key: ValueKey('hidden_$label'),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: onContainer,
+                  ),
+                )
+              : AnimatedNumber(
+                  key: ValueKey('visible_$label'),
+                  value: value,
+                  formatter: (v) => '$sign ${Formatters.money(v)}',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: onContainer,
+                  ),
+                ),
         ),
       ],
     );

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
@@ -224,6 +225,7 @@ class _TxTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final isPrivate = ref.watch(privacyProvider);
     final isExpense = tx.type == TxType.expense;
     final color = isExpense ? AppColors.expense : AppColors.income;
     final iconColor =
@@ -328,13 +330,27 @@ class _TxTile extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                AnimatedNumber(
-                  value: tx.amount,
-                  formatter: (v) => '${isExpense ? '-' : '+'} ${Formatters.money(v)}',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w800,
-                  ),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  child: isPrivate
+                      ? Text(
+                          'R\$ •••••',
+                          key: ValueKey('hidden_tx_${tx.id}'),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: color,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        )
+                      : AnimatedNumber(
+                          key: ValueKey('visible_tx_${tx.id}'),
+                          value: tx.amount,
+                          formatter: (v) =>
+                              '${isExpense ? '-' : '+'} ${Formatters.money(v)}',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: color,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                 ),
               ],
             ),
