@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../app/theme/theme_mode_provider.dart';
+import '../../../core/formatting/currency.dart';
+import '../../../core/formatting/currency_provider.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/privacy/privacy_provider.dart';
@@ -33,6 +35,8 @@ class SettingsScreen extends ConsumerWidget {
 
     final isPrivate = ref.watch(privacyProvider);
     final privacyController = ref.read(privacyProvider.notifier);
+
+    final currency = ref.watch(currencyProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -253,6 +257,17 @@ class SettingsScreen extends ConsumerWidget {
                           },
                         ),
                       const Divider(height: 1),
+                      SwitchListTile(
+                        value: notifPrefs.budgetAlertsEnabled,
+                        title: const Text('Alerta de Estouro de Orçamento',
+                            style: TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: const Text(
+                            'Avisa quando uma categoria passa do limite do mês'),
+                        onChanged: (val) {
+                          unawaited(notifController.setBudgetAlerts(val));
+                        },
+                      ),
+                      const Divider(height: 1),
                       Padding(
                         padding: const EdgeInsets.all(14),
                         child: AnimatedPressCard(
@@ -301,10 +316,60 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 20),
           const StaggeredItem(
             index: 6,
-            child: _SectionHeader('Conta'),
+            child: _SectionHeader('Moeda'),
           ),
           StaggeredItem(
             index: 7,
+            child: AnimatedPressCard(
+              borderRadius: BorderRadius.circular(18),
+              child: Card(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18)),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18)),
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: scheme.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(Icons.attach_money_rounded,
+                        color: scheme.primary, size: 20),
+                  ),
+                  title: const Text('Moeda de exibição',
+                      style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: const Text('Símbolo usado em todos os valores'),
+                  trailing: DropdownButton<String>(
+                    value: currency.code,
+                    underline: const SizedBox.shrink(),
+                    borderRadius: BorderRadius.circular(12),
+                    items: [
+                      for (final c in AppCurrency.all)
+                        DropdownMenuItem(
+                          value: c.code,
+                          child: Text(c.label),
+                        ),
+                    ],
+                    onChanged: (code) {
+                      if (code != null) {
+                        unawaited(ref
+                            .read(currencyProvider.notifier)
+                            .setCurrency(AppCurrency.fromCode(code)));
+                      }
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          const StaggeredItem(
+            index: 8,
+            child: _SectionHeader('Conta'),
+          ),
+          StaggeredItem(
+            index: 9,
             child: AnimatedPressCard(
               borderRadius: BorderRadius.circular(18),
               child: Card(

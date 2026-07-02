@@ -29,6 +29,7 @@ class NotificationPreferencesController
   static const _keyDailyEnabled = 'notif_daily_enabled';
   static const _keyDailyHour = 'notif_daily_hour';
   static const _keyDailyMinute = 'notif_daily_minute';
+  static const _keyBudgetAlerts = 'notif_budget_alerts';
 
   @override
   NotificationPreferences build() {
@@ -46,6 +47,7 @@ class NotificationPreferencesController
       dailySummaryEnabled: prefs.getBool(_keyDailyEnabled) ?? false,
       dailySummaryHour: prefs.getInt(_keyDailyHour) ?? 20,
       dailySummaryMinute: prefs.getInt(_keyDailyMinute) ?? 0,
+      budgetAlertsEnabled: prefs.getBool(_keyBudgetAlerts) ?? false,
     );
     if (loaded != state) {
       state = loaded;
@@ -65,6 +67,7 @@ class NotificationPreferencesController
     await sp.setBool(_keyDailyEnabled, prefs.dailySummaryEnabled);
     await sp.setInt(_keyDailyHour, prefs.dailySummaryHour);
     await sp.setInt(_keyDailyMinute, prefs.dailySummaryMinute);
+    await sp.setBool(_keyBudgetAlerts, prefs.budgetAlertsEnabled);
 
     if (prefs.enabled) {
       await _reschedule();
@@ -109,6 +112,17 @@ class NotificationPreferencesController
       dailySummaryHour: time?.hour ?? state.dailySummaryHour,
       dailySummaryMinute: time?.minute ?? state.dailySummaryMinute,
     ));
+  }
+
+  /// Toggles immediate alerts when a category passes its budget limit.
+  Future<void> setBudgetAlerts(bool enabled) async {
+    var next = state;
+    if (enabled && !state.enabled) {
+      final granted = await NotificationService.instance.requestPermission();
+      if (!granted) return;
+      next = next.copyWith(enabled: true);
+    }
+    await _save(next.copyWith(budgetAlertsEnabled: enabled));
   }
 
   /// Re-schedules all reminders if notifications are enabled.

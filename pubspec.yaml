@@ -49,6 +49,7 @@ dependencies:
   logger: ^2.7.0
   package_info_plus: ^10.2.0
   path_provider: ^2.1.6
+  pdf: ^3.13.0
   share_plus: ^13.2.0
   shared_preferences: ^2.5.5
   supabase_flutter: ^2.15.2

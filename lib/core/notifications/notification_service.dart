@@ -77,6 +77,34 @@ class NotificationService {
     );
   }
 
+  /// Immediate alert fired when a category's spending passes its budget limit.
+  Future<void> showBudgetAlert({
+    required String categoryName,
+    required double spent,
+    required double limit,
+  }) async {
+    if (kIsWeb || !_ready) return;
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'budget_alerts',
+        'Alertas de Orçamento',
+        channelDescription:
+            'Avisa quando uma categoria ultrapassa o limite do mês',
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+      iOS: DarwinNotificationDetails(),
+    );
+    await _plugin.show(
+      // Stable per-category id so re-alerts replace the previous one.
+      id: 700000 + (categoryName.hashCode & 0xffff),
+      title: 'Orçamento estourado: $categoryName',
+      body: 'Você gastou ${Formatters.money(spent)} de '
+          '${Formatters.money(limit)} em $categoryName neste mês.',
+      notificationDetails: details,
+    );
+  }
+
   /// Reschedules all alerts based on user preferences.
   Future<void> scheduleAll({
     required List<RecurringBill> bills,

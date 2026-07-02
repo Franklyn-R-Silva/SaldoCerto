@@ -1,3 +1,6 @@
+// Dart imports:
+import 'dart:async';
+
 // Flutter imports:
 import 'package:flutter/material.dart';
 
@@ -5,12 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../core/notifications/notification_service.dart';
 import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../budget/presentation/categories_screen.dart';
 import '../../budget/presentation/category_form_sheet.dart';
+import '../../dashboard/presentation/dashboard_providers.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../recurring/presentation/recurring_controller.dart';
@@ -102,6 +107,27 @@ class _MainShellState extends ConsumerState<MainShell> {
     ref.listen(recurringControllerProvider, (_, next) {
       if (next.hasValue) {
         ref.read(notificationPreferencesProvider.notifier).rescheduleIfEnabled();
+      }
+    });
+
+    // Fire an immediate alert when a category newly crosses over its budget
+    // (only for the current month, and only on the under→over transition).
+    ref.listen(categorySpendProvider, (prev, next) {
+      final prefs = ref.read(notificationPreferencesProvider);
+      if (!prefs.enabled || !prefs.budgetAlertsEnabled) return;
+      if (prev == null || !ref.read(isCurrentMonthProvider)) return;
+      final wasOver = {
+        for (final c in prev)
+          if (c.overBudget) c.category.id,
+      };
+      for (final c in next) {
+        if (c.overBudget && !wasOver.contains(c.category.id)) {
+          unawaited(NotificationService.instance.showBudgetAlert(
+            categoryName: c.category.name,
+            spent: c.spent,
+            limit: c.limit,
+          ));
+        }
       }
     });
 

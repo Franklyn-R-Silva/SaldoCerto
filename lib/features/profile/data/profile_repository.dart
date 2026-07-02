@@ -59,6 +59,24 @@ class ProfileRepository {
       throw mapError(e);
     }
   }
+
+  /// Persists the user's display currency (ISO code, e.g. `USD`).
+  Future<Profile> updateCurrency(String currencyCode) async {
+    try {
+      final row = await _client
+          .from('profiles')
+          .update({
+            'currency': currencyCode,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          })
+          .eq('id', _uid)
+          .select()
+          .single();
+      return Profile.fromMap(row);
+    } catch (e) {
+      throw mapError(e);
+    }
+  }
 }
 
 /// Current user's profile. Kept fresh; invalidate after editing salary.

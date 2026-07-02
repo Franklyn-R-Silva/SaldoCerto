@@ -17,8 +17,10 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../budget/presentation/categories_controller.dart';
+import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/transactions_controller.dart';
 import '../data/csv_exporter.dart';
+import '../data/pdf_exporter.dart';
 import 'reports_providers.dart';
 
 class ReportsScreen extends ConsumerWidget {
@@ -34,10 +36,14 @@ class ReportsScreen extends ConsumerWidget {
         title: const Text('Análise & Relatórios'),
         centerTitle: true,
         actions: [
-          IconButton(
-            tooltip: 'Exportar CSV',
+          PopupMenuButton<String>(
+            tooltip: 'Exportar',
             icon: const Icon(Icons.ios_share_rounded),
-            onPressed: () => _export(context, ref),
+            onSelected: (v) => _export(context, ref, asPdf: v == 'pdf'),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'csv', child: Text('Exportar CSV')),
+              PopupMenuItem(value: 'pdf', child: Text('Exportar PDF')),
+            ],
           ),
         ],
       ),
@@ -55,6 +61,8 @@ class ReportsScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
+              const _PeriodSelector(),
+              const SizedBox(height: AppSpacing.lg),
               StaggeredItem(
                 index: 0,
                 child: _ExecutiveSummaryCard(totals: totals, isPrivate: isPrivate),
@@ -173,21 +181,36 @@ class ReportsScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.lg),
               StaggeredItem(
                 index: reversed.length + 4,
-                child: AnimatedPressCard(
-                  onTap: () => _export(context, ref),
-                  borderRadius: BorderRadius.circular(16),
-                  child: FilledButton.tonalIcon(
-                    onPressed: () => _export(context, ref),
-                    icon: const Icon(Icons.ios_share_rounded),
-                    label: Text(
-                        'Exportar ${Formatters.monthYear(ref.watch(selectedMonthProvider))} (CSV)'),
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.tonalIcon(
+                        onPressed: () => _export(context, ref, asPdf: false),
+                        icon: const Icon(Icons.grid_on_rounded),
+                        label: const Text('CSV'),
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: FilledButton.tonalIcon(
+                        onPressed: () => _export(context, ref, asPdf: true),
+                        icon: const Icon(Icons.picture_as_pdf_rounded),
+                        label: const Text('PDF'),
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -197,23 +220,183 @@ class ReportsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _export(BuildContext context, WidgetRef ref) async {
-    final txs = ref.read(transactionsControllerProvider).asData?.value ?? [];
+  /// Exports the custom range when one is selected, otherwise the current month.
+  Future<void> _export(BuildContext context, WidgetRef ref,
+      {required bool asPdf}) async {
+    final range = ref.read(reportRangeProvider);
+    final categories = ref.read(categoryLookupProvider);
+
+    final List<Tx> txs;
+    final String title;
+    final String fileBase;
+    if (range != null) {
+      txs = ref.read(rangeReportProvider).asData?.value?.txs ?? const [];
+      title = 'Período: ${Formatters.date(range.start)} a '
+          '${Formatters.date(range.end)}';
+      fileBase = 'saldocerto_${_iso(range.start)}_a_${_iso(range.end)}';
+    } else {
+      txs = ref.read(transactionsControllerProvider).asData?.value ?? const [];
+      final month = ref.read(selectedMonthProvider);
+      title = 'Relatório de ${Formatters.monthYear(month)}';
+      fileBase =
+          'saldocerto_${month.year}-${month.month.toString().padLeft(2, '0')}';
+    }
+
     if (txs.isEmpty) {
-      showErrorSnackBar(context, 'Nenhum lançamento no mês para exportar.');
+      showErrorSnackBar(context, 'Nenhum lançamento no período para exportar.');
       return;
     }
-    final month = ref.read(selectedMonthProvider);
     try {
-      await exportTransactionsCsv(
-        txs: txs,
-        categories: ref.read(categoryLookupProvider),
-        fileName:
-            'saldocerto_${month.year}-${month.month.toString().padLeft(2, '0')}.csv',
-      );
+      if (asPdf) {
+        await exportTransactionsPdf(
+          txs: txs,
+          categories: categories,
+          title: title,
+          fileName: '$fileBase.pdf',
+        );
+      } else {
+        await exportTransactionsCsv(
+          txs: txs,
+          categories: categories,
+          fileName: '$fileBase.csv',
+        );
+      }
     } catch (e) {
       if (context.mounted) showErrorSnackBar(context, mapError(e).message);
     }
+  }
+
+  static String _iso(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+}
+
+/// Custom report period picker + summary. When a range is set it shows the
+/// totals for that range and the export buttons target it.
+class _PeriodSelector extends ConsumerWidget {
+  const _PeriodSelector();
+
+  Future<void> _pick(BuildContext context, WidgetRef ref) async {
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(now.year + 1, 12, 31),
+      initialDateRange: ref.read(reportRangeProvider),
+    );
+    if (picked != null) ref.read(reportRangeProvider.notifier).set(picked);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final range = ref.watch(reportRangeProvider);
+
+    if (range == null) {
+      return OutlinedButton.icon(
+        onPressed: () => _pick(context, ref),
+        icon: const Icon(Icons.date_range_rounded),
+        label: const Text('Escolher período personalizado'),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(48),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      );
+    }
+
+    final report = ref.watch(rangeReportProvider);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: scheme.primary.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.date_range_rounded, color: scheme.primary, size: 20),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  '${Formatters.date(range.start)} — ${Formatters.date(range.end)}',
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Alterar',
+                icon: const Icon(Icons.edit_calendar_rounded, size: 20),
+                onPressed: () => _pick(context, ref),
+              ),
+              IconButton(
+                tooltip: 'Limpar período',
+                icon: const Icon(Icons.close_rounded, size: 20),
+                onPressed: () =>
+                    ref.read(reportRangeProvider.notifier).clear(),
+              ),
+            ],
+          ),
+          report.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: LinearProgressIndicator(),
+            ),
+            error: (_, _) => Text('Erro ao carregar o período.',
+                style: TextStyle(color: scheme.error)),
+            data: (r) => r == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _RangeStat('Receitas', r.income, AppColors.income),
+                        _RangeStat('Despesas', r.spent, AppColors.expense),
+                        _RangeStat('Saldo', r.income - r.spent,
+                            scheme.onSurface),
+                        _RangeStat('Lançamentos', r.txs.length.toDouble(),
+                            scheme.onSurfaceVariant,
+                            isCount: true),
+                      ],
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RangeStat extends StatelessWidget {
+  const _RangeStat(this.label, this.value, this.color, {this.isCount = false});
+  final String label;
+  final double value;
+  final Color color;
+  final bool isCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label,
+            style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600)),
+        const SizedBox(height: 2),
+        Text(
+          isCount ? value.toInt().toString() : Formatters.money(value),
+          style: theme.textTheme.bodyMedium
+              ?.copyWith(fontWeight: FontWeight.w800, color: color),
+        ),
+      ],
+    );
   }
 }
 

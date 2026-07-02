@@ -1,3 +1,6 @@
+// Flutter imports:
+import 'package:flutter/material.dart' show DateTimeRange;
+
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -55,4 +58,54 @@ final monthlyTotalsProvider = FutureProvider<List<MonthTotal>>((ref) async {
         );
       }(),
   ];
+});
+
+/// The custom report period chosen by the user (null = none, use the month).
+final reportRangeProvider =
+    NotifierProvider<ReportRange, DateTimeRange?>(ReportRange.new);
+
+class ReportRange extends Notifier<DateTimeRange?> {
+  @override
+  DateTimeRange? build() => null;
+
+  void set(DateTimeRange? range) => state = range;
+  void clear() => state = null;
+}
+
+/// Transactions + totals for the custom [reportRangeProvider], or null when no
+/// range is selected. Reuses [TransactionRepository.fetchBetween].
+class RangeReport {
+  const RangeReport({
+    required this.range,
+    required this.txs,
+    required this.spent,
+    required this.income,
+  });
+
+  final DateTimeRange range;
+  final List<Tx> txs;
+  final double spent;
+  final double income;
+}
+
+final rangeReportProvider = FutureProvider<RangeReport?>((ref) async {
+  final range = ref.watch(reportRangeProvider);
+  if (range == null) return null;
+  final repo = ref.watch(transactionRepositoryProvider);
+  // fetchBetween is [start, end); add a day so the end date is inclusive.
+  final txs = await repo.fetchBetween(
+    DateTime(range.start.year, range.start.month, range.start.day),
+    DateTime(range.end.year, range.end.month, range.end.day)
+        .add(const Duration(days: 1)),
+  );
+  var spent = 0.0;
+  var income = 0.0;
+  for (final t in txs) {
+    if (t.type == TxType.expense) {
+      spent += t.amount;
+    } else {
+      income += t.amount;
+    }
+  }
+  return RangeReport(range: range, txs: txs, spent: spent, income: income);
 });
