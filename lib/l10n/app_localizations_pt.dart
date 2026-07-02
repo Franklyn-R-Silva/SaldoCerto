@@ -123,6 +123,57 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsCurrencyDisplayDesc => 'Símbolo usado em todos os valores';
 
   @override
+  String get settingsHelpSection => 'Ajuda';
+
+  @override
+  String get settingsReplayTutorial => 'Ver tutorial novamente';
+
+  @override
+  String get settingsReplayTutorialDesc => 'Refaça o tour guiado pela tela inicial';
+
+  @override
+  String get tutorialMenuTitle => 'Menu';
+
+  @override
+  String get tutorialMenuDesc => 'Toque aqui para abrir o menu com perfil, relatórios, configurações e mais.';
+
+  @override
+  String get tutorialHideBalanceTitle => 'Ocultar valores';
+
+  @override
+  String get tutorialHideBalanceDesc => 'Esconda seus saldos e valores com um toque, ideal em locais públicos.';
+
+  @override
+  String get tutorialTabDashboardTitle => 'Início';
+
+  @override
+  String get tutorialTabDashboardDesc => 'Seu resumo financeiro: saldo disponível, gastos e gráfico do mês.';
+
+  @override
+  String get tutorialTabTransactionsTitle => 'Lançamentos';
+
+  @override
+  String get tutorialTabTransactionsDesc => 'Veja e busque todas as suas receitas e despesas.';
+
+  @override
+  String get tutorialTabBudgetTitle => 'Orçamento';
+
+  @override
+  String get tutorialTabBudgetDesc => 'Organize seus gastos por categoria e acompanhe os limites.';
+
+  @override
+  String get tutorialTabBillsTitle => 'Contas Fixas';
+
+  @override
+  String get tutorialTabBillsDesc => 'Cadastre contas recorrentes e receba lembretes de vencimento.';
+
+  @override
+  String get tutorialAddTitle => 'Adicionar';
+
+  @override
+  String get tutorialAddDesc => 'Toque no + para registrar uma nova receita ou despesa rapidamente.';
+
+  @override
   String get settingsAccountSection => 'Conta';
 
   @override

@@ -123,6 +123,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCurrencyDisplayDesc => 'Symbol used in all amounts';
 
   @override
+  String get settingsHelpSection => 'Help';
+
+  @override
+  String get settingsReplayTutorial => 'Watch tutorial again';
+
+  @override
+  String get settingsReplayTutorialDesc => 'Replay the guided tour of the home screen';
+
+  @override
+  String get tutorialMenuTitle => 'Menu';
+
+  @override
+  String get tutorialMenuDesc => 'Tap here to open the menu with your profile, reports, settings and more.';
+
+  @override
+  String get tutorialHideBalanceTitle => 'Hide values';
+
+  @override
+  String get tutorialHideBalanceDesc => 'Hide your balances and amounts with a tap — great for public places.';
+
+  @override
+  String get tutorialTabDashboardTitle => 'Home';
+
+  @override
+  String get tutorialTabDashboardDesc => 'Your financial overview: available balance, spending and the month\'s chart.';
+
+  @override
+  String get tutorialTabTransactionsTitle => 'Transactions';
+
+  @override
+  String get tutorialTabTransactionsDesc => 'View and search all of your income and expenses.';
+
+  @override
+  String get tutorialTabBudgetTitle => 'Budget';
+
+  @override
+  String get tutorialTabBudgetDesc => 'Organize spending by category and track your limits.';
+
+  @override
+  String get tutorialTabBillsTitle => 'Recurring Bills';
+
+  @override
+  String get tutorialTabBillsDesc => 'Add recurring bills and get reminders before they are due.';
+
+  @override
+  String get tutorialAddTitle => 'Add';
+
+  @override
+  String get tutorialAddDesc => 'Tap + to quickly record a new income or expense.';
+
+  @override
   String get settingsAccountSection => 'Account';
 
   @override

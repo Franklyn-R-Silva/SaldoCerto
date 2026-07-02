@@ -22,6 +22,7 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/password_reset.dart';
+import '../../home/presentation/tutorial_provider.dart';
 
 /// Localized picker label for a currency, e.g. "Real (R$)" / "US Dollar (US$)".
 String _currencyLabel(AppLocalizations l10n, AppCurrency c) {
@@ -464,10 +465,48 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 20),
           StaggeredItem(
             index: 10,
-            child: _SectionHeader(l10n.settingsAccountSection),
+            child: _SectionHeader(l10n.settingsHelpSection),
           ),
           StaggeredItem(
             index: 11,
+            child: AnimatedPressCard(
+              borderRadius: BorderRadius.circular(18),
+              child: Card(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18)),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18)),
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: scheme.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(Icons.school_outlined,
+                        color: scheme.primary, size: 20),
+                  ),
+                  title: Text(l10n.settingsReplayTutorial,
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text(l10n.settingsReplayTutorialDesc),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () {
+                    // Return to the shell, then re-arm the tour — MainShell's
+                    // listener picks up the flag flip and starts the showcase.
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                    ref.read(tutorialSeenProvider.notifier).reset();
+                  },
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          StaggeredItem(
+            index: 12,
+            child: _SectionHeader(l10n.settingsAccountSection),
+          ),
+          StaggeredItem(
+            index: 13,
             child: AnimatedPressCard(
               borderRadius: BorderRadius.circular(18),
               child: Card(
