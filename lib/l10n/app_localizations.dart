@@ -1203,6 +1203,36 @@ abstract class AppLocalizations {
   /// **'Concluir e Começar'**
   String get onboardingFinishButton;
 
+  /// No description provided for @onboardingNext.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avançar'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingBack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get onboardingBack;
+
+  /// No description provided for @onboardingNotifTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fique por dentro 🔔'**
+  String get onboardingNotifTitle;
+
+  /// No description provided for @onboardingNotifSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ative lembretes para não perder o vencimento das contas e manter seus registros em dia. Você pode ajustar tudo depois nas Configurações.'**
+  String get onboardingNotifSubtitle;
+
+  /// No description provided for @onboardingNotifEnable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Deseja receber lembretes?'**
+  String get onboardingNotifEnable;
+
   /// No description provided for @profileTitle.
   ///
   /// In pt, this message translates to:

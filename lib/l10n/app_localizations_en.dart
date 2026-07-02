@@ -591,6 +591,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingFinishButton => 'Finish and Start';
 
   @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingBack => 'Back';
+
+  @override
+  String get onboardingNotifTitle => 'Stay on top of it 🔔';
+
+  @override
+  String get onboardingNotifSubtitle =>
+      'Turn on reminders so you never miss a bill\'s due date and keep your records up to date. You can adjust everything later in Settings.';
+
+  @override
+  String get onboardingNotifEnable => 'Want to receive reminders?';
+
+  @override
   String get profileTitle => 'User Profile';
 
   @override

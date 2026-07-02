@@ -590,6 +590,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onboardingFinishButton => 'Concluir e Começar';
 
   @override
+  String get onboardingNext => 'Avançar';
+
+  @override
+  String get onboardingBack => 'Voltar';
+
+  @override
+  String get onboardingNotifTitle => 'Fique por dentro 🔔';
+
+  @override
+  String get onboardingNotifSubtitle =>
+      'Ative lembretes para não perder o vencimento das contas e manter seus registros em dia. Você pode ajustar tudo depois nas Configurações.';
+
+  @override
+  String get onboardingNotifEnable => 'Deseja receber lembretes?';
+
+  @override
   String get profileTitle => 'Perfil do Usuário';
 
   @override

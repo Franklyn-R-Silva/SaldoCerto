@@ -590,6 +590,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardingFinishButton => 'Finalizar y Comenzar';
 
   @override
+  String get onboardingNext => 'Siguiente';
+
+  @override
+  String get onboardingBack => 'Volver';
+
+  @override
+  String get onboardingNotifTitle => 'Mantente al día 🔔';
+
+  @override
+  String get onboardingNotifSubtitle =>
+      'Activa los recordatorios para no perder el vencimiento de tus cuentas y mantener tus registros al día. Puedes ajustar todo después en Configuración.';
+
+  @override
+  String get onboardingNotifEnable => '¿Deseas recibir recordatorios?';
+
+  @override
   String get profileTitle => 'Perfil de Usuario';
 
   @override
