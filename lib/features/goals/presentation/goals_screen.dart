@@ -25,6 +25,11 @@ class GoalsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final goalsAsync = ref.watch(goalsControllerProvider);
+    // Lifted here to avoid calling ref.watch inside a ListView itemBuilder,
+    // which would trigger a rebuild during layout and cause assertion errors.
+    final isPrivate = ref.watch(privacyProvider);
+    final surplus = ref.watch(remainingProvider);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Metas de Economia'),
@@ -63,7 +68,11 @@ class GoalsScreen extends ConsumerWidget {
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
             itemBuilder: (context, i) => StaggeredItem(
               index: i,
-              child: _GoalCard(goal: goals[i]),
+              child: _GoalCard(
+                goal: goals[i],
+                isPrivate: isPrivate,
+                surplus: surplus,
+              ),
             ),
           );
         },
@@ -72,17 +81,22 @@ class GoalsScreen extends ConsumerWidget {
   }
 }
 
-class _GoalCard extends ConsumerWidget {
-  const _GoalCard({required this.goal});
+class _GoalCard extends StatelessWidget {
+  const _GoalCard({
+    required this.goal,
+    required this.isPrivate,
+    required this.surplus,
+  });
+
   final SavingsGoal goal;
+  final bool isPrivate;
+  final double surplus;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final progress = goal.progress.clamp(0.0, 1.0).toDouble();
-    final isPrivate = ref.watch(privacyProvider);
-    final surplus = ref.watch(remainingProvider);
 
     final monthsNeeded = (surplus > 0 && goal.remaining > 0)
         ? (goal.remaining / surplus).ceil()
@@ -167,18 +181,21 @@ class _GoalCard extends ConsumerWidget {
               if (!goal.achieved && monthsNeeded != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
                     color: scheme.primaryContainer.withValues(alpha: 0.4),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.insights_rounded, size: 15, color: scheme.primary),
+                      Icon(Icons.insights_rounded,
+                          size: 15, color: scheme.primary),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Previsão IA: no seu saldo atual de sobra, conclua em ~$monthsNeeded ${monthsNeeded == 1 ? 'mês' : 'meses'}!',
+                          'Previsão: com a sobra atual, conclua em ~$monthsNeeded '
+                          '${monthsNeeded == 1 ? 'mês' : 'meses'}!',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: scheme.onPrimaryContainer,
                             fontWeight: FontWeight.w600,
@@ -215,7 +232,9 @@ class _GoalCard extends ConsumerWidget {
                               ),
                       ),
                       Text(
-                        isPrivate ? ' de R\$ •••••' : ' de ${Formatters.money(goal.targetAmount)}',
+                        isPrivate
+                            ? ' de R\$ •••••'
+                            : ' de ${Formatters.money(goal.targetAmount)}',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -224,7 +243,9 @@ class _GoalCard extends ConsumerWidget {
                   ),
                   if (!goal.achieved)
                     Text(
-                      isPrivate ? 'Faltam R\$ •••••' : 'Faltam ${Formatters.money(goal.remaining)}',
+                      isPrivate
+                          ? 'Faltam R\$ •••••'
+                          : 'Faltam ${Formatters.money(goal.remaining)}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
@@ -241,7 +262,8 @@ class _GoalCard extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(12),
                     child: FilledButton.tonalIcon(
                       onPressed: () => showDepositSheet(context, goal),
-                      icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+                      icon: const Icon(Icons.add_circle_outline_rounded,
+                          size: 18),
                       label: const Text('Guardar valor'),
                       style: FilledButton.styleFrom(
                         shape: RoundedRectangleBorder(
