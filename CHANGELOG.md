@@ -8,6 +8,25 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.11.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.10.0...v1.11.0) (2026-07-02)
+
+
+### Features
+
+* implement app drawer with user avatar and placeholder profile screen ([e2094be](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e2094beb579aa2b81bdd9837cf8030b4367e2d97))
+* implement app main shell for tab navigation and add user settings screen ([0eb6666](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0eb6666dab01877247db560cc734fb25580a3718))
+* implement bottom sheets for creating and editing accounts and budget categories ([b5fd08f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b5fd08f930b88be58626d8b7757d36ea915eb3e6))
+* implement core UI components, main navigation shell, and onboarding setup flow ([b6916f4](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b6916f438194ceb2d4811afecd381d0a83eb3dcc))
+* implement dashboard and feature screens with budget, credit card, and utility widgets ([2e24c99](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2e24c9983b2245d691640b3ae3e2814f06ce4b85))
+* implement dashboard screen with smart assistant insights, privacy toggling, and period-based spending summaries ([adaf531](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/adaf531aff7c8b13286a60f33d9e375f171e6d90))
+* implement goals overview screen with progress tracking and estimation logic ([c9bc93d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c9bc93d5a2ab93f8ad41024b9891d19a5338804b))
+* implement insights screen, transfer sheet, and calendar screen UI components ([2ec162b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2ec162b4b499d55ede7e3e85db78935e6c7d0312))
+* implement notification system with user preferences and settings screen UI ([6c0045a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6c0045a8cb721219901261c100e34e3d30865728))
+* implement transaction data repository and primary UI features for insights, accounts, search, and navigation. ([e77ef05](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e77ef0508adffb6772132cd545884e8e663140f8))
+* implement UI for savings goals management screen with progress visualization and projections ([c297a53](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c297a532831cc6cfc42886430cdaae15c803da91))
+* implement UI layer including reusable state views and initial feature screens for budget, transactions, and app info. ([7ed12eb](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/7ed12ebba9791e565c76edd638e875747900e8ae))
+* implement UI screens and reusable components for accounts, dashboard, profile, and goals features ([39a6aaf](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/39a6aaf0d070d3d721b6d283f78bcee0229c7a49))
+
 ## [1.10.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.9.0...v1.10.0) (2026-07-02)
 
 
