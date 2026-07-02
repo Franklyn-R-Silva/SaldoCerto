@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/theme_mode_provider.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/notifications/notifications_provider.dart';
+import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -25,6 +26,9 @@ class SettingsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
+    final isPrivate = ref.watch(privacyProvider);
+    final privacyController = ref.read(privacyProvider.notifier);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Configurações'),
@@ -35,10 +39,49 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           const StaggeredItem(
             index: 0,
-            child: _SectionHeader('Aparência visual'),
+            child: _SectionHeader('Privacidade'),
           ),
           StaggeredItem(
             index: 1,
+            child: AnimatedPressCard(
+              borderRadius: BorderRadius.circular(18),
+              child: Card(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18)),
+                child: SwitchListTile(
+                  value: isPrivate,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18)),
+                  secondary: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: scheme.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      isPrivate
+                          ? Icons.visibility_off_rounded
+                          : Icons.visibility_rounded,
+                      color: scheme.primary,
+                      size: 20,
+                    ),
+                  ),
+                  title: const Text('Modo Privacidade',
+                      style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: const Text(
+                      'Oculta saldos e valores em todas as telas'),
+                  onChanged: (_) => privacyController.toggle(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          const StaggeredItem(
+            index: 2,
+            child: _SectionHeader('Aparência visual'),
+          ),
+          StaggeredItem(
+            index: 3,
             child: AnimatedPressCard(
               borderRadius: BorderRadius.circular(18),
               child: Card(

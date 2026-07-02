@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../core/notifications/notifications_provider.dart';
+import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../budget/presentation/categories_screen.dart';
@@ -41,6 +42,24 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   List<Widget> _actions() {
     switch (_index) {
+      case 0:
+        return [
+          Consumer(
+            builder: (context, ref, _) {
+              final isPrivate = ref.watch(privacyProvider);
+              return AnimatedPressCard(
+                child: IconButton(
+                  tooltip: isPrivate ? 'Mostrar valores' : 'Ocultar valores',
+                  icon: Icon(isPrivate
+                      ? Icons.visibility_off_rounded
+                      : Icons.visibility_rounded),
+                  onPressed: () =>
+                      ref.read(privacyProvider.notifier).toggle(),
+                ),
+              );
+            },
+          ),
+        ];
       case 1:
         return [
           AnimatedPressCard(
