@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../core/notifications/notifications_provider.dart';
+import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../budget/presentation/categories_screen.dart';
 import '../../budget/presentation/category_form_sheet.dart';
@@ -18,8 +19,7 @@ import '../../transactions/presentation/add_transaction_sheet.dart';
 import '../../transactions/presentation/transactions_screen.dart';
 
 /// The signed-in app shell: one Scaffold owning the drawer, app bar, bottom nav
-/// and FAB, with the four tab bodies swapped in an IndexedStack. Keeping the
-/// Scaffold here means the drawer overlays the bottom navigation too.
+/// and FAB, with the four tab bodies swapped in an AnimatedSwitcher.
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
@@ -36,24 +36,28 @@ class _MainShellState extends ConsumerState<MainShell> {
     CategoriesScreen(),
     RecurringScreen(),
   ];
-  static const _titles = ['Início', 'Lançamentos', 'Orçamento', 'Contas'];
+  static const _titles = ['Início', 'Lançamentos', 'Orçamento', 'Contas Fixas'];
 
   List<Widget> _actions() {
     switch (_index) {
       case 2:
         return [
-          IconButton(
-            tooltip: 'Nova categoria',
-            icon: const Icon(Icons.add),
-            onPressed: () => showCategoryFormSheet(context),
+          AnimatedPressCard(
+            child: IconButton(
+              tooltip: 'Nova categoria',
+              icon: const Icon(Icons.add_circle_outline_rounded),
+              onPressed: () => showCategoryFormSheet(context),
+            ),
           ),
         ];
       case 3:
         return [
-          IconButton(
-            tooltip: 'Nova conta',
-            icon: const Icon(Icons.add),
-            onPressed: () => showRecurringFormSheet(context),
+          AnimatedPressCard(
+            child: IconButton(
+              tooltip: 'Nova conta',
+              icon: const Icon(Icons.add_circle_outline_rounded),
+              onPressed: () => showRecurringFormSheet(context),
+            ),
           ),
         ];
       default:
@@ -63,7 +67,6 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    // Keep bill reminders in sync when the bills list changes.
     ref.listen(recurringControllerProvider, (_, next) {
       if (next.hasValue) {
         ref.read(notificationsEnabledProvider.notifier).rescheduleIfEnabled();
@@ -73,21 +76,28 @@ class _MainShellState extends ConsumerState<MainShell> {
     final firstName =
         (ref.watch(profileProvider).asData?.value.fullName ?? '').split(' ').first;
     final title = _index == 0
-        ? (firstName.isEmpty ? 'Olá' : 'Olá, $firstName')
+        ? (firstName.isEmpty ? 'Olá' : 'Olá, $firstName 👋')
         : _titles[_index];
 
     final showFab = _index == 0 || _index == 1;
+
     return Scaffold(
       drawer: const AppDrawer(),
-      appBar: AppBar(title: Text(title), actions: _actions()),
+      appBar: AppBar(
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        actions: _actions(),
+      ),
       body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 250),
+        duration: const Duration(milliseconds: 320),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
         transitionBuilder: (child, animation) => FadeTransition(
           opacity: animation,
           child: SlideTransition(
             position: Tween<Offset>(
-                    begin: const Offset(0, 0.02), end: Offset.zero)
-                .animate(animation),
+                    begin: const Offset(0, 0.03), end: Offset.zero)
+                .animate(CurvedAnimation(
+                    parent: animation, curve: Curves.easeOutCubic)),
             child: child,
           ),
         ),
@@ -97,10 +107,14 @@ class _MainShellState extends ConsumerState<MainShell> {
         ),
       ),
       floatingActionButton: showFab
-          ? FloatingActionButton.extended(
-              onPressed: () => showAddTransactionSheet(context),
-              icon: const Icon(Icons.add),
-              label: const Text('Lançar'),
+          ? AnimatedPressCard(
+              borderRadius: BorderRadius.circular(20),
+              child: FloatingActionButton.extended(
+                onPressed: () => showAddTransactionSheet(context),
+                icon: const Icon(Icons.add_rounded, size: 22),
+                label: const Text('Lançar',
+                    style: TextStyle(fontWeight: FontWeight.w700)),
+              ),
             )
           : null,
       bottomNavigationBar: NavigationBar(
@@ -109,23 +123,23 @@ class _MainShellState extends ConsumerState<MainShell> {
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
+            selectedIcon: Icon(Icons.dashboard_rounded),
             label: 'Início',
           ),
           NavigationDestination(
             icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long),
+            selectedIcon: Icon(Icons.receipt_long_rounded),
             label: 'Lançamentos',
           ),
           NavigationDestination(
-            icon: Icon(Icons.pie_chart_outline),
-            selectedIcon: Icon(Icons.pie_chart),
+            icon: Icon(Icons.pie_chart_outline_rounded),
+            selectedIcon: Icon(Icons.pie_chart_rounded),
             label: 'Orçamento',
           ),
           NavigationDestination(
             icon: Icon(Icons.event_repeat_outlined),
-            selectedIcon: Icon(Icons.event_repeat),
-            label: 'Contas',
+            selectedIcon: Icon(Icons.event_repeat_rounded),
+            label: 'Contas Fixas',
           ),
         ],
       ),

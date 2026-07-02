@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/animations/animated_press_card.dart';
+import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/accounts_controller.dart';
@@ -24,6 +26,9 @@ Future<void> showAddTransactionSheet(BuildContext context, {Tx? existing}) {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
     builder: (_) => _AddTransactionForm(existing: existing),
   );
 }
@@ -77,16 +82,18 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
       context: context,
       initialDate: _date,
       firstDate: DateTime(2020),
-      lastDate: DateTime(DateTime.now().year + 1, 12, 31),
-      locale: const Locale('pt', 'BR'),
+      lastDate: DateTime(2100),
     );
     if (picked != null) setState(() => _date = picked);
   }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final amount = Formatters.parseAmount(_amount.text)!;
-
+    final amount = Formatters.parseAmount(_amount.text);
+    if (amount == null || amount <= 0) {
+      showErrorSnackBar(context, 'Informe um valor maior que zero.');
+      return;
+    }
     setState(() => _saving = true);
     try {
       final controller = ref.read(transactionsControllerProvider.notifier);
@@ -144,129 +151,177 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(_isEdit ? 'Editar lançamento' : 'Novo lançamento',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: AppSpacing.md),
-            SegmentedButton<TxType>(
-              segments: const [
-                ButtonSegment(
-                    value: TxType.expense,
-                    icon: Icon(Icons.south_west),
-                    label: Text('Despesa')),
-                ButtonSegment(
-                    value: TxType.income,
-                    icon: Icon(Icons.north_east),
-                    label: Text('Receita')),
-              ],
-              selected: {_type},
-              onSelectionChanged: (s) => setState(() => _type = s.first),
+            StaggeredItem(
+              index: 0,
+              child: Text(
+                _isEdit ? 'Editar Lançamento' : 'Novo Lançamento',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
-            MoneyField(controller: _amount, autofocus: true),
+            StaggeredItem(
+              index: 1,
+              child: SegmentedButton<TxType>(
+                segments: const [
+                  ButtonSegment(
+                      value: TxType.expense,
+                      icon: Icon(Icons.south_west_rounded),
+                      label: Text('Despesa')),
+                  ButtonSegment(
+                      value: TxType.income,
+                      icon: Icon(Icons.north_east_rounded),
+                      label: Text('Receita')),
+                ],
+                selected: {_type},
+                onSelectionChanged: (s) => setState(() => _type = s.first),
+              ),
+            ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _description,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Descrição'),
+            StaggeredItem(
+              index: 2,
+              child: MoneyField(controller: _amount, autofocus: true),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            StaggeredItem(
+              index: 3,
+              child: TextFormField(
+                controller: _description,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(labelText: 'Descrição ou título'),
+              ),
             ),
             if (accounts.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
-              DropdownButtonFormField<String?>(
-                initialValue: _accountId,
-                decoration: const InputDecoration(labelText: 'Conta / Cartão'),
-                items: [
-                  const DropdownMenuItem(value: null, child: Text('Nenhuma')),
-                  for (final a in accounts)
-                    DropdownMenuItem(
-                      value: a.id,
-                      child: Row(
-                        children: [
-                          Icon(a.type.icon, size: 20, color: Color(a.colorValue)),
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(a.name),
-                        ],
+              StaggeredItem(
+                index: 4,
+                child: DropdownButtonFormField<String?>(
+                  initialValue: _accountId,
+                  decoration: const InputDecoration(labelText: 'Carteira ou Cartão'),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('Nenhum selecionado')),
+                    for (final a in accounts)
+                      DropdownMenuItem(
+                        value: a.id,
+                        child: Row(
+                          children: [
+                            Icon(a.type.icon, size: 20, color: Color(a.colorValue)),
+                            const SizedBox(width: AppSpacing.sm),
+                            Text(a.name),
+                          ],
+                        ),
                       ),
-                    ),
-                ],
-                onChanged: (v) => setState(() => _accountId = v),
+                  ],
+                  onChanged: (v) => setState(() => _accountId = v),
+                ),
               ),
             ],
             if (_type == TxType.expense) ...[
               const SizedBox(height: AppSpacing.md),
-              DropdownButtonFormField<String?>(
-                initialValue: _categoryId,
-                decoration: const InputDecoration(labelText: 'Categoria'),
-                items: [
-                  const DropdownMenuItem(value: null, child: Text('Sem categoria')),
-                  for (final c in categories)
-                    DropdownMenuItem(
-                      value: c.id,
-                      child: Row(
-                        children: [
-                          Icon(CategoryIcons.resolve(c.iconKey),
-                              size: 20, color: Color(c.colorValue)),
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(c.name),
-                        ],
+              StaggeredItem(
+                index: 5,
+                child: DropdownButtonFormField<String?>(
+                  initialValue: _categoryId,
+                  decoration: const InputDecoration(labelText: 'Categoria de gasto'),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('Sem categoria')),
+                    for (final c in categories)
+                      DropdownMenuItem(
+                        value: c.id,
+                        child: Row(
+                          children: [
+                            Icon(CategoryIcons.resolve(c.iconKey),
+                                size: 20, color: Color(c.colorValue)),
+                            const SizedBox(width: AppSpacing.sm),
+                            Text(c.name),
+                          ],
+                        ),
                       ),
-                    ),
-                ],
-                onChanged: (v) => setState(() => _categoryId = v),
+                  ],
+                  onChanged: (v) => setState(() => _categoryId = v),
+                ),
               ),
               if (!_isEdit) ...[
-              const SizedBox(height: AppSpacing.md),
-              DropdownButtonFormField<int>(
-                initialValue: _installments,
-                decoration: const InputDecoration(
-                  labelText: 'Parcelas',
-                  helperText: 'Compra dividida em vezes',
-                ),
-                items: [
-                  for (var n = 1; n <= 24; n++)
-                    DropdownMenuItem(
-                      value: n,
-                      child: Text(n == 1 ? 'À vista' : '${n}x'),
+                const SizedBox(height: AppSpacing.md),
+                StaggeredItem(
+                  index: 6,
+                  child: DropdownButtonFormField<int>(
+                    initialValue: _installments,
+                    decoration: const InputDecoration(
+                      labelText: 'Parcelas',
+                      helperText: 'Divisão mensal do valor total',
                     ),
+                    items: [
+                      for (var n = 1; n <= 24; n++)
+                        DropdownMenuItem(
+                          value: n,
+                          child: Text(n == 1 ? 'À vista (1x)' : '${n}x no cartão/mensal'),
+                        ),
+                    ],
+                    onChanged: (v) => setState(() => _installments = v ?? 1),
+                  ),
+                ),
+                if (_installments > 1) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  StaggeredItem(
+                    index: 7,
+                    child: Builder(builder: (context) {
+                      final total = Formatters.parseAmount(_amount.text);
+                      if (total == null || total <= 0) return const SizedBox.shrink();
+                      return Text(
+                        'Serão $_installments parcelas de ${Formatters.money(total / _installments)} por mês',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.w600),
+                      );
+                    }),
+                  ),
                 ],
-                onChanged: (v) => setState(() => _installments = v ?? 1),
-              ),
-              if (_installments > 1) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Builder(builder: (context) {
-                  final total = Formatters.parseAmount(_amount.text);
-                  if (total == null || total <= 0) return const SizedBox.shrink();
-                  return Text(
-                    '$_installments x de ${Formatters.money(total / _installments)} '
-                    '(uma por mês)',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  );
-                }),
-              ],
               ],
             ],
             const SizedBox(height: AppSpacing.md),
-            OutlinedButton.icon(
-              onPressed: _pickDate,
-              icon: const Icon(Icons.calendar_today_outlined),
-              label: Text('Data: ${Formatters.date(_date)}'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                alignment: Alignment.centerLeft,
+            StaggeredItem(
+              index: 8,
+              child: AnimatedPressCard(
+                borderRadius: BorderRadius.circular(14),
+                child: OutlinedButton.icon(
+                  onPressed: _pickDate,
+                  icon: const Icon(Icons.calendar_today_rounded),
+                  label: Text('Data: ${Formatters.date(_date)}'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                    alignment: Alignment.centerLeft,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Salvar'),
+            StaggeredItem(
+              index: 9,
+              child: AnimatedPressCard(
+                onTap: _saving ? null : _save,
+                borderRadius: BorderRadius.circular(16),
+                child: FilledButton(
+                  onPressed: _saving ? null : _save,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: _saving
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2.5, color: Colors.white))
+                      : Text(_isEdit ? 'Salvar Alterações' : 'Lançar Transação'),
+                ),
+              ),
             ),
           ],
         ),

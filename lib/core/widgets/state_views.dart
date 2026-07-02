@@ -13,7 +13,7 @@ class LoadingView extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       child: Column(
-        children: const [
+        children: [
           ShimmerLoading(height: 140, borderRadius: BorderRadius.all(Radius.circular(20))),
           SizedBox(height: AppSpacing.md),
           Row(
@@ -45,8 +45,7 @@ class ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline,
-                size: 48, color: Theme.of(context).colorScheme.error),
+            Icon(Icons.error_outline, size: 48, color: Theme.of(context).colorScheme.error),
             const SizedBox(height: AppSpacing.md),
             Text(message, textAlign: TextAlign.center),
             if (onRetry != null) ...[
@@ -65,12 +64,7 @@ class ErrorView extends StatelessWidget {
 }
 
 class EmptyView extends StatelessWidget {
-  const EmptyView({
-    super.key,
-    required this.message,
-    this.icon = Icons.inbox_outlined,
-    this.action,
-  });
+  const EmptyView({super.key, required this.message, this.icon = Icons.inbox_outlined, this.action});
 
   final String message;
   final IconData icon;
@@ -87,13 +81,12 @@ class EmptyView extends StatelessWidget {
           children: [
             Icon(icon, size: 56, color: muted),
             const SizedBox(height: AppSpacing.md),
-            Text(message,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: muted)),
-            if (action != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              action!,
-            ],
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: muted),
+            ),
+            if (action != null) ...[const SizedBox(height: AppSpacing.lg), action!],
           ],
         ),
       ),
