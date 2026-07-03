@@ -417,6 +417,48 @@ abstract class AppLocalizations {
   /// **'Toque no + para registrar uma nova receita ou despesa rapidamente.'**
   String get tutorialAddDesc;
 
+  /// No description provided for @tutorialWelcomeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bem-vindo ao SaldoCerto!'**
+  String get tutorialWelcomeTitle;
+
+  /// No description provided for @tutorialWelcomeDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vamos fazer um tour rápido pelas principais telas do app. Você pode pular quando quiser.'**
+  String get tutorialWelcomeDesc;
+
+  /// No description provided for @tutorialDoneTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo pronto!'**
+  String get tutorialDoneTitle;
+
+  /// No description provided for @tutorialDoneDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use esta barra para navegar entre Início, Lançamentos, Orçamento e Contas Fixas. Bom uso!'**
+  String get tutorialDoneDesc;
+
+  /// No description provided for @tutorialNext.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo'**
+  String get tutorialNext;
+
+  /// No description provided for @tutorialPrevious.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anterior'**
+  String get tutorialPrevious;
+
+  /// No description provided for @tutorialSkip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pular'**
+  String get tutorialSkip;
+
   /// No description provided for @settingsAccountSection.
   ///
   /// In pt, this message translates to:

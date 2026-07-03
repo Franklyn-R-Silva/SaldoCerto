@@ -174,6 +174,29 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tutorialAddDesc => 'Toque no + para registrar uma nova receita ou despesa rapidamente.';
 
   @override
+  String get tutorialWelcomeTitle => 'Bem-vindo ao SaldoCerto!';
+
+  @override
+  String get tutorialWelcomeDesc =>
+      'Vamos fazer um tour rápido pelas principais telas do app. Você pode pular quando quiser.';
+
+  @override
+  String get tutorialDoneTitle => 'Tudo pronto!';
+
+  @override
+  String get tutorialDoneDesc =>
+      'Use esta barra para navegar entre Início, Lançamentos, Orçamento e Contas Fixas. Bom uso!';
+
+  @override
+  String get tutorialNext => 'Próximo';
+
+  @override
+  String get tutorialPrevious => 'Anterior';
+
+  @override
+  String get tutorialSkip => 'Pular';
+
+  @override
   String get settingsAccountSection => 'Conta';
 
   @override

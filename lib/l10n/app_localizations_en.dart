@@ -174,6 +174,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tutorialAddDesc => 'Tap + to quickly record a new income or expense.';
 
   @override
+  String get tutorialWelcomeTitle => 'Welcome to SaldoCerto!';
+
+  @override
+  String get tutorialWelcomeDesc => 'Let\'s take a quick tour of the app\'s main screens. You can skip anytime.';
+
+  @override
+  String get tutorialDoneTitle => 'All set!';
+
+  @override
+  String get tutorialDoneDesc => 'Use this bar to move between Home, Transactions, Budget and Bills. Enjoy!';
+
+  @override
+  String get tutorialNext => 'Next';
+
+  @override
+  String get tutorialPrevious => 'Back';
+
+  @override
+  String get tutorialSkip => 'Skip';
+
+  @override
   String get settingsAccountSection => 'Account';
 
   @override
