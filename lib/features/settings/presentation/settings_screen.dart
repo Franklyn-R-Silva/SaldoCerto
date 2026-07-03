@@ -22,6 +22,7 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/password_reset.dart';
+import '../../help/presentation/help_screen.dart';
 import '../../home/presentation/tutorial_provider.dart';
 
 /// Localized picker label for a currency, e.g. "Real (R$)" / "US Dollar (US$)".
@@ -474,28 +475,55 @@ class SettingsScreen extends ConsumerWidget {
               child: Card(
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18)),
-                child: ListTile(
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18)),
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: scheme.primary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
+                child: Column(
+                  children: [
+                    ListTile(
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18)),
+                      leading: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: scheme.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(Icons.help_outline_rounded,
+                            color: scheme.primary, size: 20),
+                      ),
+                      title: Text(l10n.helpTitle,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(l10n.helpSubtitle),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                            builder: (_) => const HelpScreen()),
+                      ),
                     ),
-                    child: Icon(Icons.school_outlined,
-                        color: scheme.primary, size: 20),
-                  ),
-                  title: Text(l10n.settingsReplayTutorial,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text(l10n.settingsReplayTutorialDesc),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () {
-                    // Return to the shell, then re-arm the tour — MainShell's
-                    // listener picks up the flag flip and starts the showcase.
-                    Navigator.of(context).popUntil((route) => route.isFirst);
-                    ref.read(tutorialSeenProvider.notifier).reset();
-                  },
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    ListTile(
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18)),
+                      leading: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: scheme.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(Icons.school_outlined,
+                            color: scheme.primary, size: 20),
+                      ),
+                      title: Text(l10n.settingsReplayTutorial,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(l10n.settingsReplayTutorialDesc),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () {
+                        // Return to the shell, then re-arm the tour —
+                        // MainShell's listener starts the showcase.
+                        Navigator.of(context)
+                            .popUntil((route) => route.isFirst);
+                        ref.read(tutorialSeenProvider.notifier).reset();
+                      },
+                    ),
+                  ],
                 ),
               ),
             ),

@@ -11,6 +11,7 @@ import '../../features/accounts/presentation/accounts_screen.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/calendar/presentation/calendar_screen.dart';
 import '../../features/goals/presentation/goals_screen.dart';
+import '../../features/help/presentation/help_screen.dart';
 import '../../features/insights/presentation/insights_screen.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/presentation/profile_screen.dart';
@@ -173,6 +174,14 @@ class AppDrawer extends ConsumerWidget {
                 StaggeredItem(
                   index: 10,
                   child: _DrawerItem(
+                    icon: Icons.help_outline_rounded,
+                    label: l10n.helpTitle,
+                    onTap: () => _open(context, const HelpScreen()),
+                  ),
+                ),
+                StaggeredItem(
+                  index: 11,
+                  child: _DrawerItem(
                     icon: Icons.info_outline_rounded,
                     label: l10n.drawerAbout,
                     onTap: () => _open(context, const AboutScreen()),
@@ -183,7 +192,7 @@ class AppDrawer extends ConsumerWidget {
           ),
           const Divider(height: 1),
           StaggeredItem(
-            index: 11,
+            index: 12,
             child: _DrawerItem(
               icon: Icons.logout_rounded,
               label: l10n.drawerLogout,

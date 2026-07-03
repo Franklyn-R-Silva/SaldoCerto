@@ -459,6 +459,318 @@ abstract class AppLocalizations {
   /// **'Pular'**
   String get tutorialSkip;
 
+  /// No description provided for @helpTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Central de Ajuda'**
+  String get helpTitle;
+
+  /// No description provided for @helpSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tire suas dúvidas e aprenda a usar cada recurso do SaldoCerto.'**
+  String get helpSubtitle;
+
+  /// No description provided for @helpSearchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar dúvidas e funções'**
+  String get helpSearchHint;
+
+  /// No description provided for @helpFaqSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perguntas frequentes'**
+  String get helpFaqSection;
+
+  /// No description provided for @helpGuideSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guia de funções'**
+  String get helpGuideSection;
+
+  /// No description provided for @helpReplayTutorial.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rever tutorial interativo'**
+  String get helpReplayTutorial;
+
+  /// No description provided for @helpReplayTutorialDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Refaça o tour guiado pela tela inicial'**
+  String get helpReplayTutorialDesc;
+
+  /// No description provided for @helpNoResults.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada encontrado para \"{query}\"'**
+  String helpNoResults(String query);
+
+  /// No description provided for @helpFaqSalaryQ.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como defino meu salário?'**
+  String get helpFaqSalaryQ;
+
+  /// No description provided for @helpFaqSalaryA.
+  ///
+  /// In pt, this message translates to:
+  /// **'No primeiro acesso o app pede seu salário mensal. Depois, você pode alterá-lo a qualquer momento no menu, em Perfil. Ele é a base do seu saldo do mês.'**
+  String get helpFaqSalaryA;
+
+  /// No description provided for @helpFaqBalanceQ.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é o \"saldo\"?'**
+  String get helpFaqBalanceQ;
+
+  /// No description provided for @helpFaqBalanceA.
+  ///
+  /// In pt, this message translates to:
+  /// **'É quanto ainda resta do seu salário no mês: pegamos o salário, somamos as receitas e subtraímos as despesas e contas do período. Ele aparece em destaque na tela Início.'**
+  String get helpFaqBalanceA;
+
+  /// No description provided for @helpFaqCategoriesQ.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como crio e organizo categorias?'**
+  String get helpFaqCategoriesQ;
+
+  /// No description provided for @helpFaqCategoriesA.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na aba Orçamento você cria categorias (ex.: Mercado, Transporte), escolhe cor e ícone e define um limite de gasto. O app mostra quanto já foi usado em cada uma.'**
+  String get helpFaqCategoriesA;
+
+  /// No description provided for @helpFaqAddTxQ.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como registro uma receita ou despesa?'**
+  String get helpFaqAddTxQ;
+
+  /// No description provided for @helpFaqAddTxA.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque no botão + nas abas Início ou Lançamentos, escolha se é receita ou despesa, informe o valor, a categoria, a data e uma descrição. É possível editar ou excluir depois.'**
+  String get helpFaqAddTxA;
+
+  /// No description provided for @helpFaqRecurringQ.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como funcionam as contas fixas?'**
+  String get helpFaqRecurringQ;
+
+  /// No description provided for @helpFaqRecurringA.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na aba Contas Fixas você cadastra gastos que se repetem todo mês (aluguel, assinaturas) com o dia de vencimento. O app pode lembrar você antes de cada vencimento.'**
+  String get helpFaqRecurringA;
+
+  /// No description provided for @helpFaqWalletsQ.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que são as carteiras/contas?'**
+  String get helpFaqWalletsQ;
+
+  /// No description provided for @helpFaqWalletsA.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em Carteiras (no menu) você separa seu dinheiro por origem — conta corrente, dinheiro, poupança — e vincula cada lançamento a uma delas para acompanhar os saldos separadamente.'**
+  String get helpFaqWalletsA;
+
+  /// No description provided for @helpFaqGoalsQ.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como uso as metas de economia?'**
+  String get helpFaqGoalsQ;
+
+  /// No description provided for @helpFaqGoalsA.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em Metas (no menu) você define um objetivo com valor e prazo, registra os aportes e acompanha uma barra de progresso com uma estimativa de quando vai alcançá-lo.'**
+  String get helpFaqGoalsA;
+
+  /// No description provided for @helpFaqNotificationsQ.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como ativo os lembretes?'**
+  String get helpFaqNotificationsQ;
+
+  /// No description provided for @helpFaqNotificationsA.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em Configurações você liga os lembretes de contas a vencer, o resumo diário e os alertas de estouro de orçamento, escolhendo os horários. É preciso permitir notificações no aparelho.'**
+  String get helpFaqNotificationsA;
+
+  /// No description provided for @helpFaqPrivacyQ.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como escondo meus valores?'**
+  String get helpFaqPrivacyQ;
+
+  /// No description provided for @helpFaqPrivacyA.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque no ícone de olho no topo da tela Início para ocultar todos os saldos e valores — útil em locais públicos. Toque de novo para mostrar.'**
+  String get helpFaqPrivacyA;
+
+  /// No description provided for @helpFaqLanguageQ.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posso mudar o idioma e a moeda?'**
+  String get helpFaqLanguageQ;
+
+  /// No description provided for @helpFaqLanguageA.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sim. Em Configurações você escolhe o idioma (português, inglês ou espanhol) e a moeda usada na exibição dos valores.'**
+  String get helpFaqLanguageA;
+
+  /// No description provided for @helpFaqReportsQ.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde vejo relatórios e o calendário?'**
+  String get helpFaqReportsQ;
+
+  /// No description provided for @helpFaqReportsA.
+  ///
+  /// In pt, this message translates to:
+  /// **'No menu você encontra Relatórios (gráficos por período e categoria), Calendário (lançamentos por dia) e Insights (dicas automáticas sobre seus gastos).'**
+  String get helpFaqReportsA;
+
+  /// No description provided for @helpFaqSecurityQ.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meus dados estão seguros?'**
+  String get helpFaqSecurityQ;
+
+  /// No description provided for @helpFaqSecurityA.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus dados ficam na sua conta protegida e só você tem acesso a eles. Você pode alterar a senha ou excluir a conta e todos os dados a qualquer momento em Configurações.'**
+  String get helpFaqSecurityA;
+
+  /// No description provided for @helpGuideDashboardTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Início (painel)'**
+  String get helpGuideDashboardTitle;
+
+  /// No description provided for @helpGuideDashboardBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostra o saldo disponível do mês, o total gasto e um gráfico dos gastos por categoria. Use as setas para trocar de mês e o ícone de olho para ocultar os valores.'**
+  String get helpGuideDashboardBody;
+
+  /// No description provided for @helpGuideTransactionsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançamentos'**
+  String get helpGuideTransactionsTitle;
+
+  /// No description provided for @helpGuideTransactionsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista todas as suas receitas e despesas do mês. Toque em + para adicionar, use a busca para encontrar um lançamento e toque em um item para editar ou excluir.'**
+  String get helpGuideTransactionsBody;
+
+  /// No description provided for @helpGuideBudgetTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Orçamento e categorias'**
+  String get helpGuideBudgetTitle;
+
+  /// No description provided for @helpGuideBudgetBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crie categorias com cor, ícone e limite de gasto. Acompanhe quanto já foi usado em cada uma e receba um alerta quando um limite for ultrapassado.'**
+  String get helpGuideBudgetBody;
+
+  /// No description provided for @helpGuideRecurringTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas fixas'**
+  String get helpGuideRecurringTitle;
+
+  /// No description provided for @helpGuideRecurringBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastre gastos que se repetem todo mês com o dia de vencimento. Ative os lembretes para ser avisado antes de cada conta vencer.'**
+  String get helpGuideRecurringBody;
+
+  /// No description provided for @helpGuideWalletsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carteiras'**
+  String get helpGuideWalletsTitle;
+
+  /// No description provided for @helpGuideWalletsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Separe seu dinheiro por origem (conta, dinheiro, poupança). Vincule cada lançamento a uma carteira para acompanhar os saldos de forma independente.'**
+  String get helpGuideWalletsBody;
+
+  /// No description provided for @helpGuideGoalsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Metas de economia'**
+  String get helpGuideGoalsTitle;
+
+  /// No description provided for @helpGuideGoalsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Defina objetivos com valor e prazo, registre aportes e acompanhe o progresso com uma estimativa de quando você vai alcançar cada meta.'**
+  String get helpGuideGoalsBody;
+
+  /// No description provided for @helpGuideReportsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Relatórios, calendário e insights'**
+  String get helpGuideReportsTitle;
+
+  /// No description provided for @helpGuideReportsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Analise seus gastos com gráficos por período e categoria, veja os lançamentos dia a dia no calendário e receba dicas automáticas sobre seus hábitos financeiros.'**
+  String get helpGuideReportsBody;
+
+  /// No description provided for @helpGuideNotificationsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Notificações'**
+  String get helpGuideNotificationsTitle;
+
+  /// No description provided for @helpGuideNotificationsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligue lembretes de contas a vencer, resumo diário e alertas de estouro de orçamento em Configurações, escolhendo os horários de cada um.'**
+  String get helpGuideNotificationsBody;
+
+  /// No description provided for @helpGuidePrivacyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privacidade e segurança'**
+  String get helpGuidePrivacyTitle;
+
+  /// No description provided for @helpGuidePrivacyBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oculte os valores com um toque no ícone de olho. Em Configurações você altera a senha ou exclui permanentemente a conta e todos os dados.'**
+  String get helpGuidePrivacyBody;
+
+  /// No description provided for @helpGuideSettingsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurações e conta'**
+  String get helpGuideSettingsTitle;
+
+  /// No description provided for @helpGuideSettingsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajuste idioma, moeda, tema e notificações, reveja este tutorial e gerencie sua conta. O menu lateral dá acesso a todas as telas do app.'**
+  String get helpGuideSettingsBody;
+
   /// No description provided for @settingsAccountSection.
   ///
   /// In pt, this message translates to:

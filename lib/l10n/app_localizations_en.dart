@@ -195,6 +195,186 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tutorialSkip => 'Skip';
 
   @override
+  String get helpTitle => 'Help Center';
+
+  @override
+  String get helpSubtitle => 'Get answers and learn how to use every feature of SaldoCerto.';
+
+  @override
+  String get helpSearchHint => 'Search help and features';
+
+  @override
+  String get helpFaqSection => 'Frequently asked questions';
+
+  @override
+  String get helpGuideSection => 'Feature guide';
+
+  @override
+  String get helpReplayTutorial => 'Replay interactive tutorial';
+
+  @override
+  String get helpReplayTutorialDesc => 'Take the guided tour of the home screen again';
+
+  @override
+  String helpNoResults(String query) {
+    return 'Nothing found for \"$query\"';
+  }
+
+  @override
+  String get helpFaqSalaryQ => 'How do I set my salary?';
+
+  @override
+  String get helpFaqSalaryA =>
+      'On first launch the app asks for your monthly salary. You can change it anytime from the menu, under Profile. It\'s the basis for your monthly balance.';
+
+  @override
+  String get helpFaqBalanceQ => 'What is the \"balance\"?';
+
+  @override
+  String get helpFaqBalanceA =>
+      'It\'s how much of your salary is left this month: we take the salary, add income and subtract expenses and bills for the period. It\'s shown prominently on the Home screen.';
+
+  @override
+  String get helpFaqCategoriesQ => 'How do I create and organize categories?';
+
+  @override
+  String get helpFaqCategoriesA =>
+      'On the Budget tab you create categories (e.g. Groceries, Transport), pick a color and icon, and set a spending limit. The app shows how much of each has been used.';
+
+  @override
+  String get helpFaqAddTxQ => 'How do I log income or an expense?';
+
+  @override
+  String get helpFaqAddTxA =>
+      'Tap the + button on the Home or Transactions tabs, choose income or expense, and enter the amount, category, date and a description. You can edit or delete it later.';
+
+  @override
+  String get helpFaqRecurringQ => 'How do recurring bills work?';
+
+  @override
+  String get helpFaqRecurringA =>
+      'On the Bills tab you register expenses that repeat every month (rent, subscriptions) with their due day. The app can remind you before each due date.';
+
+  @override
+  String get helpFaqWalletsQ => 'What are wallets/accounts?';
+
+  @override
+  String get helpFaqWalletsA =>
+      'In Wallets (from the menu) you split your money by source — checking, cash, savings — and link each transaction to one so you can track balances separately.';
+
+  @override
+  String get helpFaqGoalsQ => 'How do I use savings goals?';
+
+  @override
+  String get helpFaqGoalsA =>
+      'In Goals (from the menu) you set a target amount and deadline, log contributions and follow a progress bar with an estimate of when you\'ll reach it.';
+
+  @override
+  String get helpFaqNotificationsQ => 'How do I enable reminders?';
+
+  @override
+  String get helpFaqNotificationsA =>
+      'In Settings you turn on due-bill reminders, the daily summary and budget-overrun alerts, choosing the times. You must allow notifications on your device.';
+
+  @override
+  String get helpFaqPrivacyQ => 'How do I hide my amounts?';
+
+  @override
+  String get helpFaqPrivacyA =>
+      'Tap the eye icon at the top of the Home screen to hide all balances and amounts — handy in public places. Tap it again to show them.';
+
+  @override
+  String get helpFaqLanguageQ => 'Can I change the language and currency?';
+
+  @override
+  String get helpFaqLanguageA =>
+      'Yes. In Settings you choose the language (Portuguese, English or Spanish) and the currency used to display amounts.';
+
+  @override
+  String get helpFaqReportsQ => 'Where do I see reports and the calendar?';
+
+  @override
+  String get helpFaqReportsA =>
+      'From the menu you\'ll find Reports (charts by period and category), Calendar (transactions by day) and Insights (automatic tips about your spending).';
+
+  @override
+  String get helpFaqSecurityQ => 'Is my data safe?';
+
+  @override
+  String get helpFaqSecurityA =>
+      'Your data lives in your protected account and only you can access it. You can change your password or delete your account and all data anytime in Settings.';
+
+  @override
+  String get helpGuideDashboardTitle => 'Home (dashboard)';
+
+  @override
+  String get helpGuideDashboardBody =>
+      'Shows the month\'s available balance, total spent and a chart of spending by category. Use the arrows to switch months and the eye icon to hide amounts.';
+
+  @override
+  String get helpGuideTransactionsTitle => 'Transactions';
+
+  @override
+  String get helpGuideTransactionsBody =>
+      'Lists all your income and expenses for the month. Tap + to add one, use search to find an entry, and tap an item to edit or delete it.';
+
+  @override
+  String get helpGuideBudgetTitle => 'Budget and categories';
+
+  @override
+  String get helpGuideBudgetBody =>
+      'Create categories with a color, icon and spending limit. Track how much each has used and get an alert when a limit is exceeded.';
+
+  @override
+  String get helpGuideRecurringTitle => 'Recurring bills';
+
+  @override
+  String get helpGuideRecurringBody =>
+      'Register expenses that repeat every month with their due day. Turn on reminders to be warned before each bill is due.';
+
+  @override
+  String get helpGuideWalletsTitle => 'Wallets';
+
+  @override
+  String get helpGuideWalletsBody =>
+      'Split your money by source (checking, cash, savings). Link each transaction to a wallet to track balances independently.';
+
+  @override
+  String get helpGuideGoalsTitle => 'Savings goals';
+
+  @override
+  String get helpGuideGoalsBody =>
+      'Set targets with an amount and deadline, log contributions and follow the progress with an estimate of when you\'ll reach each goal.';
+
+  @override
+  String get helpGuideReportsTitle => 'Reports, calendar and insights';
+
+  @override
+  String get helpGuideReportsBody =>
+      'Analyze spending with charts by period and category, see transactions day by day in the calendar, and get automatic tips about your financial habits.';
+
+  @override
+  String get helpGuideNotificationsTitle => 'Notifications';
+
+  @override
+  String get helpGuideNotificationsBody =>
+      'Turn on due-bill reminders, the daily summary and budget-overrun alerts in Settings, choosing the time for each.';
+
+  @override
+  String get helpGuidePrivacyTitle => 'Privacy and security';
+
+  @override
+  String get helpGuidePrivacyBody =>
+      'Hide amounts with a tap on the eye icon. In Settings you can change your password or permanently delete your account and all data.';
+
+  @override
+  String get helpGuideSettingsTitle => 'Settings and account';
+
+  @override
+  String get helpGuideSettingsBody =>
+      'Adjust language, currency, theme and notifications, replay this tutorial and manage your account. The side menu gives access to every screen in the app.';
+
+  @override
   String get settingsAccountSection => 'Account';
 
   @override
