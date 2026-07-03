@@ -8,6 +8,14 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.17.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.16.0...v1.17.0) (2026-07-03)
+
+
+### Features
+
+* add tags/labels to transactions with filtering ([43e2620](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/43e2620a50fa63d74f9856cd78b67cc461424593))
+* add tags/labels to transactions with filtering ([c8bf346](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c8bf346be5eb525efa4ecd85f6ad717bd9306d67))
+
 ## [1.16.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.15.0...v1.16.0) (2026-07-03)
 
 
