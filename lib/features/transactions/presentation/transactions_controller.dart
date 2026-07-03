@@ -46,6 +46,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
     required DateTime occurredOn,
     TxType type = TxType.expense,
     String? accountId,
+    List<String> tags = const [],
   }) async {
     await _repo.add(
       categoryId: categoryId,
@@ -54,6 +55,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
       occurredOn: occurredOn,
       type: type,
       accountId: accountId,
+      tags: tags,
     );
     await _reload();
   }
@@ -66,6 +68,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
     required DateTime firstDate,
     required int count,
     String? accountId,
+    List<String> tags = const [],
   }) async {
     await _repo.addInstallments(
       categoryId: categoryId,
@@ -74,6 +77,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
       firstDate: firstDate,
       count: count,
       accountId: accountId,
+      tags: tags,
     );
     await _reload();
   }
@@ -86,6 +90,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
     required DateTime occurredOn,
     required TxType type,
     String? accountId,
+    List<String> tags = const [],
   }) async {
     await _repo.update(
       id: id,
@@ -95,6 +100,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
       occurredOn: occurredOn,
       type: type,
       accountId: accountId,
+      tags: tags,
     );
     await _reload();
   }
@@ -107,6 +113,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
     required String description,
     required int count,
     String? accountId,
+    List<String> tags = const [],
   }) async {
     await _repo.replaceInstallmentGroup(
       oldGroupId: oldGroupId,
@@ -115,6 +122,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
       description: description,
       count: count,
       accountId: accountId,
+      tags: tags,
     );
     await _reload();
   }
@@ -187,19 +195,42 @@ class TransactionFilterType extends Notifier<TxType?> {
   void set(TxType? type) => state = type;
 }
 
-/// The selected month's transactions after applying the search + type filters.
-/// Derived provider so the screen stays free of in-widget filtering logic.
+/// Tag filter for the transactions list (null = no tag filter).
+final transactionFilterTagProvider =
+    NotifierProvider<TransactionFilterTag, String?>(TransactionFilterTag.new);
+
+class TransactionFilterTag extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String? tag) => state = tag;
+  void clear() => state = null;
+}
+
+/// Distinct tags present in the selected month's transactions, sorted.
+/// Powers both the filter chip row and the reuse suggestions in the form.
+final monthTagsProvider = Provider<List<String>>((ref) {
+  final txs = ref.watch(transactionsControllerProvider).asData?.value ?? const [];
+  final tags = <String>{for (final tx in txs) ...tx.tags};
+  return tags.toList()..sort();
+});
+
+/// The selected month's transactions after applying the search + type + tag
+/// filters. Derived provider so the screen stays free of in-widget filtering.
 final filteredTransactionsProvider = Provider<List<Tx>>((ref) {
   final txs = ref.watch(transactionsControllerProvider).asData?.value ?? const [];
   final query = ref.watch(transactionSearchProvider);
   final filterType = ref.watch(transactionFilterTypeProvider);
+  final filterTag = ref.watch(transactionFilterTagProvider);
   final lookup = ref.watch(categoryLookupProvider);
 
   return txs.where((tx) {
     final matchesSearch = query.isEmpty ||
         tx.description.toLowerCase().contains(query) ||
-        (lookup[tx.categoryId]?.name.toLowerCase().contains(query) ?? false);
+        (lookup[tx.categoryId]?.name.toLowerCase().contains(query) ?? false) ||
+        tx.tags.any((t) => t.toLowerCase().contains(query));
     final matchesType = filterType == null || tx.type == filterType;
-    return matchesSearch && matchesType;
+    final matchesTag = filterTag == null || tx.tags.contains(filterTag);
+    return matchesSearch && matchesType && matchesTag;
   }).toList();
 });

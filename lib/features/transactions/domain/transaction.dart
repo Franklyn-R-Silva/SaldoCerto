@@ -23,6 +23,7 @@ class Tx {
     this.installmentNumber,
     this.installmentTotal,
     this.transferGroup,
+    this.tags = const [],
   });
 
   final String id;
@@ -35,6 +36,10 @@ class Tx {
   final String? installmentGroup;
   final int? installmentNumber;
   final int? installmentTotal;
+
+  /// Free-form labels (e.g. "viagem", "reembolsável") for cross-category
+  /// grouping and filtering. Stored as a Postgres `text[]`; never null.
+  final List<String> tags;
 
   /// Set on both legs (source expense + destination income) of a transfer /
   /// bill payment, so they can be deleted as a pair.
@@ -63,6 +68,7 @@ class Tx {
       installmentNumber: (map['installment_number'] as num?)?.toInt(),
       installmentTotal: (map['installment_total'] as num?)?.toInt(),
       transferGroup: map['transfer_group'] as String?,
+      tags: (map['tags'] as List?)?.cast<String>() ?? const [],
     );
   }
 
@@ -78,6 +84,7 @@ class Tx {
     int? installmentNumber,
     int? installmentTotal,
     String? transferGroup,
+    List<String> tags = const [],
   }) {
     final map = <String, dynamic>{
       'user_id': userId,
@@ -88,7 +95,7 @@ class Tx {
       'type': type.name,
     };
     // Send the optional columns only when used, so plain expenses keep working
-    // even before migrations 0002/0004/0006 are applied.
+    // even before migrations 0002/0004/0006/0009 are applied.
     if (accountId != null) map['account_id'] = accountId;
     if (installmentTotal != null) {
       map['installment_group'] = installmentGroup;
@@ -96,6 +103,7 @@ class Tx {
       map['installment_total'] = installmentTotal;
     }
     if (transferGroup != null) map['transfer_group'] = transferGroup;
+    if (tags.isNotEmpty) map['tags'] = tags;
     return map;
   }
 

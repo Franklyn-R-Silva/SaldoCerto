@@ -786,6 +786,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get txDescriptionLabel => 'Descrição ou título';
 
   @override
+  String get txTagsLabel => 'Etiquetas';
+
+  @override
+  String get txTagsHint => 'Adicionar etiqueta';
+
+  @override
+  String get txTagsAdd => 'Adicionar etiqueta';
+
+  @override
+  String get txTagFilterAll => 'Todas';
+
+  @override
   String get txAccountLabel => 'Carteira ou Cartão';
 
   @override

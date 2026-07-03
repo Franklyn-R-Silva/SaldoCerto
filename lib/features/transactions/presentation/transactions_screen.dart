@@ -58,6 +58,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   void _setFilter(TxType? type) =>
       ref.read(transactionFilterTypeProvider.notifier).set(type);
 
+  void _setTag(String? tag) =>
+      ref.read(transactionFilterTagProvider.notifier).set(tag);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -65,8 +68,17 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final filteredTxs = ref.watch(filteredTransactionsProvider);
     final searchQuery = ref.watch(transactionSearchProvider);
     final filterType = ref.watch(transactionFilterTypeProvider);
+    final filterTag = ref.watch(transactionFilterTagProvider);
+    final monthTags = ref.watch(monthTagsProvider);
     final lookup = ref.watch(categoryLookupProvider);
     final accounts = ref.watch(accountLookupProvider);
+
+    // Show the month's tags, plus the active tag if it is no longer present
+    // (e.g. after switching month) so the user can always clear it.
+    final tagChips = <String>[
+      ...monthTags,
+      if (filterTag != null && !monthTags.contains(filterTag)) filterTag,
+    ];
 
     return Column(
       children: [
@@ -167,6 +179,42 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             ],
           ),
         ),
+        if (tagChips.isNotEmpty)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
+            child: Row(
+              children: [
+                AnimatedPressCard(
+                  onTap: () => _setTag(null),
+                  borderRadius: BorderRadius.circular(20),
+                  child: ChoiceChip(
+                    avatar: const Icon(Icons.label_outline_rounded, size: 16),
+                    label: Text(l10n.txTagFilterAll),
+                    selected: filterTag == null,
+                    onSelected: (selected) {
+                      if (selected) _setTag(null);
+                    },
+                  ),
+                ),
+                for (final tag in tagChips) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  AnimatedPressCard(
+                    onTap: () => _setTag(filterTag == tag ? null : tag),
+                    borderRadius: BorderRadius.circular(20),
+                    child: ChoiceChip(
+                      label: Text('#$tag'),
+                      selected: filterTag == tag,
+                      selectedColor:
+                          Theme.of(context).colorScheme.secondaryContainer,
+                      onSelected: (selected) => _setTag(selected ? tag : null),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         const Divider(height: 1),
         Expanded(
           child: AsyncValueView(
@@ -327,6 +375,32 @@ class _TxTile extends ConsumerWidget {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
+                      if (tx.tags.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Wrap(
+                          spacing: 4,
+                          runSpacing: 4,
+                          children: [
+                            for (final tag in tx.tags)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.secondaryContainer,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  '#$tag',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color:
+                                        theme.colorScheme.onSecondaryContainer,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),

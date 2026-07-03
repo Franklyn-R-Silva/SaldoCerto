@@ -80,6 +80,7 @@ class TransactionRepository {
     required DateTime occurredOn,
     TxType type = TxType.expense,
     String? accountId,
+    List<String> tags = const [],
   }) async {
     try {
       await _client.from('transactions').insert(Tx.insertMap(
@@ -90,6 +91,7 @@ class TransactionRepository {
             occurredOn: occurredOn,
             type: type,
             accountId: accountId,
+            tags: tags,
           ));
     } catch (e) {
       throw mapError(e);
@@ -106,6 +108,7 @@ class TransactionRepository {
     required DateTime occurredOn,
     required TxType type,
     String? accountId,
+    List<String> tags = const [],
   }) async {
     String iso(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
         '${d.month.toString().padLeft(2, '0')}-'
@@ -118,6 +121,7 @@ class TransactionRepository {
         'occurred_on': iso(occurredOn),
         'type': type.name,
         'account_id': accountId,
+        'tags': tags,
       }).eq('id', id);
     } catch (e) {
       throw mapError(e);
@@ -155,6 +159,7 @@ class TransactionRepository {
     required DateTime firstDate,
     required int count,
     String? accountId,
+    List<String> tags = const [],
   }) {
     final amounts = splitInstallmentAmounts(totalAmount, count);
     return [
@@ -172,6 +177,7 @@ class TransactionRepository {
           installmentGroup: groupId,
           installmentNumber: i + 1,
           installmentTotal: count,
+          tags: tags,
         ),
     ];
   }
@@ -185,6 +191,7 @@ class TransactionRepository {
     required DateTime firstDate,
     required int count,
     String? accountId,
+    List<String> tags = const [],
   }) async {
     try {
       await _client.from('transactions').insert(_installmentRows(
@@ -195,6 +202,7 @@ class TransactionRepository {
             firstDate: firstDate,
             count: count,
             accountId: accountId,
+            tags: tags,
           ));
     } catch (e) {
       throw mapError(e);
@@ -212,6 +220,7 @@ class TransactionRepository {
     required String description,
     required int count,
     String? accountId,
+    List<String> tags = const [],
   }) async {
     try {
       final anchorRows = await _client
@@ -232,6 +241,7 @@ class TransactionRepository {
             firstDate: firstDate,
             count: count,
             accountId: accountId,
+            tags: tags,
           ));
       await deleteGroup(oldGroupId);
     } catch (e) {
