@@ -27,6 +27,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get commonBack => 'Volver';
 
   @override
+  String get monthPickerTitle => 'Seleccionar mes';
+
+  @override
+  String get monthPickerThisMonth => 'Este mes';
+
+  @override
   String get settingsTitle => 'Configuración';
 
   @override
@@ -195,6 +201,214 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tutorialSkip => 'Omitir';
+
+  @override
+  String get helpTitle => 'Centro de ayuda';
+
+  @override
+  String get helpSubtitle => 'Resuelve tus dudas y aprende a usar cada función de SaldoCerto.';
+
+  @override
+  String get helpSearchHint => 'Buscar ayuda y funciones';
+
+  @override
+  String get helpFaqSection => 'Preguntas frecuentes';
+
+  @override
+  String get helpGuideSection => 'Guía de funciones';
+
+  @override
+  String get helpReplayTutorial => 'Ver el tutorial de nuevo';
+
+  @override
+  String get helpReplayTutorialDesc => 'Repite el recorrido guiado por la pantalla de inicio';
+
+  @override
+  String helpNoResults(String query) {
+    return 'No se encontró nada para \"$query\"';
+  }
+
+  @override
+  String get helpFaqSalaryQ => '¿Cómo defino mi salario?';
+
+  @override
+  String get helpFaqSalaryA =>
+      'En el primer acceso la app pide tu salario mensual. Luego puedes cambiarlo cuando quieras desde el menú, en Perfil. Es la base de tu saldo del mes.';
+
+  @override
+  String get helpFaqBalanceQ => '¿Qué es el \"saldo\"?';
+
+  @override
+  String get helpFaqBalanceA =>
+      'Es cuánto queda de tu salario en el mes: tomamos el salario, sumamos los ingresos y restamos los gastos y las cuentas del período. Aparece destacado en la pantalla Inicio.';
+
+  @override
+  String get helpFaqCategoriesQ => '¿Cómo creo y organizo categorías?';
+
+  @override
+  String get helpFaqCategoriesA =>
+      'En la pestaña Presupuesto creas categorías (p. ej. Mercado, Transporte), eliges color e icono y defines un límite de gasto. La app muestra cuánto se usó en cada una.';
+
+  @override
+  String get helpFaqAddTxQ => '¿Cómo registro un ingreso o un gasto?';
+
+  @override
+  String get helpFaqAddTxA =>
+      'Toca el botón + en las pestañas Inicio o Movimientos, elige si es ingreso o gasto e indica el importe, la categoría, la fecha y una descripción. Puedes editarlo o borrarlo después.';
+
+  @override
+  String get helpFaqRecurringQ => '¿Cómo funcionan las cuentas fijas?';
+
+  @override
+  String get helpFaqRecurringA =>
+      'En la pestaña Cuentas Fijas registras gastos que se repiten cada mes (alquiler, suscripciones) con su día de vencimiento. La app puede recordártelo antes de cada vencimiento.';
+
+  @override
+  String get helpFaqWalletsQ => '¿Qué son las carteras/cuentas?';
+
+  @override
+  String get helpFaqWalletsA =>
+      'En Carteras (desde el menú) separas tu dinero por origen —cuenta, efectivo, ahorros— y vinculas cada movimiento a una para seguir los saldos por separado.';
+
+  @override
+  String get helpFaqGoalsQ => '¿Cómo uso las metas de ahorro?';
+
+  @override
+  String get helpFaqGoalsA =>
+      'En Metas (desde el menú) defines un objetivo con importe y plazo, registras los aportes y sigues una barra de progreso con una estimación de cuándo lo alcanzarás.';
+
+  @override
+  String get helpFaqNotificationsQ => '¿Cómo activo los recordatorios?';
+
+  @override
+  String get helpFaqNotificationsA =>
+      'En Ajustes activas los recordatorios de cuentas por vencer, el resumen diario y las alertas de exceso de presupuesto, eligiendo los horarios. Debes permitir las notificaciones en el dispositivo.';
+
+  @override
+  String get helpFaqPrivacyQ => '¿Cómo oculto mis importes?';
+
+  @override
+  String get helpFaqPrivacyA =>
+      'Toca el icono del ojo en la parte superior de la pantalla Inicio para ocultar todos los saldos e importes —útil en lugares públicos—. Tócalo de nuevo para mostrarlos.';
+
+  @override
+  String get helpFaqLanguageQ => '¿Puedo cambiar el idioma y la moneda?';
+
+  @override
+  String get helpFaqLanguageA =>
+      'Sí. En Ajustes eliges el idioma (portugués, inglés o español) y la moneda con la que se muestran los importes.';
+
+  @override
+  String get helpFaqReportsQ => '¿Dónde veo los informes y el calendario?';
+
+  @override
+  String get helpFaqReportsA =>
+      'En el menú encuentras Informes (gráficos por período y categoría), Calendario (movimientos por día) e Insights (consejos automáticos sobre tus gastos).';
+
+  @override
+  String get helpFaqSecurityQ => '¿Mis datos están seguros?';
+
+  @override
+  String get helpFaqSecurityA =>
+      'Tus datos están en tu cuenta protegida y solo tú tienes acceso a ellos. Puedes cambiar la contraseña o eliminar la cuenta y todos los datos cuando quieras en Ajustes.';
+
+  @override
+  String get helpGuideDashboardTitle => 'Inicio (panel)';
+
+  @override
+  String get helpGuideDashboardBody =>
+      'Muestra el saldo disponible del mes, el total gastado y un gráfico de gastos por categoría. Usa las flechas para cambiar de mes y el icono del ojo para ocultar los importes.';
+
+  @override
+  String get helpGuideTransactionsTitle => 'Movimientos';
+
+  @override
+  String get helpGuideTransactionsBody =>
+      'Lista todos tus ingresos y gastos del mes. Toca + para añadir uno, usa la búsqueda para encontrar un movimiento y toca un elemento para editarlo o borrarlo.';
+
+  @override
+  String get helpGuideBudgetTitle => 'Presupuesto y categorías';
+
+  @override
+  String get helpGuideBudgetBody =>
+      'Crea categorías con color, icono y límite de gasto. Sigue cuánto se ha usado en cada una y recibe una alerta cuando se supere un límite.';
+
+  @override
+  String get helpGuideRecurringTitle => 'Cuentas fijas';
+
+  @override
+  String get helpGuideRecurringBody =>
+      'Registra gastos que se repiten cada mes con su día de vencimiento. Activa los recordatorios para que te avisen antes de cada vencimiento.';
+
+  @override
+  String get helpGuideWalletsTitle => 'Carteras';
+
+  @override
+  String get helpGuideWalletsBody =>
+      'Separa tu dinero por origen (cuenta, efectivo, ahorros). Vincula cada movimiento a una cartera para seguir los saldos de forma independiente.';
+
+  @override
+  String get helpGuideGoalsTitle => 'Metas de ahorro';
+
+  @override
+  String get helpGuideGoalsBody =>
+      'Define objetivos con importe y plazo, registra aportes y sigue el progreso con una estimación de cuándo alcanzarás cada meta.';
+
+  @override
+  String get helpGuideReportsTitle => 'Informes, calendario e insights';
+
+  @override
+  String get helpGuideReportsBody =>
+      'Analiza tus gastos con gráficos por período y categoría, ve los movimientos día a día en el calendario y recibe consejos automáticos sobre tus hábitos financieros.';
+
+  @override
+  String get helpGuideNotificationsTitle => 'Notificaciones';
+
+  @override
+  String get helpGuideNotificationsBody =>
+      'Activa los recordatorios de cuentas por vencer, el resumen diario y las alertas de exceso de presupuesto en Ajustes, eligiendo el horario de cada uno.';
+
+  @override
+  String get helpGuidePrivacyTitle => 'Privacidad y seguridad';
+
+  @override
+  String get helpGuidePrivacyBody =>
+      'Oculta los importes con un toque en el icono del ojo. En Ajustes puedes cambiar la contraseña o eliminar permanentemente la cuenta y todos los datos.';
+
+  @override
+  String get helpGuideSettingsTitle => 'Ajustes y cuenta';
+
+  @override
+  String get helpGuideSettingsBody =>
+      'Ajusta idioma, moneda, tema y notificaciones, repite este tutorial y gestiona tu cuenta. El menú lateral da acceso a todas las pantallas de la app.';
+
+  @override
+  String get settingsAppearanceDesc => 'Tema claro, oscuro o del sistema';
+
+  @override
+  String get settingsNotificationsDesc => 'Recordatorios de cuentas, resumen diario y alertas';
+
+  @override
+  String get settingsRegionTitle => 'Idioma y moneda';
+
+  @override
+  String get settingsRegionDesc => 'Idioma de la app y moneda mostrada';
+
+  @override
+  String get settingsPrivacySectionDesc => 'Oculta tus saldos e importes';
+
+  @override
+  String get settingsHelpDesc => 'Centro de ayuda y tutorial';
+
+  @override
+  String get settingsAccountDesc => 'Contraseña y eliminación de la cuenta';
+
+  @override
+  String get settingsPasswordGoogleTitle => 'Inicio de sesión con Google';
+
+  @override
+  String get settingsPasswordGoogleDesc =>
+      'Iniciaste sesión con Google: tu contraseña la gestiona tu cuenta de Google.';
 
   @override
   String get settingsAccountSection => 'Cuenta';

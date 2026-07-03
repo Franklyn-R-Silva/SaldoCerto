@@ -26,6 +26,7 @@ import '../../recurring/presentation/recurring_screen.dart';
 import '../../search/presentation/search_screen.dart';
 import '../../transactions/presentation/add_transaction_sheet.dart';
 import '../../transactions/presentation/transactions_screen.dart';
+import 'first_transaction_provider.dart';
 import 'tutorial_provider.dart';
 
 /// The signed-in app shell: one Scaffold owning the drawer, app bar, bottom nav
@@ -119,11 +120,27 @@ class _MainShellState extends ConsumerState<MainShell> {
     }
   }
 
-  /// Clears the tour override so the body follows the real selected tab again.
+  /// Clears the tour override so the body follows the real selected tab again,
+  /// then offers the one-time "make your first transaction" nudge.
   void _endTour() {
     if (mounted && _tourBodyIndex != null) {
       setState(() => _tourBodyIndex = null);
     }
+    _maybePromptFirstTransaction();
+  }
+
+  /// After the very first tour, gently guide the user into logging their first
+  /// transaction: land on the Dashboard and open the add-transaction form. It
+  /// is fully skippable (they can just close the sheet) and only ever fires
+  /// once — a replay of the tutorial from Settings won't re-trigger it.
+  void _maybePromptFirstTransaction() {
+    if (ref.read(firstTransactionPromptProvider) != false) return;
+    ref.read(firstTransactionPromptProvider.notifier).markSeen();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_index != 0) setState(() => _index = 0);
+      unawaited(showAddTransactionSheet(context));
+    });
   }
 
   /// Starts the interactive tour. Anchors the selection on the Dashboard (where
@@ -161,34 +178,26 @@ class _MainShellState extends ConsumerState<MainShell> {
               color: scheme.onPrimary, fontWeight: FontWeight.w700),
         ),
       ]
-      // Persistent "skip" pill so the tour can be left at any point.
+      // Persistent, comfortably-tappable "skip" button (48dp tall) so the tour
+      // can be left at any point.
       ..globalFloatingActionWidget = (ctx) => FloatingActionWidget(
-            top: MediaQuery.of(ctx).padding.top + 8,
-            right: 12,
-            child: Material(
-              color: scheme.surface,
-              elevation: 2,
-              borderRadius: BorderRadius.circular(24),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(24),
-                onTap: () => ShowcaseView.get().dismiss(),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 8),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(l10n.tutorialSkip,
-                          style: TextStyle(
-                              color: scheme.primary,
-                              fontWeight: FontWeight.w700)),
-                      const SizedBox(width: 4),
-                      Icon(Icons.close_rounded,
-                          size: 18, color: scheme.primary),
-                    ],
-                  ),
-                ),
+            top: MediaQuery.of(ctx).padding.top + 10,
+            right: 14,
+            child: FilledButton.icon(
+              onPressed: () => ShowcaseView.get().dismiss(),
+              style: FilledButton.styleFrom(
+                backgroundColor: scheme.primary,
+                foregroundColor: scheme.onPrimary,
+                elevation: 3,
+                minimumSize: const Size(0, 48),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                textStyle:
+                    const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                shape: const StadiumBorder(),
               ),
+              icon: const Icon(Icons.close_rounded, size: 20),
+              label: Text(l10n.tutorialSkip),
             ),
           );
     // Nothing left to skip on the closing step.

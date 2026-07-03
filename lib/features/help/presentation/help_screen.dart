@@ -1,0 +1,353 @@
+// Flutter imports:
+import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
+
+// Project imports:
+import '../../../app/theme/app_theme.dart';
+import '../../home/presentation/tutorial_provider.dart';
+
+/// A frequently-asked question with its answer.
+typedef _Faq = ({String question, String answer});
+
+/// A written guide entry describing one app feature.
+typedef _Guide = ({IconData icon, String title, String body});
+
+/// Full-screen Help Center: a searchable FAQ, a written guide of every app
+/// feature, and a shortcut to replay the interactive tutorial.
+class HelpScreen extends ConsumerStatefulWidget {
+  const HelpScreen({super.key});
+
+  @override
+  ConsumerState<HelpScreen> createState() => _HelpScreenState();
+}
+
+class _HelpScreenState extends ConsumerState<HelpScreen> {
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  /// Lowercases and strips common accents so search is diacritic-insensitive
+  /// (e.g. "orcamento" matches "orçamento").
+  String _normalize(String s) {
+    s = s.toLowerCase();
+    const from = 'áàâãäéèêëíìîïóòôõöúùûüçñ';
+    const to = 'aaaaaeeeeiiiiooooouuuucn';
+    final buffer = StringBuffer();
+    for (final ch in s.split('')) {
+      final i = from.indexOf(ch);
+      buffer.write(i >= 0 ? to[i] : ch);
+    }
+    return buffer.toString();
+  }
+
+  bool _matches(String text) =>
+      _query.isEmpty || _normalize(text).contains(_normalize(_query));
+
+  void _replayTutorial() {
+    // Return to the shell, then re-arm the tour — MainShell's listener picks up
+    // the flag flip and starts the showcase.
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    ref.read(tutorialSeenProvider.notifier).reset();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    final faqs = <_Faq>[
+      (question: l10n.helpFaqSalaryQ, answer: l10n.helpFaqSalaryA),
+      (question: l10n.helpFaqBalanceQ, answer: l10n.helpFaqBalanceA),
+      (question: l10n.helpFaqCategoriesQ, answer: l10n.helpFaqCategoriesA),
+      (question: l10n.helpFaqAddTxQ, answer: l10n.helpFaqAddTxA),
+      (question: l10n.helpFaqRecurringQ, answer: l10n.helpFaqRecurringA),
+      (question: l10n.helpFaqWalletsQ, answer: l10n.helpFaqWalletsA),
+      (question: l10n.helpFaqGoalsQ, answer: l10n.helpFaqGoalsA),
+      (question: l10n.helpFaqNotificationsQ, answer: l10n.helpFaqNotificationsA),
+      (question: l10n.helpFaqPrivacyQ, answer: l10n.helpFaqPrivacyA),
+      (question: l10n.helpFaqLanguageQ, answer: l10n.helpFaqLanguageA),
+      (question: l10n.helpFaqReportsQ, answer: l10n.helpFaqReportsA),
+      (question: l10n.helpFaqSecurityQ, answer: l10n.helpFaqSecurityA),
+    ];
+
+    final guides = <_Guide>[
+      (
+        icon: Icons.dashboard_rounded,
+        title: l10n.helpGuideDashboardTitle,
+        body: l10n.helpGuideDashboardBody
+      ),
+      (
+        icon: Icons.receipt_long_rounded,
+        title: l10n.helpGuideTransactionsTitle,
+        body: l10n.helpGuideTransactionsBody
+      ),
+      (
+        icon: Icons.pie_chart_rounded,
+        title: l10n.helpGuideBudgetTitle,
+        body: l10n.helpGuideBudgetBody
+      ),
+      (
+        icon: Icons.event_repeat_rounded,
+        title: l10n.helpGuideRecurringTitle,
+        body: l10n.helpGuideRecurringBody
+      ),
+      (
+        icon: Icons.account_balance_wallet_rounded,
+        title: l10n.helpGuideWalletsTitle,
+        body: l10n.helpGuideWalletsBody
+      ),
+      (
+        icon: Icons.savings_rounded,
+        title: l10n.helpGuideGoalsTitle,
+        body: l10n.helpGuideGoalsBody
+      ),
+      (
+        icon: Icons.bar_chart_rounded,
+        title: l10n.helpGuideReportsTitle,
+        body: l10n.helpGuideReportsBody
+      ),
+      (
+        icon: Icons.notifications_active_rounded,
+        title: l10n.helpGuideNotificationsTitle,
+        body: l10n.helpGuideNotificationsBody
+      ),
+      (
+        icon: Icons.privacy_tip_rounded,
+        title: l10n.helpGuidePrivacyTitle,
+        body: l10n.helpGuidePrivacyBody
+      ),
+      (
+        icon: Icons.settings_rounded,
+        title: l10n.helpGuideSettingsTitle,
+        body: l10n.helpGuideSettingsBody
+      ),
+    ];
+
+    final visibleFaqs = faqs
+        .where((f) => _matches('${f.question} ${f.answer}'))
+        .toList(growable: false);
+    final visibleGuides = guides
+        .where((g) => _matches('${g.title} ${g.body}'))
+        .toList(growable: false);
+    final hasResults = visibleFaqs.isNotEmpty || visibleGuides.isNotEmpty;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.helpTitle), centerTitle: true),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.sm),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (v) => setState(() => _query = v),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: l10n.helpSearchHint,
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
+                        },
+                      ),
+                filled: true,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: !hasResults
+                ? _NoResults(query: _query)
+                : ListView(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg,
+                        AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
+                    children: [
+                      if (_query.isEmpty) ...[
+                        Text(
+                          l10n.helpSubtitle,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+                      if (visibleFaqs.isNotEmpty) ...[
+                        _SectionHeader(l10n.helpFaqSection),
+                        const SizedBox(height: AppSpacing.sm),
+                        ...visibleFaqs.map((f) => _FaqTile(faq: f)),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+                      if (visibleGuides.isNotEmpty) ...[
+                        _SectionHeader(l10n.helpGuideSection),
+                        const SizedBox(height: AppSpacing.sm),
+                        ...visibleGuides.map((g) => _GuideCard(guide: g)),
+                      ],
+                      if (_query.isEmpty) ...[
+                        const SizedBox(height: AppSpacing.lg),
+                        FilledButton.tonalIcon(
+                          onPressed: _replayTutorial,
+                          icon: const Icon(Icons.school_rounded),
+                          label: Text(l10n.helpReplayTutorial),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(52),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      label.toUpperCase(),
+      style: theme.textTheme.labelMedium?.copyWith(
+        color: theme.colorScheme.primary,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 0.8,
+      ),
+    );
+  }
+}
+
+class _FaqTile extends StatelessWidget {
+  const _FaqTile({required this.faq});
+  final _Faq faq;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      clipBehavior: Clip.antiAlias,
+      child: Theme(
+        // Remove the default ExpansionTile divider lines.
+        data: theme.copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          title: Text(
+            faq.question,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          childrenPadding: const EdgeInsets.fromLTRB(
+              AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              faq.answer,
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GuideCard extends StatelessWidget {
+  const _GuideCard({required this.guide});
+  final _Guide guide;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: scheme.primary.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(guide.icon, color: scheme.primary, size: 22),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    guide.title,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 15),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    guide.body,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NoResults extends StatelessWidget {
+  const _NoResults({required this.query});
+  final String query;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.search_off_rounded,
+                size: 56, color: scheme.onSurfaceVariant),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              l10n.helpNoResults(query),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
