@@ -8,6 +8,15 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.16.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.15.0...v1.16.0) (2026-07-03)
+
+
+### Features
+
+* add global error boundary and quick-add home shortcut ([228260b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/228260b94d601eb3b03e9c22c2ed51f262908a9e))
+* add opt-in per-category budget rollover ([9e7f3f5](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/9e7f3f5aae33bffee3161a4846224c0a6074918e))
+* show real all-time balance per account ([b1c9f61](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b1c9f61c53c7529b326eea9dd5e6e00088a71fb4))
+
 ## [1.15.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.14.0...v1.15.0) (2026-07-03)
 
 
