@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_resolver.dart';
 import '../../budget/data/category_repository.dart';
 import '../../budget/domain/category.dart';
+import '../../home/presentation/tutorial_provider.dart';
 import '../../profile/data/profile_repository.dart';
 
 /// Preset categories offered on first run. `id` is empty — filled by the DB.
@@ -74,6 +75,9 @@ class OnboardingController extends AsyncNotifier<void> {
               ))
           .toList();
       await ref.read(categoryRepositoryProvider).createMany(chosen);
+      // Brand-new user: arm the welcome walkthrough + per-page tutorials before
+      // the profile refresh drops them into the shell.
+      await ref.read(tutorialControllerProvider.notifier).armTours();
       ref.invalidate(profileProvider);
     });
   }

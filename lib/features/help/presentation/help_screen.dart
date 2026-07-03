@@ -7,6 +7,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
+import '../../home/presentation/page_tutorial.dart';
 import '../../home/presentation/tutorial_provider.dart';
 
 /// A frequently-asked question with its answer.
@@ -14,6 +15,17 @@ typedef _Faq = ({String question, String answer});
 
 /// A written guide entry describing one app feature.
 typedef _Guide = ({IconData icon, String title, String body});
+
+/// Per-page tutorials offered for replay in the Help screen (Dashboard is
+/// covered by the interactive walkthrough, so it is not listed here).
+const _pageTours = <String>[
+  TourIds.transactions,
+  TourIds.budget,
+  TourIds.bills,
+  TourIds.reports,
+  TourIds.goals,
+  TourIds.wallets,
+];
 
 /// Full-screen Help Center: a searchable FAQ, a written guide of every app
 /// feature, and a shortcut to replay the interactive tutorial.
@@ -52,10 +64,11 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
       _query.isEmpty || _normalize(text).contains(_normalize(_query));
 
   void _replayTutorial() {
-    // Return to the shell, then re-arm the tour — MainShell's listener picks up
-    // the flag flip and starts the showcase.
+    // Return to the shell, then re-arm every tour — MainShell picks up the
+    // armed state and restarts the welcome walkthrough, and each page shows its
+    // tutorial again on the next first visit.
     Navigator.of(context).popUntil((route) => route.isFirst);
-    ref.read(tutorialSeenProvider.notifier).reset();
+    ref.read(tutorialControllerProvider.notifier).armTours();
   }
 
   @override
@@ -201,6 +214,11 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                       ],
                       if (_query.isEmpty) ...[
                         const SizedBox(height: AppSpacing.lg),
+                        _SectionHeader(l10n.helpPageTutorialsSection),
+                        const SizedBox(height: AppSpacing.sm),
+                        for (final id in _pageTours)
+                          _PageTutorialTile(id: id),
+                        const SizedBox(height: AppSpacing.md),
                         FilledButton.tonalIcon(
                           onPressed: _replayTutorial,
                           icon: const Icon(Icons.school_rounded),
@@ -214,6 +232,42 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                   ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A tappable row that opens one page's tutorial sheet on demand.
+class _PageTutorialTile extends StatelessWidget {
+  const _PageTutorialTile({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final content = tutorialContentFor(id, l10n)!;
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: ListTile(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: scheme.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(content.icon, color: scheme.primary, size: 20),
+        ),
+        title: Text(
+          content.title,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () => showPageTutorialSheet(context, content),
       ),
     );
   }
