@@ -1895,4 +1895,96 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get offlineBannerSyncing => 'Sincronizando…';
+
+  @override
+  String get helpReplayOne => 'Ver de nuevo';
+
+  @override
+  String get helpReplayOneScheduled => 'Tutorial reactivado — aparecerá la próxima vez que abras esa pantalla.';
+
+  @override
+  String get tutorialPageCalendarTitle => 'Calendario financiero';
+
+  @override
+  String get tutorialCalendarMonthTitle => 'Muévete entre meses';
+
+  @override
+  String get tutorialCalendarMonthDesc =>
+      'Usa las flechas para cambiar de mes. Todo el calendario — los puntos de cada día y el resumen de abajo — se ajusta al mes seleccionado, para revisar el pasado o planear el futuro.';
+
+  @override
+  String get tutorialCalendarLegendTitle => 'Lee los puntos';
+
+  @override
+  String get tutorialCalendarLegendDesc =>
+      'Cada día muestra hasta tres marcadores: verde para ingresos, rojo para gastos y naranja para cuentas fijas por vencer. Detecta de un vistazo los días con movimiento o pagos.';
+
+  @override
+  String get tutorialCalendarDayTitle => 'Detalle del día';
+
+  @override
+  String get tutorialCalendarDayDesc =>
+      'Toca cualquier día para ver, abajo, las cuentas por vencer y las transacciones de esa fecha. Toca un elemento para editarlo al instante.';
+
+  @override
+  String get tutorialPageInsightsTitle => 'Asistente e Insights';
+
+  @override
+  String get tutorialInsightsBannerTitle => 'Tu asistente financiero';
+
+  @override
+  String get tutorialInsightsBannerDesc =>
+      'Este panel analiza la actividad del mes y genera consejos automáticos, sin configurar nada. Cuanto más registres, más útiles serán las recomendaciones.';
+
+  @override
+  String get tutorialInsightsCardTitle => 'Análisis y alertas';
+
+  @override
+  String get tutorialInsightsCardDesc =>
+      'Cada tarjeta es un insight. El color marca el tono: naranja es una alerta que requiere atención, verde es algo positivo y azul es información neutra. Úsalos para ajustar tus gastos antes de cerrar el mes.';
+
+  @override
+  String get tutorialInsightsMonthTitle => 'Analiza otro mes';
+
+  @override
+  String get tutorialInsightsMonthDesc =>
+      'Cambia el mes arriba para recalcular todos los insights de ese período. Ideal para comparar tu evolución.';
+
+  @override
+  String get tutorialPageSearchTitle => 'Búsqueda avanzada';
+
+  @override
+  String get tutorialSearchFieldTitle => 'Busca por texto o importe';
+
+  @override
+  String get tutorialSearchFieldDesc =>
+      'Escribe parte de una descripción o un importe para encontrar cualquier transacción, de cualquier mes. La búsqueda ignora acentos y mayúsculas.';
+
+  @override
+  String get tutorialSearchTypeTitle => 'Filtra por tipo';
+
+  @override
+  String get tutorialSearchTypeDesc =>
+      'Toca Ingresos o Gastos para limitar los resultados a un solo tipo. Toca de nuevo para quitar el filtro.';
+
+  @override
+  String get tutorialSearchFiltersTitle => 'Combina filtros y edita';
+
+  @override
+  String get tutorialSearchFiltersDesc =>
+      'Refina más por cartera y categoría — todos los filtros funcionan juntos (Y). Los resultados aparecen en esta lista; toca cualquiera para abrir y editar la transacción.';
+
+  @override
+  String get tutorialPageProfileTitle => 'Tu perfil';
+
+  @override
+  String get tutorialPageProfileP1 =>
+      'Personaliza tu nombre y avatar — aparecen en el saludo de la pantalla de inicio.';
+
+  @override
+  String get tutorialPageProfileP2 =>
+      'El ingreso mensual es la base de toda la app: define tu saldo disponible y el total que puedes repartir entre los presupuestos.';
+
+  @override
+  String get tutorialPageProfileP3 => 'Toca Guardar cambios para aplicar. Puedes ajustar tu ingreso cuando cambie.';
 }

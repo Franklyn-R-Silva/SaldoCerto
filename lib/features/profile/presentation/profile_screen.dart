@@ -15,6 +15,8 @@ import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../../core/widgets/user_avatar.dart';
+import '../../home/presentation/page_tutorial.dart';
+import '../../home/presentation/tutorial_provider.dart';
 import '../data/profile_repository.dart';
 import '../domain/profile.dart';
 
@@ -26,14 +28,15 @@ class ProfileScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final profile = ref.watch(profileProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.profileTitle),
-        centerTitle: true,
-      ),
-      body: AsyncValueView(
-        value: profile,
-        onRetry: () => ref.invalidate(profileProvider),
-        data: (p) => _ProfileForm(profile: p),
+      appBar: AppBar(title: Text(l10n.profileTitle), centerTitle: true),
+      body: PageTutorial(
+        id: TourIds.profile,
+        contentBuilder: (l10n) => tutorialContentFor(TourIds.profile, l10n)!,
+        child: AsyncValueView(
+          value: profile,
+          onRetry: () => ref.invalidate(profileProvider),
+          data: (p) => _ProfileForm(profile: p),
+        ),
       ),
     );
   }
@@ -58,8 +61,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     super.initState();
     _name = TextEditingController(text: widget.profile.fullName ?? '');
     final s = widget.profile.monthlySalary;
-    _salary = TextEditingController(
-        text: s <= 0 ? '' : s.toStringAsFixed(2).replaceAll('.', ','));
+    _salary = TextEditingController(text: s <= 0 ? '' : s.toStringAsFixed(2).replaceAll('.', ','));
   }
 
   @override
@@ -75,13 +77,10 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
 
     setState(() => _saving = true);
     try {
-      await ref
-          .read(profileRepositoryProvider)
-          .updateSalary(salary, fullName: _name.text.trim());
+      await ref.read(profileRepositoryProvider).updateSalary(salary, fullName: _name.text.trim());
       ref.invalidate(profileProvider);
       if (mounted) {
-        showSuccessSnackBar(
-            context, AppLocalizations.of(context).profileUpdateSuccess);
+        showSuccessSnackBar(context, AppLocalizations.of(context).profileUpdateSuccess);
       }
     } catch (e) {
       if (mounted) showErrorSnackBar(context, localizeError(context, e));
@@ -106,16 +105,12 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             StaggeredItem(
               index: 0,
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                    vertical: AppSpacing.lg, horizontal: AppSpacing.md),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.md),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      scheme.primaryContainer,
-                      Color.lerp(scheme.primaryContainer, scheme.surface, 0.3)!,
-                    ],
+                    colors: [scheme.primaryContainer, Color.lerp(scheme.primaryContainer, scheme.surface, 0.3)!],
                   ),
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
@@ -128,33 +123,22 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                 ),
                 child: Column(
                   children: [
-                    const Hero(
-                      tag: 'user_profile_avatar',
-                      child: UserAvatar(radius: 48),
-                    ),
+                    const Hero(tag: 'user_profile_avatar', child: UserAvatar(radius: 48)),
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      _name.text.trim().isEmpty
-                          ? l10n.profileDefaultName
-                          : _name.text.trim(),
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      _name.text.trim().isEmpty ? l10n.profileDefaultName : _name.text.trim(),
+                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 4),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                       decoration: BoxDecoration(
                         color: scheme.primary.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         l10n.profileActiveAccount,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: theme.textTheme.labelSmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ],
@@ -166,9 +150,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
               index: 1,
               child: Text(
                 l10n.profilePersonalInfo,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -180,21 +162,15 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText: l10n.profileFullNameLabel,
-                  prefixIcon: Icon(Icons.person_outline_rounded,
-                      color: scheme.primary),
+                  prefixIcon: Icon(Icons.person_outline_rounded, color: scheme.primary),
                 ),
-                validator: (v) => (v == null || v.trim().isEmpty)
-                    ? l10n.profileFullNameValidation
-                    : null,
+                validator: (v) => (v == null || v.trim().isEmpty) ? l10n.profileFullNameValidation : null,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
             StaggeredItem(
               index: 3,
-              child: MoneyField(
-                controller: _salary,
-                label: l10n.profileExpectedMonthlyIncomeLabel,
-              ),
+              child: MoneyField(controller: _salary, label: l10n.profileExpectedMonthlyIncomeLabel),
             ),
             const SizedBox(height: AppSpacing.xl),
             StaggeredItem(
@@ -203,9 +179,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                 onTap: _saving ? null : _save,
                 child: FilledButton(
                   onPressed: _saving ? null : _save,
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
+                  style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
                     child: _saving
@@ -213,15 +187,9 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                             key: const ValueKey('saving'),
                             height: 22,
                             width: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: scheme.onPrimary,
-                            ),
+                            child: CircularProgressIndicator(strokeWidth: 2.5, color: scheme.onPrimary),
                           )
-                        : Text(
-                            l10n.profileSaveChanges,
-                            key: const ValueKey('save'),
-                          ),
+                        : Text(l10n.profileSaveChanges, key: const ValueKey('save')),
                   ),
                 ),
               ),

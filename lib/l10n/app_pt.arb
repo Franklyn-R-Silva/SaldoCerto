@@ -635,5 +635,32 @@
   "@offlineBannerPending": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "offlineBannerSyncing": "Sincronizando…"
+  "offlineBannerSyncing": "Sincronizando…",
+  "helpReplayOne": "Assistir de novo",
+  "helpReplayOneScheduled": "Tutorial reativado — ele aparecerá na próxima vez que você abrir a tela.",
+  "tutorialPageCalendarTitle": "Calendário financeiro",
+  "tutorialCalendarMonthTitle": "Navegue pelos meses",
+  "tutorialCalendarMonthDesc": "Use as setas para trocar de mês. Todo o calendário — os pontos nos dias e o resumo abaixo — se ajusta ao mês selecionado, então você pode revisar o passado ou planejar o próximo mês.",
+  "tutorialCalendarLegendTitle": "Entenda os pontinhos",
+  "tutorialCalendarLegendDesc": "Cada dia mostra até três marcadores: verde para receitas, vermelho para despesas e laranja para contas fixas a vencer. Assim você identifica de relance os dias com movimento ou com pagamentos programados.",
+  "tutorialCalendarDayTitle": "Detalhe do dia",
+  "tutorialCalendarDayDesc": "Toque em qualquer dia para ver, aqui embaixo, as contas que vencem e as transações lançadas naquela data. Toque em um item para editá-lo na hora.",
+  "tutorialPageInsightsTitle": "Assistente & Insights",
+  "tutorialInsightsBannerTitle": "Seu assistente financeiro",
+  "tutorialInsightsBannerDesc": "Este painel analisa seus lançamentos do mês e gera dicas automáticas — sem você precisar configurar nada. Quanto mais você registra, mais úteis ficam as recomendações.",
+  "tutorialInsightsCardTitle": "Análises e alertas",
+  "tutorialInsightsCardDesc": "Cada cartão é um insight. A cor indica o tom: laranja é um alerta que pede atenção, verde é algo positivo e azul é uma informação neutra. Use-os para ajustar seus gastos antes de o mês fechar.",
+  "tutorialInsightsMonthTitle": "Analise outro mês",
+  "tutorialInsightsMonthDesc": "Troque o mês no topo para recalcular todos os insights sobre aquele período. Ótimo para comparar sua evolução ao longo do tempo.",
+  "tutorialPageSearchTitle": "Busca avançada",
+  "tutorialSearchFieldTitle": "Busque por texto ou valor",
+  "tutorialSearchFieldDesc": "Digite parte da descrição ou um valor para encontrar qualquer transação, de qualquer mês. A busca ignora acentos e maiúsculas, então 'mercado' encontra 'Mercado'.",
+  "tutorialSearchTypeTitle": "Filtre por tipo",
+  "tutorialSearchTypeDesc": "Toque em Receitas ou Despesas para restringir os resultados a apenas um tipo. Toque de novo para remover o filtro.",
+  "tutorialSearchFiltersTitle": "Combine filtros e edite",
+  "tutorialSearchFiltersDesc": "Refine ainda mais por carteira e categoria — todos os filtros funcionam juntos (E). Os resultados aparecem nesta lista; toque em qualquer um para abrir e editar a transação.",
+  "tutorialPageProfileTitle": "Seu perfil",
+  "tutorialPageProfileP1": "Personalize seu nome e avatar — eles aparecem na saudação da tela inicial.",
+  "tutorialPageProfileP2": "A renda mensal é a base de todo o app: define seu saldo disponível e o total que você pode distribuir entre os orçamentos.",
+  "tutorialPageProfileP3": "Toque em Salvar alterações para aplicar. Você pode ajustar sua renda sempre que ela mudar."
 }

@@ -1,9 +1,11 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+// Project imports:
+import '../../profile/data/profile_repository.dart';
 
 /// Stable identifiers for every guided tour in the app. The shell "welcome"
-/// walkthrough plus one short per-page tutorial for each first-visit screen.
+/// walkthrough plus one per-page tutorial for each first-visit screen.
 class TourIds {
   const TourIds._();
 
@@ -19,6 +21,10 @@ class TourIds {
   static const reports = 'reports';
   static const goals = 'goals';
   static const wallets = 'wallets';
+  static const calendar = 'calendar';
+  static const insights = 'insights';
+  static const search = 'search';
+  static const profile = 'profile';
 
   /// Every tour id — used when re-arming all tours from the Help screen.
   static const all = <String>[
@@ -29,6 +35,10 @@ class TourIds {
     reports,
     goals,
     wallets,
+    calendar,
+    insights,
+    search,
+    profile,
   ];
 }
 
@@ -39,31 +49,23 @@ class TourIds {
 /// the default `false`, so tours never auto-appear for them — that is what
 /// makes the tour show *once, for new users only* and never again on reopen.
 class TutorialState {
-  const TutorialState({
-    this.loaded = false,
-    this.isNewUser = false,
-    this.seen = const <String>{},
-  });
+  const TutorialState({this.loaded = false, this.isNewUser = false, this.seen = const <String>{}});
 
-  /// Whether the persisted flags have finished loading. Auto-tours must wait
-  /// for this so they never fire against a stale default.
+  /// Whether the profile (source of truth) has loaded. Auto-tours must wait for
+  /// this so they never fire against a stale default.
   final bool loaded;
 
-  /// Whether auto-tours are armed for this user.
+  /// Whether auto-tours are armed for this user (`profiles.tutorials_armed`).
   final bool isNewUser;
 
-  /// Ids of tours already shown (never repeat).
+  /// Ids of tours already shown (`profiles.tutorials_seen`); never repeat.
   final Set<String> seen;
 
-  /// A tour should auto-start when the flags are loaded, the user is new, and
+  /// A tour should auto-start when the profile is loaded, the user is armed, and
   /// it has not been shown yet.
   bool shouldAutoShow(String id) => loaded && isNewUser && !seen.contains(id);
 
-  TutorialState copyWith({
-    bool? loaded,
-    bool? isNewUser,
-    Set<String>? seen,
-  }) {
+  TutorialState copyWith({bool? loaded, bool? isNewUser, Set<String>? seen}) {
     return TutorialState(
       loaded: loaded ?? this.loaded,
       isNewUser: isNewUser ?? this.isNewUser,
@@ -72,76 +74,53 @@ class TutorialState {
   }
 }
 
-/// Owns the persisted tutorial progress: which tours were seen and whether the
-/// current user is "new" (and therefore eligible for auto-tours).
-final tutorialControllerProvider =
-    NotifierProvider<TutorialController, TutorialState>(
-        TutorialController.new);
+/// Owns tutorial progress. The source of truth is the user's Supabase profile
+/// (`tutorials_seen` / `tutorials_armed`), read through [profileProvider] (which
+/// is cached offline) and written through [ProfileRepository] (which queues +
+/// syncs offline). Mutations update state optimistically so the UI reacts
+/// instantly without waiting on a profile refetch.
+final tutorialControllerProvider = NotifierProvider<TutorialController, TutorialState>(TutorialController.new);
 
 class TutorialController extends Notifier<TutorialState> {
-  static const _newUserKey = 'tutorial_new_user';
-  static const _seenIdsKey = 'tutorial_seen_ids';
-
-  /// Legacy single-bool flag from the previous version — migrated on load.
-  static const _legacySeenKey = 'tutorial_seen';
-
   @override
   TutorialState build() {
-    _load();
-    return const TutorialState();
+    final profile = ref.watch(profileProvider).asData?.value;
+    if (profile == null) return const TutorialState();
+    return TutorialState(loaded: true, isNewUser: profile.tutorialsArmed, seen: profile.tutorialsSeen.toSet());
   }
 
-  Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final seen = (prefs.getStringList(_seenIdsKey) ?? const <String>[]).toSet();
+  ProfileRepository get _repo => ref.read(profileRepositoryProvider);
 
-    // Migrate the old boolean flag: if the previous "welcome tour seen" was
-    // true, treat the shell tour as already seen so it never replays.
-    if (prefs.getBool(_legacySeenKey) == true) {
-      seen.add(TourIds.shell);
-    }
-
-    state = TutorialState(
-      loaded: true,
-      isNewUser: prefs.getBool(_newUserKey) ?? false,
-      seen: seen,
-    );
-  }
-
-  /// Marks [id] as seen so it never auto-starts again. Persists immediately, so
-  /// closing the app right after a tour still records it (fixes the tour
-  /// re-appearing on the next launch).
+  /// Marks [id] as seen so it never auto-starts again. Updates state up-front
+  /// (so a force-close right after can't make it re-appear) then persists.
   Future<void> markSeen(String id) async {
     if (state.seen.contains(id)) return;
     final seen = {...state.seen, id};
     state = state.copyWith(seen: seen);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_seenIdsKey, seen.toList());
+    await _repo.setTutorialsSeen(seen.toList());
   }
 
-  /// Arms every tour for a fresh run: flags the user as new and clears the seen
-  /// set. Called when a brand-new user finishes onboarding, and again from the
-  /// Help screen's "replay tutorial" action.
+  /// Arms every tour for a fresh run: flags the user as armed and clears the
+  /// seen set. Called when a brand-new user finishes onboarding, and from the
+  /// Help screen's "replay all" action.
   Future<void> armTours() async {
-    state = const TutorialState(
-      loaded: true,
-      isNewUser: true,
-      seen: <String>{},
-    );
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_newUserKey, true);
-    await prefs.setStringList(_seenIdsKey, const <String>[]);
-    // Drop the legacy flag so the migration can't re-mark the shell tour seen.
-    await prefs.remove(_legacySeenKey);
+    state = const TutorialState(loaded: true, isNewUser: true, seen: <String>{});
+    await _repo.setTutorialsArmed(true, seen: const <String>[]);
+  }
+
+  /// Replays a single tour: drops [id] from the seen set (and ensures the user
+  /// is armed), so it fires again on the next visit to that screen.
+  Future<void> resetOne(String id) async {
+    final seen = {...state.seen}..remove(id);
+    state = TutorialState(loaded: true, isNewUser: true, seen: seen);
+    await _repo.setTutorialsArmed(true, seen: seen.toList());
   }
 }
 
 /// True while the shell welcome walkthrough is actively on screen. Per-page
 /// tutorials watch this so they never pop a sheet over the running walkthrough
 /// (the walkthrough mounts all four tab bodies as it "walks" the tabs).
-final tutorialActiveProvider =
-    NotifierProvider<TutorialActiveController, bool>(
-        TutorialActiveController.new);
+final tutorialActiveProvider = NotifierProvider<TutorialActiveController, bool>(TutorialActiveController.new);
 
 class TutorialActiveController extends Notifier<bool> {
   @override

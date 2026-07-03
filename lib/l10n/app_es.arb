@@ -572,5 +572,32 @@
   "@offlineBannerPending": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "offlineBannerSyncing": "Sincronizando…"
+  "offlineBannerSyncing": "Sincronizando…",
+  "helpReplayOne": "Ver de nuevo",
+  "helpReplayOneScheduled": "Tutorial reactivado — aparecerá la próxima vez que abras esa pantalla.",
+  "tutorialPageCalendarTitle": "Calendario financiero",
+  "tutorialCalendarMonthTitle": "Muévete entre meses",
+  "tutorialCalendarMonthDesc": "Usa las flechas para cambiar de mes. Todo el calendario — los puntos de cada día y el resumen de abajo — se ajusta al mes seleccionado, para revisar el pasado o planear el futuro.",
+  "tutorialCalendarLegendTitle": "Lee los puntos",
+  "tutorialCalendarLegendDesc": "Cada día muestra hasta tres marcadores: verde para ingresos, rojo para gastos y naranja para cuentas fijas por vencer. Detecta de un vistazo los días con movimiento o pagos.",
+  "tutorialCalendarDayTitle": "Detalle del día",
+  "tutorialCalendarDayDesc": "Toca cualquier día para ver, abajo, las cuentas por vencer y las transacciones de esa fecha. Toca un elemento para editarlo al instante.",
+  "tutorialPageInsightsTitle": "Asistente e Insights",
+  "tutorialInsightsBannerTitle": "Tu asistente financiero",
+  "tutorialInsightsBannerDesc": "Este panel analiza la actividad del mes y genera consejos automáticos, sin configurar nada. Cuanto más registres, más útiles serán las recomendaciones.",
+  "tutorialInsightsCardTitle": "Análisis y alertas",
+  "tutorialInsightsCardDesc": "Cada tarjeta es un insight. El color marca el tono: naranja es una alerta que requiere atención, verde es algo positivo y azul es información neutra. Úsalos para ajustar tus gastos antes de cerrar el mes.",
+  "tutorialInsightsMonthTitle": "Analiza otro mes",
+  "tutorialInsightsMonthDesc": "Cambia el mes arriba para recalcular todos los insights de ese período. Ideal para comparar tu evolución.",
+  "tutorialPageSearchTitle": "Búsqueda avanzada",
+  "tutorialSearchFieldTitle": "Busca por texto o importe",
+  "tutorialSearchFieldDesc": "Escribe parte de una descripción o un importe para encontrar cualquier transacción, de cualquier mes. La búsqueda ignora acentos y mayúsculas.",
+  "tutorialSearchTypeTitle": "Filtra por tipo",
+  "tutorialSearchTypeDesc": "Toca Ingresos o Gastos para limitar los resultados a un solo tipo. Toca de nuevo para quitar el filtro.",
+  "tutorialSearchFiltersTitle": "Combina filtros y edita",
+  "tutorialSearchFiltersDesc": "Refina más por cartera y categoría — todos los filtros funcionan juntos (Y). Los resultados aparecen en esta lista; toca cualquiera para abrir y editar la transacción.",
+  "tutorialPageProfileTitle": "Tu perfil",
+  "tutorialPageProfileP1": "Personaliza tu nombre y avatar — aparecen en el saludo de la pantalla de inicio.",
+  "tutorialPageProfileP2": "El ingreso mensual es la base de toda la app: define tu saldo disponible y el total que puedes repartir entre los presupuestos.",
+  "tutorialPageProfileP3": "Toca Guardar cambios para aplicar. Puedes ajustar tu ingreso cuando cambie."
 }

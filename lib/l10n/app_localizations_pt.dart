@@ -1894,4 +1894,96 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get offlineBannerSyncing => 'Sincronizando…';
+
+  @override
+  String get helpReplayOne => 'Assistir de novo';
+
+  @override
+  String get helpReplayOneScheduled => 'Tutorial reativado — ele aparecerá na próxima vez que você abrir a tela.';
+
+  @override
+  String get tutorialPageCalendarTitle => 'Calendário financeiro';
+
+  @override
+  String get tutorialCalendarMonthTitle => 'Navegue pelos meses';
+
+  @override
+  String get tutorialCalendarMonthDesc =>
+      'Use as setas para trocar de mês. Todo o calendário — os pontos nos dias e o resumo abaixo — se ajusta ao mês selecionado, então você pode revisar o passado ou planejar o próximo mês.';
+
+  @override
+  String get tutorialCalendarLegendTitle => 'Entenda os pontinhos';
+
+  @override
+  String get tutorialCalendarLegendDesc =>
+      'Cada dia mostra até três marcadores: verde para receitas, vermelho para despesas e laranja para contas fixas a vencer. Assim você identifica de relance os dias com movimento ou com pagamentos programados.';
+
+  @override
+  String get tutorialCalendarDayTitle => 'Detalhe do dia';
+
+  @override
+  String get tutorialCalendarDayDesc =>
+      'Toque em qualquer dia para ver, aqui embaixo, as contas que vencem e as transações lançadas naquela data. Toque em um item para editá-lo na hora.';
+
+  @override
+  String get tutorialPageInsightsTitle => 'Assistente & Insights';
+
+  @override
+  String get tutorialInsightsBannerTitle => 'Seu assistente financeiro';
+
+  @override
+  String get tutorialInsightsBannerDesc =>
+      'Este painel analisa seus lançamentos do mês e gera dicas automáticas — sem você precisar configurar nada. Quanto mais você registra, mais úteis ficam as recomendações.';
+
+  @override
+  String get tutorialInsightsCardTitle => 'Análises e alertas';
+
+  @override
+  String get tutorialInsightsCardDesc =>
+      'Cada cartão é um insight. A cor indica o tom: laranja é um alerta que pede atenção, verde é algo positivo e azul é uma informação neutra. Use-os para ajustar seus gastos antes de o mês fechar.';
+
+  @override
+  String get tutorialInsightsMonthTitle => 'Analise outro mês';
+
+  @override
+  String get tutorialInsightsMonthDesc =>
+      'Troque o mês no topo para recalcular todos os insights sobre aquele período. Ótimo para comparar sua evolução ao longo do tempo.';
+
+  @override
+  String get tutorialPageSearchTitle => 'Busca avançada';
+
+  @override
+  String get tutorialSearchFieldTitle => 'Busque por texto ou valor';
+
+  @override
+  String get tutorialSearchFieldDesc =>
+      'Digite parte da descrição ou um valor para encontrar qualquer transação, de qualquer mês. A busca ignora acentos e maiúsculas, então \'mercado\' encontra \'Mercado\'.';
+
+  @override
+  String get tutorialSearchTypeTitle => 'Filtre por tipo';
+
+  @override
+  String get tutorialSearchTypeDesc =>
+      'Toque em Receitas ou Despesas para restringir os resultados a apenas um tipo. Toque de novo para remover o filtro.';
+
+  @override
+  String get tutorialSearchFiltersTitle => 'Combine filtros e edite';
+
+  @override
+  String get tutorialSearchFiltersDesc =>
+      'Refine ainda mais por carteira e categoria — todos os filtros funcionam juntos (E). Os resultados aparecem nesta lista; toque em qualquer um para abrir e editar a transação.';
+
+  @override
+  String get tutorialPageProfileTitle => 'Seu perfil';
+
+  @override
+  String get tutorialPageProfileP1 => 'Personalize seu nome e avatar — eles aparecem na saudação da tela inicial.';
+
+  @override
+  String get tutorialPageProfileP2 =>
+      'A renda mensal é a base de todo o app: define seu saldo disponível e o total que você pode distribuir entre os orçamentos.';
+
+  @override
+  String get tutorialPageProfileP3 =>
+      'Toque em Salvar alterações para aplicar. Você pode ajustar sua renda sempre que ela mudar.';
 }

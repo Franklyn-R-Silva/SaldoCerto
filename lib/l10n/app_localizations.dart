@@ -3476,6 +3476,168 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Sincronizando…'**
   String get offlineBannerSyncing;
+
+  /// No description provided for @helpReplayOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assistir de novo'**
+  String get helpReplayOne;
+
+  /// No description provided for @helpReplayOneScheduled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tutorial reativado — ele aparecerá na próxima vez que você abrir a tela.'**
+  String get helpReplayOneScheduled;
+
+  /// No description provided for @tutorialPageCalendarTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Calendário financeiro'**
+  String get tutorialPageCalendarTitle;
+
+  /// No description provided for @tutorialCalendarMonthTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Navegue pelos meses'**
+  String get tutorialCalendarMonthTitle;
+
+  /// No description provided for @tutorialCalendarMonthDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use as setas para trocar de mês. Todo o calendário — os pontos nos dias e o resumo abaixo — se ajusta ao mês selecionado, então você pode revisar o passado ou planejar o próximo mês.'**
+  String get tutorialCalendarMonthDesc;
+
+  /// No description provided for @tutorialCalendarLegendTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entenda os pontinhos'**
+  String get tutorialCalendarLegendTitle;
+
+  /// No description provided for @tutorialCalendarLegendDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada dia mostra até três marcadores: verde para receitas, vermelho para despesas e laranja para contas fixas a vencer. Assim você identifica de relance os dias com movimento ou com pagamentos programados.'**
+  String get tutorialCalendarLegendDesc;
+
+  /// No description provided for @tutorialCalendarDayTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Detalhe do dia'**
+  String get tutorialCalendarDayTitle;
+
+  /// No description provided for @tutorialCalendarDayDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque em qualquer dia para ver, aqui embaixo, as contas que vencem e as transações lançadas naquela data. Toque em um item para editá-lo na hora.'**
+  String get tutorialCalendarDayDesc;
+
+  /// No description provided for @tutorialPageInsightsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assistente & Insights'**
+  String get tutorialPageInsightsTitle;
+
+  /// No description provided for @tutorialInsightsBannerTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu assistente financeiro'**
+  String get tutorialInsightsBannerTitle;
+
+  /// No description provided for @tutorialInsightsBannerDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este painel analisa seus lançamentos do mês e gera dicas automáticas — sem você precisar configurar nada. Quanto mais você registra, mais úteis ficam as recomendações.'**
+  String get tutorialInsightsBannerDesc;
+
+  /// No description provided for @tutorialInsightsCardTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Análises e alertas'**
+  String get tutorialInsightsCardTitle;
+
+  /// No description provided for @tutorialInsightsCardDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada cartão é um insight. A cor indica o tom: laranja é um alerta que pede atenção, verde é algo positivo e azul é uma informação neutra. Use-os para ajustar seus gastos antes de o mês fechar.'**
+  String get tutorialInsightsCardDesc;
+
+  /// No description provided for @tutorialInsightsMonthTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Analise outro mês'**
+  String get tutorialInsightsMonthTitle;
+
+  /// No description provided for @tutorialInsightsMonthDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Troque o mês no topo para recalcular todos os insights sobre aquele período. Ótimo para comparar sua evolução ao longo do tempo.'**
+  String get tutorialInsightsMonthDesc;
+
+  /// No description provided for @tutorialPageSearchTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Busca avançada'**
+  String get tutorialPageSearchTitle;
+
+  /// No description provided for @tutorialSearchFieldTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Busque por texto ou valor'**
+  String get tutorialSearchFieldTitle;
+
+  /// No description provided for @tutorialSearchFieldDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite parte da descrição ou um valor para encontrar qualquer transação, de qualquer mês. A busca ignora acentos e maiúsculas, então \'mercado\' encontra \'Mercado\'.'**
+  String get tutorialSearchFieldDesc;
+
+  /// No description provided for @tutorialSearchTypeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtre por tipo'**
+  String get tutorialSearchTypeTitle;
+
+  /// No description provided for @tutorialSearchTypeDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque em Receitas ou Despesas para restringir os resultados a apenas um tipo. Toque de novo para remover o filtro.'**
+  String get tutorialSearchTypeDesc;
+
+  /// No description provided for @tutorialSearchFiltersTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Combine filtros e edite'**
+  String get tutorialSearchFiltersTitle;
+
+  /// No description provided for @tutorialSearchFiltersDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Refine ainda mais por carteira e categoria — todos os filtros funcionam juntos (E). Os resultados aparecem nesta lista; toque em qualquer um para abrir e editar a transação.'**
+  String get tutorialSearchFiltersDesc;
+
+  /// No description provided for @tutorialPageProfileTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu perfil'**
+  String get tutorialPageProfileTitle;
+
+  /// No description provided for @tutorialPageProfileP1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Personalize seu nome e avatar — eles aparecem na saudação da tela inicial.'**
+  String get tutorialPageProfileP1;
+
+  /// No description provided for @tutorialPageProfileP2.
+  ///
+  /// In pt, this message translates to:
+  /// **'A renda mensal é a base de todo o app: define seu saldo disponível e o total que você pode distribuir entre os orçamentos.'**
+  String get tutorialPageProfileP2;
+
+  /// No description provided for @tutorialPageProfileP3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque em Salvar alterações para aplicar. Você pode ajustar sua renda sempre que ela mudar.'**
+  String get tutorialPageProfileP3;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

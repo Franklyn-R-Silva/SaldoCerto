@@ -25,6 +25,10 @@ const _pageTours = <String>[
   TourIds.reports,
   TourIds.goals,
   TourIds.wallets,
+  TourIds.calendar,
+  TourIds.insights,
+  TourIds.search,
+  TourIds.profile,
 ];
 
 /// Full-screen Help Center: a searchable FAQ, a written guide of every app
@@ -60,8 +64,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
     return buffer.toString();
   }
 
-  bool _matches(String text) =>
-      _query.isEmpty || _normalize(text).contains(_normalize(_query));
+  bool _matches(String text) => _query.isEmpty || _normalize(text).contains(_normalize(_query));
 
   void _replayTutorial() {
     // Return to the shell, then re-arm every tour — MainShell picks up the
@@ -93,64 +96,24 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
     ];
 
     final guides = <_Guide>[
-      (
-        icon: Icons.dashboard_rounded,
-        title: l10n.helpGuideDashboardTitle,
-        body: l10n.helpGuideDashboardBody
-      ),
-      (
-        icon: Icons.receipt_long_rounded,
-        title: l10n.helpGuideTransactionsTitle,
-        body: l10n.helpGuideTransactionsBody
-      ),
-      (
-        icon: Icons.pie_chart_rounded,
-        title: l10n.helpGuideBudgetTitle,
-        body: l10n.helpGuideBudgetBody
-      ),
-      (
-        icon: Icons.event_repeat_rounded,
-        title: l10n.helpGuideRecurringTitle,
-        body: l10n.helpGuideRecurringBody
-      ),
-      (
-        icon: Icons.account_balance_wallet_rounded,
-        title: l10n.helpGuideWalletsTitle,
-        body: l10n.helpGuideWalletsBody
-      ),
-      (
-        icon: Icons.savings_rounded,
-        title: l10n.helpGuideGoalsTitle,
-        body: l10n.helpGuideGoalsBody
-      ),
-      (
-        icon: Icons.bar_chart_rounded,
-        title: l10n.helpGuideReportsTitle,
-        body: l10n.helpGuideReportsBody
-      ),
+      (icon: Icons.dashboard_rounded, title: l10n.helpGuideDashboardTitle, body: l10n.helpGuideDashboardBody),
+      (icon: Icons.receipt_long_rounded, title: l10n.helpGuideTransactionsTitle, body: l10n.helpGuideTransactionsBody),
+      (icon: Icons.pie_chart_rounded, title: l10n.helpGuideBudgetTitle, body: l10n.helpGuideBudgetBody),
+      (icon: Icons.event_repeat_rounded, title: l10n.helpGuideRecurringTitle, body: l10n.helpGuideRecurringBody),
+      (icon: Icons.account_balance_wallet_rounded, title: l10n.helpGuideWalletsTitle, body: l10n.helpGuideWalletsBody),
+      (icon: Icons.savings_rounded, title: l10n.helpGuideGoalsTitle, body: l10n.helpGuideGoalsBody),
+      (icon: Icons.bar_chart_rounded, title: l10n.helpGuideReportsTitle, body: l10n.helpGuideReportsBody),
       (
         icon: Icons.notifications_active_rounded,
         title: l10n.helpGuideNotificationsTitle,
-        body: l10n.helpGuideNotificationsBody
+        body: l10n.helpGuideNotificationsBody,
       ),
-      (
-        icon: Icons.privacy_tip_rounded,
-        title: l10n.helpGuidePrivacyTitle,
-        body: l10n.helpGuidePrivacyBody
-      ),
-      (
-        icon: Icons.settings_rounded,
-        title: l10n.helpGuideSettingsTitle,
-        body: l10n.helpGuideSettingsBody
-      ),
+      (icon: Icons.privacy_tip_rounded, title: l10n.helpGuidePrivacyTitle, body: l10n.helpGuidePrivacyBody),
+      (icon: Icons.settings_rounded, title: l10n.helpGuideSettingsTitle, body: l10n.helpGuideSettingsBody),
     ];
 
-    final visibleFaqs = faqs
-        .where((f) => _matches('${f.question} ${f.answer}'))
-        .toList(growable: false);
-    final visibleGuides = guides
-        .where((g) => _matches('${g.title} ${g.body}'))
-        .toList(growable: false);
+    final visibleFaqs = faqs.where((f) => _matches('${f.question} ${f.answer}')).toList(growable: false);
+    final visibleGuides = guides.where((g) => _matches('${g.title} ${g.body}')).toList(growable: false);
     final hasResults = visibleFaqs.isNotEmpty || visibleGuides.isNotEmpty;
 
     return Scaffold(
@@ -158,8 +121,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.sm),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.sm),
             child: TextField(
               controller: _searchController,
               onChanged: (v) => setState(() => _query = v),
@@ -177,10 +139,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                         },
                       ),
                 filled: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
-                ),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
               ),
             ),
           ),
@@ -188,16 +147,12 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
             child: !hasResults
                 ? _NoResults(query: _query)
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg,
-                        AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
                     children: [
                       if (_query.isEmpty) ...[
                         Text(
                           l10n.helpSubtitle,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                            height: 1.4,
-                          ),
+                          style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
                         ),
                         const SizedBox(height: AppSpacing.lg),
                       ],
@@ -216,16 +171,13 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                         const SizedBox(height: AppSpacing.lg),
                         _SectionHeader(l10n.helpPageTutorialsSection),
                         const SizedBox(height: AppSpacing.sm),
-                        for (final id in _pageTours)
-                          _PageTutorialTile(id: id),
+                        for (final id in _pageTours) _PageTutorialTile(id: id),
                         const SizedBox(height: AppSpacing.md),
                         FilledButton.tonalIcon(
                           onPressed: _replayTutorial,
                           icon: const Icon(Icons.school_rounded),
                           label: Text(l10n.helpReplayTutorial),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(52),
-                          ),
+                          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                         ),
                       ],
                     ],
@@ -237,14 +189,23 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
   }
 }
 
-/// A tappable row that opens one page's tutorial sheet on demand.
-class _PageTutorialTile extends StatelessWidget {
+/// A tappable row that previews one page's tutorial on demand, plus a "watch
+/// again" action that re-arms it so its in-context version fires on the next
+/// visit to that screen.
+class _PageTutorialTile extends ConsumerWidget {
   const _PageTutorialTile({required this.id});
 
   final String id;
 
+  Future<void> _replayInContext(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    await ref.read(tutorialControllerProvider.notifier).resetOne(id);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.helpReplayOneScheduled)));
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final content = tutorialContentFor(id, l10n)!;
     final scheme = Theme.of(context).colorScheme;
@@ -262,11 +223,18 @@ class _PageTutorialTile extends StatelessWidget {
           ),
           child: Icon(content.icon, color: scheme.primary, size: 20),
         ),
-        title: Text(
-          content.title,
-          style: const TextStyle(fontWeight: FontWeight.w700),
+        title: Text(content.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: l10n.helpReplayOne,
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed: () => _replayInContext(context, ref),
+            ),
+            const Icon(Icons.chevron_right_rounded),
+          ],
         ),
-        trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => showPageTutorialSheet(context, content),
       ),
     );
@@ -306,19 +274,10 @@ class _FaqTile extends StatelessWidget {
         // Remove the default ExpansionTile divider lines.
         data: theme.copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          title: Text(
-            faq.question,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          childrenPadding: const EdgeInsets.fromLTRB(
-              AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+          title: Text(faq.question, style: const TextStyle(fontWeight: FontWeight.w700)),
+          childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              faq.answer,
-              style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
-            ),
-          ],
+          children: [Text(faq.answer, style: theme.textTheme.bodyMedium?.copyWith(height: 1.5))],
         ),
       ),
     );
@@ -354,18 +313,11 @@ class _GuideCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    guide.title,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 15),
-                  ),
+                  Text(guide.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                   const SizedBox(height: 4),
                   Text(
                     guide.body,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      height: 1.45,
-                    ),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant, height: 1.45),
                   ),
                 ],
               ),
@@ -391,8 +343,7 @@ class _NoResults extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.search_off_rounded,
-                size: 56, color: scheme.onSurfaceVariant),
+            Icon(Icons.search_off_rounded, size: 56, color: scheme.onSurfaceVariant),
             const SizedBox(height: AppSpacing.md),
             Text(
               l10n.helpNoResults(query),

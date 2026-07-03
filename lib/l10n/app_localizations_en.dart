@@ -1891,4 +1891,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineBannerSyncing => 'Syncing…';
+
+  @override
+  String get helpReplayOne => 'Watch again';
+
+  @override
+  String get helpReplayOneScheduled => 'Tutorial re-armed — it\'ll play the next time you open that screen.';
+
+  @override
+  String get tutorialPageCalendarTitle => 'Financial calendar';
+
+  @override
+  String get tutorialCalendarMonthTitle => 'Move between months';
+
+  @override
+  String get tutorialCalendarMonthDesc =>
+      'Use the arrows to change month. The whole calendar — the dots on each day and the summary below — updates to the selected month, so you can review the past or plan ahead.';
+
+  @override
+  String get tutorialCalendarLegendTitle => 'Read the dots';
+
+  @override
+  String get tutorialCalendarLegendDesc =>
+      'Each day shows up to three markers: green for income, red for expenses and orange for fixed bills due. Spot busy or payment days at a glance.';
+
+  @override
+  String get tutorialCalendarDayTitle => 'Day details';
+
+  @override
+  String get tutorialCalendarDayDesc =>
+      'Tap any day to see, below, the bills due and the transactions logged on that date. Tap an item to edit it right away.';
+
+  @override
+  String get tutorialPageInsightsTitle => 'Assistant & Insights';
+
+  @override
+  String get tutorialInsightsBannerTitle => 'Your financial assistant';
+
+  @override
+  String get tutorialInsightsBannerDesc =>
+      'This panel analyzes this month\'s activity and generates automatic tips — no setup needed. The more you log, the more useful the recommendations get.';
+
+  @override
+  String get tutorialInsightsCardTitle => 'Analyses and alerts';
+
+  @override
+  String get tutorialInsightsCardDesc =>
+      'Each card is an insight. The color sets the tone: orange is an alert that needs attention, green is something positive and blue is neutral information. Use them to adjust spending before the month closes.';
+
+  @override
+  String get tutorialInsightsMonthTitle => 'Analyze another month';
+
+  @override
+  String get tutorialInsightsMonthDesc =>
+      'Switch the month at the top to recompute every insight for that period. Great for comparing your progress over time.';
+
+  @override
+  String get tutorialPageSearchTitle => 'Advanced search';
+
+  @override
+  String get tutorialSearchFieldTitle => 'Search by text or amount';
+
+  @override
+  String get tutorialSearchFieldDesc =>
+      'Type part of a description or an amount to find any transaction, from any month. Search ignores accents and case, so \'market\' finds \'Market\'.';
+
+  @override
+  String get tutorialSearchTypeTitle => 'Filter by type';
+
+  @override
+  String get tutorialSearchTypeDesc =>
+      'Tap Income or Expenses to narrow results to a single type. Tap again to remove the filter.';
+
+  @override
+  String get tutorialSearchFiltersTitle => 'Combine filters and edit';
+
+  @override
+  String get tutorialSearchFiltersDesc =>
+      'Refine further by wallet and category — all filters work together (AND). Results show in this list; tap any to open and edit the transaction.';
+
+  @override
+  String get tutorialPageProfileTitle => 'Your profile';
+
+  @override
+  String get tutorialPageProfileP1 => 'Personalize your name and avatar — they appear in the home screen greeting.';
+
+  @override
+  String get tutorialPageProfileP2 =>
+      'Monthly income is the foundation of the whole app: it sets your available balance and the total you can split across budgets.';
+
+  @override
+  String get tutorialPageProfileP3 => 'Tap Save changes to apply. You can adjust your income whenever it changes.';
 }

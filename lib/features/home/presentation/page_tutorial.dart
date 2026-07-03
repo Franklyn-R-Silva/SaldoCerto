@@ -15,11 +15,7 @@ import 'tutorial_provider.dart';
 /// Content of a single per-page tutorial sheet: a hero icon, a title, and a
 /// short list of tips about that page.
 class PageTutorialContent {
-  const PageTutorialContent({
-    required this.icon,
-    required this.title,
-    required this.points,
-  });
+  const PageTutorialContent({required this.icon, required this.title, required this.points});
 
   final IconData icon;
   final String title;
@@ -35,55 +31,61 @@ PageTutorialContent? tutorialContentFor(String id, AppLocalizations l10n) {
       return PageTutorialContent(
         icon: Icons.receipt_long_rounded,
         title: l10n.tutorialPageTransactionsTitle,
-        points: [
-          l10n.tutorialPageTransactionsP1,
-          l10n.tutorialPageTransactionsP2,
-        ],
+        points: [l10n.tutorialPageTransactionsP1, l10n.tutorialPageTransactionsP2],
       );
     case TourIds.budget:
       return PageTutorialContent(
         icon: Icons.pie_chart_rounded,
         title: l10n.tutorialPageBudgetTitle,
-        points: [
-          l10n.tutorialPageBudgetP1,
-          l10n.tutorialPageBudgetP2,
-        ],
+        points: [l10n.tutorialPageBudgetP1, l10n.tutorialPageBudgetP2],
       );
     case TourIds.bills:
       return PageTutorialContent(
         icon: Icons.event_repeat_rounded,
         title: l10n.tutorialPageBillsTitle,
-        points: [
-          l10n.tutorialPageBillsP1,
-          l10n.tutorialPageBillsP2,
-        ],
+        points: [l10n.tutorialPageBillsP1, l10n.tutorialPageBillsP2],
       );
     case TourIds.reports:
       return PageTutorialContent(
         icon: Icons.bar_chart_rounded,
         title: l10n.tutorialPageReportsTitle,
-        points: [
-          l10n.tutorialPageReportsP1,
-          l10n.tutorialPageReportsP2,
-        ],
+        points: [l10n.tutorialPageReportsP1, l10n.tutorialPageReportsP2],
       );
     case TourIds.goals:
       return PageTutorialContent(
         icon: Icons.savings_rounded,
         title: l10n.tutorialPageGoalsTitle,
-        points: [
-          l10n.tutorialPageGoalsP1,
-          l10n.tutorialPageGoalsP2,
-        ],
+        points: [l10n.tutorialPageGoalsP1, l10n.tutorialPageGoalsP2],
       );
     case TourIds.wallets:
       return PageTutorialContent(
         icon: Icons.account_balance_wallet_rounded,
         title: l10n.tutorialPageWalletsTitle,
-        points: [
-          l10n.tutorialPageWalletsP1,
-          l10n.tutorialPageWalletsP2,
-        ],
+        points: [l10n.tutorialPageWalletsP1, l10n.tutorialPageWalletsP2],
+      );
+    case TourIds.calendar:
+      return PageTutorialContent(
+        icon: Icons.calendar_month_rounded,
+        title: l10n.tutorialPageCalendarTitle,
+        points: [l10n.tutorialCalendarMonthDesc, l10n.tutorialCalendarLegendDesc, l10n.tutorialCalendarDayDesc],
+      );
+    case TourIds.insights:
+      return PageTutorialContent(
+        icon: Icons.auto_awesome_rounded,
+        title: l10n.tutorialPageInsightsTitle,
+        points: [l10n.tutorialInsightsBannerDesc, l10n.tutorialInsightsCardDesc, l10n.tutorialInsightsMonthDesc],
+      );
+    case TourIds.search:
+      return PageTutorialContent(
+        icon: Icons.search_rounded,
+        title: l10n.tutorialPageSearchTitle,
+        points: [l10n.tutorialSearchFieldDesc, l10n.tutorialSearchTypeDesc, l10n.tutorialSearchFiltersDesc],
+      );
+    case TourIds.profile:
+      return PageTutorialContent(
+        icon: Icons.person_rounded,
+        title: l10n.tutorialPageProfileTitle,
+        points: [l10n.tutorialPageProfileP1, l10n.tutorialPageProfileP2, l10n.tutorialPageProfileP3],
       );
     default:
       return null;
@@ -98,12 +100,7 @@ PageTutorialContent? tutorialContentFor(String id, AppLocalizations l10n) {
 /// walkthrough is not currently on screen. The tour is marked seen up-front, so
 /// it never re-appears — including after closing and reopening the app.
 class PageTutorial extends ConsumerStatefulWidget {
-  const PageTutorial({
-    required this.id,
-    required this.contentBuilder,
-    required this.child,
-    super.key,
-  });
+  const PageTutorial({required this.id, required this.contentBuilder, required this.child, super.key});
 
   final String id;
   final PageTutorialContent Function(AppLocalizations l10n) contentBuilder;
@@ -121,9 +118,7 @@ class _PageTutorialState extends ConsumerState<PageTutorial> {
     final tut = ref.watch(tutorialControllerProvider);
     final walkthroughActive = ref.watch(tutorialActiveProvider);
 
-    final eligible = tut.shouldAutoShow(widget.id) &&
-        tut.seen.contains(TourIds.shell) &&
-        !walkthroughActive;
+    final eligible = tut.shouldAutoShow(widget.id) && tut.seen.contains(TourIds.shell) && !walkthroughActive;
 
     if (!_handled && eligible) {
       _handled = true;
@@ -138,17 +133,13 @@ class _PageTutorialState extends ConsumerState<PageTutorial> {
     // Record it before showing so a force-close can never make it re-appear.
     await ref.read(tutorialControllerProvider.notifier).markSeen(widget.id);
     if (!mounted) return;
-    await showPageTutorialSheet(
-        context, widget.contentBuilder(AppLocalizations.of(context)));
+    await showPageTutorialSheet(context, widget.contentBuilder(AppLocalizations.of(context)));
   }
 }
 
 /// Shows a page tutorial as a modal bottom sheet. Also used by the Help screen
 /// to preview a page tutorial on demand.
-Future<void> showPageTutorialSheet(
-  BuildContext context,
-  PageTutorialContent content,
-) {
+Future<void> showPageTutorialSheet(BuildContext context, PageTutorialContent content) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -161,8 +152,7 @@ Future<void> showPageTutorialSheet(
 
       return SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm,
-              AppSpacing.lg, AppSpacing.lg + viewInsets.bottom),
+          padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg + viewInsets.bottom),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,10 +165,7 @@ Future<void> showPageTutorialSheet(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [
-                        scheme.primary,
-                        scheme.primary.withValues(alpha: 0.7),
-                      ],
+                      colors: [scheme.primary, scheme.primary.withValues(alpha: 0.7)],
                     ),
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
@@ -196,8 +183,7 @@ Future<void> showPageTutorialSheet(
               Text(
                 content.title,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: AppSpacing.lg),
               ...content.points.map((p) => _TutorialBullet(text: p)),
@@ -206,9 +192,7 @@ Future<void> showPageTutorialSheet(
                 onPressed: () => Navigator.of(ctx).pop(),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 child: Text(l10n.tutorialGotIt),
               ),
@@ -236,12 +220,7 @@ class _TutorialBullet extends StatelessWidget {
         children: [
           Icon(Icons.check_circle_rounded, size: 20, color: scheme.primary),
           const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              text,
-              style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
-            ),
-          ),
+          Expanded(child: Text(text, style: theme.textTheme.bodyMedium?.copyWith(height: 1.4))),
         ],
       ),
     );
