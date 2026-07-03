@@ -1,0 +1,162 @@
+// Package imports:
+import 'package:flutter_test/flutter_test.dart';
+
+// Project imports:
+import 'package:saldocerto/features/budget/domain/category.dart';
+import 'package:saldocerto/features/insights/presentation/insights_controller.dart';
+import 'package:saldocerto/features/profile/domain/profile.dart';
+import 'package:saldocerto/features/recurring/domain/recurring_bill.dart';
+import 'package:saldocerto/features/transactions/domain/transaction.dart';
+
+final _month = DateTime(2026, 7, 1);
+
+Category _cat(String id, double limit) => Category(
+      id: id,
+      name: 'Mercado',
+      colorValue: 0xFF1E8E5A,
+      iconKey: 'food',
+      monthlyLimit: limit,
+    );
+
+Tx _tx({
+  String? categoryId,
+  required double amount,
+  TxType type = TxType.expense,
+}) =>
+    Tx(
+      id: 't$amount$type',
+      categoryId: categoryId,
+      amount: amount,
+      description: 'x',
+      occurredOn: _month,
+      type: type,
+    );
+
+RecurringBill _bill({required int dueDay, TxType type = TxType.expense}) =>
+    RecurringBill(
+      id: 'b$dueDay',
+      categoryId: null,
+      name: 'Conta',
+      amount: 100,
+      dueDay: dueDay,
+      active: true,
+      type: type == TxType.income ? 'income' : 'expense',
+    );
+
+List<InsightCardData> _run({
+  DateTime? now,
+  List<Tx> txs = const [],
+  List<Category> categories = const [],
+  List<RecurringBill> bills = const [],
+  Profile? profile,
+}) =>
+    buildInsights(
+      month: _month,
+      now: now ?? DateTime(2026, 7, 10, 12),
+      txs: txs,
+      categories: categories,
+      bills: bills,
+      profile: profile,
+    );
+
+void main() {
+  group('buildInsights — budget limits', () {
+    test('spending at or over the limit yields a limitExceeded insight', () {
+      final insights = _run(
+        categories: [_cat('c1', 100)],
+        txs: [_tx(categoryId: 'c1', amount: 120)],
+      );
+      expect(insights.single.type, InsightType.limitExceeded);
+      expect(insights.single.id, 'limit_exceeded_c1');
+      expect(insights.single.severity, InsightSeverity.warning);
+    });
+
+    test('spending ≥80% but under the limit yields a limitWarning', () {
+      final insights = _run(
+        categories: [_cat('c1', 100)],
+        txs: [_tx(categoryId: 'c1', amount: 85)],
+      );
+      expect(insights.single.type, InsightType.limitWarning);
+      expect(insights.single.percent, 85);
+    });
+
+    test('income in a category never counts toward its spending', () {
+      final insights = _run(
+        categories: [_cat('c1', 100)],
+        txs: [_tx(categoryId: 'c1', amount: 500, type: TxType.income)],
+      );
+      // No spending, no income baseline → only the fallback.
+      expect(insights.single.type, InsightType.allGood);
+    });
+  });
+
+  group('buildInsights — upcoming bills', () {
+    test('an expense due within 5 days of today is surfaced', () {
+      final insights = _run(
+        now: DateTime(2026, 7, 10, 12),
+        bills: [_bill(dueDay: 12)],
+      );
+      final upcoming =
+          insights.where((i) => i.type == InsightType.upcomingBills).toList();
+      expect(upcoming.single.count, 1);
+    });
+
+    test('a bill more than 5 days out is not surfaced', () {
+      final insights = _run(
+        now: DateTime(2026, 7, 10, 12),
+        bills: [_bill(dueDay: 20)],
+      );
+      expect(insights.any((i) => i.type == InsightType.upcomingBills), isFalse);
+    });
+
+    test('recurring income is not treated as an upcoming payable', () {
+      final insights = _run(
+        now: DateTime(2026, 7, 10, 12),
+        bills: [_bill(dueDay: 12, type: TxType.income)],
+      );
+      expect(insights.any((i) => i.type == InsightType.upcomingBills), isFalse);
+    });
+  });
+
+  group('buildInsights — cashflow', () {
+    test('expenses above income yield expenseOverIncome', () {
+      final insights = _run(
+        txs: [
+          _tx(amount: 1500),
+          _tx(amount: 1000, type: TxType.income),
+        ],
+      );
+      expect(
+        insights.any((i) => i.type == InsightType.expenseOverIncome),
+        isTrue,
+      );
+    });
+
+    test('spending ≤70% of income yields healthySavings', () {
+      final insights = _run(
+        txs: [
+          _tx(amount: 600),
+          _tx(amount: 1000, type: TxType.income),
+        ],
+      );
+      final healthy =
+          insights.singleWhere((i) => i.type == InsightType.healthySavings);
+      expect(healthy.percent, 60);
+    });
+
+    test('salary is used as the income baseline when there is no income tx', () {
+      final insights = _run(
+        txs: [_tx(amount: 2000)],
+        profile: const Profile(id: 'u', monthlySalary: 1000),
+      );
+      expect(
+        insights.any((i) => i.type == InsightType.expenseOverIncome),
+        isTrue,
+      );
+    });
+  });
+
+  test('no signals at all falls back to the allGood tip', () {
+    expect(_run().single.type, InsightType.allGood);
+  });
+}

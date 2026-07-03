@@ -1,3 +1,6 @@
+// Flutter imports:
+import 'package:flutter/foundation.dart';
+
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -63,21 +66,28 @@ class SearchResultsNotifier extends AsyncNotifier<List<Tx>> {
     final repo = ref.read(transactionRepositoryProvider);
     final all = await repo.fetchAll(limit: 300);
 
-    return all.where((Tx tx) {
-      if (filter.type != null && tx.type != filter.type) return false;
-      if (filter.accountId != null && tx.accountId != filter.accountId) {
-        return false;
-      }
-      if (filter.categoryId != null && tx.categoryId != filter.categoryId) {
-        return false;
-      }
-      if (filter.query.isNotEmpty) {
-        final q = filter.query.toLowerCase();
-        final bool descMatches = tx.description.toLowerCase().contains(q);
-        final bool amountMatches = tx.amount.toStringAsFixed(2).contains(q);
-        if (!descMatches && !amountMatches) return false;
-      }
-      return true;
-    }).toList();
+    return all.where((tx) => searchMatches(filter, tx)).toList();
   }
+}
+
+/// Whether [tx] passes the active [filter]. A `null` facet (type/account/
+/// category) matches anything; the query matches the description OR the amount
+/// formatted with two decimals. Extracted from the notifier so it can be
+/// unit-tested without Riverpod.
+@visibleForTesting
+bool searchMatches(SearchFilterState filter, Tx tx) {
+  if (filter.type != null && tx.type != filter.type) return false;
+  if (filter.accountId != null && tx.accountId != filter.accountId) {
+    return false;
+  }
+  if (filter.categoryId != null && tx.categoryId != filter.categoryId) {
+    return false;
+  }
+  if (filter.query.isNotEmpty) {
+    final q = filter.query.toLowerCase();
+    final descMatches = tx.description.toLowerCase().contains(q);
+    final amountMatches = tx.amount.toStringAsFixed(2).contains(q);
+    if (!descMatches && !amountMatches) return false;
+  }
+  return true;
 }
