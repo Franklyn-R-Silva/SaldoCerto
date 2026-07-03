@@ -8,6 +8,14 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.18.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.17.0...v1.18.0) (2026-07-03)
+
+
+### Features
+
+* offline-first com espelho local e fila de sincronização ([b9836f9](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b9836f97798ed2c0ef248f6f17d17da30e98bcbe))
+* offline-first com espelho local e fila de sincronização ([219679f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/219679ff113e0428c61a7ecd76feb4f6ab5b81e4))
+
 ## [1.17.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.16.0...v1.17.0) (2026-07-03)
 
 
