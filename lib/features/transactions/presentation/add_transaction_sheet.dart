@@ -90,6 +90,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
   String? _accountId;
   late DateTime _date;
   int _installments = 1;
+  List<String> _tags = const [];
   bool _saving = false;
 
   bool get _isEdit => widget.existing != null;
@@ -114,8 +115,18 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
     _categoryId = e?.categoryId;
     _accountId = e?.accountId;
     _date = e?.occurredOn ?? DateTime.now();
+    _tags = e?.tags.toList() ?? const [];
     if (_editPlan) _installments = e?.installmentTotal ?? 1;
   }
+
+  void _addTag(String raw) {
+    final tag = raw.trim();
+    if (tag.isEmpty || _tags.contains(tag)) return;
+    setState(() => _tags = [..._tags, tag]);
+  }
+
+  void _removeTag(String tag) =>
+      setState(() => _tags = _tags.where((t) => t != tag).toList());
 
   @override
   void dispose() {
@@ -152,6 +163,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
           description: _description.text.trim(),
           count: _installments,
           accountId: _accountId,
+          tags: _tags,
         );
       } else if (_isEdit) {
         await controller.edit(
@@ -162,6 +174,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
           occurredOn: _date,
           type: _type,
           accountId: _accountId,
+          tags: _tags,
         );
       } else if (_type == TxType.expense && _installments > 1) {
         await controller.addInstallments(
@@ -171,6 +184,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
           firstDate: _date,
           count: _installments,
           accountId: _accountId,
+          tags: _tags,
         );
       } else {
         await controller.add(
@@ -180,6 +194,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
           occurredOn: _date,
           type: _type,
           accountId: _accountId,
+          tags: _tags,
         );
       }
       if (mounted) Navigator.of(context).pop();
@@ -197,6 +212,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
         ref.watch(categoriesControllerProvider).asData?.value ?? const <Category>[];
     final accounts =
         ref.watch(accountsControllerProvider).asData?.value ?? const <Account>[];
+    final tagSuggestions = ref.watch(monthTagsProvider);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return SingleChildScrollView(
@@ -260,10 +276,20 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                     InputDecoration(labelText: l10n.txDescriptionLabel),
               ),
             ),
+            const SizedBox(height: AppSpacing.md),
+            StaggeredItem(
+              index: 4,
+              child: _TagInput(
+                tags: _tags,
+                suggestions: tagSuggestions,
+                onAdd: _addTag,
+                onRemove: _removeTag,
+              ),
+            ),
             if (accounts.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
               StaggeredItem(
-                index: 4,
+                index: 5,
                 child: DropdownButtonFormField<String?>(
                   initialValue: _accountId,
                   decoration: InputDecoration(labelText: l10n.txAccountLabel),
@@ -289,7 +315,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
             if (_type == TxType.expense) ...[
               const SizedBox(height: AppSpacing.md),
               StaggeredItem(
-                index: 5,
+                index: 6,
                 child: DropdownButtonFormField<String?>(
                   initialValue: _categoryId,
                   decoration: InputDecoration(labelText: l10n.txCategoryLabel),
@@ -315,7 +341,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               if (!_isEdit || _editPlan) ...[
                 const SizedBox(height: AppSpacing.md),
                 StaggeredItem(
-                  index: 6,
+                  index: 7,
                   child: DropdownButtonFormField<int>(
                     initialValue: _installments,
                     decoration: InputDecoration(
@@ -337,7 +363,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                 if (_installments > 1) ...[
                   const SizedBox(height: AppSpacing.xs),
                   StaggeredItem(
-                    index: 7,
+                    index: 8,
                     child: Builder(builder: (context) {
                       final total = Formatters.parseAmount(_amount.text);
                       if (total == null || total <= 0) return const SizedBox.shrink();
@@ -358,7 +384,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
             if (!_editPlan) ...[
               const SizedBox(height: AppSpacing.md),
               StaggeredItem(
-                index: 8,
+                index: 9,
                 child: AnimatedPressCard(
                   borderRadius: BorderRadius.circular(14),
                   child: OutlinedButton.icon(
@@ -378,7 +404,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
             ],
             const SizedBox(height: AppSpacing.lg),
             StaggeredItem(
-              index: 9,
+              index: 10,
               child: AnimatedPressCard(
                 onTap: _saving ? null : _save,
                 borderRadius: BorderRadius.circular(16),
@@ -405,6 +431,101 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Free-text tag entry: a field that adds the typed tag on submit, a [Wrap] of
+/// deletable chips for the current tags, and one-tap chips to reuse tags
+/// already seen this month ([suggestions]).
+class _TagInput extends StatefulWidget {
+  const _TagInput({
+    required this.tags,
+    required this.suggestions,
+    required this.onAdd,
+    required this.onRemove,
+  });
+
+  final List<String> tags;
+  final List<String> suggestions;
+  final ValueChanged<String> onAdd;
+  final ValueChanged<String> onRemove;
+
+  @override
+  State<_TagInput> createState() => _TagInputState();
+}
+
+class _TagInputState extends State<_TagInput> {
+  final _controller = TextEditingController();
+
+  void _submit(String raw) {
+    if (raw.trim().isEmpty) return;
+    widget.onAdd(raw);
+    _controller.clear();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    // Suggestions not already applied to this transaction.
+    final unused =
+        widget.suggestions.where((s) => !widget.tags.contains(s)).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: _controller,
+          textInputAction: TextInputAction.done,
+          decoration: InputDecoration(
+            labelText: l10n.txTagsLabel,
+            hintText: l10n.txTagsHint,
+            prefixIcon: const Icon(Icons.label_outline_rounded, size: 20),
+            suffixIcon: IconButton(
+              icon: const Icon(Icons.add_rounded),
+              tooltip: l10n.txTagsAdd,
+              onPressed: () => _submit(_controller.text),
+            ),
+          ),
+          onSubmitted: _submit,
+        ),
+        if (widget.tags.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final tag in widget.tags)
+                InputChip(
+                  label: Text(tag),
+                  onDeleted: () => widget.onRemove(tag),
+                  deleteIcon: const Icon(Icons.close_rounded, size: 16),
+                ),
+            ],
+          ),
+        ],
+        if (unused.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final s in unused)
+                ActionChip(
+                  avatar: const Icon(Icons.add_rounded, size: 16),
+                  label: Text(s),
+                  onPressed: () => widget.onAdd(s),
+                ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }

@@ -1557,6 +1557,30 @@ abstract class AppLocalizations {
   /// **'Descrição ou título'**
   String get txDescriptionLabel;
 
+  /// No description provided for @txTagsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Etiquetas'**
+  String get txTagsLabel;
+
+  /// No description provided for @txTagsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar etiqueta'**
+  String get txTagsHint;
+
+  /// No description provided for @txTagsAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar etiqueta'**
+  String get txTagsAdd;
+
+  /// No description provided for @txTagFilterAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas'**
+  String get txTagFilterAll;
+
   /// No description provided for @txAccountLabel.
   ///
   /// In pt, this message translates to:

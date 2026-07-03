@@ -787,6 +787,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get txDescriptionLabel => 'Descripción o título';
 
   @override
+  String get txTagsLabel => 'Etiquetas';
+
+  @override
+  String get txTagsHint => 'Agregar etiqueta';
+
+  @override
+  String get txTagsAdd => 'Agregar etiqueta';
+
+  @override
+  String get txTagFilterAll => 'Todas';
+
+  @override
   String get txAccountLabel => 'Billetera o Tarjeta';
 
   @override

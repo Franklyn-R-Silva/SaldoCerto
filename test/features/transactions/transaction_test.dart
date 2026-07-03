@@ -37,6 +37,29 @@ void main() {
       expect(tx.isTransfer, isTrue);
       expect(tx.isInstallment, isFalse);
     });
+
+    test('reads tags array and defaults to empty when absent', () {
+      final withTags = Tx.fromMap({
+        'id': 'a',
+        'category_id': 'c',
+        'amount': 1,
+        'description': 'd',
+        'occurred_on': '2026-03-15',
+        'type': 'expense',
+        'tags': ['viagem', 'reembolsável'],
+      });
+      expect(withTags.tags, ['viagem', 'reembolsável']);
+
+      final noTags = Tx.fromMap({
+        'id': 'b',
+        'category_id': 'c',
+        'amount': 1,
+        'description': 'd',
+        'occurred_on': '2026-03-15',
+        'type': 'expense',
+      });
+      expect(noTags.tags, isEmpty);
+    });
   });
 
   group('Tx.insertMap', () {
@@ -72,6 +95,29 @@ void main() {
       expect(map['account_id'], 'acc');
       expect(map['installment_total'], 2);
       expect(map['transfer_group'], 'tg');
+    });
+
+    test('omits tags when empty but includes them when present', () {
+      final without = Tx.insertMap(
+        userId: 'u',
+        categoryId: 'c',
+        amount: 1,
+        description: 'd',
+        occurredOn: DateTime(2026, 3, 15),
+        type: TxType.expense,
+      );
+      expect(without.containsKey('tags'), isFalse);
+
+      final withTags = Tx.insertMap(
+        userId: 'u',
+        categoryId: 'c',
+        amount: 1,
+        description: 'd',
+        occurredOn: DateTime(2026, 3, 15),
+        type: TxType.expense,
+        tags: const ['viagem'],
+      );
+      expect(withTags['tags'], const ['viagem']);
     });
   });
 }
