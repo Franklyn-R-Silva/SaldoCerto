@@ -27,6 +27,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonBack => 'Back';
 
   @override
+  String get monthPickerTitle => 'Select month';
+
+  @override
+  String get monthPickerThisMonth => 'This month';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override

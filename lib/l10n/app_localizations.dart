@@ -129,6 +129,18 @@ abstract class AppLocalizations {
   /// **'Voltar'**
   String get commonBack;
 
+  /// No description provided for @monthPickerTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecionar mês'**
+  String get monthPickerTitle;
+
+  /// No description provided for @monthPickerThisMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este mês'**
+  String get monthPickerThisMonth;
+
   /// No description provided for @settingsTitle.
   ///
   /// In pt, this message translates to:

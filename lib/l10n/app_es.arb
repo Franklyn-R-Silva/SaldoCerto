@@ -6,6 +6,8 @@
   "commonDelete": "Eliminar",
   "commonContinue": "Continuar",
   "commonBack": "Volver",
+  "monthPickerTitle": "Seleccionar mes",
+  "monthPickerThisMonth": "Este mes",
   "settingsTitle": "Configuración",
   "settingsPrivacySection": "Privacidad",
   "settingsPrivacyMode": "Modo Privacidad",

@@ -27,6 +27,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get commonBack => 'Voltar';
 
   @override
+  String get monthPickerTitle => 'Selecionar mês';
+
+  @override
+  String get monthPickerThisMonth => 'Este mês';
+
+  @override
   String get settingsTitle => 'Configurações';
 
   @override

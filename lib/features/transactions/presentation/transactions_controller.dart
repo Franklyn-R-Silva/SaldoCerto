@@ -20,6 +20,9 @@ class SelectedMonth extends Notifier<DateTime> {
 
   void next() => state = DateTime(state.year, state.month + 1, 1);
   void previous() => state = DateTime(state.year, state.month - 1, 1);
+
+  /// Jump to an arbitrary month (normalized to the 1st), e.g. from the picker.
+  void set(DateTime value) => state = DateTime(value.year, value.month, 1);
 }
 
 /// Transactions for the selected month.

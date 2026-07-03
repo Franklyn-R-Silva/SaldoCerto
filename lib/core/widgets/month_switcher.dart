@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/transactions/presentation/transactions_controller.dart';
 import '../formatting/formatters.dart';
 import 'animations/animated_press_card.dart';
+import 'month_year_picker.dart';
 
 /// Prev / current-month / next control bound to [selectedMonthProvider].
 class MonthSwitcher extends ConsumerWidget {
@@ -42,26 +43,52 @@ class MonthSwitcher extends ConsumerWidget {
                 child: const Icon(Icons.chevron_left_rounded, size: 22),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                transitionBuilder: (child, animation) => FadeTransition(
-                  opacity: animation,
-                  child: ScaleTransition(
-                    scale: Tween<double>(begin: 0.9, end: 1.0).animate(
-                      CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-                    ),
-                    child: child,
-                  ),
+            // Tapping the label opens a month/year picker; the arrows still
+            // step one month at a time.
+            AnimatedPressCard(
+              borderRadius: const BorderRadius.all(Radius.circular(16)),
+              onTap: () async {
+                final picked =
+                    await showMonthYearPicker(context, initial: month);
+                if (picked != null) controller.set(picked);
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
                 ),
-                child: Text(
-                  Formatters.monthYear(month),
-                  key: ValueKey(month),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: scheme.onSurface,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(
+                      scale: Tween<double>(begin: 0.9, end: 1.0).animate(
+                        CurvedAnimation(
+                            parent: animation, curve: Curves.easeOutCubic),
                       ),
+                      child: child,
+                    ),
+                  ),
+                  child: Row(
+                    key: ValueKey(month),
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        Formatters.monthYear(month),
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: scheme.onSurface,
+                                ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.arrow_drop_down_rounded,
+                        size: 22,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
