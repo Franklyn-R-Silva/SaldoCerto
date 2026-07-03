@@ -31,8 +31,9 @@ class CategoriesController extends AsyncNotifier<List<Category>> {
     await _repo.delete(id);
     await _reload();
     // Transactions had this category set to null server-side (ON DELETE SET
-    // NULL); refresh so in-memory rows don't keep a dangling category_id.
-    ref.invalidate(transactionsControllerProvider);
+    // NULL); refresh silently so in-memory rows drop the dangling category_id
+    // without a loading flash (which would fire spurious budget alerts).
+    await ref.read(transactionsControllerProvider.notifier).reloadSilently();
   }
 
   Future<void> _reload() async {

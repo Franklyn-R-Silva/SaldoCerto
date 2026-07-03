@@ -164,6 +164,13 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
     await _reload();
   }
 
+  /// Silently refetches the list (no loading flash), for other features that
+  /// need it refreshed after a side effect — e.g. deleting a category/account
+  /// nulls its `*_id` on the server, and those rows must reappear correctly.
+  /// Preferred over `ref.invalidate`, which flips to [AsyncLoading] and makes
+  /// derived providers momentarily read an empty list (spurious budget alerts).
+  Future<void> reloadSilently() => _reload();
+
   Future<void> _reload() async {
     // Keep the current list visible while refetching (no spinner flash).
     final month = ref.read(selectedMonthProvider);

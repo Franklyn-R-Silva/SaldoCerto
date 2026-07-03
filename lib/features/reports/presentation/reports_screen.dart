@@ -233,7 +233,11 @@ class ReportsScreen extends ConsumerWidget {
     final String title;
     final String fileBase;
     if (range != null) {
-      txs = ref.read(rangeReportProvider).asData?.value?.txs ?? const [];
+      // Await the range report so exporting while it's still loading doesn't
+      // fall through to a false "nothing to export".
+      final report = await ref.read(rangeReportProvider.future);
+      if (!context.mounted) return;
+      txs = report?.txs ?? const [];
       title = l10n.reportsPeriodRange(
         Formatters.date(range.start),
         Formatters.date(range.end),
