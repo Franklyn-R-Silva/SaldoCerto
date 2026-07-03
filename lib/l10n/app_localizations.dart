@@ -2754,7 +2754,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportsTrendSemantics.
   ///
   /// In pt, this message translates to:
-  /// **'Gráfico de gastos dos últimos 6 meses. {details}'**
+  /// **'Gráfico de gastos e receitas dos últimos 6 meses. {details}'**
   String reportsTrendSemantics(String details);
 
   /// No description provided for @reportsExportCsv.
@@ -2778,7 +2778,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportsLast6Months.
   ///
   /// In pt, this message translates to:
-  /// **'Gastos dos últimos 6 meses'**
+  /// **'Gastos e receitas dos últimos 6 meses'**
   String get reportsLast6Months;
 
   /// No description provided for @reportsMonthlyHistory.

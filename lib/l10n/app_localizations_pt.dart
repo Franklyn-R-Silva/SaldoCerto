@@ -1472,7 +1472,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String reportsTrendSemantics(String details) {
-    return 'Gráfico de gastos dos últimos 6 meses. $details';
+    return 'Gráfico de gastos e receitas dos últimos 6 meses. $details';
   }
 
   @override
@@ -1485,7 +1485,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reportsEmpty => 'Nenhum histórico disponível para gerar relatórios.';
 
   @override
-  String get reportsLast6Months => 'Gastos dos últimos 6 meses';
+  String get reportsLast6Months => 'Gastos e receitas dos últimos 6 meses';
 
   @override
   String get reportsMonthlyHistory => 'Histórico mensal detalhado';
