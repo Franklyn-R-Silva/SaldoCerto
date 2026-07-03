@@ -680,6 +680,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get monthSwitcherPrev => 'Mes anterior';
+
+  @override
+  String get monthSwitcherNext => 'Mes siguiente';
+
+  @override
   String get dashboardBudgetsByCategory => 'Presupuestos por categoría';
 
   @override
@@ -1464,6 +1470,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reportsExportTooltip => 'Exportar';
+
+  @override
+  String reportsTrendSemantics(String details) {
+    return 'Gráfico de gastos de los últimos 6 meses. $details';
+  }
 
   @override
   String get reportsExportCsv => 'Exportar CSV';

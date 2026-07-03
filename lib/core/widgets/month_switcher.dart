@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../features/transactions/presentation/transactions_controller.dart';
@@ -19,6 +20,7 @@ class MonthSwitcher extends ConsumerWidget {
     final month = ref.watch(selectedMonthProvider);
     final controller = ref.read(selectedMonthProvider.notifier);
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
 
     return Center(
       child: Container(
@@ -30,17 +32,21 @@ class MonthSwitcher extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AnimatedPressCard(
-              onTap: controller.previous,
-              borderRadius: const BorderRadius.all(Radius.circular(20)),
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: scheme.surface,
-                  shape: BoxShape.circle,
+            Semantics(
+              button: true,
+              label: l10n.monthSwitcherPrev,
+              child: AnimatedPressCard(
+                onTap: controller.previous,
+                borderRadius: const BorderRadius.all(Radius.circular(20)),
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: scheme.surface,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.chevron_left_rounded, size: 22),
                 ),
-                child: const Icon(Icons.chevron_left_rounded, size: 22),
               ),
             ),
             // Tapping the label opens a month/year picker; the arrows still
@@ -92,17 +98,21 @@ class MonthSwitcher extends ConsumerWidget {
                 ),
               ),
             ),
-            AnimatedPressCard(
-              onTap: controller.next,
-              borderRadius: const BorderRadius.all(Radius.circular(20)),
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: scheme.surface,
-                  shape: BoxShape.circle,
+            Semantics(
+              button: true,
+              label: l10n.monthSwitcherNext,
+              child: AnimatedPressCard(
+                onTap: controller.next,
+                borderRadius: const BorderRadius.all(Radius.circular(20)),
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: scheme.surface,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.chevron_right_rounded, size: 22),
                 ),
-                child: const Icon(Icons.chevron_right_rounded, size: 22),
               ),
             ),
           ],

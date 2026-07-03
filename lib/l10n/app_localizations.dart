@@ -1353,6 +1353,18 @@ abstract class AppLocalizations {
   /// **'Gráfico de gastos por categoria. {details}'**
   String dashboardChartSemantics(String details);
 
+  /// No description provided for @monthSwitcherPrev.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mês anterior'**
+  String get monthSwitcherPrev;
+
+  /// No description provided for @monthSwitcherNext.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo mês'**
+  String get monthSwitcherNext;
+
   /// No description provided for @dashboardBudgetsByCategory.
   ///
   /// In pt, this message translates to:
@@ -2738,6 +2750,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Exportar'**
   String get reportsExportTooltip;
+
+  /// No description provided for @reportsTrendSemantics.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gráfico de gastos dos últimos 6 meses. {details}'**
+  String reportsTrendSemantics(String details);
 
   /// No description provided for @reportsExportCsv.
   ///

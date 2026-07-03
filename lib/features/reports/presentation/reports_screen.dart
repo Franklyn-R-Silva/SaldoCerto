@@ -560,11 +560,20 @@ class _TrendChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final maxSpent =
         totals.fold<double>(0, (m, t) => t.spent > m ? t.spent : m);
     final maxY = maxSpent <= 0 ? 100.0 : maxSpent * 1.25;
 
-    return BarChart(
+    return Semantics(
+      // O gráfico é decorativo para leitores de tela; expomos o resumo textual
+      // para os dados não ficarem apenas nas barras coloridas.
+      label: l10n.reportsTrendSemantics([
+        for (final t in totals)
+          '${Formatters.monthShort(t.month)}: ${Formatters.money(t.spent)}',
+      ].join(', ')),
+      excludeSemantics: true,
+      child: BarChart(
       BarChartData(
         maxY: maxY,
         borderData: FlBorderData(show: false),
@@ -617,6 +626,7 @@ class _TrendChart extends StatelessWidget {
       ),
       duration: const Duration(milliseconds: 700),
       curve: Curves.easeOutCubic,
+      ),
     );
   }
 }
