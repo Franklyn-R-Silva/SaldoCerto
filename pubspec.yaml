@@ -52,6 +52,7 @@ dependencies:
   pdf: ^3.13.0
   share_plus: ^13.2.0
   shared_preferences: ^2.5.5
+  showcaseview: ^5.1.0
   supabase_flutter: ^2.15.2
   timezone: ^0.11.1
   url_launcher: ^6.3.2

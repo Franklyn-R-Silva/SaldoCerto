@@ -315,6 +315,150 @@ abstract class AppLocalizations {
   /// **'Símbolo usado em todos os valores'**
   String get settingsCurrencyDisplayDesc;
 
+  /// No description provided for @settingsHelpSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajuda'**
+  String get settingsHelpSection;
+
+  /// No description provided for @settingsReplayTutorial.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver tutorial novamente'**
+  String get settingsReplayTutorial;
+
+  /// No description provided for @settingsReplayTutorialDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Refaça o tour guiado pela tela inicial'**
+  String get settingsReplayTutorialDesc;
+
+  /// No description provided for @tutorialMenuTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Menu'**
+  String get tutorialMenuTitle;
+
+  /// No description provided for @tutorialMenuDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque aqui para abrir o menu com perfil, relatórios, configurações e mais.'**
+  String get tutorialMenuDesc;
+
+  /// No description provided for @tutorialHideBalanceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ocultar valores'**
+  String get tutorialHideBalanceTitle;
+
+  /// No description provided for @tutorialHideBalanceDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esconda seus saldos e valores com um toque, ideal em locais públicos.'**
+  String get tutorialHideBalanceDesc;
+
+  /// No description provided for @tutorialTabDashboardTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Início'**
+  String get tutorialTabDashboardTitle;
+
+  /// No description provided for @tutorialTabDashboardDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu resumo financeiro: saldo disponível, gastos e gráfico do mês.'**
+  String get tutorialTabDashboardDesc;
+
+  /// No description provided for @tutorialTabTransactionsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançamentos'**
+  String get tutorialTabTransactionsTitle;
+
+  /// No description provided for @tutorialTabTransactionsDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veja e busque todas as suas receitas e despesas.'**
+  String get tutorialTabTransactionsDesc;
+
+  /// No description provided for @tutorialTabBudgetTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Orçamento'**
+  String get tutorialTabBudgetTitle;
+
+  /// No description provided for @tutorialTabBudgetDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Organize seus gastos por categoria e acompanhe os limites.'**
+  String get tutorialTabBudgetDesc;
+
+  /// No description provided for @tutorialTabBillsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas Fixas'**
+  String get tutorialTabBillsTitle;
+
+  /// No description provided for @tutorialTabBillsDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastre contas recorrentes e receba lembretes de vencimento.'**
+  String get tutorialTabBillsDesc;
+
+  /// No description provided for @tutorialAddTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar'**
+  String get tutorialAddTitle;
+
+  /// No description provided for @tutorialAddDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque no + para registrar uma nova receita ou despesa rapidamente.'**
+  String get tutorialAddDesc;
+
+  /// No description provided for @tutorialWelcomeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bem-vindo ao SaldoCerto!'**
+  String get tutorialWelcomeTitle;
+
+  /// No description provided for @tutorialWelcomeDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vamos fazer um tour rápido pelas principais telas do app. Você pode pular quando quiser.'**
+  String get tutorialWelcomeDesc;
+
+  /// No description provided for @tutorialDoneTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo pronto!'**
+  String get tutorialDoneTitle;
+
+  /// No description provided for @tutorialDoneDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use esta barra para navegar entre Início, Lançamentos, Orçamento e Contas Fixas. Bom uso!'**
+  String get tutorialDoneDesc;
+
+  /// No description provided for @tutorialNext.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo'**
+  String get tutorialNext;
+
+  /// No description provided for @tutorialPrevious.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anterior'**
+  String get tutorialPrevious;
+
+  /// No description provided for @tutorialSkip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pular'**
+  String get tutorialSkip;
+
   /// No description provided for @settingsAccountSection.
   ///
   /// In pt, this message translates to:
@@ -1202,6 +1346,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Concluir e Começar'**
   String get onboardingFinishButton;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avançar'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingBack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get onboardingBack;
+
+  /// No description provided for @onboardingNotifTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fique por dentro 🔔'**
+  String get onboardingNotifTitle;
+
+  /// No description provided for @onboardingNotifSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ative lembretes para não perder o vencimento das contas e manter seus registros em dia. Você pode ajustar tudo depois nas Configurações.'**
+  String get onboardingNotifSubtitle;
+
+  /// No description provided for @onboardingNotifEnable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Deseja receber lembretes?'**
+  String get onboardingNotifEnable;
 
   /// No description provided for @profileTitle.
   ///

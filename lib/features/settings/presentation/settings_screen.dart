@@ -22,6 +22,7 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/password_reset.dart';
+import '../../home/presentation/tutorial_provider.dart';
 
 /// Localized picker label for a currency, e.g. "Real (R$)" / "US Dollar (US$)".
 String _currencyLabel(AppLocalizations l10n, AppCurrency c) {
@@ -353,24 +354,36 @@ class SettingsScreen extends ConsumerWidget {
                   title: Text(l10n.settingsCurrencyDisplay,
                       style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text(l10n.settingsCurrencyDisplayDesc),
-                  trailing: DropdownButton<String>(
-                    value: currency.code,
-                    underline: const SizedBox.shrink(),
-                    borderRadius: BorderRadius.circular(12),
-                    items: [
-                      for (final c in AppCurrency.all)
-                        DropdownMenuItem(
-                          value: c.code,
-                          child: Text(_currencyLabel(l10n, c)),
-                        ),
-                    ],
-                    onChanged: (code) {
-                      if (code != null) {
-                        unawaited(ref
-                            .read(currencyProvider.notifier)
-                            .setCurrency(AppCurrency.fromCode(code)));
-                      }
-                    },
+                  trailing: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 160),
+                    child: DropdownButton<String>(
+                      value: currency.code,
+                      underline: const SizedBox.shrink(),
+                      borderRadius: BorderRadius.circular(12),
+                      isExpanded: true,
+                      selectedItemBuilder: (context) => [
+                        for (final c in AppCurrency.all)
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Text(_currencyLabel(l10n, c),
+                                overflow: TextOverflow.ellipsis),
+                          ),
+                      ],
+                      items: [
+                        for (final c in AppCurrency.all)
+                          DropdownMenuItem(
+                            value: c.code,
+                            child: Text(_currencyLabel(l10n, c)),
+                          ),
+                      ],
+                      onChanged: (code) {
+                        if (code != null) {
+                          unawaited(ref
+                              .read(currencyProvider.notifier)
+                              .setCurrency(AppCurrency.fromCode(code)));
+                        }
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -403,28 +416,47 @@ class SettingsScreen extends ConsumerWidget {
                   title: Text(l10n.settingsLanguageDisplay,
                       style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text(l10n.settingsLanguageDesc),
-                  trailing: DropdownButton<String>(
-                    value: locale?.languageCode ?? 'system',
-                    underline: const SizedBox.shrink(),
-                    borderRadius: BorderRadius.circular(12),
-                    items: [
-                      DropdownMenuItem(
-                          value: 'system',
-                          child: Text(l10n.settingsLanguageSystem)),
-                      const DropdownMenuItem(
-                          value: 'pt', child: Text('Português')),
-                      const DropdownMenuItem(
-                          value: 'en', child: Text('English')),
-                      const DropdownMenuItem(
-                          value: 'es', child: Text('Español')),
-                    ],
-                    onChanged: (code) {
-                      final loc = (code == null || code == 'system')
-                          ? null
-                          : Locale(code);
-                      unawaited(
-                          ref.read(localeProvider.notifier).setLocale(loc));
-                    },
+                  trailing: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 160),
+                    child: DropdownButton<String>(
+                      value: locale?.languageCode ?? 'system',
+                      underline: const SizedBox.shrink(),
+                      borderRadius: BorderRadius.circular(12),
+                      isExpanded: true,
+                      // Keep the collapsed value from forcing the tile wider than
+                      // the longest menu item (e.g. es "Predeterminado del
+                      // sistema"): show it right-aligned and ellipsized.
+                      selectedItemBuilder: (context) => [
+                        l10n.settingsLanguageSystem,
+                        'Português',
+                        'English',
+                        'Español',
+                      ]
+                          .map((label) => Align(
+                                alignment: Alignment.centerRight,
+                                child: Text(label,
+                                    overflow: TextOverflow.ellipsis),
+                              ))
+                          .toList(),
+                      items: [
+                        DropdownMenuItem(
+                            value: 'system',
+                            child: Text(l10n.settingsLanguageSystem)),
+                        const DropdownMenuItem(
+                            value: 'pt', child: Text('Português')),
+                        const DropdownMenuItem(
+                            value: 'en', child: Text('English')),
+                        const DropdownMenuItem(
+                            value: 'es', child: Text('Español')),
+                      ],
+                      onChanged: (code) {
+                        final loc = (code == null || code == 'system')
+                            ? null
+                            : Locale(code);
+                        unawaited(
+                            ref.read(localeProvider.notifier).setLocale(loc));
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -433,10 +465,48 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 20),
           StaggeredItem(
             index: 10,
-            child: _SectionHeader(l10n.settingsAccountSection),
+            child: _SectionHeader(l10n.settingsHelpSection),
           ),
           StaggeredItem(
             index: 11,
+            child: AnimatedPressCard(
+              borderRadius: BorderRadius.circular(18),
+              child: Card(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18)),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18)),
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: scheme.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(Icons.school_outlined,
+                        color: scheme.primary, size: 20),
+                  ),
+                  title: Text(l10n.settingsReplayTutorial,
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text(l10n.settingsReplayTutorialDesc),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () {
+                    // Return to the shell, then re-arm the tour — MainShell's
+                    // listener picks up the flag flip and starts the showcase.
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                    ref.read(tutorialSeenProvider.notifier).reset();
+                  },
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          StaggeredItem(
+            index: 12,
+            child: _SectionHeader(l10n.settingsAccountSection),
+          ),
+          StaggeredItem(
+            index: 13,
             child: AnimatedPressCard(
               borderRadius: BorderRadius.circular(18),
               child: Card(

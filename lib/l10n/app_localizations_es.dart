@@ -123,6 +123,80 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsCurrencyDisplayDesc => 'Símbolo usado en todos los montos';
 
   @override
+  String get settingsHelpSection => 'Ayuda';
+
+  @override
+  String get settingsReplayTutorial => 'Ver tutorial de nuevo';
+
+  @override
+  String get settingsReplayTutorialDesc => 'Repite el recorrido guiado por la pantalla de inicio';
+
+  @override
+  String get tutorialMenuTitle => 'Menú';
+
+  @override
+  String get tutorialMenuDesc => 'Toca aquí para abrir el menú con tu perfil, informes, configuración y más.';
+
+  @override
+  String get tutorialHideBalanceTitle => 'Ocultar valores';
+
+  @override
+  String get tutorialHideBalanceDesc => 'Oculta tus saldos e importes con un toque, ideal en lugares públicos.';
+
+  @override
+  String get tutorialTabDashboardTitle => 'Inicio';
+
+  @override
+  String get tutorialTabDashboardDesc => 'Tu resumen financiero: saldo disponible, gastos y el gráfico del mes.';
+
+  @override
+  String get tutorialTabTransactionsTitle => 'Movimientos';
+
+  @override
+  String get tutorialTabTransactionsDesc => 'Consulta y busca todos tus ingresos y gastos.';
+
+  @override
+  String get tutorialTabBudgetTitle => 'Presupuesto';
+
+  @override
+  String get tutorialTabBudgetDesc => 'Organiza tus gastos por categoría y controla los límites.';
+
+  @override
+  String get tutorialTabBillsTitle => 'Cuentas Fijas';
+
+  @override
+  String get tutorialTabBillsDesc => 'Registra cuentas recurrentes y recibe recordatorios de vencimiento.';
+
+  @override
+  String get tutorialAddTitle => 'Agregar';
+
+  @override
+  String get tutorialAddDesc => 'Toca + para registrar rápidamente un nuevo ingreso o gasto.';
+
+  @override
+  String get tutorialWelcomeTitle => '¡Bienvenido a SaldoCerto!';
+
+  @override
+  String get tutorialWelcomeDesc =>
+      'Hagamos un recorrido rápido por las pantallas principales. Puedes omitirlo cuando quieras.';
+
+  @override
+  String get tutorialDoneTitle => '¡Todo listo!';
+
+  @override
+  String get tutorialDoneDesc =>
+      'Usa esta barra para moverte entre Inicio, Movimientos, Presupuesto y Cuentas Fijas. ¡Que lo disfrutes!';
+
+  @override
+  String get tutorialNext => 'Siguiente';
+
+  @override
+  String get tutorialPrevious => 'Atrás';
+
+  @override
+  String get tutorialSkip => 'Omitir';
+
+  @override
   String get settingsAccountSection => 'Cuenta';
 
   @override
@@ -588,6 +662,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingFinishButton => 'Finalizar y Comenzar';
+
+  @override
+  String get onboardingNext => 'Siguiente';
+
+  @override
+  String get onboardingBack => 'Volver';
+
+  @override
+  String get onboardingNotifTitle => 'Mantente al día 🔔';
+
+  @override
+  String get onboardingNotifSubtitle =>
+      'Activa los recordatorios para no perder el vencimiento de tus cuentas y mantener tus registros al día. Puedes ajustar todo después en Configuración.';
+
+  @override
+  String get onboardingNotifEnable => '¿Deseas recibir recordatorios?';
 
   @override
   String get profileTitle => 'Perfil de Usuario';

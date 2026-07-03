@@ -123,6 +123,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCurrencyDisplayDesc => 'Symbol used in all amounts';
 
   @override
+  String get settingsHelpSection => 'Help';
+
+  @override
+  String get settingsReplayTutorial => 'Watch tutorial again';
+
+  @override
+  String get settingsReplayTutorialDesc => 'Replay the guided tour of the home screen';
+
+  @override
+  String get tutorialMenuTitle => 'Menu';
+
+  @override
+  String get tutorialMenuDesc => 'Tap here to open the menu with your profile, reports, settings and more.';
+
+  @override
+  String get tutorialHideBalanceTitle => 'Hide values';
+
+  @override
+  String get tutorialHideBalanceDesc => 'Hide your balances and amounts with a tap — great for public places.';
+
+  @override
+  String get tutorialTabDashboardTitle => 'Home';
+
+  @override
+  String get tutorialTabDashboardDesc => 'Your financial overview: available balance, spending and the month\'s chart.';
+
+  @override
+  String get tutorialTabTransactionsTitle => 'Transactions';
+
+  @override
+  String get tutorialTabTransactionsDesc => 'View and search all of your income and expenses.';
+
+  @override
+  String get tutorialTabBudgetTitle => 'Budget';
+
+  @override
+  String get tutorialTabBudgetDesc => 'Organize spending by category and track your limits.';
+
+  @override
+  String get tutorialTabBillsTitle => 'Recurring Bills';
+
+  @override
+  String get tutorialTabBillsDesc => 'Add recurring bills and get reminders before they are due.';
+
+  @override
+  String get tutorialAddTitle => 'Add';
+
+  @override
+  String get tutorialAddDesc => 'Tap + to quickly record a new income or expense.';
+
+  @override
+  String get tutorialWelcomeTitle => 'Welcome to SaldoCerto!';
+
+  @override
+  String get tutorialWelcomeDesc => 'Let\'s take a quick tour of the app\'s main screens. You can skip anytime.';
+
+  @override
+  String get tutorialDoneTitle => 'All set!';
+
+  @override
+  String get tutorialDoneDesc => 'Use this bar to move between Home, Transactions, Budget and Bills. Enjoy!';
+
+  @override
+  String get tutorialNext => 'Next';
+
+  @override
+  String get tutorialPrevious => 'Back';
+
+  @override
+  String get tutorialSkip => 'Skip';
+
+  @override
   String get settingsAccountSection => 'Account';
 
   @override
@@ -589,6 +661,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingFinishButton => 'Finish and Start';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingBack => 'Back';
+
+  @override
+  String get onboardingNotifTitle => 'Stay on top of it 🔔';
+
+  @override
+  String get onboardingNotifSubtitle =>
+      'Turn on reminders so you never miss a bill\'s due date and keep your records up to date. You can adjust everything later in Settings.';
+
+  @override
+  String get onboardingNotifEnable => 'Want to receive reminders?';
 
   @override
   String get profileTitle => 'User Profile';

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
+import 'package:showcaseview/showcaseview.dart';
 
 // Project imports:
 import '../../../core/notifications/notification_service.dart';
@@ -25,6 +26,7 @@ import '../../recurring/presentation/recurring_screen.dart';
 import '../../search/presentation/search_screen.dart';
 import '../../transactions/presentation/add_transaction_sheet.dart';
 import '../../transactions/presentation/transactions_screen.dart';
+import 'tutorial_provider.dart';
 
 /// The signed-in app shell: one Scaffold owning the drawer, app bar, bottom nav
 /// and FAB, with the four tab bodies swapped in an AnimatedSwitcher.
@@ -38,12 +40,168 @@ class MainShell extends ConsumerStatefulWidget {
 class _MainShellState extends ConsumerState<MainShell> {
   int _index = 0;
 
+  /// While the tour runs, the body shows this screen (so the tour can "walk"
+  /// through the four tabs) while the NavigationBar selection, AppBar and FAB
+  /// stay anchored to the Dashboard — that keeps every showcase target mounted
+  /// throughout, so no target unmounts mid-step. `null` means no tour running.
+  int? _tourBodyIndex;
+
+  // Showcase (first-run tutorial) targets. The AppBar, nav bar and FAB targets
+  // are all mounted while the Dashboard tab is selected, which is where the
+  // tour keeps the selection, so the whole sequence stays resolvable.
+  final _welcomeKey = GlobalKey();
+  final _menuKey = GlobalKey();
+  final _hideBalanceKey = GlobalKey();
+  final _tabDashboardKey = GlobalKey();
+  final _tabTransactionsKey = GlobalKey();
+  final _tabBudgetKey = GlobalKey();
+  final _tabBillsKey = GlobalKey();
+  final _fabKey = GlobalKey();
+  final _doneKey = GlobalKey();
+
+  /// Tour order — each step maps to the body screen shown behind its tooltip.
+  late final List<GlobalKey> _tourSteps = [
+    _welcomeKey,
+    _menuKey,
+    _hideBalanceKey,
+    _tabDashboardKey,
+    _tabTransactionsKey,
+    _tabBudgetKey,
+    _tabBillsKey,
+    _fabKey,
+    _doneKey,
+  ];
+
   static const _pages = [
     DashboardScreen(),
     TransactionsScreen(),
     CategoriesScreen(),
     RecurringScreen(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    // Register the showcase controller for this scope. Targets resolve through
+    // this service, so no ShowCaseWidget wrapper is needed. `onStart` reveals
+    // the matching screen for each step; `onFinish`/`onDismiss` end the tour.
+    ShowcaseView.register(
+      autoPlay: false,
+      enableAutoScroll: false,
+      onStart: _onTourStepStart,
+      onFinish: _endTour,
+      onDismiss: (_) => _endTour(),
+    );
+  }
+
+  @override
+  void dispose() {
+    ShowcaseView.get().unregister();
+    super.dispose();
+  }
+
+  /// Screen shown behind the tooltip for each tour step. The tab steps reveal
+  /// their own screen; everything else stays on the Dashboard.
+  int _bodyForStep(GlobalKey key) {
+    if (key == _tabTransactionsKey) return 1;
+    if (key == _tabBudgetKey) return 2;
+    if (key == _tabBillsKey) return 3;
+    return 0;
+  }
+
+  /// Fired as each showcase step begins — swaps the body to reveal that tab's
+  /// screen. Runs before the overlay measures the (AppBar/nav bar/FAB) target,
+  /// and the body swap never moves those targets, so the overlay stays stable.
+  void _onTourStepStart(int? _, GlobalKey key) {
+    final body = _bodyForStep(key);
+    if (mounted && _tourBodyIndex != body) {
+      setState(() => _tourBodyIndex = body);
+    }
+  }
+
+  /// Clears the tour override so the body follows the real selected tab again.
+  void _endTour() {
+    if (mounted && _tourBodyIndex != null) {
+      setState(() => _tourBodyIndex = null);
+    }
+  }
+
+  /// Starts the interactive tour. Anchors the selection on the Dashboard (where
+  /// every target is mounted), wires the navigation/skip controls, then kicks
+  /// off the showcase after layout settles.
+  void _startTutorial() {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    setState(() {
+      _index = 0;
+      _tourBodyIndex = 0;
+    });
+
+    final showcase = ShowcaseView.get()
+      ..globalTooltipActionConfig = const TooltipActionConfig(
+        position: TooltipActionPosition.inside,
+        alignment: MainAxisAlignment.spaceBetween,
+        actionGap: 12,
+      )
+      ..globalTooltipActions = [
+        TooltipActionButton(
+          type: TooltipDefaultActionType.previous,
+          name: l10n.tutorialPrevious,
+          backgroundColor: Colors.transparent,
+          textStyle: TextStyle(
+              color: scheme.primary, fontWeight: FontWeight.w600),
+          // No "back" on the first (welcome) step.
+          hideActionWidgetForShowcase: [_welcomeKey],
+        ),
+        TooltipActionButton(
+          type: TooltipDefaultActionType.next,
+          name: l10n.tutorialNext,
+          backgroundColor: scheme.primary,
+          textStyle: TextStyle(
+              color: scheme.onPrimary, fontWeight: FontWeight.w700),
+        ),
+      ]
+      // Persistent "skip" pill so the tour can be left at any point.
+      ..globalFloatingActionWidget = (ctx) => FloatingActionWidget(
+            top: MediaQuery.of(ctx).padding.top + 8,
+            right: 12,
+            child: Material(
+              color: scheme.surface,
+              elevation: 2,
+              borderRadius: BorderRadius.circular(24),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(24),
+                onTap: () => ShowcaseView.get().dismiss(),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(l10n.tutorialSkip,
+                          style: TextStyle(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w700)),
+                      const SizedBox(width: 4),
+                      Icon(Icons.close_rounded,
+                          size: 18, color: scheme.primary),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+    // Nothing left to skip on the closing step.
+    showcase.hideFloatingActionWidgetForKeys([_doneKey]);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showcase.startShowCase(_tourSteps);
+    });
+    // Mark as seen right away so the tour never auto-replays on next launch.
+    ref.read(tutorialSeenProvider.notifier).markSeen();
+  }
+
   List<Widget> _actions() {
     final l10n = AppLocalizations.of(context);
     switch (_index) {
@@ -52,15 +210,20 @@ class _MainShellState extends ConsumerState<MainShell> {
           Consumer(
             builder: (context, ref, _) {
               final isPrivate = ref.watch(privacyProvider);
-              return AnimatedPressCard(
-                child: IconButton(
-                  tooltip:
-                      isPrivate ? l10n.homeShowValues : l10n.homeHideValues,
-                  icon: Icon(isPrivate
-                      ? Icons.visibility_off_rounded
-                      : Icons.visibility_rounded),
-                  onPressed: () =>
-                      ref.read(privacyProvider.notifier).toggle(),
+              return Showcase(
+                key: _hideBalanceKey,
+                title: l10n.tutorialHideBalanceTitle,
+                description: l10n.tutorialHideBalanceDesc,
+                child: AnimatedPressCard(
+                  child: IconButton(
+                    tooltip:
+                        isPrivate ? l10n.homeShowValues : l10n.homeHideValues,
+                    icon: Icon(isPrivate
+                        ? Icons.visibility_off_rounded
+                        : Icons.visibility_rounded),
+                    onPressed: () =>
+                        ref.read(privacyProvider.notifier).toggle(),
+                  ),
                 ),
               );
             },
@@ -105,6 +268,12 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Auto-start the tour for new users, and again when it is re-armed from
+    // Settings ("watch again"). `null` = still loading; `false` = run it.
+    ref.listen<bool?>(tutorialSeenProvider, (_, next) {
+      if (next == false) _startTutorial();
+    });
+
     ref.listen(recurringControllerProvider, (_, next) {
       if (next.hasValue) {
         ref.read(notificationPreferencesProvider.notifier).rescheduleIfEnabled();
@@ -141,13 +310,17 @@ class _MainShellState extends ConsumerState<MainShell> {
       l10n.homeTabBills,
     ];
 
+    // During the tour the body walks the tabs while the AppBar/nav/FAB stay on
+    // the Dashboard; `displayIndex` is what the body currently shows.
+    final displayIndex = _tourBodyIndex ?? _index;
+
     final firstName =
         (ref.watch(profileProvider).asData?.value.fullName ?? '').split(' ').first;
-    final title = _index == 0
+    final title = displayIndex == 0
         ? (firstName.isEmpty ? l10n.homeGreetingEmpty : l10n.homeGreeting(firstName))
-        : titles[_index];
+        : titles[displayIndex];
     // Screen readers announce the clean text (no decorative emoji).
-    final titleSemantics = _index == 0 && firstName.isNotEmpty
+    final titleSemantics = displayIndex == 0 && firstName.isNotEmpty
         ? l10n.homeGreetingA11y(firstName)
         : title;
 
@@ -156,9 +329,26 @@ class _MainShellState extends ConsumerState<MainShell> {
     return Scaffold(
       drawer: const AppDrawer(),
       appBar: AppBar(
-        title: Text(title,
-            semanticsLabel: titleSemantics,
-            style: const TextStyle(fontWeight: FontWeight.w700)),
+        leading: Showcase(
+          key: _menuKey,
+          title: l10n.tutorialMenuTitle,
+          description: l10n.tutorialMenuDesc,
+          child: Builder(
+            builder: (context) => IconButton(
+              icon: const Icon(Icons.menu_rounded),
+              tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+              onPressed: () => Scaffold.of(context).openDrawer(),
+            ),
+          ),
+        ),
+        title: Showcase(
+          key: _welcomeKey,
+          title: l10n.tutorialWelcomeTitle,
+          description: l10n.tutorialWelcomeDesc,
+          child: Text(title,
+              semanticsLabel: titleSemantics,
+              style: const TextStyle(fontWeight: FontWeight.w700)),
+        ),
         actions: _actions(),
       ),
       body: AnimatedSwitcher(
@@ -176,46 +366,85 @@ class _MainShellState extends ConsumerState<MainShell> {
           ),
         ),
         child: KeyedSubtree(
-          key: ValueKey(_index),
-          child: _pages[_index],
+          key: ValueKey(displayIndex),
+          child: _pages[displayIndex],
         ),
       ),
       floatingActionButton: showFab
-          ? AnimatedPressCard(
-              borderRadius: BorderRadius.circular(20),
-              child: FloatingActionButton.extended(
-                onPressed: () => showAddTransactionSheet(context),
-                icon: const Icon(Icons.add_rounded, size: 22),
-                label: Text(l10n.homeFabAdd,
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
+          ? Showcase(
+              key: _fabKey,
+              title: l10n.tutorialAddTitle,
+              description: l10n.tutorialAddDesc,
+              targetShapeBorder: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+              ),
+              child: AnimatedPressCard(
+                borderRadius: BorderRadius.circular(20),
+                child: FloatingActionButton.extended(
+                  onPressed: () => showAddTransactionSheet(context),
+                  icon: const Icon(Icons.add_rounded, size: 22),
+                  label: Text(l10n.homeFabAdd,
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                ),
               ),
             )
           : null,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
+      bottomNavigationBar: Showcase(
+        key: _doneKey,
+        title: l10n.tutorialDoneTitle,
+        description: l10n.tutorialDoneDesc,
+        // The whole bar is the target for the closing "all set" step.
+        targetShapeBorder: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+        ),
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: [
           NavigationDestination(
             icon: const Icon(Icons.dashboard_outlined),
-            selectedIcon: const Icon(Icons.dashboard_rounded),
+            // The tour runs on this (selected) tab, so the key rides the
+            // selected icon — the one actually rendered.
+            selectedIcon: Showcase(
+              key: _tabDashboardKey,
+              title: l10n.tutorialTabDashboardTitle,
+              description: l10n.tutorialTabDashboardDesc,
+              child: const Icon(Icons.dashboard_rounded),
+            ),
             label: l10n.homeTabDashboard,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.receipt_long_outlined),
+            icon: Showcase(
+              key: _tabTransactionsKey,
+              title: l10n.tutorialTabTransactionsTitle,
+              description: l10n.tutorialTabTransactionsDesc,
+              child: const Icon(Icons.receipt_long_outlined),
+            ),
             selectedIcon: const Icon(Icons.receipt_long_rounded),
             label: l10n.homeTabTransactions,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.pie_chart_outline_rounded),
+            icon: Showcase(
+              key: _tabBudgetKey,
+              title: l10n.tutorialTabBudgetTitle,
+              description: l10n.tutorialTabBudgetDesc,
+              child: const Icon(Icons.pie_chart_outline_rounded),
+            ),
             selectedIcon: const Icon(Icons.pie_chart_rounded),
             label: l10n.homeTabBudget,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.event_repeat_outlined),
+            icon: Showcase(
+              key: _tabBillsKey,
+              title: l10n.tutorialTabBillsTitle,
+              description: l10n.tutorialTabBillsDesc,
+              child: const Icon(Icons.event_repeat_outlined),
+            ),
             selectedIcon: const Icon(Icons.event_repeat_rounded),
             label: l10n.homeTabBills,
           ),
-        ],
+          ],
+        ),
       ),
     );
   }
