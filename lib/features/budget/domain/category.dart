@@ -6,6 +6,7 @@ class Category {
     required this.colorValue,
     required this.iconKey,
     required this.monthlyLimit,
+    this.rolloverEnabled = false,
   });
 
   final String id;
@@ -14,6 +15,10 @@ class Category {
   final String iconKey; // key into CategoryIcons
   final double monthlyLimit;
 
+  /// When true, last month's leftover (limit − spent) carries into this
+  /// month's available budget for this category. Opt-in, off by default.
+  final bool rolloverEnabled;
+
   factory Category.fromMap(Map<String, dynamic> map) {
     return Category(
       id: map['id'] as String,
@@ -21,6 +26,7 @@ class Category {
       colorValue: (map['color'] as num?)?.toInt() ?? 0xFF1E8E5A,
       iconKey: (map['icon'] as String?) ?? 'category',
       monthlyLimit: (map['monthly_limit'] as num?)?.toDouble() ?? 0,
+      rolloverEnabled: (map['rollover_enabled'] as bool?) ?? false,
     );
   }
 
@@ -30,6 +36,7 @@ class Category {
         'color': colorValue,
         'icon': iconKey,
         'monthly_limit': monthlyLimit,
+        'rollover_enabled': rolloverEnabled,
       };
 
   Map<String, dynamic> toUpdate() => {
@@ -37,6 +44,7 @@ class Category {
         'color': colorValue,
         'icon': iconKey,
         'monthly_limit': monthlyLimit,
+        'rollover_enabled': rolloverEnabled,
       };
 
   Category copyWith({
@@ -44,6 +52,7 @@ class Category {
     int? colorValue,
     String? iconKey,
     double? monthlyLimit,
+    bool? rolloverEnabled,
   }) {
     return Category(
       id: id,
@@ -51,6 +60,7 @@ class Category {
       colorValue: colorValue ?? this.colorValue,
       iconKey: iconKey ?? this.iconKey,
       monthlyLimit: monthlyLimit ?? this.monthlyLimit,
+      rolloverEnabled: rolloverEnabled ?? this.rolloverEnabled,
     );
   }
 }

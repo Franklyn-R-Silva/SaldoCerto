@@ -44,6 +44,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
   late final TextEditingController _limit;
   late String _iconKey;
   late int _color;
+  late bool _rolloverEnabled;
   bool _saving = false;
 
   bool get _isEdit => widget.existing != null;
@@ -59,6 +60,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
             : e.monthlyLimit.toStringAsFixed(2).replaceAll('.', ','));
     _iconKey = e?.iconKey ?? 'category';
     _color = e?.colorValue ?? CategoryIcons.palette.first;
+    _rolloverEnabled = e?.rolloverEnabled ?? false;
   }
 
   @override
@@ -81,6 +83,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
           monthlyLimit: limit,
           iconKey: _iconKey,
           colorValue: _color,
+          rolloverEnabled: _rolloverEnabled,
         ));
       } else {
         await controller.add(Category(
@@ -89,6 +92,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
           monthlyLimit: limit,
           iconKey: _iconKey,
           colorValue: _color,
+          rolloverEnabled: _rolloverEnabled,
         ));
       }
       if (mounted) Navigator.of(context).pop();
@@ -151,9 +155,20 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                 },
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.sm),
             StaggeredItem(
               index: 3,
+              child: SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _rolloverEnabled,
+                onChanged: (v) => setState(() => _rolloverEnabled = v),
+                title: Text(l10n.categoryRolloverToggle),
+                subtitle: Text(l10n.categoryRolloverToggleSubtitle),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            StaggeredItem(
+              index: 4,
               child: Text(
                 l10n.budgetIconLabel,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -164,7 +179,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
             ),
             const SizedBox(height: 8),
             StaggeredItem(
-              index: 4,
+              index: 5,
               child: _IconPicker(
                 selected: _iconKey,
                 color: Color(_color),
@@ -173,7 +188,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
             ),
             const SizedBox(height: AppSpacing.md),
             StaggeredItem(
-              index: 5,
+              index: 6,
               child: Text(
                 l10n.budgetColorLabel,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -184,7 +199,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
             ),
             const SizedBox(height: 8),
             StaggeredItem(
-              index: 6,
+              index: 7,
               child: _ColorPicker(
                 selected: _color,
                 onSelected: (c) => setState(() => _color = c),
@@ -192,7 +207,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
             ),
             const SizedBox(height: AppSpacing.lg),
             StaggeredItem(
-              index: 7,
+              index: 8,
               child: AnimatedPressCard(
                 onTap: _saving ? null : _save,
                 borderRadius: BorderRadius.circular(16),

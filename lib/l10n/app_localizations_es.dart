@@ -968,6 +968,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String budgetRolloverBadge(String amount) {
+    return '+$amount acumulado';
+  }
+
+  @override
+  String get categoryRolloverToggle => 'Acumular sobrante';
+
+  @override
+  String get categoryRolloverToggleSubtitle => 'El sobrante del mes anterior se suma a este presupuesto';
+
+  @override
   String get budgetEdit => 'Editar';
 
   @override

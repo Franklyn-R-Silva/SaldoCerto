@@ -967,6 +967,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String budgetRolloverBadge(String amount) {
+    return '+$amount rolled over';
+  }
+
+  @override
+  String get categoryRolloverToggle => 'Roll over leftover';
+
+  @override
+  String get categoryRolloverToggleSubtitle => 'Last month\'s leftover is added to this budget';
+
+  @override
   String get budgetEdit => 'Edit';
 
   @override

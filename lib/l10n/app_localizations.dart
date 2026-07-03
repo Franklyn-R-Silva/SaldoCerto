@@ -1887,6 +1887,24 @@ abstract class AppLocalizations {
   /// **'Resta {amount}'**
   String budgetRemaining(String amount);
 
+  /// No description provided for @budgetRolloverBadge.
+  ///
+  /// In pt, this message translates to:
+  /// **'+{amount} acumulado'**
+  String budgetRolloverBadge(String amount);
+
+  /// No description provided for @categoryRolloverToggle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acumular sobra'**
+  String get categoryRolloverToggle;
+
+  /// No description provided for @categoryRolloverToggleSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sobra do mês anterior soma a este orçamento'**
+  String get categoryRolloverToggleSubtitle;
+
   /// No description provided for @budgetEdit.
   ///
   /// In pt, this message translates to:

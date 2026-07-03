@@ -273,6 +273,16 @@ class _CategoryTile extends ConsumerWidget {
                     ),
                   ],
                 ),
+                if (spend.rollover > 0) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.budgetRolloverBadge(Formatters.money(spend.rollover)),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: AppColors.income,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ],
             ],
           ),
