@@ -2,10 +2,12 @@
 import 'dart:async';
 
 // Flutter imports:
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:quick_actions/quick_actions.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 import 'package:showcaseview/showcaseview.dart';
 
@@ -40,6 +42,10 @@ class MainShell extends ConsumerStatefulWidget {
 
 class _MainShellState extends ConsumerState<MainShell> {
   int _index = 0;
+
+  /// Home-screen quick action (long-press the launcher icon → "New transaction").
+  static const _quickAddType = 'add_transaction';
+  final QuickActions _quickActions = const QuickActions();
 
   /// While the tour runs, the body shows this screen (so the tour can "walk"
   /// through the four tabs) while the NavigationBar selection, AppBar and FAB
@@ -93,6 +99,24 @@ class _MainShellState extends ConsumerState<MainShell> {
       onFinish: _endTour,
       onDismiss: (_) => _endTour(),
     );
+
+    // Wire the launcher quick action (Android/iOS only). Registering the handler
+    // here also delivers a cold-start shortcut once this shell is mounted, so a
+    // tap on "New transaction" from the home screen opens the add sheet.
+    if (!kIsWeb) {
+      _quickActions.initialize((type) {
+        if (type == _quickAddType && mounted) {
+          unawaited(showAddTransactionSheet(context));
+        }
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final l10n = AppLocalizations.of(context);
+        unawaited(_quickActions.setShortcutItems([
+          ShortcutItem(type: _quickAddType, localizedTitle: l10n.quickActionAdd),
+        ]));
+      });
+    }
   }
 
   @override
@@ -170,6 +194,18 @@ class _MainShellState extends ConsumerState<MainShell> {
           // No "back" on the first (welcome) step.
           hideActionWidgetForShowcase: [_welcomeKey],
         ),
+        // "Skip" travels inside the tooltip so it never overlaps a target (it
+        // used to be a floating button pinned top-right, which clashed with the
+        // AppBar targets). Its default action dismisses the whole tour.
+        TooltipActionButton(
+          type: TooltipDefaultActionType.skip,
+          name: l10n.tutorialSkip,
+          backgroundColor: Colors.transparent,
+          textStyle: TextStyle(
+              color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
+          // Nothing left to skip on the closing step.
+          hideActionWidgetForShowcase: [_doneKey],
+        ),
         TooltipActionButton(
           type: TooltipDefaultActionType.next,
           name: l10n.tutorialNext,
@@ -177,31 +213,7 @@ class _MainShellState extends ConsumerState<MainShell> {
           textStyle: TextStyle(
               color: scheme.onPrimary, fontWeight: FontWeight.w700),
         ),
-      ]
-      // Persistent, comfortably-tappable "skip" button (48dp tall) so the tour
-      // can be left at any point.
-      ..globalFloatingActionWidget = (ctx) => FloatingActionWidget(
-            top: MediaQuery.of(ctx).padding.top + 10,
-            right: 14,
-            child: FilledButton.icon(
-              onPressed: () => ShowcaseView.get().dismiss(),
-              style: FilledButton.styleFrom(
-                backgroundColor: scheme.primary,
-                foregroundColor: scheme.onPrimary,
-                elevation: 3,
-                minimumSize: const Size(0, 48),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-                textStyle:
-                    const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-                shape: const StadiumBorder(),
-              ),
-              icon: const Icon(Icons.close_rounded, size: 20),
-              label: Text(l10n.tutorialSkip),
-            ),
-          );
-    // Nothing left to skip on the closing step.
-    showcase.hideFloatingActionWidgetForKeys([_doneKey]);
+      ];
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;

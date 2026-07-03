@@ -141,6 +141,12 @@ abstract class AppLocalizations {
   /// **'Este mês'**
   String get monthPickerThisMonth;
 
+  /// No description provided for @quickActionAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo lançamento'**
+  String get quickActionAdd;
+
   /// No description provided for @settingsTitle.
   ///
   /// In pt, this message translates to:
@@ -1881,6 +1887,24 @@ abstract class AppLocalizations {
   /// **'Resta {amount}'**
   String budgetRemaining(String amount);
 
+  /// No description provided for @budgetRolloverBadge.
+  ///
+  /// In pt, this message translates to:
+  /// **'+{amount} acumulado'**
+  String budgetRolloverBadge(String amount);
+
+  /// No description provided for @categoryRolloverToggle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acumular sobra'**
+  String get categoryRolloverToggle;
+
+  /// No description provided for @categoryRolloverToggleSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sobra do mês anterior soma a este orçamento'**
+  String get categoryRolloverToggleSubtitle;
+
   /// No description provided for @budgetEdit.
   ///
   /// In pt, this message translates to:
@@ -2420,6 +2444,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Limite do Cartão'**
   String get accountsCardLimitLabel;
+
+  /// No description provided for @accountsOpeningBalanceLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saldo inicial'**
+  String get accountsOpeningBalanceLabel;
+
+  /// No description provided for @accountsOpeningBalanceHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saldo atual desta conta'**
+  String get accountsOpeningBalanceHint;
+
+  /// No description provided for @accountsBalanceLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saldo'**
+  String get accountsBalanceLabel;
+
+  /// No description provided for @accountsTotalBalance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saldo total'**
+  String get accountsTotalBalance;
 
   /// No description provided for @accountsClosingDayLabel.
   ///

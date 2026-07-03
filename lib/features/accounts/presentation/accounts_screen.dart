@@ -76,6 +76,7 @@ class AccountsScreen extends ConsumerWidget {
                 padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 child: MonthSwitcher(),
               ),
+              _TotalBalanceHeader(accounts: accounts),
               if (accounts.length > 1) ...[
                 Padding(
                   padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
@@ -110,6 +111,69 @@ class AccountsScreen extends ConsumerWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Header summing the all-time balance of every non-card account (wallets).
+class _TotalBalanceHeader extends ConsumerWidget {
+  const _TotalBalanceHeader({required this.accounts});
+  final List<Account> accounts;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final isPrivate = ref.watch(privacyProvider);
+    final balances = ref.watch(accountBalancesProvider).asData?.value ?? {};
+    // Only wallets have a "real balance"; cards are excluded (they show an
+    // invoice, not a positive balance).
+    final wallets = accounts.where((a) => !a.isCard);
+    if (wallets.isEmpty) return const SizedBox.shrink();
+    final total =
+        wallets.fold<double>(0, (sum, a) => sum + (balances[a.id] ?? 0));
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md, vertical: 12),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.primary.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              l10n.accountsTotalBalance,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            isPrivate
+                ? Text(
+                    Formatters.masked(),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color:
+                          total >= 0 ? AppColors.income : AppColors.expense,
+                    ),
+                  )
+                : AnimatedNumber(
+                    value: total,
+                    formatter: Formatters.money,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color:
+                          total >= 0 ? AppColors.income : AppColors.expense,
+                    ),
+                  ),
+          ],
+        ),
       ),
     );
   }
@@ -181,7 +245,8 @@ class _AccountCard extends ConsumerWidget {
               if (account.isCard)
                 _CardInvoice(account: account, invoice: invoice)
               else
-                _WalletMovement(income: income, expense: expense),
+                _WalletMovement(
+                    accountId: account.id, income: income, expense: expense),
             ],
           ),
         ),
@@ -191,7 +256,12 @@ class _AccountCard extends ConsumerWidget {
 }
 
 class _WalletMovement extends ConsumerWidget {
-  const _WalletMovement({required this.income, required this.expense});
+  const _WalletMovement({
+    required this.accountId,
+    required this.income,
+    required this.expense,
+  });
+  final String accountId;
   final double income;
   final double expense;
 
@@ -200,55 +270,72 @@ class _WalletMovement extends ConsumerWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final isPrivate = ref.watch(privacyProvider);
+    // All-time balance (opening + every income/expense). Falls back to the
+    // month net while the balances query is loading.
     final net = income - expense;
+    final balance =
+        ref.watch(accountBalancesProvider).asData?.value[accountId] ?? net;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Text(
-              isPrivate
-                  ? l10n.accountsMonthMovement(
-                      Formatters.masked(),
-                      Formatters.masked(),
-                    )
-                  : l10n.accountsMonthMovement(
-                      Formatters.money(income),
-                      Formatters.money(expense),
-                    ),
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w500,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                l10n.accountsBalanceLabel,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                child: isPrivate
+                    ? Text(
+                        Formatters.masked(),
+                        key: const ValueKey('hidden_wallet'),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: balance >= 0
+                              ? AppColors.income
+                              : AppColors.expense,
+                        ),
+                      )
+                    : AnimatedNumber(
+                        key: const ValueKey('visible_wallet'),
+                        value: balance,
+                        formatter: Formatters.money,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: balance >= 0
+                              ? AppColors.income
+                              : AppColors.expense,
+                        ),
+                      ),
+              ),
+            ],
           ),
-          const SizedBox(width: AppSpacing.sm),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: isPrivate
-                ? Text(
+          const SizedBox(height: 4),
+          Text(
+            isPrivate
+                ? l10n.accountsMonthMovement(
                     Formatters.masked(),
-                    key: const ValueKey('hidden_wallet'),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: net >= 0 ? AppColors.income : AppColors.expense,
-                    ),
+                    Formatters.masked(),
                   )
-                : AnimatedNumber(
-                    key: const ValueKey('visible_wallet'),
-                    value: net,
-                    formatter: Formatters.money,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: net >= 0 ? AppColors.income : AppColors.expense,
-                    ),
+                : l10n.accountsMonthMovement(
+                    Formatters.money(income),
+                    Formatters.money(expense),
                   ),
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

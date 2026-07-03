@@ -1,11 +1,16 @@
+// Dart imports:
+import 'dart:math' as math;
+
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../core/formatting/month_range.dart';
 import '../../budget/domain/category.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../recurring/presentation/recurring_controller.dart';
+import '../../transactions/data/transaction_repository.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/transactions_controller.dart';
 
@@ -120,17 +125,67 @@ final billsByCategoryProvider = Provider<Map<String?, double>>((ref) {
 
 /// A category paired with how much has been spent against it this month.
 class CategorySpend {
-  const CategorySpend({required this.category, required this.spent});
+  const CategorySpend({
+    required this.category,
+    required this.spent,
+    this.rollover = 0,
+  });
   final Category category;
   final double spent;
 
+  /// Leftover carried over from last month (0 unless rollover is enabled and
+  /// the category was under budget). Adds to the effective budget.
+  final double rollover;
+
   double get limit => category.monthlyLimit;
+
+  /// Effective budget for the month: the limit plus any rolled-over leftover.
+  double get available => limit + rollover;
   bool get hasLimit => limit > 0;
-  double get remaining => limit - spent;
+  double get remaining => available - spent;
   double get progress =>
-      limit <= 0 ? 0 : (spent / limit).clamp(0.0, 1.0).toDouble();
-  bool get overBudget => limit > 0 && spent > limit;
+      available <= 0 ? 0 : (spent / available).clamp(0.0, 1.0).toDouble();
+  bool get overBudget => available > 0 && spent > available;
 }
+
+/// Leftover carried into the selected month per category (keyed by category id),
+/// for categories with rollover enabled. Rollover = max(0, limit − last month's
+/// spend), where spend = expense transactions + active fixed bills, matching
+/// [categorySpendProvider]. Single-month lookback (does not chain). Refreshes
+/// when transactions, bills, or categories change.
+final categoryRolloverProvider =
+    FutureProvider<Map<String, double>>((ref) async {
+  ref.watch(transactionsControllerProvider); // refresh on transaction changes
+  final categories =
+      ref.watch(categoriesControllerProvider).asData?.value ?? [];
+  final bills = ref.watch(recurringControllerProvider).asData?.value ?? [];
+  final rolloverCats = categories.where((c) => c.rolloverEnabled).toList();
+  if (rolloverCats.isEmpty) return {};
+
+  final month = ref.watch(selectedMonthProvider);
+  final prev = DateTime(month.year, month.month - 1, 1);
+
+  // Last month's variable spend per category (expense transactions).
+  final repo = ref.watch(transactionRepositoryProvider);
+  final txs = await repo.fetchForMonth(MonthRange(prev));
+  final prevSpend = <String, double>{};
+  for (final t in txs.where((t) => t.type == TxType.expense)) {
+    final id = t.categoryId;
+    if (id == null) continue;
+    prevSpend[id] = (prevSpend[id] ?? 0) + t.amount;
+  }
+  // Plus last month's active fixed bills per category.
+  for (final b in bills.where((b) => b.isActiveInMonth(prev))) {
+    final id = b.categoryId;
+    if (id == null) continue;
+    prevSpend[id] = (prevSpend[id] ?? 0) + b.amount;
+  }
+
+  return {
+    for (final c in rolloverCats)
+      c.id: math.max(0.0, c.monthlyLimit - (prevSpend[c.id] ?? 0)),
+  };
+});
 
 /// Categories joined with their month-to-date spend, for the dashboard chart
 /// and the budget list.
@@ -141,11 +196,13 @@ final categorySpendProvider = Provider<List<CategorySpend>>((ref) {
       ref.watch(categoriesControllerProvider).asData?.value ?? [];
   final spent = ref.watch(spentByCategoryProvider);
   final bills = ref.watch(billsByCategoryProvider);
+  final rollover = ref.watch(categoryRolloverProvider).asData?.value ?? {};
   return [
     for (final c in categories)
       CategorySpend(
         category: c,
         spent: (spent[c.id] ?? 0) + (bills[c.id] ?? 0),
+        rollover: rollover[c.id] ?? 0,
       ),
   ];
 });

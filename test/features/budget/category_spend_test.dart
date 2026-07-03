@@ -34,5 +34,29 @@ void main() {
       expect(s.progress, 0);
       expect(s.overBudget, isFalse);
     });
+
+    test('rollover expands the effective budget', () {
+      // Limit 200 + 80 rolled over = 280 available; spent 250.
+      final s = CategorySpend(category: _cat(200), spent: 250, rollover: 80);
+      expect(s.available, 280);
+      expect(s.remaining, 30);
+      expect(s.overBudget, isFalse);
+      expect(s.progress, closeTo(250 / 280, 1e-9));
+    });
+
+    test('rollover: over budget only past limit + rollover', () {
+      final s = CategorySpend(category: _cat(200), spent: 300, rollover: 80);
+      expect(s.available, 280);
+      expect(s.overBudget, isTrue);
+      expect(s.remaining, -20);
+      expect(s.progress, 1.0);
+    });
+
+    test('rollover defaults to 0 (behaviour unchanged)', () {
+      final s = CategorySpend(category: _cat(100), spent: 40);
+      expect(s.rollover, 0);
+      expect(s.available, 100);
+      expect(s.remaining, 60);
+    });
   });
 }

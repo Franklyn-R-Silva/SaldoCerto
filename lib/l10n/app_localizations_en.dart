@@ -33,6 +33,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get monthPickerThisMonth => 'This month';
 
   @override
+  String get quickActionAdd => 'New transaction';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override
@@ -964,6 +967,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String budgetRolloverBadge(String amount) {
+    return '+$amount rolled over';
+  }
+
+  @override
+  String get categoryRolloverToggle => 'Roll over leftover';
+
+  @override
+  String get categoryRolloverToggleSubtitle => 'Last month\'s leftover is added to this budget';
+
+  @override
   String get budgetEdit => 'Edit';
 
   @override
@@ -1286,6 +1300,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountsCardLimitLabel => 'Card Limit';
 
   @override
+  String get accountsOpeningBalanceLabel => 'Opening balance';
+
+  @override
+  String get accountsOpeningBalanceHint => 'Current balance of this account';
+
+  @override
+  String get accountsBalanceLabel => 'Balance';
+
+  @override
+  String get accountsTotalBalance => 'Total balance';
+
+  @override
   String get accountsClosingDayLabel => 'Closing Day';
 
   @override
@@ -1484,7 +1510,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reportsHighestSpending(String month) {
-    return 'Maior Gasto ($month)';
+    return 'Highest Spending ($month)';
   }
 
   @override
