@@ -204,6 +204,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tutorialSkip => 'Skip';
 
   @override
+  String get tutorialGotIt => 'Got it';
+
+  @override
+  String get tutorialPageTransactionsTitle => 'Transactions';
+
+  @override
+  String get tutorialPageTransactionsP1 => 'This is where all your income and expenses for the month live.';
+
+  @override
+  String get tutorialPageTransactionsP2 => 'Tap + to add one; swipe an item to edit or delete it.';
+
+  @override
+  String get tutorialPageBudgetTitle => 'Category budget';
+
+  @override
+  String get tutorialPageBudgetP1 => 'Create categories with a color, icon and monthly limit.';
+
+  @override
+  String get tutorialPageBudgetP2 => 'Track how much you\'ve spent in each and avoid going over.';
+
+  @override
+  String get tutorialPageBillsTitle => 'Recurring bills';
+
+  @override
+  String get tutorialPageBillsP1 => 'Add recurring bills and income with their due day.';
+
+  @override
+  String get tutorialPageBillsP2 => 'Get reminders and keep your monthly balance on track.';
+
+  @override
+  String get tutorialPageReportsTitle => 'Reports';
+
+  @override
+  String get tutorialPageReportsP1 => 'See how spending and income evolve over the months.';
+
+  @override
+  String get tutorialPageReportsP2 => 'Compare periods to understand where your money goes.';
+
+  @override
+  String get tutorialPageGoalsTitle => 'Savings goals';
+
+  @override
+  String get tutorialPageGoalsP1 => 'Set goals and an amount to save for each one.';
+
+  @override
+  String get tutorialPageGoalsP2 => 'Track progress and the estimate of when you\'ll reach them.';
+
+  @override
+  String get tutorialPageWalletsTitle => 'Wallets';
+
+  @override
+  String get tutorialPageWalletsP1 => 'Organize your money by account or wallet.';
+
+  @override
+  String get tutorialPageWalletsP2 => 'See the real balance of each and the consolidated total.';
+
+  @override
   String get helpTitle => 'Help Center';
 
   @override
@@ -217,6 +274,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpGuideSection => 'Feature guide';
+
+  @override
+  String get helpPageTutorialsSection => 'Page tutorials';
 
   @override
   String get helpReplayTutorial => 'Replay interactive tutorial';
@@ -1122,11 +1182,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recurringMonthlyActiveTotal => 'Monthly total of active bills';
 
   @override
+  String get recurringMonthlyIncomeTotal => 'Recurring income';
+
+  @override
+  String get recurringTypeExpense => 'Expense';
+
+  @override
+  String get recurringTypeIncome => 'Income';
+
+  @override
   String get recurringPausedBadge => 'PAUSED';
 
   @override
   String recurringDueOnDay(int day) {
     return 'due on day $day';
+  }
+
+  @override
+  String recurringReceiveOnDay(int day) {
+    return 'received on day $day';
   }
 
   @override

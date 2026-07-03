@@ -132,7 +132,7 @@ final insightsControllerProvider = Provider<List<InsightCardData>>((ref) {
   final now = DateTime.now();
   if (now.year == month.year && now.month == month.month) {
     final upcoming = bills.where((b) {
-      if (!b.isActiveInMonth(month)) return false;
+      if (!b.isExpense || !b.isActiveInMonth(month)) return false;
       final diff = b.dueDay - now.day;
       return diff >= 0 && diff <= 5;
     }).toList();

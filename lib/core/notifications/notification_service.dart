@@ -130,8 +130,8 @@ class NotificationService {
       iOS: const DarwinNotificationDetails(),
     );
 
-    // 1. Schedule bills reminders
-    for (final b in bills.where((b) => b.active)) {
+    // 1. Schedule bills reminders (expenses only — income is not a payable due).
+    for (final b in bills.where((b) => b.active && b.isExpense)) {
       final when = _nextBillDue(
         dueDay: b.dueDay,
         hour: prefs.reminderHour,

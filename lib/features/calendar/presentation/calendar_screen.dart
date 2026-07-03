@@ -69,8 +69,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         value: txsAsync,
         onRetry: () => ref.invalidate(transactionsControllerProvider),
         data: (txs) {
+          // Calendar "bills" are payables due — recurring income is excluded.
           final bills = billsAsync.asData?.value
-                  .where((b) => b.isActiveInMonth(month))
+                  .where((b) => b.isExpense && b.isActiveInMonth(month))
                   .toList() ??
               const <RecurringBill>[];
 

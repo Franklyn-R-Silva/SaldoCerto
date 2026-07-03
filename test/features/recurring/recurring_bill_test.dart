@@ -57,4 +57,48 @@ void main() {
       expect(b.endMonth, DateTime(2027, 6, 1));
     });
   });
+
+  group('RecurringBill type', () {
+    test('defaults to expense', () {
+      final b = _bill();
+      expect(b.isExpense, isTrue);
+      expect(b.isIncome, isFalse);
+    });
+
+    test('fromMap reads the type and defaults to expense when absent', () {
+      RecurringBill fromType(String? type) => RecurringBill.fromMap({
+            'id': '1',
+            'category_id': null,
+            'name': 'Salário',
+            'amount': 5000,
+            'due_day': 5,
+            'active': true,
+            'type': ?type,
+          });
+
+      expect(fromType('income').isIncome, isTrue);
+      expect(fromType('expense').isExpense, isTrue);
+      expect(fromType(null).isExpense, isTrue);
+    });
+
+    test('toInsert/toUpdate carry the type column', () {
+      const income = RecurringBill(
+        id: '1',
+        categoryId: null,
+        name: 'Salário',
+        amount: 5000,
+        dueDay: 5,
+        active: true,
+        type: 'income',
+      );
+      expect(income.toInsert('u')['type'], 'income');
+      expect(income.toUpdate()['type'], 'income');
+    });
+
+    test('copyWith can flip the type', () {
+      final b = _bill();
+      expect(b.copyWith(type: 'income').isIncome, isTrue);
+      expect(b.isIncome, isFalse); // original unchanged
+    });
+  });
 }

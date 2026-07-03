@@ -42,6 +42,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
   late final TextEditingController _amount;
   late int _dueDay;
   String? _categoryId;
+  late String _type; // 'expense' | 'income'
   bool _isPeriod = false;
   late DateTime _startMonth;
   int _months = 12;
@@ -60,6 +61,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
             : e.amount.toStringAsFixed(2).replaceAll('.', ','));
     _dueDay = e?.dueDay ?? 5;
     _categoryId = e?.categoryId;
+    _type = e?.type ?? 'expense';
     _isPeriod = e?.isPeriod ?? false;
     final now = DateTime.now();
     _startMonth = e?.startMonth ?? DateTime(now.year, now.month, 1);
@@ -99,6 +101,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
       amount: Formatters.parseAmount(_amount.text)!,
       dueDay: _dueDay,
       active: activeOverride ?? (widget.existing?.active ?? true),
+      type: _type,
       startMonth: _isPeriod ? _startMonth : null,
       totalMonths: _isPeriod ? _months : null,
     );
@@ -181,6 +184,22 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
             Text(_isEdit ? l10n.recurringEditTitle : l10n.recurringNewTitle,
                 style: theme.textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.w600)),
+            const SizedBox(height: AppSpacing.md),
+            // Expense (outflow) vs recurring income (inflow).
+            SegmentedButton<String>(
+              segments: [
+                ButtonSegment(
+                    value: 'expense',
+                    icon: const Icon(Icons.south_west),
+                    label: Text(l10n.recurringTypeExpense)),
+                ButtonSegment(
+                    value: 'income',
+                    icon: const Icon(Icons.north_east),
+                    label: Text(l10n.recurringTypeIncome)),
+              ],
+              selected: {_type},
+              onSelectionChanged: (s) => setState(() => _type = s.first),
+            ),
             const SizedBox(height: AppSpacing.md),
             TextFormField(
               controller: _name,

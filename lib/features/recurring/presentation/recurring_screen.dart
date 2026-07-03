@@ -28,6 +28,7 @@ class RecurringScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final billsAsync = ref.watch(recurringControllerProvider);
     final total = ref.watch(monthlyBillsTotalProvider);
+    final incomeTotal = ref.watch(monthlyIncomeTotalProvider);
     final lookup = ref.watch(categoryLookupProvider);
 
     return AsyncValueView(
@@ -49,7 +50,7 @@ class RecurringScreen extends ConsumerWidget {
           children: [
             StaggeredItem(
               index: 0,
-              child: _TotalHeader(total: total),
+              child: _TotalHeader(total: total, income: incomeTotal),
             ),
             const Divider(height: 1),
             Expanded(
@@ -83,8 +84,9 @@ class RecurringScreen extends ConsumerWidget {
 }
 
 class _TotalHeader extends ConsumerWidget {
-  const _TotalHeader({required this.total});
+  const _TotalHeader({required this.total, required this.income});
   final double total;
+  final double income;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -101,56 +103,113 @@ class _TotalHeader extends ConsumerWidget {
           color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
         ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.expense.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.event_repeat_rounded,
-                    color: AppColors.expense, size: 20),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Row(
                 children: [
-                  Text(l10n.recurringFixedCommitments,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      )),
-                  Text(l10n.recurringMonthlyActiveTotal,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant)),
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.expense.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.event_repeat_rounded,
+                        color: AppColors.expense, size: 20),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.recurringFixedCommitments,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          )),
+                      Text(l10n.recurringMonthlyActiveTotal,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant)),
+                    ],
+                  ),
                 ],
+              ),
+              _HeaderAmount(
+                value: total,
+                color: AppColors.expense,
+                masked: isPrivate,
+                valueKey: 'total',
               ),
             ],
           ),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: isPrivate
-                ? Text(Formatters.masked(),
-                    key: const ValueKey('hidden_total'),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.expense,
-                    ))
-                : AnimatedNumber(
-                    key: const ValueKey('visible_total'),
-                    value: total,
-                    formatter: Formatters.money,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.expense,
+          if (income > 0) ...[
+            const SizedBox(height: AppSpacing.sm),
+            const Divider(height: 1),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.income.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.savings_outlined,
+                          color: AppColors.income, size: 20),
                     ),
-                  ),
-          ),
+                    const SizedBox(width: AppSpacing.md),
+                    Text(l10n.recurringMonthlyIncomeTotal,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        )),
+                  ],
+                ),
+                _HeaderAmount(
+                  value: income,
+                  color: AppColors.income,
+                  masked: isPrivate,
+                  valueKey: 'income',
+                ),
+              ],
+            ),
+          ],
         ],
       ),
+    );
+  }
+}
+
+class _HeaderAmount extends StatelessWidget {
+  const _HeaderAmount({
+    required this.value,
+    required this.color,
+    required this.masked,
+    required this.valueKey,
+  });
+  final double value;
+  final Color color;
+  final bool masked;
+  final String valueKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w800,
+          color: color,
+        );
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      child: masked
+          ? Text(Formatters.masked(), key: ValueKey('hidden_$valueKey'), style: style)
+          : AnimatedNumber(
+              key: ValueKey('visible_$valueKey'),
+              value: value,
+              formatter: Formatters.money,
+              style: style,
+            ),
     );
   }
 }
@@ -175,6 +234,9 @@ class _BillTile extends ConsumerWidget {
     final now = DateTime.now();
     final month = DateTime(now.year, now.month, 1);
     final paused = !bill.active;
+    final amountColor = paused
+        ? theme.colorScheme.onSurfaceVariant
+        : (bill.isIncome ? AppColors.income : null);
 
     return AnimatedPressCard(
       onTap: () => showRecurringFormSheet(context, existing: bill),
@@ -253,7 +315,7 @@ class _BillTile extends ConsumerWidget {
                           key: ValueKey('hidden_bill_${bill.id}'),
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: paused ? theme.colorScheme.onSurfaceVariant : null,
+                            color: amountColor,
                           ))
                       : AnimatedNumber(
                           key: ValueKey('visible_bill_${bill.id}'),
@@ -261,7 +323,7 @@ class _BillTile extends ConsumerWidget {
                           formatter: Formatters.money,
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: paused ? theme.colorScheme.onSurfaceVariant : null,
+                            color: amountColor,
                           ),
                         ),
                 ),
@@ -274,7 +336,9 @@ class _BillTile extends ConsumerWidget {
   }
 
   String _status(AppLocalizations l10n, DateTime month) {
-    final due = l10n.recurringDueOnDay(bill.dueDay);
+    final due = bill.isIncome
+        ? l10n.recurringReceiveOnDay(bill.dueDay)
+        : l10n.recurringDueOnDay(bill.dueDay);
     if (!bill.active) {
       return bill.isPeriod
           ? l10n.recurringStatusPausedPeriod

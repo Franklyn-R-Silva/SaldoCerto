@@ -477,6 +477,120 @@ abstract class AppLocalizations {
   /// **'Pular'**
   String get tutorialSkip;
 
+  /// No description provided for @tutorialGotIt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get tutorialGotIt;
+
+  /// No description provided for @tutorialPageTransactionsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançamentos'**
+  String get tutorialPageTransactionsTitle;
+
+  /// No description provided for @tutorialPageTransactionsP1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aqui ficam todas as suas receitas e despesas do mês.'**
+  String get tutorialPageTransactionsP1;
+
+  /// No description provided for @tutorialPageTransactionsP2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque no + para adicionar; deslize um item para editar ou excluir.'**
+  String get tutorialPageTransactionsP2;
+
+  /// No description provided for @tutorialPageBudgetTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Orçamento por categoria'**
+  String get tutorialPageBudgetTitle;
+
+  /// No description provided for @tutorialPageBudgetP1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crie categorias com cor, ícone e limite mensal.'**
+  String get tutorialPageBudgetP1;
+
+  /// No description provided for @tutorialPageBudgetP2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acompanhe quanto já gastou em cada uma e evite estourar o limite.'**
+  String get tutorialPageBudgetP2;
+
+  /// No description provided for @tutorialPageBillsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas fixas'**
+  String get tutorialPageBillsTitle;
+
+  /// No description provided for @tutorialPageBillsP1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastre contas e receitas recorrentes com o dia de vencimento.'**
+  String get tutorialPageBillsP1;
+
+  /// No description provided for @tutorialPageBillsP2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receba lembretes e mantenha o saldo do mês sempre em dia.'**
+  String get tutorialPageBillsP2;
+
+  /// No description provided for @tutorialPageReportsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Relatórios'**
+  String get tutorialPageReportsTitle;
+
+  /// No description provided for @tutorialPageReportsP1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veja a evolução de gastos e receitas ao longo dos meses.'**
+  String get tutorialPageReportsP1;
+
+  /// No description provided for @tutorialPageReportsP2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compare períodos para entender para onde vai o seu dinheiro.'**
+  String get tutorialPageReportsP2;
+
+  /// No description provided for @tutorialPageGoalsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Metas de economia'**
+  String get tutorialPageGoalsTitle;
+
+  /// No description provided for @tutorialPageGoalsP1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Defina objetivos e um valor a guardar para cada um.'**
+  String get tutorialPageGoalsP1;
+
+  /// No description provided for @tutorialPageGoalsP2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acompanhe o progresso e a estimativa de quando vai alcançá-los.'**
+  String get tutorialPageGoalsP2;
+
+  /// No description provided for @tutorialPageWalletsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carteiras'**
+  String get tutorialPageWalletsTitle;
+
+  /// No description provided for @tutorialPageWalletsP1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Organize seu dinheiro por conta ou carteira.'**
+  String get tutorialPageWalletsP1;
+
+  /// No description provided for @tutorialPageWalletsP2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veja o saldo real de cada uma e o total consolidado.'**
+  String get tutorialPageWalletsP2;
+
   /// No description provided for @helpTitle.
   ///
   /// In pt, this message translates to:
@@ -506,6 +620,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Guia de funções'**
   String get helpGuideSection;
+
+  /// No description provided for @helpPageTutorialsSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tutoriais por página'**
+  String get helpPageTutorialsSection;
 
   /// No description provided for @helpReplayTutorial.
   ///
@@ -2163,6 +2283,24 @@ abstract class AppLocalizations {
   /// **'Total mensal de contas ativas'**
   String get recurringMonthlyActiveTotal;
 
+  /// No description provided for @recurringMonthlyIncomeTotal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receitas recorrentes'**
+  String get recurringMonthlyIncomeTotal;
+
+  /// No description provided for @recurringTypeExpense.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesa'**
+  String get recurringTypeExpense;
+
+  /// No description provided for @recurringTypeIncome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receita'**
+  String get recurringTypeIncome;
+
   /// No description provided for @recurringPausedBadge.
   ///
   /// In pt, this message translates to:
@@ -2174,6 +2312,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'vence dia {day}'**
   String recurringDueOnDay(int day);
+
+  /// No description provided for @recurringReceiveOnDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'recebe dia {day}'**
+  String recurringReceiveOnDay(int day);
 
   /// No description provided for @recurringStatusPausedPeriod.
   ///

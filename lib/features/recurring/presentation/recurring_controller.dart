@@ -49,6 +49,16 @@ final monthlyBillsTotalProvider = Provider<double>((ref) {
   final now = DateTime.now();
   final month = DateTime(now.year, now.month, 1);
   return bills
-      .where((b) => b.isActiveInMonth(month))
+      .where((b) => b.isExpense && b.isActiveInMonth(month))
+      .fold<double>(0, (sum, b) => sum + b.amount);
+});
+
+/// Expected recurring inflow for the **current** month (respects pause + period).
+final monthlyIncomeTotalProvider = Provider<double>((ref) {
+  final bills = ref.watch(recurringControllerProvider).asData?.value ?? [];
+  final now = DateTime.now();
+  final month = DateTime(now.year, now.month, 1);
+  return bills
+      .where((b) => b.isIncome && b.isActiveInMonth(month))
       .fold<double>(0, (sum, b) => sum + b.amount);
 });
