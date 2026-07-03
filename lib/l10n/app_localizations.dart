@@ -3458,6 +3458,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Libra'**
   String get currencyPoundName;
+
+  /// No description provided for @offlineBannerTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem conexão — mostrando dados salvos'**
+  String get offlineBannerTitle;
+
+  /// No description provided for @offlineBannerPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 alteração pendente} other{{count} alterações pendentes}}'**
+  String offlineBannerPending(int count);
+
+  /// No description provided for @offlineBannerSyncing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sincronizando…'**
+  String get offlineBannerSyncing;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

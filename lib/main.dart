@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 // Flutter imports:
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 // Package imports:
@@ -16,6 +17,8 @@ import 'app/app.dart';
 import 'core/config/env.dart';
 import 'core/logging/app_logger.dart';
 import 'core/notifications/notification_service.dart';
+import 'core/offline/local_store.dart';
+import 'core/offline/sync_engine.dart';
 import 'l10n/app_localizations.dart';
 
 void main() {
@@ -62,7 +65,25 @@ void main() {
       );
       log.i('SaldoCerto iniciado.');
 
-      runApp(const ProviderScope(child: SaldoCertoApp()));
+      // Offline persistence: a local SQLite mirror + mutation queue. Only on
+      // mobile — web stays online-only (SQLite has no web backend). Failure to
+      // open it is non-fatal: the app just runs online-only.
+      LocalStore? localStore;
+      if (!kIsWeb) {
+        try {
+          localStore = await LocalStore.open();
+        } catch (e) {
+          log.w('Cache offline indisponível: $e');
+        }
+      }
+
+      runApp(ProviderScope(
+        overrides: [
+          if (localStore != null)
+            localStoreProvider.overrideWithValue(localStore),
+        ],
+        child: const SaldoCertoApp(),
+      ));
     },
     (error, stack) {
       log.e('Erro fatal não capturado', error: error, stackTrace: stack);

@@ -1874,4 +1874,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currencyPoundName => 'Pound';
+
+  @override
+  String get offlineBannerTitle => 'No connection — showing saved data';
+
+  @override
+  String offlineBannerPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending changes',
+      one: '1 pending change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offlineBannerSyncing => 'Syncing…';
 }

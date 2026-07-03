@@ -566,5 +566,11 @@
   "currencyRealName": "Brazilian Real",
   "currencyDollarName": "US Dollar",
   "currencyEuroName": "Euro",
-  "currencyPoundName": "Pound"
+  "currencyPoundName": "Pound",
+  "offlineBannerTitle": "No connection — showing saved data",
+  "offlineBannerPending": "{count, plural, =1{1 pending change} other{{count} pending changes}}",
+  "@offlineBannerPending": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "offlineBannerSyncing": "Syncing…"
 }

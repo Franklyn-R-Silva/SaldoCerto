@@ -3,57 +3,51 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/error/error_mapper.dart';
+import '../../../core/offline/offline_entities.dart';
+import '../../../core/offline/offline_gateway.dart';
+import '../../../core/offline/offline_sort.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../domain/savings_goal.dart';
 
 final goalsRepositoryProvider = Provider<GoalsRepository>((ref) {
-  return GoalsRepository(ref.watch(supabaseClientProvider));
+  return GoalsRepository(
+      ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
 class GoalsRepository {
-  GoalsRepository(this._client);
+  GoalsRepository(this._gateway, this._client);
 
+  final OfflineGateway _gateway;
   final SupabaseClient _client;
   String get _uid => requireUserId(_client);
 
-  Future<List<SavingsGoal>> fetchAll() async {
-    try {
-      final rows = await _client
-          .from('savings_goals')
-          .select()
-          .eq('user_id', _uid)
-          .order('created_at');
-      return rows.map(SavingsGoal.fromMap).toList();
-    } catch (e) {
-      throw mapError(e);
-    }
+  Future<List<SavingsGoal>> fetchAll() {
+    return _gateway.readList(
+      entity: kEntitySavingsGoals,
+      userId: _uid,
+      remote: () async {
+        final rows = await _client
+            .from('savings_goals')
+            .select()
+            .eq('user_id', _uid)
+            .order('created_at');
+        return rows.cast<Map<String, dynamic>>();
+      },
+      cached: () async {
+        final docs = await _gateway.cachedDocs(kEntitySavingsGoals, _uid);
+        docs.sort(byCreatedAtAsc);
+        return docs;
+      },
+      fromMap: SavingsGoal.fromMap,
+      idOf: (d) => d['id'] as String,
+    );
   }
 
-  Future<void> create(SavingsGoal goal) async {
-    try {
-      await _client.from('savings_goals').insert(goal.toInsert(_uid));
-    } catch (e) {
-      throw mapError(e);
-    }
-  }
+  Future<void> create(SavingsGoal goal) =>
+      _gateway.insert(kEntitySavingsGoals, _uid, goal.toInsert(_uid));
 
-  Future<void> update(SavingsGoal goal) async {
-    try {
-      await _client
-          .from('savings_goals')
-          .update(goal.toUpdate())
-          .eq('id', goal.id);
-    } catch (e) {
-      throw mapError(e);
-    }
-  }
+  Future<void> update(SavingsGoal goal) =>
+      _gateway.update(kEntitySavingsGoals, _uid, goal.id, goal.toUpdate());
 
-  Future<void> delete(String id) async {
-    try {
-      await _client.from('savings_goals').delete().eq('id', id);
-    } catch (e) {
-      throw mapError(e);
-    }
-  }
+  Future<void> delete(String id) => _gateway.delete(kEntitySavingsGoals, id);
 }

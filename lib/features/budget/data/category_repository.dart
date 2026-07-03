@@ -3,69 +3,61 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/error/error_mapper.dart';
+import '../../../core/offline/offline_entities.dart';
+import '../../../core/offline/offline_gateway.dart';
+import '../../../core/offline/offline_sort.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../domain/category.dart';
 
 final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
-  return CategoryRepository(ref.watch(supabaseClientProvider));
+  return CategoryRepository(
+      ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
 class CategoryRepository {
-  CategoryRepository(this._client);
+  CategoryRepository(this._gateway, this._client);
 
+  final OfflineGateway _gateway;
   final SupabaseClient _client;
   String get _uid => requireUserId(_client);
 
-  Future<List<Category>> fetchAll() async {
-    try {
-      final rows = await _client
-          .from('categories')
-          .select()
-          .eq('user_id', _uid)
-          .order('created_at');
-      return rows.map(Category.fromMap).toList();
-    } catch (e) {
-      throw mapError(e);
-    }
+  Future<List<Category>> fetchAll() {
+    return _gateway.readList(
+      entity: kEntityCategories,
+      userId: _uid,
+      remote: () async {
+        final rows = await _client
+            .from('categories')
+            .select()
+            .eq('user_id', _uid)
+            .order('created_at');
+        return rows.cast<Map<String, dynamic>>();
+      },
+      cached: () async {
+        final docs = await _gateway.cachedDocs(kEntityCategories, _uid);
+        docs.sort(byCreatedAtAsc);
+        return docs;
+      },
+      fromMap: Category.fromMap,
+      idOf: (d) => d['id'] as String,
+    );
   }
 
-  Future<void> create(Category category) async {
-    try {
-      await _client.from('categories').insert(category.toInsert(_uid));
-    } catch (e) {
-      throw mapError(e);
-    }
-  }
+  Future<void> create(Category category) =>
+      _gateway.insert(kEntityCategories, _uid, category.toInsert(_uid));
 
-  Future<void> update(Category category) async {
-    try {
-      await _client
-          .from('categories')
-          .update(category.toUpdate())
-          .eq('id', category.id);
-    } catch (e) {
-      throw mapError(e);
-    }
-  }
+  Future<void> update(Category category) => _gateway.update(
+      kEntityCategories, _uid, category.id, category.toUpdate());
 
-  Future<void> delete(String id) async {
-    try {
-      await _client.from('categories').delete().eq('id', id);
-    } catch (e) {
-      throw mapError(e);
-    }
-  }
+  Future<void> delete(String id) => _gateway.delete(kEntityCategories, id);
 
   /// Bulk insert used during onboarding for starter categories.
   Future<void> createMany(List<Category> categories) async {
     if (categories.isEmpty) return;
-    try {
-      await _client
-          .from('categories')
-          .insert(categories.map((c) => c.toInsert(_uid)).toList());
-    } catch (e) {
-      throw mapError(e);
-    }
+    await _gateway.insertMany(
+      kEntityCategories,
+      _uid,
+      categories.map((c) => c.toInsert(_uid)).toList(),
+    );
   }
 }
