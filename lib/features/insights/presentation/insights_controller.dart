@@ -7,8 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Project imports:
 import '../../../core/formatting/formatters.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../budget/domain/category.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../../profile/data/profile_repository.dart';
+import '../../profile/domain/profile.dart';
+import '../../recurring/domain/recurring_bill.dart';
 import '../../recurring/presentation/recurring_controller.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/transactions_controller.dart';
@@ -95,6 +98,28 @@ final insightsControllerProvider = Provider<List<InsightCardData>>((ref) {
       ref.watch(recurringControllerProvider).asData?.value ?? [];
   final profile = ref.watch(profileProvider).asData?.value;
 
+  return buildInsights(
+    month: month,
+    now: DateTime.now(),
+    txs: txs,
+    categories: categories,
+    bills: bills,
+    profile: profile,
+  );
+});
+
+/// Pure derivation of the assistant insights for [month], extracted from the
+/// provider so it can be unit-tested without Riverpod. [now] is injected so the
+/// "upcoming bills" rule is deterministic in tests.
+@visibleForTesting
+List<InsightCardData> buildInsights({
+  required DateTime month,
+  required DateTime now,
+  required List<Tx> txs,
+  required List<Category> categories,
+  required List<RecurringBill> bills,
+  required Profile? profile,
+}) {
   final insights = <InsightCardData>[];
 
   // 1. Check category budget limits
@@ -129,10 +154,9 @@ final insightsControllerProvider = Provider<List<InsightCardData>>((ref) {
   }
 
   // 2. Check upcoming recurring bills
-  final now = DateTime.now();
   if (now.year == month.year && now.month == month.month) {
     final upcoming = bills.where((b) {
-      if (!b.isActiveInMonth(month)) return false;
+      if (!b.isExpense || !b.isActiveInMonth(month)) return false;
       final diff = b.dueDay - now.day;
       return diff >= 0 && diff <= 5;
     }).toList();
@@ -194,4 +218,4 @@ final insightsControllerProvider = Provider<List<InsightCardData>>((ref) {
   }
 
   return insights;
-});
+}

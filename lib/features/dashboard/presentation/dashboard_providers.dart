@@ -19,12 +19,22 @@ final salaryProvider = Provider<double>((ref) {
   return ref.watch(profileProvider).asData?.value.monthlySalary ?? 0;
 });
 
-/// Fixed bills committed in the selected month (respects pause + period).
+/// Fixed expense bills committed in the selected month (respects pause + period).
+/// Recurring income entries are excluded here (see [fixedIncomeProvider]).
 final fixedBillsProvider = Provider<double>((ref) {
   final month = ref.watch(selectedMonthProvider);
   final bills = ref.watch(recurringControllerProvider).asData?.value ?? [];
   return bills
-      .where((b) => b.isActiveInMonth(month))
+      .where((b) => b.isExpense && b.isActiveInMonth(month))
+      .fold<double>(0, (sum, b) => sum + b.amount);
+});
+
+/// Recurring income committed in the selected month (respects pause + period).
+final fixedIncomeProvider = Provider<double>((ref) {
+  final month = ref.watch(selectedMonthProvider);
+  final bills = ref.watch(recurringControllerProvider).asData?.value ?? [];
+  return bills
+      .where((b) => b.isIncome && b.isActiveInMonth(month))
       .fold<double>(0, (sum, b) => sum + b.amount);
 });
 
@@ -78,9 +88,11 @@ final extraIncomeProvider = Provider<double>((ref) {
       .fold<double>(0, (sum, t) => sum + t.amount);
 });
 
-/// Salary + extra income for the month.
+/// Salary + extra income (transactions) + recurring income for the month.
 final totalIncomeProvider = Provider<double>((ref) {
-  return ref.watch(salaryProvider) + ref.watch(extraIncomeProvider);
+  return ref.watch(salaryProvider) +
+      ref.watch(extraIncomeProvider) +
+      ref.watch(fixedIncomeProvider);
 });
 
 /// What's left after the committed fixed bills AND the variable spending.
@@ -117,7 +129,7 @@ final billsByCategoryProvider = Provider<Map<String?, double>>((ref) {
   final month = ref.watch(selectedMonthProvider);
   final bills = ref.watch(recurringControllerProvider).asData?.value ?? [];
   final map = <String?, double>{};
-  for (final b in bills.where((b) => b.isActiveInMonth(month))) {
+  for (final b in bills.where((b) => b.isExpense && b.isActiveInMonth(month))) {
     map[b.categoryId] = (map[b.categoryId] ?? 0) + b.amount;
   }
   return map;
@@ -174,8 +186,8 @@ final categoryRolloverProvider =
     if (id == null) continue;
     prevSpend[id] = (prevSpend[id] ?? 0) + t.amount;
   }
-  // Plus last month's active fixed bills per category.
-  for (final b in bills.where((b) => b.isActiveInMonth(prev))) {
+  // Plus last month's active fixed expense bills per category.
+  for (final b in bills.where((b) => b.isExpense && b.isActiveInMonth(prev))) {
     final id = b.categoryId;
     if (id == null) continue;
     prevSpend[id] = (prevSpend[id] ?? 0) + b.amount;

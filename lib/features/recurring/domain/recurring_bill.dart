@@ -11,6 +11,7 @@ class RecurringBill {
     required this.amount,
     required this.dueDay,
     required this.active,
+    this.type = 'expense',
     this.startMonth,
     this.totalMonths,
   });
@@ -21,10 +22,13 @@ class RecurringBill {
   final double amount;
   final int dueDay; // 1..31
   final bool active; // manual pause
+  final String type; // 'expense' (outflow) | 'income' (recurring inflow)
   final DateTime? startMonth; // first-of-month; used by period bills
   final int? totalMonths; // null = permanent
 
   bool get isPeriod => totalMonths != null;
+  bool get isExpense => type != 'income';
+  bool get isIncome => type == 'income';
 
   static int _monthIndex(DateTime d) => d.year * 12 + (d.month - 1);
 
@@ -61,6 +65,7 @@ class RecurringBill {
       amount: (map['amount'] as num).toDouble(),
       dueDay: (map['due_day'] as num?)?.toInt() ?? 1,
       active: (map['active'] as bool?) ?? true,
+      type: (map['type'] as String?) ?? 'expense',
       startMonth: startRaw == null ? null : DateTime.parse(startRaw),
       totalMonths: (map['total_months'] as num?)?.toInt(),
     );
@@ -72,6 +77,7 @@ class RecurringBill {
         'amount': amount,
         'due_day': dueDay,
         'active': active,
+        'type': type,
         'start_month': startMonth == null ? null : _firstOfMonthIso(startMonth!),
         'total_months': totalMonths,
       };
@@ -89,6 +95,7 @@ class RecurringBill {
     double? amount,
     int? dueDay,
     bool? active,
+    String? type,
     DateTime? startMonth,
     int? totalMonths,
     bool clearPeriod = false,
@@ -100,6 +107,7 @@ class RecurringBill {
       amount: amount ?? this.amount,
       dueDay: dueDay ?? this.dueDay,
       active: active ?? this.active,
+      type: type ?? this.type,
       startMonth: clearPeriod ? null : (startMonth ?? this.startMonth),
       totalMonths: clearPeriod ? null : (totalMonths ?? this.totalMonths),
     );

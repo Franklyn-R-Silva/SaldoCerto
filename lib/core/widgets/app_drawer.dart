@@ -12,6 +12,8 @@ import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/calendar/presentation/calendar_screen.dart';
 import '../../features/goals/presentation/goals_screen.dart';
 import '../../features/help/presentation/help_screen.dart';
+import '../../features/home/presentation/page_tutorial.dart';
+import '../../features/home/presentation/tutorial_provider.dart';
 import '../../features/insights/presentation/insights_screen.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/presentation/profile_screen.dart';
@@ -120,7 +122,15 @@ class AppDrawer extends ConsumerWidget {
                   child: _DrawerItem(
                     icon: Icons.account_balance_wallet_outlined,
                     label: l10n.drawerWallets,
-                    onTap: () => _open(context, const AccountsScreen()),
+                    onTap: () => _open(
+                      context,
+                      PageTutorial(
+                        id: TourIds.wallets,
+                        contentBuilder: (l10n) =>
+                            tutorialContentFor(TourIds.wallets, l10n)!,
+                        child: const AccountsScreen(),
+                      ),
+                    ),
                   ),
                 ),
                 StaggeredItem(
@@ -128,7 +138,15 @@ class AppDrawer extends ConsumerWidget {
                   child: _DrawerItem(
                     icon: Icons.savings_outlined,
                     label: l10n.drawerSavingsGoals,
-                    onTap: () => _open(context, const GoalsScreen()),
+                    onTap: () => _open(
+                      context,
+                      PageTutorial(
+                        id: TourIds.goals,
+                        contentBuilder: (l10n) =>
+                            tutorialContentFor(TourIds.goals, l10n)!,
+                        child: const GoalsScreen(),
+                      ),
+                    ),
                   ),
                 ),
                 StaggeredItem(
@@ -140,7 +158,15 @@ class AppDrawer extends ConsumerWidget {
                   child: _DrawerItem(
                     icon: Icons.bar_chart_rounded,
                     label: l10n.drawerReports,
-                    onTap: () => _open(context, const ReportsScreen()),
+                    onTap: () => _open(
+                      context,
+                      PageTutorial(
+                        id: TourIds.reports,
+                        contentBuilder: (l10n) =>
+                            tutorialContentFor(TourIds.reports, l10n)!,
+                        child: const ReportsScreen(),
+                      ),
+                    ),
                   ),
                 ),
                 StaggeredItem(

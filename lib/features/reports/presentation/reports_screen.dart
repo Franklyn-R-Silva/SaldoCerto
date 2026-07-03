@@ -560,63 +560,123 @@ class _TrendChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final maxSpent =
-        totals.fold<double>(0, (m, t) => t.spent > m ? t.spent : m);
-    final maxY = maxSpent <= 0 ? 100.0 : maxSpent * 1.25;
+    final l10n = AppLocalizations.of(context);
+    final maxValue = totals.fold<double>(
+        0,
+        (m, t) =>
+            [m, t.spent, t.income].reduce((a, b) => a > b ? a : b));
+    final maxY = maxValue <= 0 ? 100.0 : maxValue * 1.25;
 
-    return BarChart(
-      BarChartData(
-        maxY: maxY,
-        borderData: FlBorderData(show: false),
-        gridData: const FlGridData(show: false),
-        titlesData: FlTitlesData(
-          topTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          leftTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          bottomTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              getTitlesWidget: (value, meta) {
-                final i = value.toInt();
-                if (i < 0 || i >= totals.length) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    Formatters.monthShort(totals[i].month),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+    return Semantics(
+      // O gráfico é decorativo para leitores de tela; expomos o resumo textual
+      // (gasto e receita por mês) para os dados não ficarem apenas nas barras.
+      label: l10n.reportsTrendSemantics([
+        for (final t in totals)
+          '${Formatters.monthShort(t.month)}: '
+              '${l10n.reportsExpenses} ${Formatters.money(t.spent)}, '
+              '${l10n.reportsIncome} ${Formatters.money(t.income)}',
+      ].join('; ')),
+      excludeSemantics: true,
+      child: Column(
+        children: [
+          Expanded(
+            child: BarChart(
+              BarChartData(
+                maxY: maxY,
+                borderData: FlBorderData(show: false),
+                gridData: const FlGridData(show: false),
+                titlesData: FlTitlesData(
+                  topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  leftTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (value, meta) {
+                        final i = value.toInt();
+                        if (i < 0 || i >= totals.length) {
+                          return const SizedBox.shrink();
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            Formatters.monthShort(totals[i].month),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
-                );
-              },
+                ),
+                barGroups: [
+                  for (var i = 0; i < totals.length; i++)
+                    BarChartGroupData(x: i, barsSpace: 4, barRods: [
+                      BarChartRodData(
+                        toY: totals[i].spent,
+                        color: AppColors.expense,
+                        width: 11,
+                        borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(6)),
+                      ),
+                      BarChartRodData(
+                        toY: totals[i].income,
+                        color: AppColors.income,
+                        width: 11,
+                        borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(6)),
+                      ),
+                    ]),
+                ],
+              ),
+              duration: const Duration(milliseconds: 700),
+              curve: Curves.easeOutCubic,
             ),
           ),
-        ),
-        barGroups: [
-          for (var i = 0; i < totals.length; i++)
-            BarChartGroupData(x: i, barRods: [
-              BarChartRodData(
-                toY: totals[i].spent,
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  colors: [
-                    theme.colorScheme.primary.withValues(alpha: 0.6),
-                    theme.colorScheme.primary,
-                  ],
-                ),
-                width: 22,
-                borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(8)),
-              ),
-            ]),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _LegendDot(
+                  color: AppColors.expense, label: l10n.reportsExpenses),
+              const SizedBox(width: AppSpacing.md),
+              _LegendDot(
+                  color: AppColors.income, label: l10n.reportsIncome),
+            ],
+          ),
         ],
       ),
-      duration: const Duration(milliseconds: 700),
-      curve: Curves.easeOutCubic,
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  const _LegendDot({required this.color, required this.label});
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+        ),
+      ],
     );
   }
 }

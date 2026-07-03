@@ -29,6 +29,7 @@ import '../../search/presentation/search_screen.dart';
 import '../../transactions/presentation/add_transaction_sheet.dart';
 import '../../transactions/presentation/transactions_screen.dart';
 import 'first_transaction_provider.dart';
+import 'page_tutorial.dart';
 import 'tutorial_provider.dart';
 
 /// The signed-in app shell: one Scaffold owning the drawer, app bar, bottom nav
@@ -52,6 +53,10 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// stay anchored to the Dashboard — that keeps every showcase target mounted
   /// throughout, so no target unmounts mid-step. `null` means no tour running.
   int? _tourBodyIndex;
+
+  /// Guards the welcome walkthrough so it is scheduled once per "armed" state.
+  /// Reset whenever the tour is no longer pending, so replaying from Help works.
+  bool _shellTourHandled = false;
 
   // Showcase (first-run tutorial) targets. The AppBar, nav bar and FAB targets
   // are all mounted while the Dashboard tab is selected, which is where the
@@ -79,12 +84,33 @@ class _MainShellState extends ConsumerState<MainShell> {
     _doneKey,
   ];
 
-  static const _pages = [
-    DashboardScreen(),
-    TransactionsScreen(),
-    CategoriesScreen(),
-    RecurringScreen(),
-  ];
+  /// The body for [index]. Dashboard (0) is covered by the welcome walkthrough;
+  /// the other three tabs each get a one-time first-visit tutorial for new users.
+  Widget _pageFor(int index) {
+    switch (index) {
+      case 1:
+        return PageTutorial(
+          id: TourIds.transactions,
+          contentBuilder: (l10n) =>
+              tutorialContentFor(TourIds.transactions, l10n)!,
+          child: const TransactionsScreen(),
+        );
+      case 2:
+        return PageTutorial(
+          id: TourIds.budget,
+          contentBuilder: (l10n) => tutorialContentFor(TourIds.budget, l10n)!,
+          child: const CategoriesScreen(),
+        );
+      case 3:
+        return PageTutorial(
+          id: TourIds.bills,
+          contentBuilder: (l10n) => tutorialContentFor(TourIds.bills, l10n)!,
+          child: const RecurringScreen(),
+        );
+      default:
+        return const DashboardScreen();
+    }
+  }
 
   @override
   void initState() {
@@ -147,6 +173,7 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// Clears the tour override so the body follows the real selected tab again,
   /// then offers the one-time "make your first transaction" nudge.
   void _endTour() {
+    ref.read(tutorialActiveProvider.notifier).set(false);
     if (mounted && _tourBodyIndex != null) {
       setState(() => _tourBodyIndex = null);
     }
@@ -173,6 +200,8 @@ class _MainShellState extends ConsumerState<MainShell> {
   void _startTutorial() {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
+    // Suppress per-page tutorials while the walkthrough walks the tab bodies.
+    ref.read(tutorialActiveProvider.notifier).set(true);
     setState(() {
       _index = 0;
       _tourBodyIndex = 0;
@@ -220,7 +249,7 @@ class _MainShellState extends ConsumerState<MainShell> {
       showcase.startShowCase(_tourSteps);
     });
     // Mark as seen right away so the tour never auto-replays on next launch.
-    ref.read(tutorialSeenProvider.notifier).markSeen();
+    ref.read(tutorialControllerProvider.notifier).markSeen(TourIds.shell);
   }
 
   List<Widget> _actions() {
@@ -289,11 +318,22 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    // Auto-start the tour for new users, and again when it is re-armed from
-    // Settings ("watch again"). `null` = still loading; `false` = run it.
-    ref.listen<bool?>(tutorialSeenProvider, (_, next) {
-      if (next == false) _startTutorial();
-    });
+    // Auto-start the welcome walkthrough for new users, and again when it is
+    // re-armed from Help ("replay tutorial"). Uses watch + a reset guard so it
+    // fires on the initial armed state (set during onboarding, before this
+    // shell mounts) and on replay, but never twice for the same arming.
+    final tutorial = ref.watch(tutorialControllerProvider);
+    final walkthroughActive = ref.watch(tutorialActiveProvider);
+    if (tutorial.shouldAutoShow(TourIds.shell) && !walkthroughActive) {
+      if (!_shellTourHandled) {
+        _shellTourHandled = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _startTutorial();
+        });
+      }
+    } else {
+      _shellTourHandled = false;
+    }
 
     ref.listen(recurringControllerProvider, (_, next) {
       if (next.hasValue) {
@@ -388,7 +428,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         ),
         child: KeyedSubtree(
           key: ValueKey(displayIndex),
-          child: _pages[displayIndex],
+          child: _pageFor(displayIndex),
         ),
       ),
       floatingActionButton: showFab

@@ -130,9 +130,9 @@ class NotificationService {
       iOS: const DarwinNotificationDetails(),
     );
 
-    // 1. Schedule bills reminders
-    for (final b in bills.where((b) => b.active)) {
-      final when = _nextBillDue(
+    // 1. Schedule bills reminders (expenses only — income is not a payable due).
+    for (final b in bills.where((b) => b.active && b.isExpense)) {
+      final when = nextBillDue(
         dueDay: b.dueDay,
         hour: prefs.reminderHour,
         minute: prefs.reminderMinute,
@@ -163,7 +163,7 @@ class NotificationService {
 
     // 2. Schedule daily financial summary if enabled
     if (prefs.dailySummaryEnabled) {
-      final dailyWhen = _nextTimeOfDay(
+      final dailyWhen = nextTimeOfDay(
         hour: prefs.dailySummaryHour,
         minute: prefs.dailySummaryMinute,
       );
@@ -191,13 +191,19 @@ class NotificationService {
     }
   }
 
-  tz.TZDateTime _nextBillDue({
+  /// Next fire time for a bill reminder: the [dueDay] (clamped to the month's
+  /// last day) at [hour]:[minute], moved [daysInAdvance] days earlier, rolling
+  /// to next month (and year, across December) if that instant already passed.
+  /// [now] is injectable so the rollover/clamp logic is unit-testable.
+  @visibleForTesting
+  static tz.TZDateTime nextBillDue({
     required int dueDay,
     required int hour,
     required int minute,
     required int daysInAdvance,
+    tz.TZDateTime? now,
   }) {
-    final now = tz.TZDateTime.now(tz.local);
+    final current = now ?? tz.TZDateTime.now(tz.local);
 
     tz.TZDateTime calculateFor(int year, int month) {
       final lastDay = DateTime(year, month + 1, 0).day;
@@ -206,20 +212,27 @@ class NotificationService {
       return exactDate.subtract(Duration(days: daysInAdvance));
     }
 
-    var scheduled = calculateFor(now.year, now.month);
-    if (!scheduled.isAfter(now)) {
-      final nextMonth = now.month == 12 ? 1 : now.month + 1;
-      final year = now.month == 12 ? now.year + 1 : now.year;
+    var scheduled = calculateFor(current.year, current.month);
+    if (!scheduled.isAfter(current)) {
+      final nextMonth = current.month == 12 ? 1 : current.month + 1;
+      final year = current.month == 12 ? current.year + 1 : current.year;
       scheduled = calculateFor(year, nextMonth);
     }
     return scheduled;
   }
 
-  tz.TZDateTime _nextTimeOfDay({required int hour, required int minute}) {
-    final now = tz.TZDateTime.now(tz.local);
-    var scheduled =
-        tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
-    if (!scheduled.isAfter(now)) {
+  /// Next occurrence of [hour]:[minute], today if still ahead of [now],
+  /// otherwise tomorrow. [now] is injectable for tests.
+  @visibleForTesting
+  static tz.TZDateTime nextTimeOfDay({
+    required int hour,
+    required int minute,
+    tz.TZDateTime? now,
+  }) {
+    final current = now ?? tz.TZDateTime.now(tz.local);
+    var scheduled = tz.TZDateTime(
+        tz.local, current.year, current.month, current.day, hour, minute);
+    if (!scheduled.isAfter(current)) {
       scheduled = scheduled.add(const Duration(days: 1));
     }
     return scheduled;

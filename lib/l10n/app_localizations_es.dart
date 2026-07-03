@@ -48,6 +48,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsPrivacyModeDesc => 'Oculta saldos y montos en todas las pantallas';
 
   @override
+  String get settingsAppLock => 'Bloqueo de la aplicación';
+
+  @override
+  String get settingsAppLockDesc => 'Requiere biometría al abrir y al volver a la app';
+
+  @override
+  String get settingsAppLockUnavailable => 'Biometría no disponible en este dispositivo';
+
+  @override
+  String get lockScreenPrompt => 'Autentícate para acceder a SaldoCerto';
+
+  @override
+  String get lockScreenUnlock => 'Desbloquear';
+
+  @override
   String get settingsAppearanceSection => 'Apariencia';
 
   @override
@@ -206,6 +221,63 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tutorialSkip => 'Omitir';
 
   @override
+  String get tutorialGotIt => 'Entendido';
+
+  @override
+  String get tutorialPageTransactionsTitle => 'Movimientos';
+
+  @override
+  String get tutorialPageTransactionsP1 => 'Aquí están todos tus ingresos y gastos del mes.';
+
+  @override
+  String get tutorialPageTransactionsP2 => 'Toca + para agregar; desliza un elemento para editarlo o eliminarlo.';
+
+  @override
+  String get tutorialPageBudgetTitle => 'Presupuesto por categoría';
+
+  @override
+  String get tutorialPageBudgetP1 => 'Crea categorías con color, icono y límite mensual.';
+
+  @override
+  String get tutorialPageBudgetP2 => 'Controla cuánto gastaste en cada una y evita pasarte del límite.';
+
+  @override
+  String get tutorialPageBillsTitle => 'Cuentas fijas';
+
+  @override
+  String get tutorialPageBillsP1 => 'Registra cuentas e ingresos recurrentes con su día de vencimiento.';
+
+  @override
+  String get tutorialPageBillsP2 => 'Recibe recordatorios y mantén tu saldo del mes al día.';
+
+  @override
+  String get tutorialPageReportsTitle => 'Informes';
+
+  @override
+  String get tutorialPageReportsP1 => 'Mira la evolución de gastos e ingresos a lo largo de los meses.';
+
+  @override
+  String get tutorialPageReportsP2 => 'Compara períodos para entender a dónde va tu dinero.';
+
+  @override
+  String get tutorialPageGoalsTitle => 'Metas de ahorro';
+
+  @override
+  String get tutorialPageGoalsP1 => 'Define objetivos y un monto a guardar para cada uno.';
+
+  @override
+  String get tutorialPageGoalsP2 => 'Sigue el progreso y la estimación de cuándo los alcanzarás.';
+
+  @override
+  String get tutorialPageWalletsTitle => 'Billeteras';
+
+  @override
+  String get tutorialPageWalletsP1 => 'Organiza tu dinero por cuenta o billetera.';
+
+  @override
+  String get tutorialPageWalletsP2 => 'Mira el saldo real de cada una y el total consolidado.';
+
+  @override
   String get helpTitle => 'Centro de ayuda';
 
   @override
@@ -219,6 +291,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpGuideSection => 'Guía de funciones';
+
+  @override
+  String get helpPageTutorialsSection => 'Tutoriales por página';
 
   @override
   String get helpReplayTutorial => 'Ver el tutorial de nuevo';
@@ -680,6 +755,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get monthSwitcherPrev => 'Mes anterior';
+
+  @override
+  String get monthSwitcherNext => 'Mes siguiente';
+
+  @override
   String get dashboardBudgetsByCategory => 'Presupuestos por categoría';
 
   @override
@@ -1118,11 +1199,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recurringMonthlyActiveTotal => 'Total mensual de cuentas activas';
 
   @override
+  String get recurringMonthlyIncomeTotal => 'Ingresos recurrentes';
+
+  @override
+  String get recurringTypeExpense => 'Gasto';
+
+  @override
+  String get recurringTypeIncome => 'Ingreso';
+
+  @override
   String get recurringPausedBadge => 'PAUSADA';
 
   @override
   String recurringDueOnDay(int day) {
     return 'vence el día $day';
+  }
+
+  @override
+  String recurringReceiveOnDay(int day) {
+    return 'se recibe el día $day';
   }
 
   @override
@@ -1466,6 +1561,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reportsExportTooltip => 'Exportar';
 
   @override
+  String reportsTrendSemantics(String details) {
+    return 'Gráfico de gastos e ingresos de los últimos 6 meses. $details';
+  }
+
+  @override
   String get reportsExportCsv => 'Exportar CSV';
 
   @override
@@ -1475,7 +1575,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reportsEmpty => 'No hay historial disponible para generar informes.';
 
   @override
-  String get reportsLast6Months => 'Gastos de los últimos 6 meses';
+  String get reportsLast6Months => 'Gastos e ingresos de los últimos 6 meses';
 
   @override
   String get reportsMonthlyHistory => 'Historial mensual detallado';
