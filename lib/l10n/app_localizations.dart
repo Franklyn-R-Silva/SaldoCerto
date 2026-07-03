@@ -171,6 +171,36 @@ abstract class AppLocalizations {
   /// **'Oculta saldos e valores em todas as telas'**
   String get settingsPrivacyModeDesc;
 
+  /// No description provided for @settingsAppLock.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloqueio do aplicativo'**
+  String get settingsAppLock;
+
+  /// No description provided for @settingsAppLockDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exige biometria ao abrir e ao voltar para o app'**
+  String get settingsAppLockDesc;
+
+  /// No description provided for @settingsAppLockUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Biometria indisponível neste dispositivo'**
+  String get settingsAppLockUnavailable;
+
+  /// No description provided for @lockScreenPrompt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Autentique-se para acessar o SaldoCerto'**
+  String get lockScreenPrompt;
+
+  /// No description provided for @lockScreenUnlock.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desbloquear'**
+  String get lockScreenUnlock;
+
   /// No description provided for @settingsAppearanceSection.
   ///
   /// In pt, this message translates to:

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../core/formatting/currency_provider.dart';
+import '../core/security/lock_gate.dart';
 import '../l10n/app_localizations.dart';
 import 'locale_provider.dart';
 import 'router/app_router.dart';
@@ -29,6 +30,10 @@ class SaldoCertoApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(),
       themeMode: ref.watch(themeModeProvider),
       routerConfig: router,
+      // Above the router so the lock also covers login/onboarding; inside
+      // MaterialApp so Theme/MediaQuery/Localizations are in scope.
+      builder: (context, child) =>
+          LockGate(child: child ?? const SizedBox.shrink()),
       // `null` locale follows the system language (among the supported ones).
       locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,

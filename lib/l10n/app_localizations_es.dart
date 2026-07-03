@@ -48,6 +48,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsPrivacyModeDesc => 'Oculta saldos y montos en todas las pantallas';
 
   @override
+  String get settingsAppLock => 'Bloqueo de la aplicación';
+
+  @override
+  String get settingsAppLockDesc => 'Requiere biometría al abrir y al volver a la app';
+
+  @override
+  String get settingsAppLockUnavailable => 'Biometría no disponible en este dispositivo';
+
+  @override
+  String get lockScreenPrompt => 'Autentícate para acceder a SaldoCerto';
+
+  @override
+  String get lockScreenUnlock => 'Desbloquear';
+
+  @override
   String get settingsAppearanceSection => 'Apariencia';
 
   @override

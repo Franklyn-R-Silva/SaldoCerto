@@ -150,7 +150,9 @@ class SettingsSwitchRow extends StatelessWidget {
   final String? subtitle;
   final IconData? icon;
   final bool value;
-  final ValueChanged<bool> onChanged;
+
+  /// A `null` handler renders the switch disabled (greyed out).
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
