@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../transactions/data/transaction_repository.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/transactions_controller.dart';
+import '../data/accounts_repository.dart';
 import 'accounts_controller.dart';
 
 /// Income/expense on an account within the selected month.
@@ -35,6 +36,16 @@ final accountMonthProvider = Provider<Map<String, AccountMonth>>((ref) {
     for (final id in ids)
       id: AccountMonth(income: income[id] ?? 0, expense: expense[id] ?? 0),
   };
+});
+
+/// All-time balance per account (keyed by account id): opening balance plus
+/// every income and expense. Refreshes when accounts or transactions change.
+final accountBalancesProvider = FutureProvider<Map<String, double>>((ref) async {
+  // Re-run when accounts (opening balance) or transactions change.
+  ref.watch(accountsControllerProvider);
+  ref.watch(transactionsControllerProvider);
+  final repo = ref.watch(accountsRepositoryProvider);
+  return repo.fetchBalances();
 });
 
 DateTime _clampedDay(int year, int month, int day) {

@@ -93,6 +93,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _limit;
+  late final TextEditingController _opening;
   late AccountType _type;
   late int _color;
   String? _iconKey; // null → use the type's default icon
@@ -111,6 +112,10 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
         text: e?.creditLimit == null
             ? ''
             : e!.creditLimit!.toStringAsFixed(2).replaceAll('.', ','));
+    _opening = TextEditingController(
+        text: e == null || e.openingBalance == 0
+            ? ''
+            : e.openingBalance.toStringAsFixed(2).replaceAll('.', ','));
     _type = e?.type ?? AccountType.checking;
     _color = e?.colorValue ?? CategoryIcons.palette.first;
     // Only adopt a stored key that maps to a known icon; the DB default
@@ -126,6 +131,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
   void dispose() {
     _name.dispose();
     _limit.dispose();
+    _opening.dispose();
     super.dispose();
   }
 
@@ -143,6 +149,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
         colorValue: _color,
         iconKey: _iconKey,
         creditLimit: isCard ? Formatters.parseAmount(_limit.text) : null,
+        openingBalance: isCard ? 0 : (Formatters.parseAmount(_opening.text) ?? 0),
         closingDay: isCard ? _closingDay : null,
         dueDay: isCard ? _dueDay : null,
       );
@@ -261,6 +268,23 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                       ),
                     ),
                   ],
+                ),
+              ),
+            ] else ...[
+              const SizedBox(height: AppSpacing.md),
+              StaggeredItem(
+                index: 3,
+                child: MoneyField(
+                  controller: _opening,
+                  label: l10n.accountsOpeningBalanceLabel,
+                  hint: l10n.accountsOpeningBalanceHint,
+                  // Optional: empty means zero; negative allowed (overdraft).
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) return null;
+                    return Formatters.parseAmount(v) == null
+                        ? l10n.txAmountPositive
+                        : null;
+                  },
                 ),
               ),
             ],

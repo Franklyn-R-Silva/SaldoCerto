@@ -61,6 +61,7 @@ class Account {
     required this.type,
     required this.colorValue,
     this.iconKey,
+    this.openingBalance = 0,
     this.creditLimit,
     this.closingDay,
     this.dueDay,
@@ -71,6 +72,7 @@ class Account {
   final AccountType type;
   final int colorValue;
   final String? iconKey; // optional user-picked icon; null → type icon
+  final double openingBalance; // wallet starting balance (cards keep 0)
   final double? creditLimit; // credit card
   final int? closingDay; // credit card
   final int? dueDay; // credit card
@@ -93,6 +95,7 @@ class Account {
       type: AccountType.fromString(map['type'] as String?),
       colorValue: (map['color'] as num?)?.toInt() ?? 0xFF1E8E5A,
       iconKey: map['icon'] as String?,
+      openingBalance: (map['opening_balance'] as num?)?.toDouble() ?? 0,
       creditLimit: (map['credit_limit'] as num?)?.toDouble(),
       closingDay: (map['closing_day'] as num?)?.toInt(),
       dueDay: (map['due_day'] as num?)?.toInt(),
@@ -106,6 +109,8 @@ class Account {
         // Column is NOT NULL default 'wallet'; store the default sentinel when
         // the user hasn't picked a specific icon.
         'icon': iconKey ?? 'wallet',
+        // Cards track a running invoice, not a wallet balance.
+        'opening_balance': isCard ? 0 : openingBalance,
         'credit_limit': isCard ? creditLimit : null,
         'closing_day': isCard ? closingDay : null,
         'due_day': isCard ? dueDay : null,
@@ -123,6 +128,7 @@ class Account {
     AccountType? type,
     int? colorValue,
     String? iconKey,
+    double? openingBalance,
     double? creditLimit,
     int? closingDay,
     int? dueDay,
@@ -133,6 +139,7 @@ class Account {
       type: type ?? this.type,
       colorValue: colorValue ?? this.colorValue,
       iconKey: iconKey ?? this.iconKey,
+      openingBalance: openingBalance ?? this.openingBalance,
       creditLimit: creditLimit ?? this.creditLimit,
       closingDay: closingDay ?? this.closingDay,
       dueDay: dueDay ?? this.dueDay,

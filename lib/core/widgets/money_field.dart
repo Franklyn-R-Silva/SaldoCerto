@@ -14,12 +14,14 @@ class MoneyField extends StatelessWidget {
     super.key,
     required this.controller,
     this.label,
+    this.hint,
     this.validator,
     this.autofocus = false,
   });
 
   final TextEditingController controller;
   final String? label;
+  final String? hint;
   final String? Function(String?)? validator;
   final bool autofocus;
 
@@ -38,6 +40,7 @@ class MoneyField extends StatelessWidget {
       ],
       decoration: InputDecoration(
         labelText: effectiveLabel,
+        hintText: hint,
         prefixText: '${Formatters.currency.symbol} ',
       ),
       validator: validator ??
