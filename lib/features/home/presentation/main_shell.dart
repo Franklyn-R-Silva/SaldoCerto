@@ -17,6 +17,7 @@ import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/app_drawer.dart';
+import '../../../core/widgets/offline_banner.dart';
 import '../../budget/presentation/categories_screen.dart';
 import '../../budget/presentation/category_form_sheet.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
@@ -412,24 +413,33 @@ class _MainShellState extends ConsumerState<MainShell> {
         ),
         actions: _actions(),
       ),
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 320),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween<Offset>(
-                    begin: const Offset(0, 0.03), end: Offset.zero)
-                .animate(CurvedAnimation(
-                    parent: animation, curve: Curves.easeOutCubic)),
-            child: child,
+      body: Column(
+        children: [
+          // Offline/sync strip. As an always-mounted child it also keeps the
+          // sync controller (and thus its login/connectivity triggers) alive.
+          const OfflineBanner(),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 320),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                          begin: const Offset(0, 0.03), end: Offset.zero)
+                      .animate(CurvedAnimation(
+                          parent: animation, curve: Curves.easeOutCubic)),
+                  child: child,
+                ),
+              ),
+              child: KeyedSubtree(
+                key: ValueKey(displayIndex),
+                child: _pageFor(displayIndex),
+              ),
+            ),
           ),
-        ),
-        child: KeyedSubtree(
-          key: ValueKey(displayIndex),
-          child: _pageFor(displayIndex),
-        ),
+        ],
       ),
       floatingActionButton: showFab
           ? Showcase(

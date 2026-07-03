@@ -566,5 +566,11 @@
   "currencyRealName": "Real brasileño",
   "currencyDollarName": "Dólar estadounidense",
   "currencyEuroName": "Euro",
-  "currencyPoundName": "Libra"
+  "currencyPoundName": "Libra",
+  "offlineBannerTitle": "Sin conexión — mostrando datos guardados",
+  "offlineBannerPending": "{count, plural, =1{1 cambio pendiente} other{{count} cambios pendientes}}",
+  "@offlineBannerPending": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "offlineBannerSyncing": "Sincronizando…"
 }

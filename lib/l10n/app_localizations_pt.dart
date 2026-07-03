@@ -1877,4 +1877,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get currencyPoundName => 'Libra';
+
+  @override
+  String get offlineBannerTitle => 'Sem conexão — mostrando dados salvos';
+
+  @override
+  String offlineBannerPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alterações pendentes',
+      one: '1 alteração pendente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offlineBannerSyncing => 'Sincronizando…';
 }

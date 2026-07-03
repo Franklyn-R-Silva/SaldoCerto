@@ -3,79 +3,68 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/error/error_mapper.dart';
+import '../../../core/offline/offline_entities.dart';
+import '../../../core/offline/offline_gateway.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../domain/profile.dart';
 
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
-  return ProfileRepository(ref.watch(supabaseClientProvider));
+  return ProfileRepository(
+      ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
 class ProfileRepository {
-  ProfileRepository(this._client);
+  ProfileRepository(this._gateway, this._client);
 
+  final OfflineGateway _gateway;
   final SupabaseClient _client;
 
   String get _uid => requireUserId(_client);
 
   /// Fetches the current user's profile. The row is created by a DB trigger on
   /// signup; if it is somehow missing we upsert a default so the app recovers.
-  Future<Profile> fetchProfile() async {
-    try {
-      final row = await _client
-          .from('profiles')
-          .select()
-          .eq('id', _uid)
-          .maybeSingle();
-      if (row == null) {
-        final inserted = await _client
+  /// Offline, the last mirrored profile is served instead.
+  Future<Profile> fetchProfile() {
+    return _gateway.readOne(
+      entity: kEntityProfiles,
+      userId: _uid,
+      id: _uid,
+      remote: () async {
+        final row = await _client
             .from('profiles')
-            .insert({'id': _uid, 'monthly_salary': 0})
             .select()
-            .single();
-        return Profile.fromMap(inserted);
-      }
-      return Profile.fromMap(row);
-    } catch (e) {
-      throw mapError(e);
-    }
+            .eq('id', _uid)
+            .maybeSingle();
+        if (row == null) {
+          return await _client
+              .from('profiles')
+              .insert({'id': _uid, 'monthly_salary': 0})
+              .select()
+              .single();
+        }
+        return row;
+      },
+      fromMap: Profile.fromMap,
+    );
   }
 
   Future<Profile> updateSalary(double salary, {String? fullName}) async {
-    try {
-      final payload = <String, dynamic>{
-        'monthly_salary': salary,
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      };
-      if (fullName != null) payload['full_name'] = fullName;
-      final row = await _client
-          .from('profiles')
-          .update(payload)
-          .eq('id', _uid)
-          .select()
-          .single();
-      return Profile.fromMap(row);
-    } catch (e) {
-      throw mapError(e);
-    }
+    final payload = <String, dynamic>{
+      'monthly_salary': salary,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    };
+    if (fullName != null) payload['full_name'] = fullName;
+    await _gateway.update(kEntityProfiles, _uid, _uid, payload);
+    return fetchProfile();
   }
 
   /// Persists the user's display currency (ISO code, e.g. `USD`).
   Future<Profile> updateCurrency(String currencyCode) async {
-    try {
-      final row = await _client
-          .from('profiles')
-          .update({
-            'currency': currencyCode,
-            'updated_at': DateTime.now().toUtc().toIso8601String(),
-          })
-          .eq('id', _uid)
-          .select()
-          .single();
-      return Profile.fromMap(row);
-    } catch (e) {
-      throw mapError(e);
-    }
+    await _gateway.update(kEntityProfiles, _uid, _uid, {
+      'currency': currencyCode,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    });
+    return fetchProfile();
   }
 }
 
