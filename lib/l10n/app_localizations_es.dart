@@ -33,6 +33,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get monthPickerThisMonth => 'Este mes';
 
   @override
+  String get quickActionAdd => 'Nuevo movimiento';
+
+  @override
   String get settingsTitle => 'Configuración';
 
   @override
@@ -1283,6 +1286,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accountsCardLimitLabel => 'Límite de la tarjeta';
 
   @override
+  String get accountsOpeningBalanceLabel => 'Saldo inicial';
+
+  @override
+  String get accountsOpeningBalanceHint => 'Saldo actual de esta cuenta';
+
+  @override
+  String get accountsBalanceLabel => 'Saldo';
+
+  @override
+  String get accountsTotalBalance => 'Saldo total';
+
+  @override
   String get accountsClosingDayLabel => 'Día de cierre';
 
   @override
@@ -1487,7 +1502,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String reportsHighestSpending(String month) {
-    return 'Maior Gasto ($month)';
+    return 'Mayor Gasto ($month)';
   }
 
   @override

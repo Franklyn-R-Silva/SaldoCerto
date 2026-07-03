@@ -33,6 +33,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get monthPickerThisMonth => 'Este mês';
 
   @override
+  String get quickActionAdd => 'Novo lançamento';
+
+  @override
   String get settingsTitle => 'Configurações';
 
   @override
@@ -1280,6 +1283,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get accountsCardLimitLabel => 'Limite do Cartão';
+
+  @override
+  String get accountsOpeningBalanceLabel => 'Saldo inicial';
+
+  @override
+  String get accountsOpeningBalanceHint => 'Saldo atual desta conta';
+
+  @override
+  String get accountsBalanceLabel => 'Saldo';
+
+  @override
+  String get accountsTotalBalance => 'Saldo total';
 
   @override
   String get accountsClosingDayLabel => 'Dia Fechamento';

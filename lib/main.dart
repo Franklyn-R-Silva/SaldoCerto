@@ -1,3 +1,7 @@
+// Dart imports:
+import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
+
 // Flutter imports:
 import 'package:flutter/material.dart';
 
@@ -14,36 +18,56 @@ import 'core/logging/app_logger.dart';
 import 'core/notifications/notification_service.dart';
 import 'l10n/app_localizations.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+void main() {
+  // Global error boundary: everything runs inside a guarded zone so no error
+  // escapes unlogged. Framework build errors, async/platform errors and
+  // uncaught zone errors are all routed through [log].
+  runZonedGuarded<Future<void>>(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
 
-  // Carrega o arquivo .env contendo SUPABASE_URL e SUPABASE_ANON_KEY.
-  try {
-    await dotenv.load(fileName: '.env');
-  } catch (_) {
-    log.w('Arquivo .env não encontrado.');
-  }
+      FlutterError.onError = (details) {
+        FlutterError.presentError(details);
+        log.e('Erro de UI não tratado',
+            error: details.exception, stackTrace: details.stack);
+      };
+      PlatformDispatcher.instance.onError = (error, stack) {
+        log.e('Erro assíncrono não tratado', error: error, stackTrace: stack);
+        return true;
+      };
 
-  // pt-BR date symbols for intl formatting.
-  await initializeDateFormatting('pt_BR');
+      // Carrega o arquivo .env contendo SUPABASE_URL e SUPABASE_ANON_KEY.
+      try {
+        await dotenv.load(fileName: '.env');
+      } catch (_) {
+        log.w('Arquivo .env não encontrado.');
+      }
 
-  // Local notifications (no-op on web).
-  await NotificationService.instance.init();
+      // pt-BR date symbols for intl formatting.
+      await initializeDateFormatting('pt_BR');
 
-  if (!Env.isConfigured) {
-    log.e('Configuração ausente: verifique seu arquivo .env com SUPABASE_URL e SUPABASE_ANON_KEY.');
-    runApp(const _MisconfiguredApp());
-    return;
-  }
+      // Local notifications (no-op on web).
+      await NotificationService.instance.init();
 
-  await Supabase.initialize(
-    url: Env.supabaseUrl,
-    // Our key is a publishable (sb_publishable_...) key.
-    publishableKey: Env.supabaseAnonKey,
+      if (!Env.isConfigured) {
+        log.e('Configuração ausente: verifique seu arquivo .env com SUPABASE_URL e SUPABASE_ANON_KEY.');
+        runApp(const _MisconfiguredApp());
+        return;
+      }
+
+      await Supabase.initialize(
+        url: Env.supabaseUrl,
+        // Our key is a publishable (sb_publishable_...) key.
+        publishableKey: Env.supabaseAnonKey,
+      );
+      log.i('SaldoCerto iniciado.');
+
+      runApp(const ProviderScope(child: SaldoCertoApp()));
+    },
+    (error, stack) {
+      log.e('Erro fatal não capturado', error: error, stackTrace: stack);
+    },
   );
-  log.i('SaldoCerto iniciado.');
-
-  runApp(const ProviderScope(child: SaldoCertoApp()));
 }
 
 /// Shown when the app is launched without a valid `.env` file.
