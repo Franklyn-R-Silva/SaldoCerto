@@ -771,6 +771,60 @@ abstract class AppLocalizations {
   /// **'Ajuste idioma, moeda, tema e notificações, reveja este tutorial e gerencie sua conta. O menu lateral dá acesso a todas as telas do app.'**
   String get helpGuideSettingsBody;
 
+  /// No description provided for @settingsAppearanceDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tema claro, escuro ou do sistema'**
+  String get settingsAppearanceDesc;
+
+  /// No description provided for @settingsNotificationsDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembretes de contas, resumo diário e alertas'**
+  String get settingsNotificationsDesc;
+
+  /// No description provided for @settingsRegionTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Idioma e moeda'**
+  String get settingsRegionTitle;
+
+  /// No description provided for @settingsRegionDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Idioma do app e moeda exibida'**
+  String get settingsRegionDesc;
+
+  /// No description provided for @settingsPrivacySectionDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oculte seus saldos e valores'**
+  String get settingsPrivacySectionDesc;
+
+  /// No description provided for @settingsHelpDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Central de ajuda e tutorial'**
+  String get settingsHelpDesc;
+
+  /// No description provided for @settingsAccountDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Senha e exclusão da conta'**
+  String get settingsAccountDesc;
+
+  /// No description provided for @settingsPasswordGoogleTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Login pelo Google'**
+  String get settingsPasswordGoogleTitle;
+
+  /// No description provided for @settingsPasswordGoogleDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você entrou com o Google — sua senha é gerenciada pela sua Conta Google.'**
+  String get settingsPasswordGoogleDesc;
+
   /// No description provided for @settingsAccountSection.
   ///
   /// In pt, this message translates to:

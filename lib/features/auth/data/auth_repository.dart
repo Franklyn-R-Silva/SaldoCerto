@@ -17,6 +17,20 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository(ref.watch(supabaseClientProvider));
 });
 
+/// Whether the signed-in user has an email/password identity, so offering to
+/// change the password makes sense. Users who signed in only with Google have
+/// no app-managed password, so this is `false` for them.
+final canChangePasswordProvider = Provider<bool>((ref) {
+  final user = ref.watch(currentUserProvider);
+  if (user == null) return false;
+  final identities = user.identities;
+  if (identities != null && identities.isNotEmpty) {
+    return identities.any((i) => i.provider == 'email');
+  }
+  // Fallback when identities aren't populated on the session object.
+  return user.appMetadata['provider'] == 'email';
+});
+
 /// Wraps Supabase auth. Throws a [Failure] (via [mapError]) on any error so the
 /// controller/UI can show a pt-BR message.
 class AuthRepository {

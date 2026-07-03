@@ -375,6 +375,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adjust language, currency, theme and notifications, replay this tutorial and manage your account. The side menu gives access to every screen in the app.';
 
   @override
+  String get settingsAppearanceDesc => 'Light, dark or system theme';
+
+  @override
+  String get settingsNotificationsDesc => 'Bill reminders, daily summary and alerts';
+
+  @override
+  String get settingsRegionTitle => 'Language and currency';
+
+  @override
+  String get settingsRegionDesc => 'App language and the currency shown';
+
+  @override
+  String get settingsPrivacySectionDesc => 'Hide your balances and amounts';
+
+  @override
+  String get settingsHelpDesc => 'Help center and tutorial';
+
+  @override
+  String get settingsAccountDesc => 'Password and account deletion';
+
+  @override
+  String get settingsPasswordGoogleTitle => 'Signed in with Google';
+
+  @override
+  String get settingsPasswordGoogleDesc =>
+      'You signed in with Google — your password is managed by your Google Account.';
+
+  @override
   String get settingsAccountSection => 'Account';
 
   @override

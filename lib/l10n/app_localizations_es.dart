@@ -377,6 +377,34 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ajusta idioma, moneda, tema y notificaciones, repite este tutorial y gestiona tu cuenta. El menú lateral da acceso a todas las pantallas de la app.';
 
   @override
+  String get settingsAppearanceDesc => 'Tema claro, oscuro o del sistema';
+
+  @override
+  String get settingsNotificationsDesc => 'Recordatorios de cuentas, resumen diario y alertas';
+
+  @override
+  String get settingsRegionTitle => 'Idioma y moneda';
+
+  @override
+  String get settingsRegionDesc => 'Idioma de la app y moneda mostrada';
+
+  @override
+  String get settingsPrivacySectionDesc => 'Oculta tus saldos e importes';
+
+  @override
+  String get settingsHelpDesc => 'Centro de ayuda y tutorial';
+
+  @override
+  String get settingsAccountDesc => 'Contraseña y eliminación de la cuenta';
+
+  @override
+  String get settingsPasswordGoogleTitle => 'Inicio de sesión con Google';
+
+  @override
+  String get settingsPasswordGoogleDesc =>
+      'Iniciaste sesión con Google: tu contraseña la gestiona tu cuenta de Google.';
+
+  @override
   String get settingsAccountSection => 'Cuenta';
 
   @override
