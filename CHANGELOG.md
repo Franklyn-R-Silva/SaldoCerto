@@ -8,6 +8,23 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.15.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.14.0...v1.15.0) (2026-07-03)
+
+
+### Features
+
+* add interactive first-run tutorial with showcaseview ([6ccfba8](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6ccfba816eb3e850c2b6b9af03292927231ca38f))
+* add notifications step to onboarding ([f37318d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f37318dd2b3229486edcc555a42a4d4089cf004f))
+* add privacy policy documentation page ([0bf105b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0bf105b8faf5598b981e5aae5fe6e2f74dd959d7))
+* add web platform support and include showcaseview dependency ([fefb911](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/fefb91199453120d0556cc088a2f3de25843cdf5))
+* implement tutorial_provider to track and manage initial app tour state via SharedPreferences ([22aaad9](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/22aaad951fd24c1723a25a6a072a544194ca46b2))
+* multi-screen guided tutorial with navigation and skip controls ([192da68](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/192da68a5140cf35b3d2c008c44533006d97ef2d))
+
+
+### Bug Fixes
+
+* prevent language and currency dropdowns from overflowing settings card ([5433181](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/543318197df39e6ac317d0743a68ace60cf5653c))
+
 ## [1.14.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.13.0...v1.14.0) (2026-07-02)
 
 
