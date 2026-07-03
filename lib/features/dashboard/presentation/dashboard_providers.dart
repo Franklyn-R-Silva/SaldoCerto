@@ -39,10 +39,11 @@ final fixedIncomeProvider = Provider<double>((ref) {
 });
 
 /// Variable spending: expense transactions in the selected month.
+/// Transfer legs are excluded — moving money between wallets is not spending.
 final totalSpentProvider = Provider<double>((ref) {
   final txs = ref.watch(transactionsControllerProvider).asData?.value ?? [];
   return txs
-      .where((t) => t.type == TxType.expense)
+      .where((t) => t.type == TxType.expense && !t.isTransfer)
       .fold<double>(0, (sum, t) => sum + t.amount);
 });
 
@@ -61,7 +62,8 @@ final todaySpentProvider = Provider<double>((ref) {
   bool isToday(DateTime d) =>
       d.year == now.year && d.month == now.month && d.day == now.day;
   return txs
-      .where((t) => t.type == TxType.expense && isToday(t.occurredOn))
+      .where((t) =>
+          t.type == TxType.expense && !t.isTransfer && isToday(t.occurredOn))
       .fold<double>(0, (sum, t) => sum + t.amount);
 });
 
@@ -73,7 +75,7 @@ final weekSpentProvider = Provider<double>((ref) {
   final weekStart = today.subtract(Duration(days: now.weekday - 1));
   final weekEnd = weekStart.add(const Duration(days: 7));
   return txs.where((t) {
-    if (t.type != TxType.expense) return false;
+    if (t.type != TxType.expense || t.isTransfer) return false;
     final d = DateTime(
         t.occurredOn.year, t.occurredOn.month, t.occurredOn.day);
     return !d.isBefore(weekStart) && d.isBefore(weekEnd);
@@ -81,10 +83,11 @@ final weekSpentProvider = Provider<double>((ref) {
 });
 
 /// Extra income logged as transactions in the selected month (on top of salary).
+/// Transfer legs are excluded — the destination side of a transfer is not income.
 final extraIncomeProvider = Provider<double>((ref) {
   final txs = ref.watch(transactionsControllerProvider).asData?.value ?? [];
   return txs
-      .where((t) => t.type == TxType.income)
+      .where((t) => t.type == TxType.income && !t.isTransfer)
       .fold<double>(0, (sum, t) => sum + t.amount);
 });
 
@@ -118,7 +121,7 @@ final unbudgetedProvider = Provider<double>((ref) {
 final spentByCategoryProvider = Provider<Map<String?, double>>((ref) {
   final txs = ref.watch(transactionsControllerProvider).asData?.value ?? [];
   final map = <String?, double>{};
-  for (final t in txs.where((t) => t.type == TxType.expense)) {
+  for (final t in txs.where((t) => t.type == TxType.expense && !t.isTransfer)) {
     map[t.categoryId] = (map[t.categoryId] ?? 0) + t.amount;
   }
   return map;
@@ -181,7 +184,7 @@ final categoryRolloverProvider =
   final repo = ref.watch(transactionRepositoryProvider);
   final txs = await repo.fetchForMonth(MonthRange(prev));
   final prevSpend = <String, double>{};
-  for (final t in txs.where((t) => t.type == TxType.expense)) {
+  for (final t in txs.where((t) => t.type == TxType.expense && !t.isTransfer)) {
     final id = t.categoryId;
     if (id == null) continue;
     prevSpend[id] = (prevSpend[id] ?? 0) + t.amount;

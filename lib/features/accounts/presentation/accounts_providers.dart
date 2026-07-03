@@ -13,8 +13,6 @@ class AccountMonth {
   const AccountMonth({required this.income, required this.expense});
   final double income;
   final double expense;
-
-  double get net => income - expense;
 }
 
 /// Per-account movement for the selected month (keyed by account id).

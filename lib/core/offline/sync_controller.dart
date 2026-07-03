@@ -28,11 +28,19 @@ class SyncState {
   /// The error that halted the last flush, if any (cleared on success).
   final Object? lastError;
 
-  SyncState copyWith({bool? syncing, int? pending, Object? lastError}) =>
+  /// Sentinel distinguishing "argument omitted" from an explicit `null`, so
+  /// [copyWith] can both preserve and clear [lastError].
+  static const _keep = Object();
+
+  SyncState copyWith({
+    bool? syncing,
+    int? pending,
+    Object? lastError = _keep,
+  }) =>
       SyncState(
         syncing: syncing ?? this.syncing,
         pending: pending ?? this.pending,
-        lastError: lastError,
+        lastError: identical(lastError, _keep) ? this.lastError : lastError,
       );
 }
 
@@ -44,6 +52,10 @@ class SyncState {
 /// while signed in (the app does so in `MainShell`) for its triggers to run.
 class SyncController extends Notifier<SyncState> {
   bool _wasOnline = true;
+
+  /// Set when a write is queued while a flush is already running, so [sync]
+  /// drains again afterwards instead of leaving the new op stuck.
+  bool _dirty = false;
 
   @override
   SyncState build() {
@@ -98,14 +110,25 @@ class SyncController extends Notifier<SyncState> {
   }
 
   /// Flushes the outbox and refreshes the mirror, updating [state] as it goes.
-  /// Serialised: a call while already syncing is ignored.
+  /// Serialised: a concurrent call marks the run dirty so it drains again
+  /// afterwards (a write queued mid-flush is never left stuck).
   Future<void> sync() async {
     final engine = ref.read(syncEngineProvider);
-    if (engine == null || state.syncing) return;
+    if (engine == null) return;
+    if (state.syncing) {
+      _dirty = true;
+      return;
+    }
 
     state = state.copyWith(syncing: true);
     try {
-      final outcome = await engine.sync();
+      _dirty = false;
+      var outcome = await engine.sync();
+      // Drain again if a write landed while we were flushing.
+      while (_dirty) {
+        _dirty = false;
+        outcome = await engine.sync();
+      }
       state = SyncState(
         syncing: false,
         pending: outcome.pending,
@@ -113,7 +136,11 @@ class SyncController extends Notifier<SyncState> {
       );
     } catch (e) {
       log.w('Sync falhou: $e');
-      state = state.copyWith(syncing: false, lastError: e);
+      _dirty = false;
+      // Re-read the real queue depth so the badge stays accurate after a failure.
+      final store = ref.read(localStoreProvider);
+      final pending = store == null ? 0 : await store.pendingCount();
+      state = SyncState(syncing: false, pending: pending, lastError: e);
     }
   }
 

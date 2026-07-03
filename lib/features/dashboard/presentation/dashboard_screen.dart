@@ -18,10 +18,10 @@ import '../../transactions/presentation/transactions_controller.dart';
 import 'dashboard_providers.dart';
 import 'widgets/balance_card.dart';
 import 'widgets/budget_progress_section.dart';
+import 'widgets/charts_carousel.dart';
 import 'widgets/credit_cards_section.dart';
 import 'widgets/period_spending_cards.dart';
 import 'widgets/smart_assistant_banner.dart';
-import 'widgets/spending_pie.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -66,7 +66,7 @@ class DashboardScreen extends ConsumerWidget {
             const StaggeredItem(index: 3, child: PeriodSpendingCards()),
             const StaggeredItem(index: 4, child: CreditCardsSection()),
             const SizedBox(height: AppSpacing.lg),
-            const StaggeredItem(index: 5, child: SpendingPie()),
+            const StaggeredItem(index: 5, child: ChartsCarousel()),
             const SizedBox(height: AppSpacing.lg),
             const StaggeredItem(index: 6, child: BudgetProgressSection()),
           ],

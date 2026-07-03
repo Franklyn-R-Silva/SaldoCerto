@@ -53,6 +53,12 @@ class Formatters {
   /// `jul/26` — for chart axis labels.
   static String monthShort(DateTime value) => _monthShort.format(value);
 
+  /// `2026-07-31` — ISO date-only (`yyyy-MM-dd`) for Postgres `date` columns and
+  /// range filters. Locale-independent; the single source for this format.
+  static String isoDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
   /// Parse a user-typed amount like `1.234,56` or `1234,56` into a double.
   static double? parseAmount(String input) {
     var text = input.trim();

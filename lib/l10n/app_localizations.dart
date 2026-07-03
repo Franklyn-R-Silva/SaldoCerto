@@ -231,18 +231,6 @@ abstract class AppLocalizations {
   /// **'Idioma'**
   String get settingsLanguageSection;
 
-  /// No description provided for @settingsLanguageDisplay.
-  ///
-  /// In pt, this message translates to:
-  /// **'Idioma do aplicativo'**
-  String get settingsLanguageDisplay;
-
-  /// No description provided for @settingsLanguageDesc.
-  ///
-  /// In pt, this message translates to:
-  /// **'Escolha o idioma dos textos'**
-  String get settingsLanguageDesc;
-
   /// No description provided for @settingsLanguageSystem.
   ///
   /// In pt, this message translates to:
@@ -351,35 +339,11 @@ abstract class AppLocalizations {
   /// **'Moeda'**
   String get settingsCurrencySection;
 
-  /// No description provided for @settingsCurrencyDisplay.
-  ///
-  /// In pt, this message translates to:
-  /// **'Moeda de exibição'**
-  String get settingsCurrencyDisplay;
-
-  /// No description provided for @settingsCurrencyDisplayDesc.
-  ///
-  /// In pt, this message translates to:
-  /// **'Símbolo usado em todos os valores'**
-  String get settingsCurrencyDisplayDesc;
-
   /// No description provided for @settingsHelpSection.
   ///
   /// In pt, this message translates to:
   /// **'Ajuda'**
   String get settingsHelpSection;
-
-  /// No description provided for @settingsReplayTutorial.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ver tutorial novamente'**
-  String get settingsReplayTutorial;
-
-  /// No description provided for @settingsReplayTutorialDesc.
-  ///
-  /// In pt, this message translates to:
-  /// **'Refaça o tour guiado pela tela inicial'**
-  String get settingsReplayTutorialDesc;
 
   /// No description provided for @tutorialMenuTitle.
   ///
@@ -662,12 +626,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Rever tutorial interativo'**
   String get helpReplayTutorial;
-
-  /// No description provided for @helpReplayTutorialDesc.
-  ///
-  /// In pt, this message translates to:
-  /// **'Refaça o tour guiado pela tela inicial'**
-  String get helpReplayTutorialDesc;
 
   /// No description provided for @helpNoResults.
   ///
@@ -1052,12 +1010,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Excluir definitivamente'**
   String get deleteAccountFinal;
-
-  /// No description provided for @deleteAccountError.
-  ///
-  /// In pt, this message translates to:
-  /// **'Não foi possível abrir o link.'**
-  String get deleteAccountError;
 
   /// No description provided for @authWelcomeBack.
   ///
@@ -1478,6 +1430,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Sem categoria'**
   String get dashboardUncategorized;
+
+  /// No description provided for @dashboardTrendTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tendência (6 meses)'**
+  String get dashboardTrendTitle;
 
   /// No description provided for @dashboardSpendingByCategory.
   ///
@@ -2576,18 +2534,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Mês: +{income} / -{expense}'**
   String accountsMonthMovement(String income, String expense);
-
-  /// No description provided for @accountsMonthMovementPrivate.
-  ///
-  /// In pt, this message translates to:
-  /// **'Mês: +R\$ ••••• / -R\$ •••••'**
-  String get accountsMonthMovementPrivate;
-
-  /// No description provided for @accountsHiddenAmount.
-  ///
-  /// In pt, this message translates to:
-  /// **'R\$ •••••'**
-  String get accountsHiddenAmount;
 
   /// No description provided for @accountsMonthInvoice.
   ///

@@ -1,3 +1,6 @@
+// Project imports:
+import '../../../core/formatting/formatters.dart';
+
 /// A fixed monthly bill (rent, subscription, financing…) due on a given day.
 ///
 /// A bill is either **permanent** ([totalMonths] == null) — active every month
@@ -78,7 +81,10 @@ class RecurringBill {
         'due_day': dueDay,
         'active': active,
         'type': type,
-        'start_month': startMonth == null ? null : _firstOfMonthIso(startMonth!),
+        'start_month': startMonth == null
+            ? null
+            : Formatters.isoDate(
+                DateTime(startMonth!.year, startMonth!.month, 1)),
         'total_months': totalMonths,
       };
 
@@ -113,7 +119,4 @@ class RecurringBill {
     );
   }
 
-  static String _firstOfMonthIso(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-'
-      '${d.month.toString().padLeft(2, '0')}-01';
 }

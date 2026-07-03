@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../transactions/presentation/transactions_controller.dart';
 import '../data/accounts_repository.dart';
 import '../domain/account.dart';
 
@@ -28,6 +29,9 @@ class AccountsController extends AsyncNotifier<List<Account>> {
   Future<void> remove(String id) async {
     await _repo.delete(id);
     await _reload();
+    // Transactions had this account set to null server-side (ON DELETE SET
+    // NULL); refresh so in-memory rows don't keep a dangling account_id.
+    ref.invalidate(transactionsControllerProvider);
   }
 
   Future<void> _reload() async {

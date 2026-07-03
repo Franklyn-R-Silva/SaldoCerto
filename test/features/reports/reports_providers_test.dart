@@ -1,0 +1,108 @@
+// Flutter imports:
+import 'package:flutter/material.dart' show DateTimeRange;
+
+// Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+// Project imports:
+import 'package:saldocerto/core/formatting/month_range.dart';
+import 'package:saldocerto/features/reports/presentation/reports_providers.dart';
+import 'package:saldocerto/features/transactions/data/transaction_repository.dart';
+import 'package:saldocerto/features/transactions/domain/transaction.dart';
+import 'package:saldocerto/features/transactions/presentation/transactions_controller.dart';
+
+class _MockTxRepo extends Mock implements TransactionRepository {}
+
+Tx _tx({
+  required double amount,
+  String type = 'expense',
+  String? transferGroup,
+  DateTime? on,
+}) {
+  final d = on ?? DateTime(2026, 7, 15);
+  return Tx.fromMap({
+    'id': 't$amount$type${transferGroup ?? ''}',
+    'amount': amount,
+    'type': type,
+    'transfer_group': transferGroup,
+    'occurred_on':
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
+  });
+}
+
+void main() {
+  setUpAll(() {
+    registerFallbackValue(DateTime(2020));
+    registerFallbackValue(MonthRange(DateTime(2020)));
+  });
+
+  test('monthlyTotals: 6 buckets; current month totals exclude transfers',
+      () async {
+    final now = DateTime.now();
+    final thisMonth = DateTime(now.year, now.month, 15);
+    final repo = _MockTxRepo();
+    when(() => repo.fetchForMonth(any())).thenAnswer((_) async => <Tx>[]);
+    when(() => repo.fetchBetween(any(), any())).thenAnswer((_) async => [
+          _tx(amount: 100, on: thisMonth),
+          _tx(amount: 50, type: 'income', on: thisMonth),
+          _tx(amount: 500, transferGroup: 'g', on: thisMonth), // excluded
+        ]);
+
+    final c = ProviderContainer(overrides: [
+      transactionRepositoryProvider.overrideWithValue(repo),
+    ]);
+    addTearDown(c.dispose);
+
+    // Settle the watched controller first so monthlyTotals computes once (its
+    // ref.watch would otherwise re-fire when the controller resolves).
+    await c.read(transactionsControllerProvider.future);
+    final totals = await c.read(monthlyTotalsProvider.future);
+    expect(totals.length, 6);
+    final last = totals.last; // newest bucket = current month
+    expect(last.month.month, now.month);
+    expect(last.spent, 100);
+    expect(last.income, 50);
+  });
+
+  test('rangeReport: null when no range selected', () async {
+    final repo = _MockTxRepo();
+    when(() => repo.fetchForMonth(any())).thenAnswer((_) async => <Tx>[]);
+    final c = ProviderContainer(overrides: [
+      transactionRepositoryProvider.overrideWithValue(repo),
+    ]);
+    addTearDown(c.dispose);
+    expect(await c.read(rangeReportProvider.future), isNull);
+  });
+
+  test('rangeReport: excludes transfers and makes the end date inclusive',
+      () async {
+    final repo = _MockTxRepo();
+    when(() => repo.fetchForMonth(any())).thenAnswer((_) async => <Tx>[]);
+    when(() => repo.fetchBetween(any(), any())).thenAnswer((_) async => [
+          _tx(amount: 100),
+          _tx(amount: 30, type: 'income'),
+          _tx(amount: 500, transferGroup: 'g'),
+        ]);
+
+    final c = ProviderContainer(overrides: [
+      transactionRepositoryProvider.overrideWithValue(repo),
+    ]);
+    addTearDown(c.dispose);
+
+    c.read(reportRangeProvider.notifier).set(
+          DateTimeRange(
+              start: DateTime(2026, 7, 1), end: DateTime(2026, 7, 31)),
+        );
+    final report = await c.read(rangeReportProvider.future);
+    expect(report, isNotNull);
+    expect(report!.spent, 100);
+    expect(report.income, 30);
+
+    // fetchBetween is [start, end); the provider adds a day so the 31st counts.
+    final captured =
+        verify(() => repo.fetchBetween(captureAny(), captureAny())).captured;
+    expect(captured[1], DateTime(2026, 8, 1));
+  });
+}

@@ -78,12 +78,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsLanguageSection => 'Idioma';
 
   @override
-  String get settingsLanguageDisplay => 'Idioma de la aplicación';
-
-  @override
-  String get settingsLanguageDesc => 'Elige el idioma de los textos';
-
-  @override
   String get settingsLanguageSystem => 'Predeterminado del sistema';
 
   @override
@@ -141,19 +135,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsCurrencySection => 'Moneda';
 
   @override
-  String get settingsCurrencyDisplay => 'Moneda de visualización';
-
-  @override
-  String get settingsCurrencyDisplayDesc => 'Símbolo usado en todos los montos';
-
-  @override
   String get settingsHelpSection => 'Ayuda';
-
-  @override
-  String get settingsReplayTutorial => 'Ver tutorial de nuevo';
-
-  @override
-  String get settingsReplayTutorialDesc => 'Repite el recorrido guiado por la pantalla de inicio';
 
   @override
   String get tutorialMenuTitle => 'Menú';
@@ -297,9 +279,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpReplayTutorial => 'Ver el tutorial de nuevo';
-
-  @override
-  String get helpReplayTutorialDesc => 'Repite el recorrido guiado por la pantalla de inicio';
 
   @override
   String helpNoResults(String query) {
@@ -520,9 +499,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deleteAccountFinal => 'Eliminar definitivamente';
 
   @override
-  String get deleteAccountError => 'No se pudo abrir el enlace.';
-
-  @override
   String get authWelcomeBack => 'Bienvenido de nuevo';
 
   @override
@@ -739,6 +715,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dashboardUncategorized => 'Sin categoría';
+
+  @override
+  String get dashboardTrendTitle => 'Tendencia (6 meses)';
 
   @override
   String get dashboardSpendingByCategory => 'Gastos por categoría';
@@ -1357,12 +1336,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String accountsMonthMovement(String income, String expense) {
     return 'Mes: +$income / -$expense';
   }
-
-  @override
-  String get accountsMonthMovementPrivate => 'Mes: +R\$ ••••• / -R\$ •••••';
-
-  @override
-  String get accountsHiddenAmount => 'R\$ •••••';
 
   @override
   String get accountsMonthInvoice => 'Factura del mes';

@@ -25,21 +25,6 @@ class TourIds {
   static const insights = 'insights';
   static const search = 'search';
   static const profile = 'profile';
-
-  /// Every tour id — used when re-arming all tours from the Help screen.
-  static const all = <String>[
-    shell,
-    transactions,
-    budget,
-    bills,
-    reports,
-    goals,
-    wallets,
-    calendar,
-    insights,
-    search,
-    profile,
-  ];
 }
 
 /// Immutable snapshot of the tutorial system.

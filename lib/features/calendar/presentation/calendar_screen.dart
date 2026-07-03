@@ -75,6 +75,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
       }
     }
 
+    // Arm the spotlight once the month's data is loaded (the step targets are
+    // only mounted then). Runs in this widget's own build — not inside the
+    // AsyncValueView data closure — so `ref.watch` stays in the right scope.
+    if (txsAsync.hasValue) maybeStartTutorial();
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.calendarTitle), centerTitle: true),
       body: AsyncValueView(
@@ -88,6 +93,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
 
           final firstDayOfMonth = DateTime(month.year, month.month, 1);
           final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
+          // A bill due on the 31st still falls due on the last day of a shorter
+          // month (Feb/April/…), so clamp its due day to the month length.
+          int effectiveDueDay(RecurringBill b) =>
+              b.dueDay <= daysInMonth ? b.dueDay : daysInMonth;
           // Weekday in Dart: 1 (Mon) to 7 (Sun). We map Sun -> 0, Mon -> 1, etc.
           final firstWeekdayOffset = firstDayOfMonth.weekday % 7;
 
@@ -100,11 +109,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
               )
               .toList();
 
-          final billsForDay = bills.where((b) => b.dueDay == _selectedDate!.day).toList();
-
-          // Targets are only mounted once data is present, so arm the spotlight
-          // from here (not before the async load).
-          maybeStartTutorial();
+          final billsForDay = bills.where((b) => effectiveDueDay(b) == _selectedDate!.day).toList();
 
           return Column(
             children: [
@@ -159,7 +164,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
 
                       final hasIncome = txs.any((t) => t.occurredOn.day == dayNumber && t.type == TxType.income);
                       final hasExpense = txs.any((t) => t.occurredOn.day == dayNumber && t.type == TxType.expense);
-                      final hasBill = bills.any((b) => b.dueDay == dayNumber);
+                      final hasBill = bills.any((b) => effectiveDueDay(b) == dayNumber);
 
                       final isToday =
                           DateTime.now().year == dayDate.year &&

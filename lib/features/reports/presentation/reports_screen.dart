@@ -238,7 +238,8 @@ class ReportsScreen extends ConsumerWidget {
         Formatters.date(range.start),
         Formatters.date(range.end),
       );
-      fileBase = 'saldocerto_${_iso(range.start)}_a_${_iso(range.end)}';
+      fileBase =
+          'saldocerto_${Formatters.isoDate(range.start)}_a_${Formatters.isoDate(range.end)}';
     } else {
       txs = ref.read(transactionsControllerProvider).asData?.value ?? const [];
       final month = ref.read(selectedMonthProvider);
@@ -273,9 +274,6 @@ class ReportsScreen extends ConsumerWidget {
     }
   }
 
-  static String _iso(DateTime d) =>
-      '${d.year}-${d.month.toString().padLeft(2, '0')}-'
-      '${d.day.toString().padLeft(2, '0')}';
 }
 
 /// Custom report period picker + summary. When a range is set it shows the

@@ -42,6 +42,11 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
   late final TextEditingController _amount;
   late int _dueDay;
   String? _categoryId;
+
+  /// Category ids currently available (refreshed each build), so a category
+  /// deleted after this bill was created can't crash the dropdown or be saved
+  /// as a dangling foreign key.
+  Set<String> _validCategoryIds = const {};
   late String _type; // 'expense' | 'income'
   bool _isPeriod = false;
   late DateTime _startMonth;
@@ -88,7 +93,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
       locale: const Locale('pt', 'BR'),
       helpText: AppLocalizations.of(context).recurringStartMonthHelp,
     );
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() => _startMonth = DateTime(picked.year, picked.month, 1));
     }
   }
@@ -96,7 +101,8 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
   RecurringBill _buildBill({bool? activeOverride}) {
     return RecurringBill(
       id: widget.existing?.id ?? '',
-      categoryId: _categoryId,
+      categoryId:
+          _validCategoryIds.contains(_categoryId) ? _categoryId : null,
       name: _name.text.trim(),
       amount: Formatters.parseAmount(_amount.text)!,
       dueDay: _dueDay,
@@ -169,6 +175,9 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
     final l10n = AppLocalizations.of(context);
     final categories = ref.watch(categoriesControllerProvider).asData?.value ??
         const <Category>[];
+    _validCategoryIds = {for (final c in categories) c.id};
+    final safeCategoryId =
+        _validCategoryIds.contains(_categoryId) ? _categoryId : null;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final isPaused = _isEdit && !(widget.existing!.active);
 
@@ -226,7 +235,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
             ),
             const SizedBox(height: AppSpacing.md),
             DropdownButtonFormField<String?>(
-              initialValue: _categoryId,
+              initialValue: safeCategoryId,
               decoration:
                   InputDecoration(labelText: l10n.recurringCategoryLabel),
               items: [

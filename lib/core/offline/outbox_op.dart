@@ -44,12 +44,4 @@ class OutboxOp {
   /// Column→value map sent to Supabase. Required for insert/update, null for
   /// delete. For inserts this is the full row (including `id` and `user_id`).
   final Map<String, dynamic>? payload;
-
-  OutboxOp copyWith({int? seq}) => OutboxOp(
-        seq: seq ?? this.seq,
-        entity: entity,
-        kind: kind,
-        id: id,
-        payload: payload,
-      );
 }

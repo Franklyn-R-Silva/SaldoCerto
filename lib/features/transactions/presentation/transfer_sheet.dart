@@ -83,7 +83,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
     );
-    if (picked != null) setState(() => _date = picked);
+    if (picked != null && mounted) setState(() => _date = picked);
   }
 
   Future<void> _save(List<Account> accounts) async {
