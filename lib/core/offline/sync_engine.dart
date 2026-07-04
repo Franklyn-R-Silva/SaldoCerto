@@ -17,18 +17,13 @@ final localStoreProvider = Provider<LocalStore?>((ref) => null);
 
 /// Result of a [SyncEngine.sync] run, for surfacing progress/errors in the UI.
 class SyncOutcome {
-  const SyncOutcome({required this.pushed, required this.pending, this.error});
-
-  /// Ops successfully replayed to Supabase this run.
-  final int pushed;
+  const SyncOutcome({required this.pending, this.error});
 
   /// Ops still queued afterwards (>0 means the flush stopped early).
   final int pending;
 
   /// The error that halted the flush, if any.
   final Object? error;
-
-  bool get ok => error == null;
 }
 
 /// Applies a single row-level [op] against Supabase.
@@ -62,7 +57,7 @@ class SyncEngine {
   Future<SyncOutcome> sync() async {
     final user = _client.auth.currentUser;
     if (user == null) {
-      return const SyncOutcome(pushed: 0, pending: 0);
+      return const SyncOutcome(pending: 0);
     }
     final flush = await flushOutbox();
     // Only pull once the queue is fully drained, so a full-table refresh never
@@ -85,11 +80,10 @@ class SyncEngine {
         pushed++;
       } catch (e) {
         log.w('Sync interrompido no op ${op.seq} (${op.entity}): $e');
-        return SyncOutcome(
-            pushed: pushed, pending: ops.length - pushed, error: e);
+        return SyncOutcome(pending: ops.length - pushed, error: e);
       }
     }
-    return SyncOutcome(pushed: pushed, pending: 0);
+    return const SyncOutcome(pending: 0);
   }
 
   Future<void> _apply(OutboxOp op) => applyOutboxOp(_client, op);

@@ -10,103 +10,130 @@ import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../home/presentation/screen_tutorial.dart';
+import '../../home/presentation/tutorial_provider.dart';
 import 'insights_controller.dart';
 
-class InsightsScreen extends ConsumerWidget {
+class InsightsScreen extends ConsumerStatefulWidget {
   const InsightsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<InsightsScreen> createState() => _InsightsScreenState();
+}
+
+class _InsightsScreenState extends ConsumerState<InsightsScreen> with ScreenTutorialHost<InsightsScreen> {
+  final _kBanner = GlobalKey();
+  final _kCards = GlobalKey();
+  final _kMonth = GlobalKey();
+
+  @override
+  String get tourId => TourIds.insights;
+
+  @override
+  String get tutorialScope => 'insights';
+
+  @override
+  List<TutorialStep> tutorialSteps(AppLocalizations l10n) => [
+    TutorialStep(key: _kBanner, title: l10n.tutorialInsightsBannerTitle, description: l10n.tutorialInsightsBannerDesc),
+    TutorialStep(key: _kCards, title: l10n.tutorialInsightsCardTitle, description: l10n.tutorialInsightsCardDesc),
+    TutorialStep(key: _kMonth, title: l10n.tutorialInsightsMonthTitle, description: l10n.tutorialInsightsMonthDesc),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
     final insights = ref.watch(insightsControllerProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
 
+    maybeStartTutorial();
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.insightsTitle),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(l10n.insightsTitle), centerTitle: true),
       body: Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: MonthSwitcher(),
+          tutorialTarget(
+            tutorialSteps(l10n)[2],
+            tutorialScope,
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: MonthSwitcher(),
+            ),
           ),
           const Divider(height: 1),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
-                StaggeredItem(
-                  index: 0,
-                  child: Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          scheme.primary,
-                          Color.lerp(scheme.primary, scheme.tertiary, 0.45)!,
+                tutorialTarget(
+                  tutorialSteps(l10n)[0],
+                  tutorialScope,
+                  StaggeredItem(
+                    index: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [scheme.primary, Color.lerp(scheme.primary, scheme.tertiary, 0.45)!],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: scheme.primary.withValues(alpha: 0.25),
+                            blurRadius: 16,
+                            offset: const Offset(0, 6),
+                          ),
                         ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
                       ),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: scheme.primary.withValues(alpha: 0.25),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(14),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 28),
                           ),
-                          child: const Icon(Icons.auto_awesome_rounded,
-                              color: Colors.white, size: 28),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.insightsAssistantTitle,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.insightsAssistantTitle,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.insightsAssistantSubtitle,
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 13,
-                                  height: 1.3,
+                                const SizedBox(height: 4),
+                                Text(
+                                  l10n.insightsAssistantSubtitle,
+                                  style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.3),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                Text(
-                  l10n.insightsSectionAnalysesAlerts,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: scheme.primary,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.0,
+                tutorialTarget(
+                  tutorialSteps(l10n)[1],
+                  tutorialScope,
+                  Text(
+                    l10n.insightsSectionAnalysesAlerts,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.0,
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -163,20 +190,14 @@ class _InsightCardView extends StatelessWidget {
           decoration: BoxDecoration(
             color: theme.colorScheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: tintColor.withValues(alpha: 0.35),
-              width: 1.5,
-            ),
+            border: Border.all(color: tintColor.withValues(alpha: 0.35), width: 1.5),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: bgTint,
-                  borderRadius: BorderRadius.circular(14),
-                ),
+                decoration: BoxDecoration(color: bgTint, borderRadius: BorderRadius.circular(14)),
                 child: Icon(item.icon, color: tintColor, size: 24),
               ),
               const SizedBox(width: 16),
@@ -191,9 +212,7 @@ class _InsightCardView extends StatelessWidget {
                             title,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w800,
-                              color: item.severity == InsightSeverity.warning
-                                  ? tintColor
-                                  : null,
+                              color: item.severity == InsightSeverity.warning ? tintColor : null,
                             ),
                           ),
                         ),

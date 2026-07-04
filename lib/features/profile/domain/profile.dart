@@ -5,12 +5,22 @@ class Profile {
     this.fullName,
     required this.monthlySalary,
     this.currency = 'BRL',
+    this.tutorialsSeen = const <String>[],
+    this.tutorialsArmed = false,
   });
 
   final String id;
   final String? fullName;
   final double monthlySalary;
   final String currency;
+
+  /// Ids of guided tours already shown to this user (persisted server-side so
+  /// "seen once" follows the account across devices).
+  final List<String> tutorialsSeen;
+
+  /// Whether auto-tours are enabled for this user (true for brand-new signups;
+  /// false for pre-existing users so tutorials never suddenly appear).
+  final bool tutorialsArmed;
 
   /// Onboarding is complete once a salary has been set.
   bool get hasSalary => monthlySalary > 0;
@@ -21,6 +31,8 @@ class Profile {
       fullName: map['full_name'] as String?,
       monthlySalary: (map['monthly_salary'] as num?)?.toDouble() ?? 0,
       currency: (map['currency'] as String?) ?? 'BRL',
+      tutorialsSeen: (map['tutorials_seen'] as List?)?.cast<String>() ?? const <String>[],
+      tutorialsArmed: (map['tutorials_armed'] as bool?) ?? false,
     );
   }
 
@@ -30,6 +42,8 @@ class Profile {
       fullName: fullName ?? this.fullName,
       monthlySalary: monthlySalary ?? this.monthlySalary,
       currency: currency,
+      tutorialsSeen: tutorialsSeen,
+      tutorialsArmed: tutorialsArmed,
     );
   }
 }

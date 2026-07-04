@@ -126,7 +126,8 @@ List<InsightCardData> buildInsights({
   for (final cat in categories) {
     if (cat.monthlyLimit <= 0) continue;
     final spent = txs
-        .where((t) => t.categoryId == cat.id && t.type == TxType.expense)
+        .where((t) =>
+            t.categoryId == cat.id && t.type == TxType.expense && !t.isTransfer)
         .fold<double>(0, (sum, t) => sum + t.amount);
 
     final ratio = spent / cat.monthlyLimit;
@@ -177,10 +178,10 @@ List<InsightCardData> buildInsights({
 
   // 3. Cashflow analysis
   final totalExpense = txs
-      .where((t) => t.type == TxType.expense)
+      .where((t) => t.type == TxType.expense && !t.isTransfer)
       .fold<double>(0, (sum, t) => sum + t.amount);
   final totalIncome = txs
-      .where((t) => t.type == TxType.income)
+      .where((t) => t.type == TxType.income && !t.isTransfer)
       .fold<double>(0, (sum, t) => sum + t.amount);
   final monthlySalary = profile?.monthlySalary ?? 0;
   final effectiveIncome = totalIncome > 0 ? totalIncome : monthlySalary;

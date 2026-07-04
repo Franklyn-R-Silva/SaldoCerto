@@ -38,6 +38,7 @@ final monthlyTotalsProvider = FutureProvider<List<MonthTotal>>((ref) async {
   String key(DateTime d) => '${d.year}-${d.month}';
 
   for (final t in txs) {
+    if (t.isTransfer) continue; // transfers move money, not spend/earn it
     final k = key(t.occurredOn);
     if (t.type == TxType.expense) {
       spent[k] = (spent[k] ?? 0) + t.amount;
@@ -101,6 +102,7 @@ final rangeReportProvider = FutureProvider<RangeReport?>((ref) async {
   var spent = 0.0;
   var income = 0.0;
   for (final t in txs) {
+    if (t.isTransfer) continue; // transfers move money, not spend/earn it
     if (t.type == TxType.expense) {
       spent += t.amount;
     } else {

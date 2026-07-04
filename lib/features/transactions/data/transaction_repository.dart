@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 // Project imports:
 import '../../../core/error/error_mapper.dart';
 import '../../../core/error/failure.dart';
+import '../../../core/formatting/formatters.dart';
 import '../../../core/formatting/month_range.dart';
 import '../../../core/offline/offline_entities.dart';
 import '../../../core/offline/offline_gateway.dart';
@@ -24,10 +25,6 @@ class TransactionRepository {
   final OfflineGateway _gateway;
   final SupabaseClient _client;
   String get _uid => requireUserId(_client);
-
-  static String _iso(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
-      '${d.month.toString().padLeft(2, '0')}-'
-      '${d.day.toString().padLeft(2, '0')}';
 
   /// Transactions within [range], newest first.
   Future<List<Tx>> fetchForMonth(MonthRange range) {
@@ -89,8 +86,8 @@ class TransactionRepository {
   /// oldest first — for reports over several months.
   Future<List<Tx>> fetchBetween(
       DateTime startInclusive, DateTime endExclusive) {
-    final startIso = _iso(startInclusive);
-    final endIso = _iso(endExclusive);
+    final startIso = Formatters.isoDate(startInclusive);
+    final endIso = Formatters.isoDate(endExclusive);
     return _gateway.readList(
       entity: kEntityTransactions,
       userId: _uid,
@@ -112,6 +109,32 @@ class TransactionRepository {
               on.compareTo(endIso) < 0;
         }).toList()
           ..sort(byOccurredAsc);
+      },
+      fromMap: Tx.fromMap,
+      idOf: (d) => d['id'] as String,
+    );
+  }
+
+  /// All parcels sharing an [installmentGroup] (across months). Used to compute
+  /// the plan's true total when editing the whole plan, since parcels can differ
+  /// by a cent, so `parcel × count` is not exact.
+  Future<List<Tx>> fetchInstallmentGroup(String groupId) {
+    return _gateway.readList(
+      entity: kEntityTransactions,
+      userId: _uid,
+      remote: () async {
+        final rows = await _client
+            .from('transactions')
+            .select()
+            .eq('user_id', _uid)
+            .eq('installment_group', groupId);
+        return rows.cast<Map<String, dynamic>>();
+      },
+      cached: () async {
+        final docs = await _gateway.cachedDocs(kEntityTransactions, _uid);
+        return docs
+            .where((d) => d['installment_group'] == groupId)
+            .toList();
       },
       fromMap: Tx.fromMap,
       idOf: (d) => d['id'] as String,
@@ -159,7 +182,7 @@ class TransactionRepository {
       'category_id': categoryId,
       'amount': amount,
       'description': description,
-      'occurred_on': _iso(occurredOn),
+      'occurred_on': Formatters.isoDate(occurredOn),
       'type': type.name,
       'account_id': accountId,
       'tags': tags,

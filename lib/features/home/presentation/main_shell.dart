@@ -31,6 +31,7 @@ import '../../transactions/presentation/add_transaction_sheet.dart';
 import '../../transactions/presentation/transactions_screen.dart';
 import 'first_transaction_provider.dart';
 import 'page_tutorial.dart';
+import 'screen_tutorial.dart';
 import 'tutorial_provider.dart';
 
 /// The signed-in app shell: one Scaffold owning the drawer, app bar, bottom nav
@@ -208,42 +209,16 @@ class _MainShellState extends ConsumerState<MainShell> {
       _tourBodyIndex = 0;
     });
 
-    final showcase = ShowcaseView.get()
-      ..globalTooltipActionConfig = const TooltipActionConfig(
-        position: TooltipActionPosition.inside,
-        alignment: MainAxisAlignment.spaceBetween,
-        actionGap: 12,
-      )
-      ..globalTooltipActions = [
-        TooltipActionButton(
-          type: TooltipDefaultActionType.previous,
-          name: l10n.tutorialPrevious,
-          backgroundColor: Colors.transparent,
-          textStyle: TextStyle(
-              color: scheme.primary, fontWeight: FontWeight.w600),
-          // No "back" on the first (welcome) step.
-          hideActionWidgetForShowcase: [_welcomeKey],
-        ),
-        // "Skip" travels inside the tooltip so it never overlaps a target (it
-        // used to be a floating button pinned top-right, which clashed with the
-        // AppBar targets). Its default action dismisses the whole tour.
-        TooltipActionButton(
-          type: TooltipDefaultActionType.skip,
-          name: l10n.tutorialSkip,
-          backgroundColor: Colors.transparent,
-          textStyle: TextStyle(
-              color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
-          // Nothing left to skip on the closing step.
-          hideActionWidgetForShowcase: [_doneKey],
-        ),
-        TooltipActionButton(
-          type: TooltipDefaultActionType.next,
-          name: l10n.tutorialNext,
-          backgroundColor: scheme.primary,
-          textStyle: TextStyle(
-              color: scheme.onPrimary, fontWeight: FontWeight.w700),
-        ),
-      ];
+    // Shared Next/Previous/Skip config (same builder the per-screen spotlights
+    // use). No "back" on the welcome step; nothing to skip on the closing step.
+    final showcase = ShowcaseView.get();
+    configureTutorialActions(
+      showcase,
+      l10n,
+      scheme,
+      hidePrevOn: [_welcomeKey],
+      hideSkipOn: [_doneKey],
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;

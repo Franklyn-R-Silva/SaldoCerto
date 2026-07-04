@@ -1,3 +1,6 @@
+// Project imports:
+import '../../../core/formatting/formatters.dart';
+
 enum TxType {
   expense,
   income;
@@ -91,7 +94,7 @@ class Tx {
       'category_id': categoryId,
       'amount': amount,
       'description': description,
-      'occurred_on': _dateOnly(occurredOn),
+      'occurred_on': Formatters.isoDate(occurredOn),
       'type': type.name,
     };
     // Send the optional columns only when used, so plain expenses keep working
@@ -107,8 +110,4 @@ class Tx {
     return map;
   }
 
-  static String _dateOnly(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-'
-      '${d.month.toString().padLeft(2, '0')}-'
-      '${d.day.toString().padLeft(2, '0')}';
 }

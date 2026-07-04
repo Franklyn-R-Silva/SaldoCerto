@@ -9,8 +9,7 @@ import '../../../core/supabase/supabase_providers.dart';
 import '../domain/profile.dart';
 
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
-  return ProfileRepository(
-      ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
+  return ProfileRepository(ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
 class ProfileRepository {
@@ -30,17 +29,9 @@ class ProfileRepository {
       userId: _uid,
       id: _uid,
       remote: () async {
-        final row = await _client
-            .from('profiles')
-            .select()
-            .eq('id', _uid)
-            .maybeSingle();
+        final row = await _client.from('profiles').select().eq('id', _uid).maybeSingle();
         if (row == null) {
-          return await _client
-              .from('profiles')
-              .insert({'id': _uid, 'monthly_salary': 0})
-              .select()
-              .single();
+          return await _client.from('profiles').insert({'id': _uid, 'monthly_salary': 0}).select().single();
         }
         return row;
       },
@@ -49,13 +40,24 @@ class ProfileRepository {
   }
 
   Future<Profile> updateSalary(double salary, {String? fullName}) async {
-    final payload = <String, dynamic>{
-      'monthly_salary': salary,
-      'updated_at': DateTime.now().toUtc().toIso8601String(),
-    };
+    final payload = <String, dynamic>{'monthly_salary': salary, 'updated_at': DateTime.now().toUtc().toIso8601String()};
     if (fullName != null) payload['full_name'] = fullName;
     await _gateway.update(kEntityProfiles, _uid, _uid, payload);
     return fetchProfile();
+  }
+
+  /// Records the set of guided tours the user has already seen. Rides the
+  /// offline gateway (queued + synced when offline), so tutorial progress
+  /// persists cross-device without blocking on the network.
+  Future<void> setTutorialsSeen(List<String> ids) =>
+      _gateway.update(kEntityProfiles, _uid, _uid, {'tutorials_seen': ids});
+
+  /// Arms (or disarms) auto-tours, optionally resetting the seen set — used to
+  /// (re)start the tutorials for a fresh run or a single replay.
+  Future<void> setTutorialsArmed(bool armed, {List<String>? seen}) {
+    final patch = <String, dynamic>{'tutorials_armed': armed};
+    if (seen != null) patch['tutorials_seen'] = seen;
+    return _gateway.update(kEntityProfiles, _uid, _uid, patch);
   }
 
   /// Persists the user's display currency (ISO code, e.g. `USD`).

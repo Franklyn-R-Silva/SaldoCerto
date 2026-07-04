@@ -1,3 +1,6 @@
+// Dart imports:
+import 'dart:async';
+
 // Flutter imports:
 import 'package:flutter/material.dart';
 
@@ -17,6 +20,7 @@ import '../../accounts/presentation/accounts_controller.dart';
 import '../../budget/domain/category.dart';
 import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
+import '../data/transaction_repository.dart';
 import '../domain/transaction.dart';
 import 'transactions_controller.dart';
 
@@ -93,30 +97,57 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
   List<String> _tags = const [];
   bool _saving = false;
 
+  // Ids currently available in the pickers, refreshed each build. A category or
+  // account deleted after this row was created leaves a dangling id; these guard
+  // the dropdowns (which assert on an unknown value) and the save payload.
+  Set<String> _validCategoryIds = const {};
+  Set<String> _validAccountIds = const {};
+
   bool get _isEdit => widget.existing != null;
   bool get _editPlan => widget.editWholePlan;
+
+  /// The pre-filled amount text, so an async exact-total load can tell whether
+  /// the user has since edited the field (and must not be overwritten).
+  String _initialAmountText = '';
 
   @override
   void initState() {
     super.initState();
     final e = widget.existing;
-    // In whole-plan edit mode the amount field holds the TOTAL (parcel × count)
-    // so the user re-splits the purchase value; otherwise it's the row's amount.
-    final initialAmount = e == null
+    // In whole-plan edit mode the amount field holds the TOTAL so the user
+    // re-splits the purchase value; otherwise it's the row's amount. Parcels can
+    // differ by a cent, so `parcel × count` is only an estimate — it's refined
+    // to the exact group sum by [_loadExactPlanTotal].
+    _initialAmountText = e == null
         ? ''
-        : (_editPlan
-                ? e.amount * (e.installmentTotal ?? 1)
-                : e.amount)
+        : (_editPlan ? e.amount * (e.installmentTotal ?? 1) : e.amount)
             .toStringAsFixed(2)
             .replaceAll('.', ',');
-    _amount = TextEditingController(text: initialAmount);
+    _amount = TextEditingController(text: _initialAmountText);
     _description = TextEditingController(text: e?.description ?? '');
     _type = e?.type ?? TxType.expense;
     _categoryId = e?.categoryId;
     _accountId = e?.accountId;
     _date = e?.occurredOn ?? DateTime.now();
     _tags = e?.tags.toList() ?? const [];
-    if (_editPlan) _installments = e?.installmentTotal ?? 1;
+    if (_editPlan) {
+      _installments = e?.installmentTotal ?? 1;
+      final group = e?.installmentGroup;
+      if (group != null) unawaited(_loadExactPlanTotal(group));
+    }
+  }
+
+  /// Replaces the estimated total with the exact sum of the group's parcels
+  /// (fetched across months), unless the user already edited the field.
+  Future<void> _loadExactPlanTotal(String groupId) async {
+    final parcels = await ref
+        .read(transactionRepositoryProvider)
+        .fetchInstallmentGroup(groupId);
+    if (!mounted || parcels.isEmpty) return;
+    // Don't clobber a value the user has started typing.
+    if (_amount.text != _initialAmountText) return;
+    final total = parcels.fold<double>(0, (sum, t) => sum + t.amount);
+    _amount.text = total.toStringAsFixed(2).replaceAll('.', ',');
   }
 
   void _addTag(String raw) {
@@ -142,7 +173,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
     );
-    if (picked != null) setState(() => _date = picked);
+    if (picked != null && mounted) setState(() => _date = picked);
   }
 
   Future<void> _save() async {
@@ -152,48 +183,55 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
       showErrorSnackBar(context, AppLocalizations.of(context).txAmountPositive);
       return;
     }
+    // Drop a category/account id that no longer exists (deleted since this row
+    // was created) so we never persist a dangling foreign key.
+    final categoryId =
+        _validCategoryIds.contains(_categoryId) ? _categoryId : null;
+    final accountId =
+        _validAccountIds.contains(_accountId) ? _accountId : null;
+
     setState(() => _saving = true);
     try {
       final controller = ref.read(transactionsControllerProvider.notifier);
       if (_editPlan) {
         await controller.replaceInstallmentGroup(
           oldGroupId: widget.existing!.installmentGroup!,
-          categoryId: _categoryId,
+          categoryId: categoryId,
           totalAmount: amount,
           description: _description.text.trim(),
           count: _installments,
-          accountId: _accountId,
+          accountId: accountId,
           tags: _tags,
         );
       } else if (_isEdit) {
         await controller.edit(
           id: widget.existing!.id,
-          categoryId: _type == TxType.expense ? _categoryId : null,
+          categoryId: _type == TxType.expense ? categoryId : null,
           amount: amount,
           description: _description.text.trim(),
           occurredOn: _date,
           type: _type,
-          accountId: _accountId,
+          accountId: accountId,
           tags: _tags,
         );
       } else if (_type == TxType.expense && _installments > 1) {
         await controller.addInstallments(
-          categoryId: _categoryId,
+          categoryId: categoryId,
           totalAmount: amount,
           description: _description.text.trim(),
           firstDate: _date,
           count: _installments,
-          accountId: _accountId,
+          accountId: accountId,
           tags: _tags,
         );
       } else {
         await controller.add(
-          categoryId: _type == TxType.expense ? _categoryId : null,
+          categoryId: _type == TxType.expense ? categoryId : null,
           amount: amount,
           description: _description.text.trim(),
           occurredOn: _date,
           type: _type,
-          accountId: _accountId,
+          accountId: accountId,
           tags: _tags,
         );
       }
@@ -214,6 +252,13 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
         ref.watch(accountsControllerProvider).asData?.value ?? const <Account>[];
     final tagSuggestions = ref.watch(monthTagsProvider);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    _validCategoryIds = {for (final c in categories) c.id};
+    _validAccountIds = {for (final a in accounts) a.id};
+    final safeAccountId =
+        _validAccountIds.contains(_accountId) ? _accountId : null;
+    final safeCategoryId =
+        _validCategoryIds.contains(_categoryId) ? _categoryId : null;
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -291,7 +336,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               StaggeredItem(
                 index: 5,
                 child: DropdownButtonFormField<String?>(
-                  initialValue: _accountId,
+                  initialValue: safeAccountId,
                   decoration: InputDecoration(labelText: l10n.txAccountLabel),
                   items: [
                     DropdownMenuItem(
@@ -317,7 +362,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               StaggeredItem(
                 index: 6,
                 child: DropdownButtonFormField<String?>(
-                  initialValue: _categoryId,
+                  initialValue: safeCategoryId,
                   decoration: InputDecoration(labelText: l10n.txCategoryLabel),
                   items: [
                     DropdownMenuItem(

@@ -30,11 +30,6 @@ class RecurringController extends AsyncNotifier<List<RecurringBill>> {
     await _reload();
   }
 
-  Future<void> toggleActive(RecurringBill bill) async {
-    await _repo.update(bill.copyWith(active: !bill.active));
-    await _reload();
-  }
-
   Future<void> _reload() async {
     // Keep the current list visible while refetching (no spinner flash).
     state = await AsyncValue.guard(_repo.fetchAll);

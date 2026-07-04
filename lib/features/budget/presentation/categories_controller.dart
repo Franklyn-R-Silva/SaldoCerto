@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../transactions/presentation/transactions_controller.dart';
 import '../data/category_repository.dart';
 import '../domain/category.dart';
 
@@ -29,6 +30,10 @@ class CategoriesController extends AsyncNotifier<List<Category>> {
   Future<void> remove(String id) async {
     await _repo.delete(id);
     await _reload();
+    // Transactions had this category set to null server-side (ON DELETE SET
+    // NULL); refresh silently so in-memory rows drop the dangling category_id
+    // without a loading flash (which would fire spurious budget alerts).
+    await ref.read(transactionsControllerProvider.notifier).reloadSilently();
   }
 
   Future<void> _reload() async {

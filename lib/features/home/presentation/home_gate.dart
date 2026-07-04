@@ -15,16 +15,28 @@ import 'main_shell.dart';
 
 /// Decides where a logged-in user lands: onboarding until a salary is set,
 /// otherwise the main app shell.
-class HomeGate extends ConsumerWidget {
+class HomeGate extends ConsumerStatefulWidget {
   const HomeGate({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeGate> createState() => _HomeGateState();
+}
+
+class _HomeGateState extends ConsumerState<HomeGate> {
+  /// Guards against opening a second "new password" sheet if the recovery event
+  /// fires more than once.
+  bool _passwordSheetOpen = false;
+
+  @override
+  Widget build(BuildContext context) {
     // A password-recovery link opens the app → prompt for a new password.
     // Handled here (not in MainShell) so it also fires during onboarding.
     ref.listen(authStateChangesProvider, (_, next) {
-      if (next.value?.event == AuthChangeEvent.passwordRecovery) {
-        showUpdatePasswordSheet(context);
+      if (next.value?.event == AuthChangeEvent.passwordRecovery &&
+          !_passwordSheetOpen) {
+        _passwordSheetOpen = true;
+        showUpdatePasswordSheet(context)
+            .whenComplete(() => _passwordSheetOpen = false);
       }
     });
 

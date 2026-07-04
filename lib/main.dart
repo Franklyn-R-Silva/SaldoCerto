@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
@@ -19,6 +20,7 @@ import 'core/logging/app_logger.dart';
 import 'core/notifications/notification_service.dart';
 import 'core/offline/local_store.dart';
 import 'core/offline/sync_engine.dart';
+import 'core/security/app_lock_provider.dart';
 import 'l10n/app_localizations.dart';
 
 void main() {
@@ -77,10 +79,22 @@ void main() {
         }
       }
 
+      // App lock: preload the persisted flag so the lock gate can lock on the
+      // very first frame. Reading it async (as before) briefly left balances
+      // visible without authentication on cold start.
+      var appLockEnabled = false;
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        appLockEnabled = prefs.getBool(appLockPrefKey) ?? false;
+      } catch (e) {
+        log.w('Falha ao ler o bloqueio do app: $e');
+      }
+
       runApp(ProviderScope(
         overrides: [
           if (localStore != null)
             localStoreProvider.overrideWithValue(localStore),
+          appLockInitialProvider.overrideWithValue(appLockEnabled),
         ],
         child: const SaldoCertoApp(),
       ));

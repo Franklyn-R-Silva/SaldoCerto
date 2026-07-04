@@ -12,11 +12,6 @@ import '../../l10n/l10n_resolver.dart';
 import 'notification_preferences.dart';
 import 'notification_service.dart';
 
-/// Legacy proxy provider for backward compatibility.
-final notificationsEnabledProvider = Provider<bool>((ref) {
-  return ref.watch(notificationPreferencesProvider).enabled;
-});
-
 /// Manages full notification preferences (master switch, reminder time, days in advance, daily summary).
 final notificationPreferencesProvider =
     NotifierProvider<NotificationPreferencesController, NotificationPreferences>(

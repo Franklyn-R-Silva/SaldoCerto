@@ -149,7 +149,7 @@ class OfflineGateway {
     String userId,
     Map<String, dynamic> row,
   ) async {
-    final withId = {'id': row['id'] ?? _uuid.v4(), ...row};
+    final withId = {...row, 'id': row['id'] ?? _uuid.v4()};
     await insertMany(entity, userId, [withId]);
     return withId['id'] as String;
   }
@@ -164,7 +164,7 @@ class OfflineGateway {
     List<Map<String, dynamic>> rows,
   ) async {
     final stamped = [
-      for (final r in rows) {'id': r['id'] ?? _uuid.v4(), ...r},
+      for (final r in rows) {...r, 'id': r['id'] ?? _uuid.v4()},
     ];
     final store = _store;
     if (store == null) {

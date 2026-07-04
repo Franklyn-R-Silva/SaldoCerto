@@ -112,6 +112,11 @@ Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
   );
   if (step2 != true || !context.mounted) return;
 
+  // Capture the navigator before the await: on success the router redirects to
+  // login and may unmount `context`, which would leave the (non-dismissible)
+  // spinner stuck over the login screen if we relied on `context.mounted`.
+  final rootNavigator = Navigator.of(context, rootNavigator: true);
+
   // Blocking spinner while the RPC runs.
   unawaited(showDialog<void>(
     context: context,
@@ -121,12 +126,10 @@ Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
 
   try {
     await ref.read(authRepositoryProvider).deleteAccount();
-    // Success: the router redirects to login. Close the spinner if still up.
-    if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
   } catch (e) {
-    if (context.mounted) {
-      Navigator.of(context, rootNavigator: true).pop(); // dismiss spinner
-      showErrorSnackBar(context, localizeError(context, e));
-    }
+    if (context.mounted) showErrorSnackBar(context, localizeError(context, e));
+  } finally {
+    // Always dismiss the spinner, whatever the redirect timing.
+    if (rootNavigator.canPop()) rootNavigator.pop();
   }
 }

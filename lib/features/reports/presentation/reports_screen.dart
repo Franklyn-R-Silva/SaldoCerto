@@ -233,12 +233,17 @@ class ReportsScreen extends ConsumerWidget {
     final String title;
     final String fileBase;
     if (range != null) {
-      txs = ref.read(rangeReportProvider).asData?.value?.txs ?? const [];
+      // Await the range report so exporting while it's still loading doesn't
+      // fall through to a false "nothing to export".
+      final report = await ref.read(rangeReportProvider.future);
+      if (!context.mounted) return;
+      txs = report?.txs ?? const [];
       title = l10n.reportsPeriodRange(
         Formatters.date(range.start),
         Formatters.date(range.end),
       );
-      fileBase = 'saldocerto_${_iso(range.start)}_a_${_iso(range.end)}';
+      fileBase =
+          'saldocerto_${Formatters.isoDate(range.start)}_a_${Formatters.isoDate(range.end)}';
     } else {
       txs = ref.read(transactionsControllerProvider).asData?.value ?? const [];
       final month = ref.read(selectedMonthProvider);
@@ -273,9 +278,6 @@ class ReportsScreen extends ConsumerWidget {
     }
   }
 
-  static String _iso(DateTime d) =>
-      '${d.year}-${d.month.toString().padLeft(2, '0')}-'
-      '${d.day.toString().padLeft(2, '0')}';
 }
 
 /// Custom report period picker + summary. When a range is set it shows the
