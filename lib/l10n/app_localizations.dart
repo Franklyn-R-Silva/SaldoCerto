@@ -3645,12 +3645,6 @@ abstract class AppLocalizations {
   /// **'Remover anúncios'**
   String get removeAdsBuyGeneric;
 
-  /// No description provided for @removeAdsRestore.
-  ///
-  /// In pt, this message translates to:
-  /// **'Restaurar compra'**
-  String get removeAdsRestore;
-
   /// No description provided for @removeAdsAlreadyOwned.
   ///
   /// In pt, this message translates to:
@@ -3852,8 +3846,50 @@ abstract class AppLocalizations {
   /// No description provided for @plansComingSoon3.
   ///
   /// In pt, this message translates to:
-  /// **'☁️ Backup na nuvem e mais'**
+  /// **'📥 Importar extrato (CSV/OFX)'**
   String get plansComingSoon3;
+
+  /// No description provided for @plansFaqTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perguntas frequentes'**
+  String get plansFaqTitle;
+
+  /// No description provided for @plansFaqQ1.
+  ///
+  /// In pt, this message translates to:
+  /// **'É pagamento único?'**
+  String get plansFaqQ1;
+
+  /// No description provided for @plansFaqA1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sim. Você paga uma vez e é seu para sempre — sem assinatura.'**
+  String get plansFaqA1;
+
+  /// No description provided for @plansFaqQ2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perco se trocar de celular?'**
+  String get plansFaqQ2;
+
+  /// No description provided for @plansFaqA2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não. Basta entrar com a mesma conta Google e o plano volta.'**
+  String get plansFaqA2;
+
+  /// No description provided for @plansFaqQ3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posso testar antes?'**
+  String get plansFaqQ3;
+
+  /// No description provided for @plansFaqA3.
+  ///
+  /// In pt, this message translates to:
+  /// **'O app é grátis. O plano só remove anúncios e libera os recursos extras.'**
+  String get plansFaqA3;
 
   /// No description provided for @plansLaunchOffer.
   ///

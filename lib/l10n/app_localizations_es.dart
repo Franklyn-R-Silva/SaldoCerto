@@ -1994,9 +1994,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get removeAdsBuyGeneric => 'Quitar anuncios';
 
   @override
-  String get removeAdsRestore => 'Restaurar compra';
-
-  @override
   String get removeAdsAlreadyOwned => 'Ya quitaste los anuncios. ¡Gracias! 💚';
 
   @override
@@ -2098,7 +2095,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plansComingSoon2 => '📄 Exportación avanzada (PDF/Excel)';
 
   @override
-  String get plansComingSoon3 => '☁️ Copia en la nube y más';
+  String get plansComingSoon3 => '📥 Importar extracto (CSV/OFX)';
+
+  @override
+  String get plansFaqTitle => 'Preguntas frecuentes';
+
+  @override
+  String get plansFaqQ1 => '¿Es un pago único?';
+
+  @override
+  String get plansFaqA1 => 'Sí. Pagas una vez y es tuyo para siempre — sin suscripción.';
+
+  @override
+  String get plansFaqQ2 => '¿Lo pierdo si cambio de teléfono?';
+
+  @override
+  String get plansFaqA2 => 'No. Solo inicia sesión con la misma cuenta de Google y tu plan vuelve.';
+
+  @override
+  String get plansFaqQ3 => '¿Puedo probar antes?';
+
+  @override
+  String get plansFaqA3 => 'La app es gratis. El plan solo quita los anuncios y desbloquea los extras.';
 
   @override
   String get plansLaunchOffer => '🔥 Oferta de lanzamiento';
