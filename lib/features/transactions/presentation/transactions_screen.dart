@@ -15,6 +15,7 @@ import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/list_skeleton.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../accounts/domain/account.dart';
@@ -220,6 +221,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           child: AsyncValueView(
             value: txsAsync,
             onRetry: () => ref.invalidate(transactionsControllerProvider),
+            loading: const ListSkeleton(),
             data: (txs) {
               if (txs.isEmpty) {
                 return EmptyView(

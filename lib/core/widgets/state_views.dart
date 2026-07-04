@@ -6,26 +6,52 @@ import '../../app/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'animations/shimmer_loading.dart';
 
+/// Dashboard-shaped skeleton (month bar, balance card, assistant banner, period
+/// cards, chart) — mirrors the real home so the loading state doesn't jump.
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       child: Column(
         children: [
-          ShimmerLoading(height: 140, borderRadius: BorderRadius.all(Radius.circular(20))),
+          // Month switcher bar.
+          Center(
+            child: ShimmerLoading(
+                width: 180,
+                height: 28,
+                borderRadius: BorderRadius.all(Radius.circular(14))),
+          ),
           SizedBox(height: AppSpacing.md),
+          // Balance card.
+          ShimmerLoading(
+              height: 150, borderRadius: BorderRadius.all(Radius.circular(20))),
+          SizedBox(height: AppSpacing.md),
+          // Assistant banner.
+          ShimmerLoading(
+              height: 64, borderRadius: BorderRadius.all(Radius.circular(16))),
+          SizedBox(height: AppSpacing.md),
+          // Period spending cards.
           Row(
             children: [
-              Expanded(child: ShimmerLoading(height: 80, borderRadius: BorderRadius.all(Radius.circular(16)))),
+              Expanded(
+                  child: ShimmerLoading(
+                      height: 76,
+                      borderRadius: BorderRadius.all(Radius.circular(16)))),
               SizedBox(width: AppSpacing.md),
-              Expanded(child: ShimmerLoading(height: 80, borderRadius: BorderRadius.all(Radius.circular(16)))),
+              Expanded(
+                  child: ShimmerLoading(
+                      height: 76,
+                      borderRadius: BorderRadius.all(Radius.circular(16)))),
             ],
           ),
           SizedBox(height: AppSpacing.md),
-          ShimmerLoading(height: 180, borderRadius: BorderRadius.all(Radius.circular(16))),
+          // Chart.
+          ShimmerLoading(
+              height: 200, borderRadius: BorderRadius.all(Radius.circular(20))),
         ],
       ),
     );

@@ -11,6 +11,7 @@ import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/list_skeleton.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/accounts_controller.dart';
@@ -155,6 +156,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with ScreenTutorial
               AsyncValueView(
                 value: resultsAsync,
                 onRetry: () => ref.invalidate(searchResultsProvider),
+                loading: const ListSkeleton(),
                 data: (List<Tx> txs) {
                   if (txs.isEmpty) {
                     return EmptyView(

@@ -45,7 +45,26 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final baseColor = scheme.surfaceContainerHighest;
-    final highlightColor = scheme.surfaceContainerHighest.withValues(alpha: 0.4);
+    // A subtle brightening band swept across the base — brighter than the base
+    // in both light and dark themes (blending toward onSurface, not just fading
+    // alpha, so the sweep reads as a highlight instead of a hole).
+    final highlightColor =
+        Color.alphaBlend(scheme.onSurface.withValues(alpha: 0.08), baseColor);
+
+    // Respect the OS "reduce motion" setting: show a static placeholder instead
+    // of an endlessly sweeping gradient (accessibility + battery).
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (reduceMotion) {
+      return Container(
+        width: widget.width,
+        height: widget.height,
+        decoration: BoxDecoration(
+          borderRadius: widget.borderRadius,
+          color: baseColor,
+        ),
+      );
+    }
 
     return AnimatedBuilder(
       animation: _animation,
