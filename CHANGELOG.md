@@ -8,6 +8,13 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.19.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.19.0...v1.19.1) (2026-07-04)
+
+
+### Bug Fixes
+
+* **android:** declarar permissao INTERNET no manifest de release ([e379a97](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e379a971a4a3392ed0a1b5689ce0dcc98a72f8ba))
+
 ## [1.19.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.18.0...v1.19.0) (2026-07-04)
 
 
