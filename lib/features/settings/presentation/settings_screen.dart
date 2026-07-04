@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../core/purchases/premium_controller.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../help/presentation/help_screen.dart';
@@ -13,6 +14,7 @@ import 'appearance_settings_screen.dart';
 import 'notification_settings_screen.dart';
 import 'privacy_settings_screen.dart';
 import 'region_settings_screen.dart';
+import 'remove_ads_sheet.dart';
 import 'settings_widgets.dart';
 
 /// Settings hub: a compact menu of tiles, each opening a focused sub-page.
@@ -28,6 +30,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final isPremium = ref.watch(isPremiumProvider);
 
     final entries = <({
       IconData icon,
@@ -35,6 +38,14 @@ class SettingsScreen extends ConsumerWidget {
       String subtitle,
       VoidCallback onTap,
     })>[
+      (
+        icon: Icons.workspace_premium_outlined,
+        title: l10n.settingsRemoveAds,
+        subtitle: isPremium
+            ? l10n.settingsRemoveAdsOwnedDesc
+            : l10n.settingsRemoveAdsDesc,
+        onTap: () => showRemoveAdsSheet(context),
+      ),
       (
         icon: Icons.palette_outlined,
         title: l10n.settingsAppearanceSection,

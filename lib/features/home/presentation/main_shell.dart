@@ -12,6 +12,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 // Project imports:
+import '../../../core/ads/ad_banner.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/privacy/privacy_provider.dart';
@@ -414,6 +415,8 @@ class _MainShellState extends ConsumerState<MainShell> {
               ),
             ),
           ),
+          // Bottom ad banner (hidden for premium users / when unavailable).
+          const AdBanner(),
         ],
       ),
       floatingActionButton: showFab

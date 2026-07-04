@@ -1960,4 +1960,51 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tutorialPageProfileP3 => 'Toca Guardar cambios para aplicar. Puedes ajustar tu ingreso cuando cambie.';
+
+  @override
+  String get settingsRemoveAds => 'Quitar anuncios';
+
+  @override
+  String get settingsRemoveAdsDesc => 'Compra única para quitar los anuncios';
+
+  @override
+  String get settingsRemoveAdsOwnedDesc => 'Activo — ¡gracias por el apoyo!';
+
+  @override
+  String get removeAdsTitle => 'Quitar anuncios';
+
+  @override
+  String get removeAdsSubtitle => 'Apoya la app y úsala sin anuncios.';
+
+  @override
+  String get removeAdsBenefit1 => 'Sin banners de anuncios en la app';
+
+  @override
+  String get removeAdsBenefit2 => 'Compra única — sin suscripción';
+
+  @override
+  String get removeAdsBenefit3 => 'Ayuda a mantener la app en marcha';
+
+  @override
+  String removeAdsBuy(String price) {
+    return 'Quitar por $price';
+  }
+
+  @override
+  String get removeAdsBuyGeneric => 'Quitar anuncios';
+
+  @override
+  String get removeAdsRestore => 'Restaurar compra';
+
+  @override
+  String get removeAdsAlreadyOwned => 'Ya quitaste los anuncios. ¡Gracias! 💚';
+
+  @override
+  String get removeAdsUnavailable => 'Tienda no disponible ahora. Inténtalo más tarde.';
+
+  @override
+  String get removeAdsSuccess => 'Anuncios eliminados. ¡Gracias por el apoyo!';
+
+  @override
+  String get removeAdsError => 'No se pudo completar la compra.';
 }

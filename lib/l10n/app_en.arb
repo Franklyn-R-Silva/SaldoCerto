@@ -590,5 +590,23 @@
   "tutorialPageProfileTitle": "Your profile",
   "tutorialPageProfileP1": "Personalize your name and avatar — they appear in the home screen greeting.",
   "tutorialPageProfileP2": "Monthly income is the foundation of the whole app: it sets your available balance and the total you can split across budgets.",
-  "tutorialPageProfileP3": "Tap Save changes to apply. You can adjust your income whenever it changes."
+  "tutorialPageProfileP3": "Tap Save changes to apply. You can adjust your income whenever it changes.",
+  "settingsRemoveAds": "Remove ads",
+  "settingsRemoveAdsDesc": "One-time purchase to remove the ads",
+  "settingsRemoveAdsOwnedDesc": "Active — thanks for the support!",
+  "removeAdsTitle": "Remove ads",
+  "removeAdsSubtitle": "Support the app and use it ad-free.",
+  "removeAdsBenefit1": "No ad banners in the app",
+  "removeAdsBenefit2": "One-time purchase — no subscription",
+  "removeAdsBenefit3": "Helps keep the app running",
+  "removeAdsBuy": "Remove for {price}",
+  "@removeAdsBuy": {
+    "placeholders": { "price": { "type": "String" } }
+  },
+  "removeAdsBuyGeneric": "Remove ads",
+  "removeAdsRestore": "Restore purchase",
+  "removeAdsAlreadyOwned": "You've already removed ads. Thank you! 💚",
+  "removeAdsUnavailable": "Store unavailable right now. Please try again later.",
+  "removeAdsSuccess": "Ads removed. Thanks for the support!",
+  "removeAdsError": "Couldn't complete the purchase."
 }

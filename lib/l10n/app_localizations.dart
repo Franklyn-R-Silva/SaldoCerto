@@ -3584,6 +3584,96 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Toque em Salvar alterações para aplicar. Você pode ajustar sua renda sempre que ela mudar.'**
   String get tutorialPageProfileP3;
+
+  /// No description provided for @settingsRemoveAds.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover anúncios'**
+  String get settingsRemoveAds;
+
+  /// No description provided for @settingsRemoveAdsDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra única para tirar os anúncios'**
+  String get settingsRemoveAdsDesc;
+
+  /// No description provided for @settingsRemoveAdsOwnedDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativo — obrigado pelo apoio!'**
+  String get settingsRemoveAdsOwnedDesc;
+
+  /// No description provided for @removeAdsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover anúncios'**
+  String get removeAdsTitle;
+
+  /// No description provided for @removeAdsSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apoie o app e use tudo sem anúncios.'**
+  String get removeAdsSubtitle;
+
+  /// No description provided for @removeAdsBenefit1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem banners de anúncio no app'**
+  String get removeAdsBenefit1;
+
+  /// No description provided for @removeAdsBenefit2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra única — sem assinatura'**
+  String get removeAdsBenefit2;
+
+  /// No description provided for @removeAdsBenefit3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajuda a manter o app funcionando'**
+  String get removeAdsBenefit3;
+
+  /// No description provided for @removeAdsBuy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover por {price}'**
+  String removeAdsBuy(String price);
+
+  /// No description provided for @removeAdsBuyGeneric.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover anúncios'**
+  String get removeAdsBuyGeneric;
+
+  /// No description provided for @removeAdsRestore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restaurar compra'**
+  String get removeAdsRestore;
+
+  /// No description provided for @removeAdsAlreadyOwned.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já removeu os anúncios. Obrigado! 💚'**
+  String get removeAdsAlreadyOwned;
+
+  /// No description provided for @removeAdsUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Loja indisponível no momento. Tente novamente mais tarde.'**
+  String get removeAdsUnavailable;
+
+  /// No description provided for @removeAdsSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anúncios removidos. Obrigado pelo apoio!'**
+  String get removeAdsSuccess;
+
+  /// No description provided for @removeAdsError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível concluir a compra.'**
+  String get removeAdsError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

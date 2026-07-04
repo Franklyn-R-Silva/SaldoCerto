@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 // Package imports:
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -79,6 +80,11 @@ void main() {
 
       // Local notifications (no-op on web).
       await NotificationService.instance.init();
+
+      // AdMob (mobile only). Init is fire-and-forget; the banner loads later.
+      if (!kIsWeb) {
+        unawaited(MobileAds.instance.initialize());
+      }
 
       if (!Env.isConfigured) {
         log.e('Configuração ausente: verifique seu arquivo .env com SUPABASE_URL e SUPABASE_ANON_KEY.');

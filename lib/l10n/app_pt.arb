@@ -653,5 +653,23 @@
   "tutorialPageProfileTitle": "Seu perfil",
   "tutorialPageProfileP1": "Personalize seu nome e avatar — eles aparecem na saudação da tela inicial.",
   "tutorialPageProfileP2": "A renda mensal é a base de todo o app: define seu saldo disponível e o total que você pode distribuir entre os orçamentos.",
-  "tutorialPageProfileP3": "Toque em Salvar alterações para aplicar. Você pode ajustar sua renda sempre que ela mudar."
+  "tutorialPageProfileP3": "Toque em Salvar alterações para aplicar. Você pode ajustar sua renda sempre que ela mudar.",
+  "settingsRemoveAds": "Remover anúncios",
+  "settingsRemoveAdsDesc": "Compra única para tirar os anúncios",
+  "settingsRemoveAdsOwnedDesc": "Ativo — obrigado pelo apoio!",
+  "removeAdsTitle": "Remover anúncios",
+  "removeAdsSubtitle": "Apoie o app e use tudo sem anúncios.",
+  "removeAdsBenefit1": "Sem banners de anúncio no app",
+  "removeAdsBenefit2": "Compra única — sem assinatura",
+  "removeAdsBenefit3": "Ajuda a manter o app funcionando",
+  "removeAdsBuy": "Remover por {price}",
+  "@removeAdsBuy": {
+    "placeholders": { "price": { "type": "String" } }
+  },
+  "removeAdsBuyGeneric": "Remover anúncios",
+  "removeAdsRestore": "Restaurar compra",
+  "removeAdsAlreadyOwned": "Você já removeu os anúncios. Obrigado! 💚",
+  "removeAdsUnavailable": "Loja indisponível no momento. Tente novamente mais tarde.",
+  "removeAdsSuccess": "Anúncios removidos. Obrigado pelo apoio!",
+  "removeAdsError": "Não foi possível concluir a compra."
 }

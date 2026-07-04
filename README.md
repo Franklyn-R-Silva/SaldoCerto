@@ -224,6 +224,28 @@ Google não reconhece o app até você **cadastrar o SHA-1 daquele PC** no clien
 > SHA-1 fica **igual em todas as máquinas** e você cadastra uma vez só. É seguro para uma
 > keystore de *debug* (não é a de release). Peça ajuda se quiser configurar isso.
 
+## Anúncios e versão premium
+
+O app mostra um **banner AdMob** no rodapé e oferece uma **compra única** que os
+remove (`premium_remove_ads`). Estado em `lib/core/ads/` (banner) e
+`lib/core/purchases/` (IAP). O banner some para quem comprou (`isPremiumProvider`).
+
+**AdMob** (`google_mobile_ads`):
+- O **App ID** fica no `AndroidManifest.xml` (`com.google.android.gms.ads.APPLICATION_ID`).
+  Está com o **ID de teste do Google** — troque pelo real antes de publicar.
+- O **ad unit** do banner vem de `ADMOB_BANNER_ID` no `.env`. Vazio → anúncio de
+  **teste** no debug e **nenhum** no release (nunca sobe anúncio de teste para produção).
+- Crie uma conta em [AdMob](https://admob.google.com), registre o app, e gere um
+  ad unit de banner. Vincule ao AdMob na Play Console.
+
+**Compra premium** (`in_app_purchase` / Google Play Billing):
+- Na **Play Console → Monetização → Produtos → Produtos no app**, crie um produto
+  **não consumível** com o ID exato **`premium_remove_ads`** e preço **R$ 5,00**.
+- Play Billing é a fonte da verdade: a compra fica atrelada à conta Google e é
+  **restaurável** (botão "Restaurar compra" no paywall).
+- **Teste**: só funciona num **build assinado** enviado a uma **faixa de teste**
+  (interna) com um **testador de licença** cadastrado — não roda no emulador comum.
+
 ## Publicar na Play Store (Android)
 
 ### Gerar o App Bundle assinado
@@ -253,6 +275,8 @@ flutter build appbundle --release
 | Item | Onde |
 |---|---|
 | Migração **`0011`** (e todas anteriores) aplicadas no Supabase | SQL Editor |
+| **AdMob**: App ID real no manifest + `ADMOB_BANNER_ID` no `.env` | AdMob + `.env` |
+| **Produto `premium_remove_ads`** (não consumível, R$ 5,00) criado | Play Console → Monetização |
 | SHA-1 do **Play App Signing** + chave de upload cadastrados no OAuth Android + Supabase | Google Cloud / Supabase (necessário para o **login Google** em produção) |
 | **Política de Privacidade** hospedada e no ar (link em `about_screen.dart`) | `docs/privacy-policy.html` via GitHub Pages |
 | Formulário **Segurança dos dados** (coleta e-mail + dados financeiros) | Play Console |
