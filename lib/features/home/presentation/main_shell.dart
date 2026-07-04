@@ -23,6 +23,7 @@ import '../../budget/presentation/categories_screen.dart';
 import '../../budget/presentation/category_form_sheet.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
+import '../../profile/data/plan_mirror.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../recurring/presentation/recurring_controller.dart';
 import '../../recurring/presentation/recurring_form_sheet.dart';
@@ -339,6 +340,9 @@ class _MainShellState extends ConsumerState<MainShell> {
         }
       }
     });
+
+    // Keep the plan → profiles.plan mirror alive while signed in.
+    ref.watch(planMirrorProvider);
 
     final l10n = AppLocalizations.of(context);
     final titles = [
