@@ -101,21 +101,24 @@ class PlansScreen extends ConsumerWidget {
           // Pro — highlighted & recommended (shown first to anchor value).
           StaggeredItem(
             index: 0,
-            child: _PlanCard(
-              title: l10n.planProTitle,
-              price: premium.proPrice,
-              features: [
-                (text: l10n.planProFeature1, included: true),
-                (text: l10n.planProFeature2, included: true),
-                (text: l10n.planProFeature3, included: true),
-              ],
-              isCurrent: plan == PlanTier.pro,
-              recommended: true,
-              gold: true,
-              onBuy: (plan != PlanTier.pro && premium.available && !pending)
-                  ? () => notifier.buy(kProProductId)
-                  : null,
-              pending: pending,
+            child: _PulseGlow(
+              color: _kGold,
+              child: _PlanCard(
+                title: l10n.planProTitle,
+                price: premium.proPrice,
+                features: [
+                  (text: l10n.planProFeature1, included: true),
+                  (text: l10n.planProFeature2, included: true),
+                  (text: l10n.planProFeature3, included: true),
+                ],
+                isCurrent: plan == PlanTier.pro,
+                recommended: true,
+                gold: true,
+                onBuy: (plan != PlanTier.pro && premium.available && !pending)
+                    ? () => notifier.buy(kProProductId)
+                    : null,
+                pending: pending,
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -224,6 +227,67 @@ typedef _Feature = ({String text, bool included});
 
 /// Golden accent for the Pro plan.
 const _kGold = Color(0xFFC9A227);
+
+/// Wraps a child in a soft, slowly breathing glow to draw the eye to the Pro
+/// plan. Honors the platform "reduce motion" setting (renders a static glow).
+class _PulseGlow extends StatefulWidget {
+  const _PulseGlow({required this.child, required this.color});
+
+  final Widget child;
+  final Color color;
+
+  @override
+  State<_PulseGlow> createState() => _PulseGlowState();
+}
+
+class _PulseGlowState extends State<_PulseGlow>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1700),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (reduceMotion) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_controller.value);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: widget.color.withValues(alpha: 0.12 + 0.22 * t),
+                blurRadius: 10 + 16 * t,
+                spreadRadius: 0.5 + 1.5 * t,
+              ),
+            ],
+          ),
+          child: child,
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
 
 class _PlanCard extends StatelessWidget {
   const _PlanCard({

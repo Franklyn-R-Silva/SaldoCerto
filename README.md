@@ -94,6 +94,7 @@ SUPABASE_URL=https://<seu-ref>.supabase.co
 SUPABASE_ANON_KEY=sb_publishable_...      # chave PUBLICÁVEL (anon), nunca a secret
 GOOGLE_WEB_CLIENT_ID=...apps.googleusercontent.com   # opcional (login Google)
 ADMOB_BANNER_ID=                          # opcional (AdMob); vazio = teste no debug, nada no release
+LAUNCH_OFFER=                             # opcional (true) — badge "Oferta de lançamento" na página de planos
 ```
 
 > Crash reporting usa **Firebase Crashlytics** (grátis) — não vai no `.env`; é
