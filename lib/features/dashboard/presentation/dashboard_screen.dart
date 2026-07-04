@@ -55,10 +55,7 @@ class DashboardScreen extends ConsumerWidget {
           const StaggeredItem(index: 0, child: MonthSwitcher()),
           const SizedBox(height: AppSpacing.sm),
           if (txsAsync.isLoading && !txsAsync.hasValue)
-            const Padding(
-              padding: EdgeInsets.only(top: AppSpacing.xl),
-              child: LoadingView(),
-            )
+            const LoadingView(showMonthBar: false)
           else ...[
             const StaggeredItem(index: 1, child: _BalanceSection()),
             const SizedBox(height: AppSpacing.md),
