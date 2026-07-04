@@ -643,5 +643,8 @@
   "plansComingSoon3": "☁️ Copia en la nube y más",
   "plansLaunchOffer": "🔥 Oferta de lanzamiento",
   "dashboardRemoveAdsTitle": "¿Cansado de los anuncios?",
-  "dashboardRemoveAdsCta": "Ver planes"
+  "dashboardRemoveAdsCta": "Ver planes",
+  "settingsAccentColor": "Color de acento",
+  "settingsAccentColorDesc": "Personaliza el color de la app",
+  "settingsProBadge": "Pro"
 }
