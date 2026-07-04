@@ -3825,6 +3825,12 @@ abstract class AppLocalizations {
   /// **'Apoie o desenvolvimento do app 💚'**
   String get planProFeature3;
 
+  /// No description provided for @planProFeatureColor.
+  ///
+  /// In pt, this message translates to:
+  /// **'🎨 Cor do app personalizada'**
+  String get planProFeatureColor;
+
   /// No description provided for @plansComingSoonTitle.
   ///
   /// In pt, this message translates to:
@@ -3834,7 +3840,7 @@ abstract class AppLocalizations {
   /// No description provided for @plansComingSoon1.
   ///
   /// In pt, this message translates to:
-  /// **'🎨 Temas personalizados'**
+  /// **'📊 Relatórios avançados'**
   String get plansComingSoon1;
 
   /// No description provided for @plansComingSoon2.

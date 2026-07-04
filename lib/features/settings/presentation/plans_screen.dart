@@ -108,6 +108,7 @@ class PlansScreen extends ConsumerWidget {
                 price: premium.proPrice,
                 features: [
                   (text: l10n.planProFeature1, included: true),
+                  (text: l10n.planProFeatureColor, included: true),
                   (text: l10n.planProFeature2, included: true),
                   (text: l10n.planProFeature3, included: true),
                 ],

@@ -2081,10 +2081,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planProFeature3 => 'Support the app\'s development 💚';
 
   @override
+  String get planProFeatureColor => '🎨 Custom app color';
+
+  @override
   String get plansComingSoonTitle => 'Coming soon to Pro 🚀';
 
   @override
-  String get plansComingSoon1 => '🎨 Custom themes';
+  String get plansComingSoon1 => '📊 Advanced reports';
 
   @override
   String get plansComingSoon2 => '📄 Advanced export (PDF/Excel)';
