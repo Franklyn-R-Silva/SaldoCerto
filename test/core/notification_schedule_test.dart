@@ -29,6 +29,30 @@ void main() {
       expect(when.hour, 9);
     });
 
+    test('clamps day 31 to 30 in a 30-day month (April)', () {
+      final when = NotificationService.nextBillDue(
+        dueDay: 31,
+        hour: 9,
+        minute: 0,
+        daysInAdvance: 0,
+        now: at(2026, 4, 1),
+      );
+      expect(when.month, 4);
+      expect(when.day, 30);
+    });
+
+    test('keeps day 31 in a 31-day month', () {
+      final when = NotificationService.nextBillDue(
+        dueDay: 31,
+        hour: 9,
+        minute: 0,
+        daysInAdvance: 0,
+        now: at(2026, 1, 1),
+      );
+      expect(when.month, 1);
+      expect(when.day, 31);
+    });
+
     test('subtracts the advance days', () {
       final when = NotificationService.nextBillDue(
         dueDay: 10,
