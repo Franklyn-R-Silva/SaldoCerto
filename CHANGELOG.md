@@ -8,6 +8,15 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.21.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.20.0...v1.21.0) (2026-07-04)
+
+
+### Features
+
+* implement localization support and appearance settings screen ([6306c90](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6306c905e61e0623d062b2b8780db8749d0c7621))
+* recurso Pro - cor de destaque do app ([6753304](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6753304561c08cac93ea604d86ab2f1e23a4aae3))
+* verificacao de compra no servidor (opcional, anti-fraude) ([1e8bc19](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1e8bc19118e9867c20c01309f0bdbf6fd0fb648e))
+
 ## [1.20.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.19.1...v1.20.0) (2026-07-04)
 
 
