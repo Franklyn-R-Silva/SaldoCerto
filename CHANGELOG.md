@@ -8,6 +8,19 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.19.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.18.0...v1.19.0) (2026-07-04)
+
+
+### Features
+
+* tutoriais por tela com persistencia no Supabase ([953d69e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/953d69e3230bfa002f44d1c21eb368ac349ee85c))
+
+
+### Bug Fixes
+
+* bugs da 2a auditoria (app lock, alertas, exportacao, spinner) ([ab27bff](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ab27bff643e34dd008b23f5740a113c48a5b70f7))
+* correcoes de bugs, grafico em carrossel na home, limpeza e testes ([46c6d2b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/46c6d2b064dafc53208e656264f91c5df97dc259))
+
 ## [1.18.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.17.0...v1.18.0) (2026-07-03)
 
 
