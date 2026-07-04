@@ -2056,4 +2056,31 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get planChoose => 'Escolher';
+
+  @override
+  String get plansRecommended => 'Recomendado';
+
+  @override
+  String get plansReassurance => 'Compra única · Sem assinatura · Restaure quando quiser';
+
+  @override
+  String get planFreeFeature1 => 'Todos os recursos essenciais';
+
+  @override
+  String get planFreeFeature2 => 'Exibe anúncios';
+
+  @override
+  String get planNoAdsFeature1 => 'Tudo do plano Grátis';
+
+  @override
+  String get planNoAdsFeature2 => 'Navegue sem nenhum anúncio';
+
+  @override
+  String get planProFeature1 => 'Tudo, sem anúncios';
+
+  @override
+  String get planProFeature2 => 'Novos recursos Pro no futuro — sem pagar de novo';
+
+  @override
+  String get planProFeature3 => 'Apoie o desenvolvimento do app 💚';
 }

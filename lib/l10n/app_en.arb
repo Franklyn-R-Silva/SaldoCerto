@@ -627,5 +627,14 @@
   "planProTitle": "Pro",
   "planProDesc": "No ads and new features coming.",
   "planCurrent": "Your current plan",
-  "planChoose": "Choose"
+  "planChoose": "Choose",
+  "plansRecommended": "Recommended",
+  "plansReassurance": "One-time purchase · No subscription · Restore anytime",
+  "planFreeFeature1": "All the essential features",
+  "planFreeFeature2": "Shows ads",
+  "planNoAdsFeature1": "Everything in Free",
+  "planNoAdsFeature2": "Browse with no ads at all",
+  "planProFeature1": "Everything, ad-free",
+  "planProFeature2": "New Pro features later — no extra cost",
+  "planProFeature3": "Support the app's development 💚"
 }

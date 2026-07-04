@@ -3770,6 +3770,60 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Escolher'**
   String get planChoose;
+
+  /// No description provided for @plansRecommended.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recomendado'**
+  String get plansRecommended;
+
+  /// No description provided for @plansReassurance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra única · Sem assinatura · Restaure quando quiser'**
+  String get plansReassurance;
+
+  /// No description provided for @planFreeFeature1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os recursos essenciais'**
+  String get planFreeFeature1;
+
+  /// No description provided for @planFreeFeature2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exibe anúncios'**
+  String get planFreeFeature2;
+
+  /// No description provided for @planNoAdsFeature1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo do plano Grátis'**
+  String get planNoAdsFeature1;
+
+  /// No description provided for @planNoAdsFeature2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Navegue sem nenhum anúncio'**
+  String get planNoAdsFeature2;
+
+  /// No description provided for @planProFeature1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo, sem anúncios'**
+  String get planProFeature1;
+
+  /// No description provided for @planProFeature2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novos recursos Pro no futuro — sem pagar de novo'**
+  String get planProFeature2;
+
+  /// No description provided for @planProFeature3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apoie o desenvolvimento do app 💚'**
+  String get planProFeature3;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

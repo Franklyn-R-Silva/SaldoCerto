@@ -627,5 +627,14 @@
   "planProTitle": "Pro",
   "planProDesc": "Sin anuncios y nuevas funciones próximamente.",
   "planCurrent": "Tu plan actual",
-  "planChoose": "Elegir"
+  "planChoose": "Elegir",
+  "plansRecommended": "Recomendado",
+  "plansReassurance": "Compra única · Sin suscripción · Restaura cuando quieras",
+  "planFreeFeature1": "Todas las funciones esenciales",
+  "planFreeFeature2": "Muestra anuncios",
+  "planNoAdsFeature1": "Todo lo del plan Gratis",
+  "planNoAdsFeature2": "Navega sin ningún anuncio",
+  "planProFeature1": "Todo, sin anuncios",
+  "planProFeature2": "Nuevas funciones Pro en el futuro — sin pagar de nuevo",
+  "planProFeature3": "Apoya el desarrollo de la app 💚"
 }
