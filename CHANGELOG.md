@@ -8,6 +8,27 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.20.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.19.1...v1.20.0) (2026-07-04)
+
+
+### Features
+
+* add navigation drawer with secondary app pages and user profile section ([06f4ce2](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/06f4ce2c2af348a8cad817e4aed34d97830c608b))
+* anuncios (AdMob) + versao premium para remover anuncios ([401298d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/401298db89f6fcf49b7b9f97a304ff81b0b37c31))
+* crash reporting via Firebase Crashlytics + tier Pro (R$9,99) ([1a8705b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1a8705b9c99a234f359029a8e5c560660bb2d318))
+* implement internationalization support and add dashboard, settings, and subscription UI components ([17f6505](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/17f6505fefc13904fab2f09432d7db0c7b86a4b2))
+* implement subscription plans and localize the application with new Settings and Plans screens. ([44df752](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/44df75230cd3cd81e826b05bc475d47701211763))
+* implement user plan persistence in profile domain, repository, and database migration ([0070ab2](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0070ab252edd724e6db0dc7ddbb9a9e888978025))
+* pagina de planos como pagina de vendas + atalho no menu lateral ([19be23c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/19be23c6393f97ec46803dd594343c6eb3caf91b))
+* plano server-side (profiles.plan) + launch.json roda no telefone ([15b9fb6](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/15b9fb694f5a0fd780a98b37015e060a10551b76))
+* upsells de venda (intro pos-onboarding, card no dashboard, Pro dourado) ([e440979](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e440979a9da4c90612870adba401ce22be175442))
+
+
+### Bug Fixes
+
+* **db:** endurece delete_user() para garantir exclusao dos dados (0012) ([8006318](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/8006318bd77d2ac648dde20d2ba6b3281f4f7e68))
+* **notif:** lembretes de vencimento 29-31 no dia certo ([69a4b66](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/69a4b66433127d8fdc6a22ecbd126477507220f6))
+
 ## [1.19.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.19.0...v1.19.1) (2026-07-04)
 
 
