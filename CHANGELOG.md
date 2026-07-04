@@ -8,6 +8,14 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.22.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.22.0...v1.22.1) (2026-07-04)
+
+
+### Bug Fixes
+
+* **docs:** corrigir contraste do card de exclusao no modo escuro ([5458115](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/54581157af081d5372a69352e73f66cfeec1148e))
+* **docs:** corrigir contraste do card de exclusao no modo escuro ([96e9572](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/96e95720a839f6b3c772358d5c8d62177f9a356d))
+
 ## [1.22.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.21.0...v1.22.0) (2026-07-04)
 
 
