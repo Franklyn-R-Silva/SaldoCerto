@@ -32,12 +32,12 @@ class AppSpacing {
 class AppTheme {
   const AppTheme._();
 
-  static ThemeData light() => _base(Brightness.light);
-  static ThemeData dark() => _base(Brightness.dark);
+  static ThemeData light({Color? seed}) => _base(Brightness.light, seed);
+  static ThemeData dark({Color? seed}) => _base(Brightness.dark, seed);
 
-  static ThemeData _base(Brightness brightness) {
+  static ThemeData _base(Brightness brightness, [Color? seed]) {
     final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.seed,
+      seedColor: seed ?? AppColors.seed,
       brightness: brightness,
     );
     final baseText = brightness == Brightness.dark

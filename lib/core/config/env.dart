@@ -15,6 +15,7 @@ class Env {
       String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
   static const String _defAdBanner = String.fromEnvironment('ADMOB_BANNER_ID');
   static const String _defLaunchOffer = String.fromEnvironment('LAUNCH_OFFER');
+  static const String _defVerify = String.fromEnvironment('VERIFY_PURCHASES');
 
   static String _read(String key, String compileTimeDefault) {
     final fromDotenv = dotenv.isInitialized ? dotenv.maybeGet(key) : null;
@@ -44,4 +45,11 @@ class Env {
   /// from the store; this only shows the "launch offer" badge.
   static bool get isLaunchOffer =>
       _read('LAUNCH_OFFER', _defLaunchOffer).toLowerCase() == 'true';
+
+  /// When true, purchases are validated by the `verify-purchase` edge function
+  /// (server writes `profiles.plan`), and the client stops writing the plan
+  /// itself. Set after deploying the function. Default false = client-trusted
+  /// (fine for MVP).
+  static bool get verifyPurchases =>
+      _read('VERIFY_PURCHASES', _defVerify).toLowerCase() == 'true';
 }

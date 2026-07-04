@@ -2085,10 +2085,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get planProFeature3 => 'Apoie o desenvolvimento do app 💚';
 
   @override
+  String get planProFeatureColor => '🎨 Cor do app personalizada';
+
+  @override
   String get plansComingSoonTitle => 'Em breve no Pro 🚀';
 
   @override
-  String get plansComingSoon1 => '🎨 Temas personalizados';
+  String get plansComingSoon1 => '📊 Relatórios avançados';
 
   @override
   String get plansComingSoon2 => '📄 Exportação avançada (PDF/Excel)';
@@ -2104,4 +2107,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dashboardRemoveAdsCta => 'Ver planos';
+
+  @override
+  String get settingsAccentColor => 'Cor de destaque';
+
+  @override
+  String get settingsAccentColorDesc => 'Personalize a cor do app';
+
+  @override
+  String get settingsProBadge => 'Pro';
 }

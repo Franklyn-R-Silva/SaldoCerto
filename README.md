@@ -257,6 +257,16 @@ liberar recursos Pro no futuro.
 - **Teste**: só funciona num **build assinado** enviado a uma **faixa de teste**
   (interna) com um **testador de licença** cadastrado — não roda no emulador comum.
 
+**Verificação no servidor (opcional, anti-fraude)** — `supabase/functions/verify-purchase`:
+- Por padrão o app grava `profiles.plan` no cliente (simples, ok para MVP, mas
+  spoofável). Para validar de verdade, deploie a edge function e ligue `VERIFY_PURCHASES=true`.
+- A função valida o *purchase token* na **Google Play Developer API** e grava
+  `profiles.plan` com a service role; o cliente para de gravar o plano.
+- Setup: no Google Cloud vinculado à Play, ative a **Android Publisher API**, crie
+  uma **service account** com acesso ao app e guarde a chave:
+  `supabase secrets set GOOGLE_SERVICE_ACCOUNT_JSON="$(cat sa.json)"`, depois
+  `supabase functions deploy verify-purchase`. (Detalhes no cabeçalho do arquivo.)
+
 ## Publicar na Play Store (Android)
 
 ### Gerar o App Bundle assinado

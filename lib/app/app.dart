@@ -11,6 +11,7 @@ import '../core/security/lock_gate.dart';
 import '../l10n/app_localizations.dart';
 import 'locale_provider.dart';
 import 'router/app_router.dart';
+import 'theme/accent_color_provider.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_mode_provider.dart';
 
@@ -23,11 +24,12 @@ class SaldoCertoApp extends ConsumerWidget {
     // Watch the currency so a change reformats every `Formatters.money` in the
     // tree (the provider keeps the static Formatters currency in sync).
     ref.watch(currencyProvider);
+    final accent = ref.watch(accentColorProvider);
     return MaterialApp.router(
       title: 'SaldoCerto',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: AppTheme.light(seed: accent),
+      darkTheme: AppTheme.dark(seed: accent),
       themeMode: ref.watch(themeModeProvider),
       routerConfig: router,
       // Above the router so the lock also covers login/onboarding; inside
