@@ -126,6 +126,7 @@ conteúdo de cada arquivo em `supabase/migrations/`:
 | `0009_transaction_tags.sql` | `tags` (`text[]`) em `transactions` |
 | `0010_recurring_type.sql` | `type` em `recurring_bills` (despesa fixa vs. receita recorrente) |
 | `0011_tutorial_progress.sql` | `tutorials_seen`/`tutorials_armed` em `profiles` (progresso dos tutoriais, cross-device) |
+| `0012_fix_delete_account.sql` | Endurece `delete_user()`: apaga os dados de todas as tabelas explicitamente (LGPD) |
 
 > Rode **todas, em ordem**, antes de usar o app. Não há `supabase db push` — a
 > aplicação é manual pelo SQL Editor.
