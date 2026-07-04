@@ -2079,4 +2079,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planProFeature3 => 'Support the app\'s development 💚';
+
+  @override
+  String get plansComingSoonTitle => 'Coming soon to Pro 🚀';
+
+  @override
+  String get plansComingSoon1 => '🎨 Custom themes';
+
+  @override
+  String get plansComingSoon2 => '📄 Advanced export (PDF/Excel)';
+
+  @override
+  String get plansComingSoon3 => '☁️ Cloud backup and more';
+
+  @override
+  String get plansLaunchOffer => '🔥 Launch offer';
+
+  @override
+  String get dashboardRemoveAdsTitle => 'Tired of ads?';
+
+  @override
+  String get dashboardRemoveAdsCta => 'See plans';
 }

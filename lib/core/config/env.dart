@@ -14,6 +14,7 @@ class Env {
   static const String _defGoogle =
       String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
   static const String _defAdBanner = String.fromEnvironment('ADMOB_BANNER_ID');
+  static const String _defLaunchOffer = String.fromEnvironment('LAUNCH_OFFER');
 
   static String _read(String key, String compileTimeDefault) {
     final fromDotenv = dotenv.isInitialized ? dotenv.maybeGet(key) : null;
@@ -37,4 +38,10 @@ class Env {
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
   static bool get isGoogleConfigured => googleWebClientId.isNotEmpty;
+
+  /// Highlights a launch offer on the plans page. Set `LAUNCH_OFFER=true` while
+  /// running a promotional price in the Play Console. The price itself comes
+  /// from the store; this only shows the "launch offer" badge.
+  static bool get isLaunchOffer =>
+      _read('LAUNCH_OFFER', _defLaunchOffer).toLowerCase() == 'true';
 }

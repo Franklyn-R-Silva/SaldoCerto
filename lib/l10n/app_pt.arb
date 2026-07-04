@@ -699,5 +699,12 @@
   "planNoAdsFeature2": "Navegue sem nenhum anúncio",
   "planProFeature1": "Tudo, sem anúncios",
   "planProFeature2": "Novos recursos Pro no futuro — sem pagar de novo",
-  "planProFeature3": "Apoie o desenvolvimento do app 💚"
+  "planProFeature3": "Apoie o desenvolvimento do app 💚",
+  "plansComingSoonTitle": "Em breve no Pro 🚀",
+  "plansComingSoon1": "🎨 Temas personalizados",
+  "plansComingSoon2": "📄 Exportação avançada (PDF/Excel)",
+  "plansComingSoon3": "☁️ Backup na nuvem e mais",
+  "plansLaunchOffer": "🔥 Oferta de lançamento",
+  "dashboardRemoveAdsTitle": "Cansado dos anúncios?",
+  "dashboardRemoveAdsCta": "Ver planos"
 }

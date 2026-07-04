@@ -3824,6 +3824,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Apoie o desenvolvimento do app 💚'**
   String get planProFeature3;
+
+  /// No description provided for @plansComingSoonTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em breve no Pro 🚀'**
+  String get plansComingSoonTitle;
+
+  /// No description provided for @plansComingSoon1.
+  ///
+  /// In pt, this message translates to:
+  /// **'🎨 Temas personalizados'**
+  String get plansComingSoon1;
+
+  /// No description provided for @plansComingSoon2.
+  ///
+  /// In pt, this message translates to:
+  /// **'📄 Exportação avançada (PDF/Excel)'**
+  String get plansComingSoon2;
+
+  /// No description provided for @plansComingSoon3.
+  ///
+  /// In pt, this message translates to:
+  /// **'☁️ Backup na nuvem e mais'**
+  String get plansComingSoon3;
+
+  /// No description provided for @plansLaunchOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'🔥 Oferta de lançamento'**
+  String get plansLaunchOffer;
+
+  /// No description provided for @dashboardRemoveAdsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cansado dos anúncios?'**
+  String get dashboardRemoveAdsTitle;
+
+  /// No description provided for @dashboardRemoveAdsCta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver planos'**
+  String get dashboardRemoveAdsCta;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

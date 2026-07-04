@@ -636,5 +636,12 @@
   "planNoAdsFeature2": "Browse with no ads at all",
   "planProFeature1": "Everything, ad-free",
   "planProFeature2": "New Pro features later — no extra cost",
-  "planProFeature3": "Support the app's development 💚"
+  "planProFeature3": "Support the app's development 💚",
+  "plansComingSoonTitle": "Coming soon to Pro 🚀",
+  "plansComingSoon1": "🎨 Custom themes",
+  "plansComingSoon2": "📄 Advanced export (PDF/Excel)",
+  "plansComingSoon3": "☁️ Cloud backup and more",
+  "plansLaunchOffer": "🔥 Launch offer",
+  "dashboardRemoveAdsTitle": "Tired of ads?",
+  "dashboardRemoveAdsCta": "See plans"
 }

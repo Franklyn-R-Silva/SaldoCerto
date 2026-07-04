@@ -2083,4 +2083,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get planProFeature3 => 'Apoie o desenvolvimento do app 💚';
+
+  @override
+  String get plansComingSoonTitle => 'Em breve no Pro 🚀';
+
+  @override
+  String get plansComingSoon1 => '🎨 Temas personalizados';
+
+  @override
+  String get plansComingSoon2 => '📄 Exportação avançada (PDF/Excel)';
+
+  @override
+  String get plansComingSoon3 => '☁️ Backup na nuvem e mais';
+
+  @override
+  String get plansLaunchOffer => '🔥 Oferta de lançamento';
+
+  @override
+  String get dashboardRemoveAdsTitle => 'Cansado dos anúncios?';
+
+  @override
+  String get dashboardRemoveAdsCta => 'Ver planos';
 }

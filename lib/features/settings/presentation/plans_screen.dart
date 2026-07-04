@@ -7,6 +7,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
+import '../../../core/config/env.dart';
 import '../../../core/purchases/premium_controller.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -47,6 +48,23 @@ class PlansScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xl),
         children: [
+          // Launch offer badge (set LAUNCH_OFFER=true while running a Play sale).
+          if (Env.isLaunchOffer)
+            Container(
+              margin: const EdgeInsets.only(bottom: AppSpacing.md),
+              padding:
+                  const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+              decoration: BoxDecoration(
+                color: AppColors.warning.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(
+                l10n.plansLaunchOffer,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
           // Hero.
           Center(
             child: Container(
@@ -93,6 +111,7 @@ class PlansScreen extends ConsumerWidget {
               ],
               isCurrent: plan == PlanTier.pro,
               recommended: true,
+              gold: true,
               onBuy: (plan != PlanTier.pro && premium.available && !pending)
                   ? () => notifier.buy(kProProductId)
                   : null,
@@ -131,6 +150,34 @@ class PlansScreen extends ConsumerWidget {
                 (text: l10n.planFreeFeature2, included: false),
               ],
               isCurrent: plan == PlanTier.free,
+            ),
+          ),
+
+          const SizedBox(height: AppSpacing.md),
+          // What Pro will unlock next — justifies its price.
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: scheme.outlineVariant),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.plansComingSoonTitle,
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w800)),
+                const SizedBox(height: 8),
+                Text(l10n.plansComingSoon1,
+                    style: theme.textTheme.bodyMedium),
+                const SizedBox(height: 4),
+                Text(l10n.plansComingSoon2,
+                    style: theme.textTheme.bodyMedium),
+                const SizedBox(height: 4),
+                Text(l10n.plansComingSoon3,
+                    style: theme.textTheme.bodyMedium),
+              ],
             ),
           ),
 
@@ -175,6 +222,9 @@ class PlansScreen extends ConsumerWidget {
 
 typedef _Feature = ({String text, bool included});
 
+/// Golden accent for the Pro plan.
+const _kGold = Color(0xFFC9A227);
+
 class _PlanCard extends StatelessWidget {
   const _PlanCard({
     required this.title,
@@ -183,6 +233,7 @@ class _PlanCard extends StatelessWidget {
     this.price,
     this.onBuy,
     this.recommended = false,
+    this.gold = false,
     this.pending = false,
   });
 
@@ -194,6 +245,9 @@ class _PlanCard extends StatelessWidget {
   final String? price;
   final VoidCallback? onBuy;
   final bool recommended;
+
+  /// Renders the card with a golden Pro treatment.
+  final bool gold;
   final bool pending;
 
   @override
@@ -201,18 +255,24 @@ class _PlanCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final accent = isCurrent || recommended;
+
+    // Pro is gold; the current plan is emphasised with a filled tint + border.
+    final accent = gold ? _kGold : scheme.primary;
+    final emphasised = gold || recommended || isCurrent;
+    final bg = isCurrent
+        ? accent.withValues(alpha: 0.14)
+        : (gold
+            ? _kGold.withValues(alpha: 0.09)
+            : scheme.surfaceContainerLow);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: recommended
-            ? scheme.primaryContainer.withValues(alpha: 0.35)
-            : scheme.surfaceContainerLow,
+        color: bg,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: accent ? scheme.primary : scheme.outlineVariant,
-          width: accent ? 2 : 1,
+          color: emphasised ? accent : scheme.outlineVariant,
+          width: emphasised ? 2 : 1,
         ),
       ),
       child: Column(
@@ -229,19 +289,19 @@ class _PlanCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: scheme.primary,
+                    color: accent,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(l10n.plansRecommended,
                       style: theme.textTheme.labelSmall?.copyWith(
-                          color: scheme.onPrimary,
+                          color: gold ? Colors.black : scheme.onPrimary,
                           fontWeight: FontWeight.w800)),
                 ),
               const Spacer(),
               if (price != null)
                 Text(price!,
                     style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800, color: scheme.primary)),
+                        fontWeight: FontWeight.w800, color: accent)),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
@@ -256,7 +316,9 @@ class _PlanCard extends StatelessWidget {
                         ? Icons.check_circle_rounded
                         : Icons.cancel_rounded,
                     size: 20,
-                    color: f.included ? AppColors.income : scheme.outline,
+                    color: f.included
+                        ? (gold ? _kGold : AppColors.income)
+                        : scheme.outline,
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
@@ -273,15 +335,24 @@ class _PlanCard extends StatelessWidget {
             ),
           const SizedBox(height: AppSpacing.md),
           if (isCurrent)
-            Row(
-              children: [
-                Icon(Icons.check_circle_rounded,
-                    size: 20, color: scheme.primary),
-                const SizedBox(width: AppSpacing.sm),
-                Text(l10n.planCurrent,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                        color: scheme.primary, fontWeight: FontWeight.w700)),
-              ],
+            // Filled pill so the user instantly spots their current plan.
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.check_circle_rounded, size: 20, color: accent),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(l10n.planCurrent,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                          color: accent, fontWeight: FontWeight.w800)),
+                ],
+              ),
             )
           else if (onBuy != null)
             SizedBox(
@@ -289,6 +360,8 @@ class _PlanCard extends StatelessWidget {
               child: FilledButton(
                 onPressed: onBuy,
                 style: FilledButton.styleFrom(
+                  backgroundColor: gold ? _kGold : null,
+                  foregroundColor: gold ? Colors.black : null,
                   minimumSize: const Size.fromHeight(50),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14)),
@@ -299,8 +372,9 @@ class _PlanCard extends StatelessWidget {
                         width: 20,
                         child: CircularProgressIndicator(strokeWidth: 2.5))
                     : Text(
+                        // Show the value on the button, not just "Choose".
                         price != null
-                            ? l10n.planChoose
+                            ? '${l10n.planChoose} · $price'
                             : l10n.removeAdsBuyGeneric,
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
