@@ -26,7 +26,7 @@
 </head>
 <body>
   <h1>Política de Privacidade — SaldoCerto</h1>
-  <p class="updated">Última atualização: 2 de julho de 2026</p>
+  <p class="updated">Última atualização: 4 de julho de 2026</p>
 
   <p>
     O <strong>SaldoCerto</strong> é um aplicativo de finanças pessoais que ajuda
@@ -40,20 +40,34 @@
     <li><strong>Conta:</strong> seu e-mail (login por e-mail/senha ou pela conta
       Google) e, opcionalmente, seu nome.</li>
     <li><strong>Dados financeiros que você insere:</strong> salário mensal,
-      categorias de orçamento, lançamentos (despesas e receitas), contas fixas,
-      metas de economia, carteiras/cartões e a moeda de exibição preferida.</li>
+      categorias de orçamento, lançamentos (despesas e receitas) e suas
+      etiquetas/tags, contas fixas, metas de economia, carteiras/cartões e a moeda
+      de exibição preferida.</li>
+    <li><strong>Preferências e progresso no app:</strong> plano contratado
+      (grátis / sem anúncios / Pro) e o progresso do tutorial ficam vinculados à
+      sua conta. Tema, idioma, cor de destaque, modo de privacidade e bloqueio do
+      app ficam salvos apenas no seu aparelho.</li>
+    <li><strong>Dados de diagnóstico (falhas):</strong> se o app travar, é gerado
+      um relatório de erro com informações técnicas (mensagem de erro, rastro de
+      pilha e dados do dispositivo/versão), conforme a seção 6.</li>
   </ul>
   <p>
-    Não coletamos localização, contatos, nem dados de terceiros. O app
-    <strong>não exibe anúncios</strong> e <strong>não vende</strong> seus dados.
+    Não coletamos localização nem contatos. Não <strong>vendemos</strong> seus
+    dados.
   </p>
 
   <h2>2. Como os dados são armazenados</h2>
   <p>
-    Os dados ficam na plataforma <strong>Supabase</strong> (banco de dados
-    PostgreSQL) protegidos por <em>Row Level Security</em>: cada usuário só
+    Seus dados financeiros ficam na plataforma <strong>Supabase</strong> (banco de
+    dados PostgreSQL) protegidos por <em>Row Level Security</em>: cada usuário só
     acessa os próprios registros, isolados pelo seu identificador de conta. A
     autenticação também é feita pelo Supabase.
+  </p>
+  <p>
+    Para funcionar <strong>sem conexão (offline)</strong>, o app também mantém uma
+    <strong>cópia local dos seus dados no próprio aparelho</strong> (cache em banco
+    SQLite) e sincroniza com o servidor quando a rede volta. Essa cópia local é
+    apagada ao sair da conta (logout) e ao excluir a conta.
   </p>
 
   <h2>3. Login com Google</h2>
@@ -63,56 +77,100 @@
     perfil Google.
   </p>
 
-  <h2>4. Notificações</h2>
+  <h2>4. Anúncios</h2>
+  <p>
+    A versão gratuita do SaldoCerto exibe anúncios por meio do
+    <strong>Google AdMob</strong>. Para isso, o AdMob (Google) pode coletar
+    identificadores de publicidade e dados do dispositivo para exibir e medir os
+    anúncios, conforme a
+    <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">
+    Política de Privacidade da Google</a>. Ao adquirir o plano
+    <strong>"Sem anúncios"</strong> ou <strong>Pro</strong>, os anúncios são
+    removidos.
+  </p>
+
+  <h2>5. Compras no app</h2>
+  <p>
+    As compras (remoção de anúncios e plano Pro) são processadas pela
+    <strong>Google Play</strong>. Nós não recebemos nem armazenamos os dados do seu
+    cartão — o pagamento é tratado inteiramente pela Google. Guardamos apenas
+    <strong>qual plano</strong> você possui, vinculado à sua conta, e o token da
+    compra pode ser verificado com a Google Play para validar o direito ao plano.
+  </p>
+
+  <h2>6. Relatórios de falhas (Crashlytics)</h2>
+  <p>
+    Usamos o <strong>Firebase Crashlytics</strong> (Google) para receber relatórios
+    automáticos quando o app trava, ajudando a corrigir problemas. Esses relatórios
+    contêm dados técnicos (erro, rastro de pilha, modelo do aparelho, versão do
+    sistema e do app) e <strong>não</strong> incluem seus dados financeiros.
+  </p>
+
+  <h2>7. Notificações</h2>
   <p>
     Os lembretes (contas a vencer, lembrete diário e alertas de orçamento) são
     <strong>notificações locais</strong>, geradas no próprio aparelho. Não
     enviamos seus dados financeiros para servidores de notificação.
   </p>
 
-  <h2>5. Exclusão da conta e dos dados</h2>
+  <h2>8. Bloqueio do app (biometria)</h2>
+  <p>
+    Você pode ativar o bloqueio do app por biometria (digital/rosto) ou senha do
+    dispositivo. A verificação é feita pelo próprio sistema do aparelho: os
+    <strong>dados biométricos nunca saem do seu dispositivo</strong> e não são
+    acessados nem armazenados pelo SaldoCerto.
+  </p>
+
+  <h2>9. Exclusão da conta e dos dados</h2>
   <p>
     Você pode <strong>excluir permanentemente</strong> sua conta e todos os dados
     a qualquer momento dentro do app, em
     <code>Configurações → Conta → Excluir minha conta</code>. A exclusão remove
     seu registro de autenticação e, em cascata, todos os dados associados
-    (perfil, categorias, lançamentos, contas fixas, metas e carteiras). A ação é
-    irreversível.
+    (perfil, categorias, lançamentos, contas fixas, metas e carteiras) e limpa a
+    cópia local no aparelho. A ação é irreversível. Passo a passo completo (e como
+    pedir a exclusão sem acesso ao app) na página de
+    <a href="account-deletion.html">Exclusão de conta e dados</a>.
   </p>
 
-  <h2>6. Retenção</h2>
+  <h2>10. Retenção</h2>
   <p>
     Mantemos seus dados enquanto sua conta existir. Ao excluir a conta, os dados
-    são removidos do banco.
+    são removidos do banco. Relatórios de falhas e dados de anúncios seguem as
+    políticas de retenção da Google (Firebase/AdMob).
   </p>
 
-  <h2>7. Segurança</h2>
+  <h2>11. Segurança</h2>
   <p>
     O tráfego é feito por conexões seguras (HTTPS) e o acesso aos dados é
     restrito por regras de segurança por linha (RLS). Ainda assim, nenhum sistema
     é 100% infalível; mantenha sua senha protegida.
   </p>
 
-  <h2>8. Menores de idade</h2>
+  <h2>12. Menores de idade</h2>
   <p>
     O app não é direcionado a menores de 13 anos e não coletamos
     intencionalmente dados dessa faixa etária.
   </p>
 
-  <h2>9. Alterações nesta política</h2>
+  <h2>13. Alterações nesta política</h2>
   <p>
     Podemos atualizar esta política. A data de "última atualização" no topo
     indica a versão vigente.
   </p>
 
-  <h2>10. Contato</h2>
+  <h2>14. Contato</h2>
   <p>
     Dúvidas sobre privacidade? Fale com o desenvolvedor:
-    <a href="mailto:franklyn.dev.mobile@gmail.com"franklyn.dev.mobile@gmail.com</a>.
+    <a href="mailto:franklyn.dev.mobile@gmail.com">franklyn.dev.mobile@gmail.com</a>.
   </p>
   <!--
     AJUSTE ANTES DE PUBLICAR:
-    - Troque "SEU_EMAIL_DE_CONTATO@exemplo.com" pelo seu e-mail real (2 ocorrências).
+    - Confirme o e-mail de contato (franklyn.dev.mobile@gmail.com).
+    - Se um dia REMOVER os anúncios (AdMob) ou o Crashlytics do app, apague as
+      seções 4 e/ou 6 para a política continuar fiel ao que o app realmente faz.
+    - Mantenha o formulário "Segurança dos dados" do Play Console coerente com esta
+      página: conta (e-mail), dados financeiros, diagnóstico/falhas e anúncios.
     - Para hospedar de graça: Settings → Pages → Source = "main" / pasta "/docs".
       A página ficará em https://franklyn-r-silva.github.io/SaldoCerto/privacy-policy.html
       (esse é o link já usado no app, em about_screen.dart). Ajuste se o caminho mudar.

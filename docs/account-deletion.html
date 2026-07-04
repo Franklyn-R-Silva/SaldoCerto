@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exclusão de conta e dados — SaldoCerto</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1a1a1a;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #121212; color: #e6e6e6; }
+      a { color: #7bb0ff; }
+      .card { background: #1c1c1c; border-color: #2a2a2a; }
+    }
+    h1 { color: #1E8E5A; }
+    h2 { margin-top: 32px; }
+    .updated { color: #666; font-size: 0.9em; }
+    code { background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; }
+    ol.steps { padding-left: 20px; }
+    ol.steps li { margin-bottom: 6px; }
+    .card {
+      border: 1px solid #e2e2e2;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 16px;
+      background: #fafafa;
+    }
+    table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(127,127,127,.25); vertical-align: top; }
+    th { font-size: 0.85em; text-transform: uppercase; letter-spacing: .03em; color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Exclusão de conta e dados — SaldoCerto</h1>
+  <p class="updated">Última atualização: 4 de julho de 2026</p>
+
+  <p>
+    Esta página explica como excluir permanentemente sua conta do
+    <strong>SaldoCerto</strong> e todos os dados associados. O SaldoCerto é um
+    aplicativo de finanças pessoais; os dados ficam na plataforma
+    <strong>Supabase</strong>, isolados por conta.
+  </p>
+
+  <h2>Como excluir sua conta pelo app (recomendado)</h2>
+  <div class="card">
+    <ol class="steps">
+      <li>Abra o SaldoCerto e faça login.</li>
+      <li>Vá em <code>Configurações → Conta</code>.</li>
+      <li>Toque em <strong>Excluir minha conta</strong>.</li>
+      <li>Confirme a ação.</li>
+    </ol>
+    <p style="margin-bottom:0">
+      A exclusão é <strong>imediata e irreversível</strong>: sua conta de acesso é
+      removida e, em cascata, todos os dados vinculados são apagados do banco.
+    </p>
+  </div>
+
+  <h2>Como excluir sem acesso ao app</h2>
+  <p>
+    Se você não consegue mais entrar no app (por exemplo, perdeu o acesso ao
+    aparelho ou à conta Google usada no login), envie um pedido de exclusão por
+    e-mail para
+    <a href="mailto:franklyn.dev.mobile@gmail.com?subject=Exclus%C3%A3o%20de%20conta%20SaldoCerto">franklyn.dev.mobile@gmail.com</a>,
+    a partir do <strong>mesmo e-mail cadastrado na conta</strong>, com o assunto
+    "Exclusão de conta SaldoCerto". Processamos o pedido em até
+    <strong>30 dias</strong> e confirmamos por e-mail quando concluído.
+  </p>
+
+  <h2>Quais dados são excluídos</h2>
+  <p>Ao excluir a conta, os seguintes dados são apagados permanentemente:</p>
+  <table>
+    <tr>
+      <th>Excluído</th>
+      <th>O que é</th>
+    </tr>
+    <tr><td>Conta de acesso</td><td>Registro de autenticação (e-mail/login Google).</td></tr>
+    <tr><td>Perfil</td><td>Nome, salário mensal, moeda e preferências.</td></tr>
+    <tr><td>Categorias</td><td>Categorias de orçamento que você criou.</td></tr>
+    <tr><td>Lançamentos</td><td>Todas as despesas e receitas registradas.</td></tr>
+    <tr><td>Contas fixas</td><td>Contas recorrentes e lembretes.</td></tr>
+    <tr><td>Metas</td><td>Metas de economia.</td></tr>
+    <tr><td>Carteiras/cartões</td><td>Carteiras e saldos cadastrados.</td></tr>
+  </table>
+
+  <h2>Dados retidos</h2>
+  <p>
+    Nenhum dado pessoal é retido após a exclusão. O app <strong>não</strong> exibe
+    anúncios e <strong>não</strong> vende dados. As <strong>compras</strong> feitas
+    na Google Play (por exemplo, o plano Pro) são administradas pela Google e ficam
+    vinculadas à sua conta Google, não ao SaldoCerto — o histórico de compra segue
+    as políticas de retenção da Google Play, fora do nosso controle.
+  </p>
+
+  <h2>Contato</h2>
+  <p>
+    Dúvidas sobre exclusão de conta ou dados? Fale com o desenvolvedor:
+    <a href="mailto:franklyn.dev.mobile@gmail.com">franklyn.dev.mobile@gmail.com</a>.
+    Veja também nossa
+    <a href="privacy-policy.html">Política de Privacidade</a>.
+  </p>
+  <!--
+    AJUSTE ANTES DE PUBLICAR:
+    - Confirme o e-mail de contato (franklyn.dev.mobile@gmail.com) — usado em 3 lugares.
+    - Para hospedar de graça: Settings → Pages → Source = "main" / pasta "/docs".
+      A página ficará em:
+      https://franklyn-r-silva.github.io/SaldoCerto/account-deletion.html
+    - Cole ESSE link no Play Console em: Política do app → "URL de exclusão de conta".
+  -->
+</body>
+</html>
