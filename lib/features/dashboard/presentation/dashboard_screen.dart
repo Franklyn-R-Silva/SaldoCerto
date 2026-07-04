@@ -25,7 +25,11 @@ import 'widgets/remove_ads_card.dart';
 import 'widgets/smart_assistant_banner.dart';
 
 class DashboardScreen extends ConsumerWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({super.key, this.scrollController});
+
+  /// Owned by [MainShell] so re-tapping the "Início" tab can scroll this list
+  /// back to the top. Optional so the screen still works when used standalone.
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,6 +53,7 @@ class DashboardScreen extends ConsumerWidget {
         } catch (_) {}
       },
       child: ListView(
+        controller: scrollController,
         padding: const EdgeInsets.fromLTRB(
             AppSpacing.md, AppSpacing.sm, AppSpacing.md, 96),
         children: [

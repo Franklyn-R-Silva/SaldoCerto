@@ -17,14 +17,18 @@ import '../../../l10n/app_localizations.dart';
 import '../../budget/domain/category.dart';
 import '../../transactions/domain/transaction.dart';
 
-/// Builds a CSV of [txs] and opens the system share sheet (or a download on web).
-Future<void> exportTransactionsCsv({
+/// Builds the CSV matrix (header row + one row per transaction). Pure and
+/// IO-free so it can be unit-tested and reused; [exportTransactionsCsv] wraps it
+/// with encoding, file writing and sharing.
+///
+/// Amounts use the pt-BR decimal comma and the category is resolved by id
+/// (unknown ids become an empty cell).
+List<List<dynamic>> buildTransactionsCsvRows({
   required AppLocalizations l10n,
   required List<Tx> txs,
   required Map<String, Category> categories,
-  required String fileName,
-}) async {
-  final rows = <List<dynamic>>[
+}) {
+  return <List<dynamic>>[
     [
       l10n.exportColDate,
       l10n.exportColDescription,
@@ -42,6 +46,20 @@ Future<void> exportTransactionsCsv({
         t.amount.toStringAsFixed(2).replaceAll('.', ','),
       ],
   ];
+}
+
+/// Builds a CSV of [txs] and opens the system share sheet (or a download on web).
+Future<void> exportTransactionsCsv({
+  required AppLocalizations l10n,
+  required List<Tx> txs,
+  required Map<String, Category> categories,
+  required String fileName,
+}) async {
+  final rows = buildTransactionsCsvRows(
+    l10n: l10n,
+    txs: txs,
+    categories: categories,
+  );
   // ';' matches pt-BR spreadsheets that use ',' as the decimal separator.
   final csvText = Csv(fieldDelimiter: ';').encode(rows);
   final bytes = Uint8List.fromList(utf8.encode(csvText));

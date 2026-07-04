@@ -157,32 +157,9 @@ class PlansScreen extends ConsumerWidget {
             ),
           ),
 
-          const SizedBox(height: AppSpacing.md),
-          // What Pro will unlock next — justifies its price (roadmap in scope).
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: scheme.outlineVariant),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.plansComingSoonTitle,
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w800)),
-                const SizedBox(height: 8),
-                Text(l10n.plansComingSoon1, style: theme.textTheme.bodyMedium),
-                const SizedBox(height: 4),
-                Text(l10n.plansComingSoon2, style: theme.textTheme.bodyMedium),
-                const SizedBox(height: 4),
-                Text(l10n.plansComingSoon3, style: theme.textTheme.bodyMedium),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          // FAQ — removes the doubts that block the purchase.
+          const SizedBox(height: AppSpacing.lg),
+          // FAQ — removes the doubts that block the purchase. Collapsed by
+          // default so the page stays lean and focused on the offer.
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
@@ -196,13 +173,10 @@ class PlansScreen extends ConsumerWidget {
                 Text(l10n.plansFaqTitle,
                     style: theme.textTheme.titleSmall
                         ?.copyWith(fontWeight: FontWeight.w800)),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: 4),
                 _FaqItem(question: l10n.plansFaqQ1, answer: l10n.plansFaqA1),
                 _FaqItem(question: l10n.plansFaqQ2, answer: l10n.plansFaqA2),
-                _FaqItem(
-                    question: l10n.plansFaqQ3,
-                    answer: l10n.plansFaqA3,
-                    isLast: true),
+                _FaqItem(question: l10n.plansFaqQ3, answer: l10n.plansFaqA3),
               ],
             ),
           ),
@@ -242,30 +216,30 @@ class PlansScreen extends ConsumerWidget {
 
 typedef _Feature = ({String text, bool included});
 
-/// A single question/answer row in the plans FAQ.
+/// A single collapsible question/answer in the plans FAQ. Collapsed by default
+/// keeps the sales page short; tapping reveals the answer only when the user has
+/// the doubt — so the FAQ removes objections without adding visual bulk.
 class _FaqItem extends StatelessWidget {
-  const _FaqItem({
-    required this.question,
-    required this.answer,
-    this.isLast = false,
-  });
+  const _FaqItem({required this.question, required this.answer});
 
   final String question;
   final String answer;
-  final bool isLast;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: EdgeInsets.only(bottom: isLast ? 0 : AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Theme(
+      // Hide the ExpansionTile's default top/bottom dividers for a clean list.
+      data: theme.copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        expandedAlignment: Alignment.centerLeft,
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        title: Text(question,
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(fontWeight: FontWeight.w700)),
         children: [
-          Text(question,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 2),
           Text(answer,
               style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant, height: 1.35)),
