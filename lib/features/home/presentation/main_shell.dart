@@ -51,6 +51,10 @@ class MainShell extends ConsumerStatefulWidget {
 class _MainShellState extends ConsumerState<MainShell> {
   int _index = 0;
 
+  /// Drives the Dashboard's scroll so re-tapping the selected "Início" tab
+  /// scrolls it back to the top (a common big-app gesture).
+  final ScrollController _dashboardScroll = ScrollController();
+
   /// Home-screen quick action (long-press the launcher icon → "New transaction").
   static const _quickAddType = 'add_transaction';
   final QuickActions _quickActions = const QuickActions();
@@ -115,7 +119,7 @@ class _MainShellState extends ConsumerState<MainShell> {
           child: const RecurringScreen(),
         );
       default:
-        return const DashboardScreen();
+        return DashboardScreen(scrollController: _dashboardScroll);
     }
   }
 
@@ -154,8 +158,24 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   @override
   void dispose() {
+    _dashboardScroll.dispose();
     ShowcaseView.get().unregister();
     super.dispose();
+  }
+
+  /// Handles a bottom-nav tap. Re-tapping the already-selected "Início" tab
+  /// scrolls the Dashboard back to the top instead of doing nothing; any other
+  /// tap just switches tabs.
+  void _onDestinationSelected(int i) {
+    if (i == _index && i == 0 && _dashboardScroll.hasClients) {
+      unawaited(_dashboardScroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeOutCubic,
+      ));
+      return;
+    }
+    setState(() => _index = i);
   }
 
   /// Screen shown behind the tooltip for each tour step. The tab steps reveal
@@ -469,7 +489,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         ),
         child: NavigationBar(
           selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
+          onDestinationSelected: _onDestinationSelected,
           destinations: [
           NavigationDestination(
             icon: const Icon(Icons.dashboard_outlined),
