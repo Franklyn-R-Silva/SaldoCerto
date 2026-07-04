@@ -6,6 +6,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase (Crashlytics): apply the Google Services plugin only when
+// google-services.json is present, so a fresh clone / CI without it still
+// builds. Drop the file from your Firebase project into android/app/ to enable
+// crash reporting.
+if (rootProject.file("app/google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+
 // Release signing config from a gitignored `android/key.properties`. When the
 // file is absent (fresh clone / CI without secrets) we fall back to debug keys so
 // the build still works. See README ("APK do Android no Release").

@@ -17,11 +17,14 @@ void main() {
   group('PremiumState.copyWith', () {
     test('updates the given field and preserves the rest', () {
       const s = PremiumState(
-          isPremium: false, available: true, price: 'R\$ 5,00', loading: false);
-      final after = s.copyWith(isPremium: true);
-      expect(after.isPremium, isTrue);
+          adsRemoved: false,
+          available: true,
+          removeAdsPrice: 'R\$ 4,99',
+          loading: false);
+      final after = s.copyWith(adsRemoved: true);
+      expect(after.adsRemoved, isTrue);
       expect(after.available, isTrue);
-      expect(after.price, 'R\$ 5,00');
+      expect(after.removeAdsPrice, 'R\$ 4,99');
       expect(after.loading, isFalse);
     });
 
@@ -31,23 +34,35 @@ void main() {
     });
   });
 
-  group('isPremiumProvider gate', () {
-    test('true when the controller reports premium', () {
+  group('premium gates', () {
+    test('remove-ads owner: ads hidden but not Pro', () {
       final c = ProviderContainer(overrides: [
-        premiumControllerProvider
-            .overrideWith(() => _FakePremium(const PremiumState(isPremium: true))),
+        premiumControllerProvider.overrideWith(
+            () => _FakePremium(const PremiumState(adsRemoved: true))),
       ]);
       addTearDown(c.dispose);
       expect(c.read(isPremiumProvider), isTrue);
+      expect(c.read(isProProvider), isFalse);
     });
 
-    test('false by default (ads shown)', () {
+    test('Pro owner: both ads hidden and Pro unlocked', () {
       final c = ProviderContainer(overrides: [
-        premiumControllerProvider.overrideWith(
-            () => _FakePremium(const PremiumState(isPremium: false))),
+        premiumControllerProvider.overrideWith(() =>
+            _FakePremium(const PremiumState(adsRemoved: true, isPro: true))),
+      ]);
+      addTearDown(c.dispose);
+      expect(c.read(isPremiumProvider), isTrue);
+      expect(c.read(isProProvider), isTrue);
+    });
+
+    test('default: ads shown, not Pro', () {
+      final c = ProviderContainer(overrides: [
+        premiumControllerProvider
+            .overrideWith(() => _FakePremium(const PremiumState())),
       ]);
       addTearDown(c.dispose);
       expect(c.read(isPremiumProvider), isFalse);
+      expect(c.read(isProProvider), isFalse);
     });
   });
 }

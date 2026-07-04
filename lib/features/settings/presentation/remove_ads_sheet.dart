@@ -33,7 +33,7 @@ class _RemoveAdsSheet extends ConsumerWidget {
 
     // Close + confirm on a successful purchase; surface a purchase error.
     ref.listen(premiumControllerProvider, (prev, next) {
-      if ((prev?.isPremium ?? false) == false && next.isPremium) {
+      if ((prev?.adsRemoved ?? false) == false && next.adsRemoved) {
         Navigator.of(context).maybePop();
         showSuccessSnackBar(context, l10n.removeAdsSuccess);
       } else if (next.error != null && prev?.error != next.error) {
@@ -95,7 +95,8 @@ class _RemoveAdsSheet extends ConsumerWidget {
   }
 }
 
-/// The primary action, which depends on the store/purchase state.
+/// The purchase options, which depend on the store/purchase state: a
+/// remove-ads tier and a Pro tier (ads + future features).
 class _Action extends ConsumerWidget {
   const _Action({required this.premium});
 
@@ -106,25 +107,9 @@ class _Action extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    if (premium.isPremium) {
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.check_circle_rounded, color: AppColors.income),
-          const SizedBox(width: AppSpacing.sm),
-          Flexible(
-            child: Text(l10n.removeAdsAlreadyOwned,
-                style: theme.textTheme.titleSmall
-                    ?.copyWith(fontWeight: FontWeight.w700)),
-          ),
-        ],
-      );
-    }
-
     if (premium.loading) {
       return const Center(child: CircularProgressIndicator());
     }
-
     if (!premium.available) {
       return Text(
         l10n.removeAdsUnavailable,
@@ -135,33 +120,95 @@ class _Action extends ConsumerWidget {
     }
 
     final notifier = ref.read(premiumControllerProvider.notifier);
-    final label = premium.price != null
-        ? l10n.removeAdsBuy(premium.price!)
-        : l10n.removeAdsBuyGeneric;
+    final pending = premium.purchasePending;
+
+    // Pro owners have everything — nothing left to buy.
+    if (premium.isPro) {
+      return _OwnedNote(text: l10n.proOwned);
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FilledButton(
-          onPressed: premium.purchasePending ? null : notifier.buy,
+        // Remove-ads tier (hidden once ads are already removed).
+        if (!premium.adsRemoved) ...[
+          FilledButton(
+            onPressed: pending
+                ? null
+                : () => notifier.buy(kRemoveAdsProductId),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
+            ),
+            child: pending
+                ? const SizedBox(
+                    height: 22,
+                    width: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2.5))
+                : Text(
+                    premium.removeAdsPrice != null
+                        ? l10n.removeAdsBuy(premium.removeAdsPrice!)
+                        : l10n.removeAdsBuyGeneric,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ] else
+          _OwnedNote(text: l10n.removeAdsAlreadyOwned),
+        // Pro tier (ads + future features).
+        FilledButton.tonal(
+          onPressed: pending ? null : () => notifier.buy(kProProductId),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(52),
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           ),
-          child: premium.purchasePending
-              ? const SizedBox(
-                  height: 22,
-                  width: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2.5))
-              : Text(label,
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                premium.proPrice != null
+                    ? l10n.proBuy(premium.proPrice!)
+                    : 'Pro',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              Text(l10n.proSubtitle,
+                  style: theme.textTheme.labelSmall
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ],
+          ),
         ),
         TextButton(
-          onPressed: premium.purchasePending ? null : notifier.restore,
+          onPressed: pending ? null : notifier.restore,
           child: Text(l10n.removeAdsRestore),
         ),
       ],
+    );
+  }
+}
+
+class _OwnedNote extends StatelessWidget {
+  const _OwnedNote({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.check_circle_rounded, color: AppColors.income),
+          const SizedBox(width: AppSpacing.sm),
+          Flexible(
+            child: Text(text,
+                style: theme.textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w700)),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -2006,4 +2006,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get removeAdsError => 'Não foi possível concluir a compra.';
+
+  @override
+  String proBuy(String price) {
+    return 'Pro por $price';
+  }
+
+  @override
+  String get proSubtitle => 'Sem anúncios + novos recursos no futuro';
+
+  @override
+  String get proOwned => 'Você tem o Pro. Obrigado! 💚';
 }

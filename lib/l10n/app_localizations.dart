@@ -3674,6 +3674,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível concluir a compra.'**
   String get removeAdsError;
+
+  /// No description provided for @proBuy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pro por {price}'**
+  String proBuy(String price);
+
+  /// No description provided for @proSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem anúncios + novos recursos no futuro'**
+  String get proSubtitle;
+
+  /// No description provided for @proOwned.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você tem o Pro. Obrigado! 💚'**
+  String get proOwned;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

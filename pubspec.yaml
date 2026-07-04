@@ -32,6 +32,8 @@ dependencies:
   connectivity_plus: ^7.2.0
   csv: ^8.0.0
   cupertino_icons: ^1.0.8
+  firebase_core: ^4.11.0
+  firebase_crashlytics: ^5.2.4
   fl_chart: ^1.2.0
   flutter:
     sdk: flutter
@@ -56,7 +58,6 @@ dependencies:
   path_provider: ^2.1.6
   pdf: ^3.13.0
   quick_actions: ^1.1.0
-  sentry_flutter: ^9.6.0
   share_plus: ^13.2.0
   shared_preferences: ^2.5.5
   showcaseview: ^5.1.0

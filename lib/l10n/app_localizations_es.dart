@@ -2007,4 +2007,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get removeAdsError => 'No se pudo completar la compra.';
+
+  @override
+  String proBuy(String price) {
+    return 'Pro por $price';
+  }
+
+  @override
+  String get proSubtitle => 'Sin anuncios + nuevas funciones próximamente';
+
+  @override
+  String get proOwned => 'Tienes Pro. ¡Gracias! 💚';
 }

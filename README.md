@@ -43,7 +43,8 @@
 - 📴 **Offline-first**: espelho local **sqflite** + fila de sincronização; **connectivity_plus**
 - 📊 **fl_chart** (gráficos), 🔤 **google_fonts** (IBM Plex Sans), 🌎 **intl** (pt-BR / en / es)
 - 🔒 **local_auth** (bloqueio biométrico), 🔔 **flutter_local_notifications**
-- 🐞 **sentry_flutter** (relatório de erros — opcional, ativado por `SENTRY_DSN`)
+- 📣 **google_mobile_ads** (AdMob) + **in_app_purchase** (remover anúncios / Pro)
+- 🐞 **firebase_crashlytics** (relatório de erros — grátis; ativado com `google-services.json`)
 
 ## Arquitetura
 
@@ -92,8 +93,11 @@ cp .env.example .env
 SUPABASE_URL=https://<seu-ref>.supabase.co
 SUPABASE_ANON_KEY=sb_publishable_...      # chave PUBLICÁVEL (anon), nunca a secret
 GOOGLE_WEB_CLIENT_ID=...apps.googleusercontent.com   # opcional (login Google)
-SENTRY_DSN=                               # opcional (crash reporting); vazio = desativado
+ADMOB_BANNER_ID=                          # opcional (AdMob); vazio = teste no debug, nada no release
 ```
+
+> Crash reporting usa **Firebase Crashlytics** (grátis) — não vai no `.env`; é
+> ativado colocando `android/app/google-services.json` (do seu projeto Firebase).
 
 Com isso você roda só com `flutter run` (o `.env` é lido via `flutter_dotenv`).
 
@@ -226,9 +230,12 @@ Google não reconhece o app até você **cadastrar o SHA-1 daquele PC** no clien
 
 ## Anúncios e versão premium
 
-O app mostra um **banner AdMob** no rodapé e oferece uma **compra única** que os
-remove (`premium_remove_ads`). Estado em `lib/core/ads/` (banner) e
-`lib/core/purchases/` (IAP). O banner some para quem comprou (`isPremiumProvider`).
+O app mostra um **banner AdMob** no rodapé e oferece **duas compras únicas**:
+`premium_remove_ads` (**R$ 4,99** — remove os anúncios) e `premium_pro`
+(**R$ 9,99** — remove os anúncios **e** libera recursos futuros). Estado em
+`lib/core/ads/` (banner) e `lib/core/purchases/` (IAP). O banner some para quem
+tem qualquer um dos dois (`isPremiumProvider`); `isProProvider` fica pronto para
+liberar recursos Pro no futuro.
 
 **AdMob** (`google_mobile_ads`):
 - O **App ID** fica no `AndroidManifest.xml` (`com.google.android.gms.ads.APPLICATION_ID`).
@@ -239,10 +246,11 @@ remove (`premium_remove_ads`). Estado em `lib/core/ads/` (banner) e
   ad unit de banner. Vincule ao AdMob na Play Console.
 
 **Compra premium** (`in_app_purchase` / Google Play Billing):
-- Na **Play Console → Monetização → Produtos → Produtos no app**, crie um produto
-  **não consumível** com o ID exato **`premium_remove_ads`** e preço **R$ 5,00**.
-- Play Billing é a fonte da verdade: a compra fica atrelada à conta Google e é
-  **restaurável** (botão "Restaurar compra" no paywall).
+- Na **Play Console → Monetização → Produtos → Produtos no app**, crie **dois
+  produtos não consumíveis** com os IDs exatos **`premium_remove_ads`** (R$ 4,99)
+  e **`premium_pro`** (R$ 9,99).
+- Play Billing é a fonte da verdade: as compras ficam atreladas à conta Google e
+  são **restauráveis** (botão "Restaurar compra" no paywall).
 - **Teste**: só funciona num **build assinado** enviado a uma **faixa de teste**
   (interna) com um **testador de licença** cadastrado — não roda no emulador comum.
 
@@ -268,7 +276,9 @@ flutter build appbundle --release
   libs nativas de todas as ABIs — a Play entrega bem menos por dispositivo.
 - **`.env` no build**: as credenciais (URL + chave **publishable**) são embutidas
   como asset; o `.env` precisa existir na hora do build.
-- **Crash reporting (opcional)**: defina `SENTRY_DSN` no `.env` para ligar o Sentry.
+- **Crash reporting (opcional)**: adicione `android/app/google-services.json` (do
+  seu projeto Firebase) para ligar o **Crashlytics** — grátis e ilimitado. Sem o
+  arquivo, o build funciona e o app só registra erros localmente.
 
 ### Checklist antes do primeiro envio
 
@@ -276,7 +286,8 @@ flutter build appbundle --release
 |---|---|
 | Migração **`0011`** (e todas anteriores) aplicadas no Supabase | SQL Editor |
 | **AdMob**: App ID real no manifest + `ADMOB_BANNER_ID` no `.env` | AdMob + `.env` |
-| **Produto `premium_remove_ads`** (não consumível, R$ 5,00) criado | Play Console → Monetização |
+| Produtos **`premium_remove_ads`** (R$ 4,99) e **`premium_pro`** (R$ 9,99), não consumíveis | Play Console → Monetização |
+| Crashlytics: `android/app/google-services.json` do projeto Firebase (opcional) | Firebase Console |
 | SHA-1 do **Play App Signing** + chave de upload cadastrados no OAuth Android + Supabase | Google Cloud / Supabase (necessário para o **login Google** em produção) |
 | **Política de Privacidade** hospedada e no ar (link em `about_screen.dart`) | `docs/privacy-policy.html` via GitHub Pages |
 | Formulário **Segurança dos dados** (coleta e-mail + dados financeiros) | Play Console |
@@ -322,7 +333,7 @@ Para o build encontrar a configuração, adicione estes **secrets** do repositó
 | `SUPABASE_URL` | `https://<seu-ref>.supabase.co` |
 | `SUPABASE_ANON_KEY` | `sb_publishable_...` |
 | `GOOGLE_WEB_CLIENT_ID` | `...apps.googleusercontent.com` (ou vazio) |
-| `SENTRY_DSN` | DSN do Sentry (ou vazio — desativa o crash reporting) |
+| `ADMOB_BANNER_ID` | ad unit do banner (ou vazio) |
 
 ```bash
 dart run scripts/gen_version.dart        # gera version.json (metadados de git; gitignored)

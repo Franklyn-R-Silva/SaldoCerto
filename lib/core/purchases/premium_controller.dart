@@ -11,50 +11,60 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 // Project imports:
 import '../logging/app_logger.dart';
 
-/// Play/App Store product id for the one-time "remove ads" purchase. Must match
-/// the non-consumable product created in the Play Console.
-const kRemoveAdsProductId = 'premium_remove_ads';
+/// Play/App Store product ids. Both are **non-consumable** (one-time) purchases
+/// created in the Play Console; both remove ads, and [kProProductId] also
+/// unlocks future premium features.
+const kRemoveAdsProductId = 'premium_remove_ads'; // e.g. R$ 4,99 — remove ads
+const kProProductId = 'premium_pro'; // e.g. R$ 9,99 — no ads + future features
 
-/// Snapshot of the user's premium (ads-removed) status and the store state.
+const _productIds = <String>{kRemoveAdsProductId, kProProductId};
+
+/// Snapshot of what the user owns and the store state.
 class PremiumState {
   const PremiumState({
-    this.isPremium = false,
+    this.adsRemoved = false,
+    this.isPro = false,
     this.available = false,
-    this.price,
+    this.removeAdsPrice,
+    this.proPrice,
     this.loading = true,
     this.purchasePending = false,
     this.error,
   });
 
-  /// The remove-ads product is owned (purchased or restored).
-  final bool isPremium;
+  /// Ads are removed (owns the remove-ads product **or** Pro).
+  final bool adsRemoved;
 
-  /// The store is reachable and the product was found (so it can be bought).
+  /// Owns the Pro product (ads removed + future premium features).
+  final bool isPro;
+
+  /// The store is reachable and at least one product was found.
   final bool available;
 
-  /// Localized price string for the product (e.g. `R$ 5,00`), if known.
-  final String? price;
+  /// Localized prices (e.g. `R$ 4,99` / `R$ 9,99`), when known.
+  final String? removeAdsPrice;
+  final String? proPrice;
 
-  /// Still querying the store on startup.
   final bool loading;
-
-  /// A purchase flow is in progress (waiting on the store UI / processing).
   final bool purchasePending;
-
   final Object? error;
 
   PremiumState copyWith({
-    bool? isPremium,
+    bool? adsRemoved,
+    bool? isPro,
     bool? available,
-    String? price,
+    String? removeAdsPrice,
+    String? proPrice,
     bool? loading,
     bool? purchasePending,
     Object? error,
   }) =>
       PremiumState(
-        isPremium: isPremium ?? this.isPremium,
+        adsRemoved: adsRemoved ?? this.adsRemoved,
+        isPro: isPro ?? this.isPro,
         available: available ?? this.available,
-        price: price ?? this.price,
+        removeAdsPrice: removeAdsPrice ?? this.removeAdsPrice,
+        proPrice: proPrice ?? this.proPrice,
         loading: loading ?? this.loading,
         purchasePending: purchasePending ?? this.purchasePending,
         error: error,
@@ -64,14 +74,15 @@ class PremiumState {
 final premiumControllerProvider =
     NotifierProvider<PremiumController, PremiumState>(PremiumController.new);
 
-/// Owns the in-app purchase lifecycle for the "remove ads" product: queries the
-/// store, restores past purchases, and drives buy/restore. Play Billing is the
-/// source of truth — the purchase is tied to the Google account and restorable.
+/// Owns the in-app purchase lifecycle for the remove-ads and Pro products:
+/// queries the store, restores past purchases, and drives buy/restore. Play
+/// Billing is the source of truth — purchases are tied to the Google account
+/// and restorable.
 class PremiumController extends Notifier<PremiumState> {
   // Lazy so tests can override [build] without touching the platform channel.
   late final InAppPurchase _iap = InAppPurchase.instance;
   StreamSubscription<List<PurchaseDetails>>? _sub;
-  ProductDetails? _product;
+  final Map<String, ProductDetails> _products = {};
 
   @override
   PremiumState build() {
@@ -81,7 +92,6 @@ class PremiumController extends Notifier<PremiumState> {
   }
 
   Future<void> _init() async {
-    // No IAP on web; treat as "not premium, store unavailable".
     if (kIsWeb) {
       state = const PremiumState(loading: false, available: false);
       return;
@@ -95,15 +105,17 @@ class PremiumController extends Notifier<PremiumState> {
         _onPurchases,
         onError: (Object e) => state = state.copyWith(error: e),
       );
-      final resp = await _iap.queryProductDetails({kRemoveAdsProductId});
-      _product =
-          resp.productDetails.isNotEmpty ? resp.productDetails.first : null;
+      final resp = await _iap.queryProductDetails(_productIds);
+      for (final p in resp.productDetails) {
+        _products[p.id] = p;
+      }
       state = state.copyWith(
         loading: false,
-        available: _product != null,
-        price: _product?.price,
+        available: _products.isNotEmpty,
+        removeAdsPrice: _products[kRemoveAdsProductId]?.price,
+        proPrice: _products[kProProductId]?.price,
       );
-      // Re-grant premium on a fresh install / new device (fires purchaseStream).
+      // Re-grant on a fresh install / new device (fires purchaseStream).
       await _iap.restorePurchases();
     } catch (e, s) {
       log.w('IAP indisponível', error: e, stackTrace: s);
@@ -113,31 +125,30 @@ class PremiumController extends Notifier<PremiumState> {
 
   Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
     for (final p in purchases) {
-      if (p.productID == kRemoveAdsProductId) {
-        switch (p.status) {
-          case PurchaseStatus.purchased:
-          case PurchaseStatus.restored:
-            state = state.copyWith(
-                isPremium: true, purchasePending: false, loading: false);
-          case PurchaseStatus.pending:
-            state = state.copyWith(purchasePending: true);
-          case PurchaseStatus.error:
-            state = state.copyWith(purchasePending: false, error: p.error);
-          case PurchaseStatus.canceled:
-            state = state.copyWith(purchasePending: false);
-        }
+      final owned = p.status == PurchaseStatus.purchased ||
+          p.status == PurchaseStatus.restored;
+      if (p.productID == kProProductId && owned) {
+        state = state.copyWith(
+            isPro: true, adsRemoved: true, purchasePending: false, loading: false);
+      } else if (p.productID == kRemoveAdsProductId && owned) {
+        state = state.copyWith(
+            adsRemoved: true, purchasePending: false, loading: false);
+      } else if (p.status == PurchaseStatus.error) {
+        state = state.copyWith(purchasePending: false, error: p.error);
+      } else if (p.status == PurchaseStatus.canceled) {
+        state = state.copyWith(purchasePending: false);
       }
-      // Always finish a completed/failed transaction so the store stops
-      // re-delivering it.
+      // Finish the transaction so the store stops re-delivering it.
       if (p.pendingCompletePurchase) {
         await _iap.completePurchase(p);
       }
     }
   }
 
-  /// Launches the store purchase flow for the remove-ads product.
-  Future<void> buy() async {
-    final product = _product;
+  /// Launches the store purchase flow for [productId] ([kRemoveAdsProductId] or
+  /// [kProProductId]).
+  Future<void> buy(String productId) async {
+    final product = _products[productId];
     if (product == null) return;
     state = state.copyWith(purchasePending: true, error: null);
     try {
@@ -152,6 +163,11 @@ class PremiumController extends Notifier<PremiumState> {
   Future<void> restore() => _iap.restorePurchases();
 }
 
-/// Plain boolean gate for the ad widgets and paywall.
+/// Whether ads should be hidden (owns remove-ads or Pro).
 final isPremiumProvider =
-    Provider<bool>((ref) => ref.watch(premiumControllerProvider).isPremium);
+    Provider<bool>((ref) => ref.watch(premiumControllerProvider).adsRemoved);
+
+/// Whether Pro (future premium features) is unlocked. Not gating anything yet —
+/// ready for upcoming features to check `ref.watch(isProProvider)`.
+final isProProvider =
+    Provider<bool>((ref) => ref.watch(premiumControllerProvider).isPro);
