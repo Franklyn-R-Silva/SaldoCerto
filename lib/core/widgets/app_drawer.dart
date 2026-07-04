@@ -18,6 +18,7 @@ import '../../features/insights/presentation/insights_screen.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/reports/presentation/reports_screen.dart';
+import '../../features/settings/presentation/plans_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../supabase/supabase_providers.dart';
 import '../version/app_version.dart';
@@ -192,13 +193,21 @@ class AppDrawer extends ConsumerWidget {
                 StaggeredItem(
                   index: 9,
                   child: _DrawerItem(
+                    icon: Icons.workspace_premium_outlined,
+                    label: l10n.settingsPlans,
+                    onTap: () => _open(context, const PlansScreen()),
+                  ),
+                ),
+                StaggeredItem(
+                  index: 10,
+                  child: _DrawerItem(
                     icon: Icons.settings_outlined,
                     label: l10n.drawerSettings,
                     onTap: () => _open(context, const SettingsScreen()),
                   ),
                 ),
                 StaggeredItem(
-                  index: 10,
+                  index: 11,
                   child: _DrawerItem(
                     icon: Icons.help_outline_rounded,
                     label: l10n.helpTitle,
@@ -206,7 +215,7 @@ class AppDrawer extends ConsumerWidget {
                   ),
                 ),
                 StaggeredItem(
-                  index: 11,
+                  index: 12,
                   child: _DrawerItem(
                     icon: Icons.info_outline_rounded,
                     label: l10n.drawerAbout,
@@ -218,7 +227,7 @@ class AppDrawer extends ConsumerWidget {
           ),
           const Divider(height: 1),
           StaggeredItem(
-            index: 12,
+            index: 13,
             child: _DrawerItem(
               icon: Icons.logout_rounded,
               label: l10n.drawerLogout,
