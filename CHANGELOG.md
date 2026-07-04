@@ -8,6 +8,19 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.22.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.21.0...v1.22.0) (2026-07-04)
+
+
+### Features
+
+* FAQ na pagina de planos, roadmap Pro realista e remove botao restaurar ([8bd3b69](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/8bd3b69b5296871a544561324a8884ec03dae824))
+* skeletons de carregamento content-aware com crossfade ([5dec6ec](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/5dec6ec67a1a6366021b60ca16b75a759c3de5c9))
+
+
+### Bug Fixes
+
+* corrige skeleton da home (barra de mes duplicada, vao e largura) ([3d04eb9](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/3d04eb983076ec403c0e31d93cc28b4f1cce9661))
+
 ## [1.21.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.20.0...v1.21.0) (2026-07-04)
 
 
