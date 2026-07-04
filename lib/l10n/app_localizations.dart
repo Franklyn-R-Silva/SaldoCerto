@@ -3692,6 +3692,84 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Você tem o Pro. Obrigado! 💚'**
   String get proOwned;
+
+  /// No description provided for @settingsPlans.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versões do app'**
+  String get settingsPlans;
+
+  /// No description provided for @settingsPlansDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grátis, Sem anúncios ou Pro'**
+  String get settingsPlansDesc;
+
+  /// No description provided for @plansTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha seu plano'**
+  String get plansTitle;
+
+  /// No description provided for @plansSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra única — sem assinatura. Restaure a qualquer momento.'**
+  String get plansSubtitle;
+
+  /// No description provided for @planFreeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grátis'**
+  String get planFreeTitle;
+
+  /// No description provided for @planFreePrice.
+  ///
+  /// In pt, this message translates to:
+  /// **'R\$ 0'**
+  String get planFreePrice;
+
+  /// No description provided for @planFreeDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os recursos essenciais, com anúncios.'**
+  String get planFreeDesc;
+
+  /// No description provided for @planNoAdsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem anúncios'**
+  String get planNoAdsTitle;
+
+  /// No description provided for @planNoAdsDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo do Grátis, sem os anúncios.'**
+  String get planNoAdsDesc;
+
+  /// No description provided for @planProTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pro'**
+  String get planProTitle;
+
+  /// No description provided for @planProDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem anúncios e novos recursos no futuro.'**
+  String get planProDesc;
+
+  /// No description provided for @planCurrent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu plano atual'**
+  String get planCurrent;
+
+  /// No description provided for @planChoose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher'**
+  String get planChoose;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

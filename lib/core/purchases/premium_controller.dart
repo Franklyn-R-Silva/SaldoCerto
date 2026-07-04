@@ -171,3 +171,13 @@ final isPremiumProvider =
 /// ready for upcoming features to check `ref.watch(isProProvider)`.
 final isProProvider =
     Provider<bool>((ref) => ref.watch(premiumControllerProvider).isPro);
+
+/// The user's current plan tier (derived from what they own).
+enum PlanTier { free, noAds, pro }
+
+final planProvider = Provider<PlanTier>((ref) {
+  final s = ref.watch(premiumControllerProvider);
+  if (s.isPro) return PlanTier.pro;
+  if (s.adsRemoved) return PlanTier.noAds;
+  return PlanTier.free;
+});

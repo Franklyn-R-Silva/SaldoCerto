@@ -614,5 +614,18 @@
     "placeholders": { "price": { "type": "String" } }
   },
   "proSubtitle": "Sin anuncios + nuevas funciones próximamente",
-  "proOwned": "Tienes Pro. ¡Gracias! 💚"
+  "proOwned": "Tienes Pro. ¡Gracias! 💚",
+  "settingsPlans": "Versiones de la app",
+  "settingsPlansDesc": "Gratis, Sin anuncios o Pro",
+  "plansTitle": "Elige tu plan",
+  "plansSubtitle": "Compra única — sin suscripción. Restaura cuando quieras.",
+  "planFreeTitle": "Gratis",
+  "planFreePrice": "$ 0",
+  "planFreeDesc": "Todo lo esencial, con anuncios.",
+  "planNoAdsTitle": "Sin anuncios",
+  "planNoAdsDesc": "Todo lo de Gratis, sin los anuncios.",
+  "planProTitle": "Pro",
+  "planProDesc": "Sin anuncios y nuevas funciones próximamente.",
+  "planCurrent": "Tu plan actual",
+  "planChoose": "Elegir"
 }

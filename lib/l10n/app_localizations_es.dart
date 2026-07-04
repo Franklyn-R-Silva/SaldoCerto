@@ -2018,4 +2018,43 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proOwned => 'Tienes Pro. ¡Gracias! 💚';
+
+  @override
+  String get settingsPlans => 'Versiones de la app';
+
+  @override
+  String get settingsPlansDesc => 'Gratis, Sin anuncios o Pro';
+
+  @override
+  String get plansTitle => 'Elige tu plan';
+
+  @override
+  String get plansSubtitle => 'Compra única — sin suscripción. Restaura cuando quieras.';
+
+  @override
+  String get planFreeTitle => 'Gratis';
+
+  @override
+  String get planFreePrice => '\$ 0';
+
+  @override
+  String get planFreeDesc => 'Todo lo esencial, con anuncios.';
+
+  @override
+  String get planNoAdsTitle => 'Sin anuncios';
+
+  @override
+  String get planNoAdsDesc => 'Todo lo de Gratis, sin los anuncios.';
+
+  @override
+  String get planProTitle => 'Pro';
+
+  @override
+  String get planProDesc => 'Sin anuncios y nuevas funciones próximamente.';
+
+  @override
+  String get planCurrent => 'Tu plan actual';
+
+  @override
+  String get planChoose => 'Elegir';
 }
