@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../core/config/env.dart';
 import '../../../core/purchases/premium_controller.dart';
 import 'profile_repository.dart';
 
@@ -18,6 +19,9 @@ final planMirrorProvider = Provider<void>((ref) {
   ref.listen<PlanTier>(
     planProvider,
     (_, next) {
+      // When server verification is on, the edge function is the trusted writer
+      // of profiles.plan — the client must not write it (it would be spoofable).
+      if (Env.verifyPurchases) return;
       if (next == PlanTier.free) return;
       final wire = next == PlanTier.pro ? 'pro' : 'no_ads';
       if (ref.read(profileProvider).asData?.value.plan == wire) return;

@@ -9,7 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 // Project imports:
+import '../config/env.dart';
 import '../logging/app_logger.dart';
+import '../supabase/supabase_providers.dart';
 
 /// Play/App Store product ids. Both are **non-consumable** (one-time) purchases
 /// created in the Play Console; both remove ads, and [kProProductId] also
@@ -127,6 +129,11 @@ class PremiumController extends Notifier<PremiumState> {
     for (final p in purchases) {
       final owned = p.status == PurchaseStatus.purchased ||
           p.status == PurchaseStatus.restored;
+      // Server-side validation (when enabled): the edge function checks the
+      // token with Google Play and writes profiles.plan authoritatively.
+      if (owned && Env.verifyPurchases) {
+        unawaited(_verifyOnServer(p));
+      }
       if (p.productID == kProProductId && owned) {
         state = state.copyWith(
             isPro: true, adsRemoved: true, purchasePending: false, loading: false);
@@ -161,6 +168,23 @@ class PremiumController extends Notifier<PremiumState> {
 
   /// Restores a previous purchase (e.g. on a new device).
   Future<void> restore() => _iap.restorePurchases();
+
+  /// Sends the purchase token to the `verify-purchase` edge function, which
+  /// validates it with Google Play and grants the plan server-side. Best-effort:
+  /// a failure (function not deployed, offline) is logged, not surfaced.
+  Future<void> _verifyOnServer(PurchaseDetails p) async {
+    try {
+      await ref.read(supabaseClientProvider).functions.invoke(
+        'verify-purchase',
+        body: {
+          'productId': p.productID,
+          'purchaseToken': p.verificationData.serverVerificationData,
+        },
+      );
+    } catch (e) {
+      log.w('Verificação de compra no servidor indisponível: $e');
+    }
+  }
 }
 
 /// Whether ads should be hidden (owns remove-ads or Pro).
