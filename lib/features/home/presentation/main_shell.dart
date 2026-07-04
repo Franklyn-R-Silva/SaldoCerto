@@ -12,9 +12,11 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 // Project imports:
+import '../../../core/ads/ad_banner.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/privacy/privacy_provider.dart';
+import '../../../core/purchases/premium_controller.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/offline_banner.dart';
@@ -22,6 +24,7 @@ import '../../budget/presentation/categories_screen.dart';
 import '../../budget/presentation/category_form_sheet.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
+import '../../profile/data/plan_mirror.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../recurring/presentation/recurring_controller.dart';
 import '../../recurring/presentation/recurring_form_sheet.dart';
@@ -29,8 +32,10 @@ import '../../recurring/presentation/recurring_screen.dart';
 import '../../search/presentation/search_screen.dart';
 import '../../transactions/presentation/add_transaction_sheet.dart';
 import '../../transactions/presentation/transactions_screen.dart';
+import '../../settings/presentation/plans_screen.dart';
 import 'first_transaction_provider.dart';
 import 'page_tutorial.dart';
+import 'plans_intro_provider.dart';
 import 'screen_tutorial.dart';
 import 'tutorial_provider.dart';
 
@@ -189,11 +194,25 @@ class _MainShellState extends ConsumerState<MainShell> {
   void _maybePromptFirstTransaction() {
     if (ref.read(firstTransactionPromptProvider) != false) return;
     ref.read(firstTransactionPromptProvider.notifier).markSeen();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       if (_index != 0) setState(() => _index = 0);
-      unawaited(showAddTransactionSheet(context));
+      await showAddTransactionSheet(context);
+      // After the first-transaction nudge, softly introduce the plans page once.
+      if (mounted) await _maybeShowPlansIntro();
     });
+  }
+
+  /// Offers the plans page a single time after onboarding (only for free users),
+  /// then never again. Non-forcing: it's a normal pushed page the user can leave.
+  Future<void> _maybeShowPlansIntro() async {
+    if (ref.read(plansIntroSeenProvider) != false) return; // null/true → skip
+    if (ref.read(isPremiumProvider)) return;
+    await ref.read(plansIntroSeenProvider.notifier).markSeen();
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const PlansScreen()),
+    );
   }
 
   /// Starts the interactive tour. Anchors the selection on the Dashboard (where
@@ -339,6 +358,9 @@ class _MainShellState extends ConsumerState<MainShell> {
       }
     });
 
+    // Keep the plan → profiles.plan mirror alive while signed in.
+    ref.watch(planMirrorProvider);
+
     final l10n = AppLocalizations.of(context);
     final titles = [
       l10n.homeTabDashboard,
@@ -414,6 +436,8 @@ class _MainShellState extends ConsumerState<MainShell> {
               ),
             ),
           ),
+          // Bottom ad banner (hidden for premium users / when unavailable).
+          const AdBanner(),
         ],
       ),
       floatingActionButton: showFab

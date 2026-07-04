@@ -1,0 +1,43 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    //
+    // Ordem: 1) CELULAR (padrão do Run/F5), 2) Chrome. "deviceId" força o
+    // dispositivo. Se trocar de telefone/emulador, rode `flutter devices` e
+    // atualize o id do celular abaixo.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "SaldoCerto (telefone)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "deviceId": "RXCY508QTLM"
+        },
+        {
+            "name": "SaldoCerto (Chrome)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "deviceId": "chrome",
+            "args": ["--web-port", "8080"]
+        },
+        {
+            "name": "SaldoCerto (telefone · profile)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "flutterMode": "profile",
+            "deviceId": "RXCY508QTLM"
+        },
+        {
+            "name": "SaldoCerto (telefone · release)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "flutterMode": "release",
+            "deviceId": "RXCY508QTLM"
+        }
+    ]
+}

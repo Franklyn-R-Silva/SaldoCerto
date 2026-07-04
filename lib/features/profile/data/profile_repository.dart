@@ -60,6 +60,11 @@ class ProfileRepository {
     return _gateway.update(kEntityProfiles, _uid, _uid, patch);
   }
 
+  /// Mirrors the purchased plan (`free`/`no_ads`/`pro`) into the profile, so the
+  /// entitlement is known server-side. Rides the offline gateway.
+  Future<void> setPlan(String plan) =>
+      _gateway.update(kEntityProfiles, _uid, _uid, {'plan': plan});
+
   /// Persists the user's display currency (ISO code, e.g. `USD`).
   Future<Profile> updateCurrency(String currencyCode) async {
     await _gateway.update(kEntityProfiles, _uid, _uid, {

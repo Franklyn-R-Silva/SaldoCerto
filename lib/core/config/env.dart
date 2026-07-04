@@ -13,7 +13,8 @@ class Env {
   static const String _defAnon = String.fromEnvironment('SUPABASE_ANON_KEY');
   static const String _defGoogle =
       String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
-  static const String _defSentry = String.fromEnvironment('SENTRY_DSN');
+  static const String _defAdBanner = String.fromEnvironment('ADMOB_BANNER_ID');
+  static const String _defLaunchOffer = String.fromEnvironment('LAUNCH_OFFER');
 
   static String _read(String key, String compileTimeDefault) {
     final fromDotenv = dotenv.isInitialized ? dotenv.maybeGet(key) : null;
@@ -29,14 +30,18 @@ class Env {
   static String get googleWebClientId =>
       _read('GOOGLE_WEB_CLIENT_ID', _defGoogle);
 
-  /// Sentry DSN for crash reporting. Optional: when empty, error reporting is
-  /// disabled and the app logs locally only.
-  static String get sentryDsn => _read('SENTRY_DSN', _defSentry);
+  /// Real AdMob banner ad unit id. Empty falls back to Google's test id in
+  /// debug and shows no ad in release (see [AdConfig]).
+  static String get adBannerUnitId => _read('ADMOB_BANNER_ID', _defAdBanner);
 
   static bool get isConfigured =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
   static bool get isGoogleConfigured => googleWebClientId.isNotEmpty;
 
-  static bool get isSentryConfigured => sentryDsn.isNotEmpty;
+  /// Highlights a launch offer on the plans page. Set `LAUNCH_OFFER=true` while
+  /// running a promotional price in the Play Console. The price itself comes
+  /// from the store; this only shows the "launch offer" badge.
+  static bool get isLaunchOffer =>
+      _read('LAUNCH_OFFER', _defLaunchOffer).toLowerCase() == 'true';
 }

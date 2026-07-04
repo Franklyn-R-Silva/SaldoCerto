@@ -1955,4 +1955,149 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorialPageProfileP3 => 'Tap Save changes to apply. You can adjust your income whenever it changes.';
+
+  @override
+  String get settingsRemoveAds => 'Remove ads';
+
+  @override
+  String get settingsRemoveAdsDesc => 'One-time purchase to remove the ads';
+
+  @override
+  String get settingsRemoveAdsOwnedDesc => 'Active — thanks for the support!';
+
+  @override
+  String get removeAdsTitle => 'Remove ads';
+
+  @override
+  String get removeAdsSubtitle => 'Support the app and use it ad-free.';
+
+  @override
+  String get removeAdsBenefit1 => 'No ad banners in the app';
+
+  @override
+  String get removeAdsBenefit2 => 'One-time purchase — no subscription';
+
+  @override
+  String get removeAdsBenefit3 => 'Helps keep the app running';
+
+  @override
+  String removeAdsBuy(String price) {
+    return 'Remove for $price';
+  }
+
+  @override
+  String get removeAdsBuyGeneric => 'Remove ads';
+
+  @override
+  String get removeAdsRestore => 'Restore purchase';
+
+  @override
+  String get removeAdsAlreadyOwned => 'You\'ve already removed ads. Thank you! 💚';
+
+  @override
+  String get removeAdsUnavailable => 'Store unavailable right now. Please try again later.';
+
+  @override
+  String get removeAdsSuccess => 'Ads removed. Thanks for the support!';
+
+  @override
+  String get removeAdsError => 'Couldn\'t complete the purchase.';
+
+  @override
+  String proBuy(String price) {
+    return 'Pro for $price';
+  }
+
+  @override
+  String get proSubtitle => 'No ads + new features coming';
+
+  @override
+  String get proOwned => 'You have Pro. Thank you! 💚';
+
+  @override
+  String get settingsPlans => 'App versions';
+
+  @override
+  String get settingsPlansDesc => 'Free, Ad-free or Pro';
+
+  @override
+  String get plansTitle => 'Choose your plan';
+
+  @override
+  String get plansSubtitle => 'One-time purchase — no subscription. Restore anytime.';
+
+  @override
+  String get planFreeTitle => 'Free';
+
+  @override
+  String get planFreePrice => '\$ 0';
+
+  @override
+  String get planFreeDesc => 'All the essentials, with ads.';
+
+  @override
+  String get planNoAdsTitle => 'Ad-free';
+
+  @override
+  String get planNoAdsDesc => 'Everything in Free, without the ads.';
+
+  @override
+  String get planProTitle => 'Pro';
+
+  @override
+  String get planProDesc => 'No ads and new features coming.';
+
+  @override
+  String get planCurrent => 'Your current plan';
+
+  @override
+  String get planChoose => 'Choose';
+
+  @override
+  String get plansRecommended => 'Recommended';
+
+  @override
+  String get plansReassurance => 'One-time purchase · No subscription · Restore anytime';
+
+  @override
+  String get planFreeFeature1 => 'All the essential features';
+
+  @override
+  String get planFreeFeature2 => 'Shows ads';
+
+  @override
+  String get planNoAdsFeature1 => 'Everything in Free';
+
+  @override
+  String get planNoAdsFeature2 => 'Browse with no ads at all';
+
+  @override
+  String get planProFeature1 => 'Everything, ad-free';
+
+  @override
+  String get planProFeature2 => 'New Pro features later — no extra cost';
+
+  @override
+  String get planProFeature3 => 'Support the app\'s development 💚';
+
+  @override
+  String get plansComingSoonTitle => 'Coming soon to Pro 🚀';
+
+  @override
+  String get plansComingSoon1 => '🎨 Custom themes';
+
+  @override
+  String get plansComingSoon2 => '📄 Advanced export (PDF/Excel)';
+
+  @override
+  String get plansComingSoon3 => '☁️ Cloud backup and more';
+
+  @override
+  String get plansLaunchOffer => '🔥 Launch offer';
+
+  @override
+  String get dashboardRemoveAdsTitle => 'Tired of ads?';
+
+  @override
+  String get dashboardRemoveAdsCta => 'See plans';
 }

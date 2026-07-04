@@ -148,6 +148,14 @@ class NotificationService {
           ? l10n.notifBillDueToday(b.dueDay)
           : l10n.notifBillDueInDays(prefs.daysInAdvance, b.dueDay);
 
+      // `dayOfMonthAndTime` repeats on the SAME day-of-month as the first
+      // schedule, which is wrong for days 29–31 (they'd fire on the clamped day
+      // every month). For those, schedule a one-shot at the correct clamped date
+      // for the upcoming month; the app reschedules on open/changes, so the next
+      // month's reminder lands on its own correct day. Days ≤ 28 keep the
+      // reliable monthly repeat. Period bills are always one-shot.
+      final repeatMonthly = !b.isPeriod && b.dueDay <= 28;
+
       await _plugin.zonedSchedule(
         id: b.id.hashCode & 0x7fffffff,
         title: l10n.notifBillReminderTitle(b.name),
@@ -157,7 +165,7 @@ class NotificationService {
         notificationDetails: billsDetails,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents:
-            b.isPeriod ? null : DateTimeComponents.dayOfMonthAndTime,
+            repeatMonthly ? DateTimeComponents.dayOfMonthAndTime : null,
       );
     }
 

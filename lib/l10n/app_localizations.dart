@@ -3584,6 +3584,288 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Toque em Salvar alterações para aplicar. Você pode ajustar sua renda sempre que ela mudar.'**
   String get tutorialPageProfileP3;
+
+  /// No description provided for @settingsRemoveAds.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover anúncios'**
+  String get settingsRemoveAds;
+
+  /// No description provided for @settingsRemoveAdsDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra única para tirar os anúncios'**
+  String get settingsRemoveAdsDesc;
+
+  /// No description provided for @settingsRemoveAdsOwnedDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativo — obrigado pelo apoio!'**
+  String get settingsRemoveAdsOwnedDesc;
+
+  /// No description provided for @removeAdsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover anúncios'**
+  String get removeAdsTitle;
+
+  /// No description provided for @removeAdsSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apoie o app e use tudo sem anúncios.'**
+  String get removeAdsSubtitle;
+
+  /// No description provided for @removeAdsBenefit1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem banners de anúncio no app'**
+  String get removeAdsBenefit1;
+
+  /// No description provided for @removeAdsBenefit2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra única — sem assinatura'**
+  String get removeAdsBenefit2;
+
+  /// No description provided for @removeAdsBenefit3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajuda a manter o app funcionando'**
+  String get removeAdsBenefit3;
+
+  /// No description provided for @removeAdsBuy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover por {price}'**
+  String removeAdsBuy(String price);
+
+  /// No description provided for @removeAdsBuyGeneric.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover anúncios'**
+  String get removeAdsBuyGeneric;
+
+  /// No description provided for @removeAdsRestore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restaurar compra'**
+  String get removeAdsRestore;
+
+  /// No description provided for @removeAdsAlreadyOwned.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já removeu os anúncios. Obrigado! 💚'**
+  String get removeAdsAlreadyOwned;
+
+  /// No description provided for @removeAdsUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Loja indisponível no momento. Tente novamente mais tarde.'**
+  String get removeAdsUnavailable;
+
+  /// No description provided for @removeAdsSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anúncios removidos. Obrigado pelo apoio!'**
+  String get removeAdsSuccess;
+
+  /// No description provided for @removeAdsError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível concluir a compra.'**
+  String get removeAdsError;
+
+  /// No description provided for @proBuy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pro por {price}'**
+  String proBuy(String price);
+
+  /// No description provided for @proSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem anúncios + novos recursos no futuro'**
+  String get proSubtitle;
+
+  /// No description provided for @proOwned.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você tem o Pro. Obrigado! 💚'**
+  String get proOwned;
+
+  /// No description provided for @settingsPlans.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versões do app'**
+  String get settingsPlans;
+
+  /// No description provided for @settingsPlansDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grátis, Sem anúncios ou Pro'**
+  String get settingsPlansDesc;
+
+  /// No description provided for @plansTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha seu plano'**
+  String get plansTitle;
+
+  /// No description provided for @plansSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra única — sem assinatura. Restaure a qualquer momento.'**
+  String get plansSubtitle;
+
+  /// No description provided for @planFreeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grátis'**
+  String get planFreeTitle;
+
+  /// No description provided for @planFreePrice.
+  ///
+  /// In pt, this message translates to:
+  /// **'R\$ 0'**
+  String get planFreePrice;
+
+  /// No description provided for @planFreeDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os recursos essenciais, com anúncios.'**
+  String get planFreeDesc;
+
+  /// No description provided for @planNoAdsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem anúncios'**
+  String get planNoAdsTitle;
+
+  /// No description provided for @planNoAdsDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo do Grátis, sem os anúncios.'**
+  String get planNoAdsDesc;
+
+  /// No description provided for @planProTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pro'**
+  String get planProTitle;
+
+  /// No description provided for @planProDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem anúncios e novos recursos no futuro.'**
+  String get planProDesc;
+
+  /// No description provided for @planCurrent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu plano atual'**
+  String get planCurrent;
+
+  /// No description provided for @planChoose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher'**
+  String get planChoose;
+
+  /// No description provided for @plansRecommended.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recomendado'**
+  String get plansRecommended;
+
+  /// No description provided for @plansReassurance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra única · Sem assinatura · Restaure quando quiser'**
+  String get plansReassurance;
+
+  /// No description provided for @planFreeFeature1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os recursos essenciais'**
+  String get planFreeFeature1;
+
+  /// No description provided for @planFreeFeature2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exibe anúncios'**
+  String get planFreeFeature2;
+
+  /// No description provided for @planNoAdsFeature1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo do plano Grátis'**
+  String get planNoAdsFeature1;
+
+  /// No description provided for @planNoAdsFeature2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Navegue sem nenhum anúncio'**
+  String get planNoAdsFeature2;
+
+  /// No description provided for @planProFeature1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo, sem anúncios'**
+  String get planProFeature1;
+
+  /// No description provided for @planProFeature2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novos recursos Pro no futuro — sem pagar de novo'**
+  String get planProFeature2;
+
+  /// No description provided for @planProFeature3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apoie o desenvolvimento do app 💚'**
+  String get planProFeature3;
+
+  /// No description provided for @plansComingSoonTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em breve no Pro 🚀'**
+  String get plansComingSoonTitle;
+
+  /// No description provided for @plansComingSoon1.
+  ///
+  /// In pt, this message translates to:
+  /// **'🎨 Temas personalizados'**
+  String get plansComingSoon1;
+
+  /// No description provided for @plansComingSoon2.
+  ///
+  /// In pt, this message translates to:
+  /// **'📄 Exportação avançada (PDF/Excel)'**
+  String get plansComingSoon2;
+
+  /// No description provided for @plansComingSoon3.
+  ///
+  /// In pt, this message translates to:
+  /// **'☁️ Backup na nuvem e mais'**
+  String get plansComingSoon3;
+
+  /// No description provided for @plansLaunchOffer.
+  ///
+  /// In pt, this message translates to:
+  /// **'🔥 Oferta de lançamento'**
+  String get plansLaunchOffer;
+
+  /// No description provided for @dashboardRemoveAdsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cansado dos anúncios?'**
+  String get dashboardRemoveAdsTitle;
+
+  /// No description provided for @dashboardRemoveAdsCta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver planos'**
+  String get dashboardRemoveAdsCta;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

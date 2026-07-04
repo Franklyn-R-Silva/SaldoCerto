@@ -7,12 +7,18 @@ class Profile {
     this.currency = 'BRL',
     this.tutorialsSeen = const <String>[],
     this.tutorialsArmed = false,
+    this.plan = 'free',
   });
 
   final String id;
   final String? fullName;
   final double monthlySalary;
   final String currency;
+
+  /// The user's plan mirrored from Play Billing: `free`, `no_ads` or `pro`.
+  /// Play Billing remains the source of truth for granting; this is server-side
+  /// knowledge of the entitlement.
+  final String plan;
 
   /// Ids of guided tours already shown to this user (persisted server-side so
   /// "seen once" follows the account across devices).
@@ -33,6 +39,7 @@ class Profile {
       currency: (map['currency'] as String?) ?? 'BRL',
       tutorialsSeen: (map['tutorials_seen'] as List?)?.cast<String>() ?? const <String>[],
       tutorialsArmed: (map['tutorials_armed'] as bool?) ?? false,
+      plan: (map['plan'] as String?) ?? 'free',
     );
   }
 
@@ -44,6 +51,7 @@ class Profile {
       currency: currency,
       tutorialsSeen: tutorialsSeen,
       tutorialsArmed: tutorialsArmed,
+      plan: plan,
     );
   }
 }
