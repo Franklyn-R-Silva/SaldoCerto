@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Network access for Supabase (auth + data). Required in release: the
+         INTERNET permission in the debug manifest is NOT merged into release
+         builds, so it must be declared here or all network calls fail. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Local notifications for bill reminders. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
