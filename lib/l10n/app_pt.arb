@@ -706,5 +706,8 @@
   "plansComingSoon3": "☁️ Backup na nuvem e mais",
   "plansLaunchOffer": "🔥 Oferta de lançamento",
   "dashboardRemoveAdsTitle": "Cansado dos anúncios?",
-  "dashboardRemoveAdsCta": "Ver planos"
+  "dashboardRemoveAdsCta": "Ver planos",
+  "settingsAccentColor": "Cor de destaque",
+  "settingsAccentColorDesc": "Personalize a cor do app",
+  "settingsProBadge": "Pro"
 }

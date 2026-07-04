@@ -643,5 +643,8 @@
   "plansComingSoon3": "☁️ Cloud backup and more",
   "plansLaunchOffer": "🔥 Launch offer",
   "dashboardRemoveAdsTitle": "Tired of ads?",
-  "dashboardRemoveAdsCta": "See plans"
+  "dashboardRemoveAdsCta": "See plans",
+  "settingsAccentColor": "Accent color",
+  "settingsAccentColorDesc": "Personalize the app color",
+  "settingsProBadge": "Pro"
 }
