@@ -13,6 +13,7 @@ class Env {
   static const String _defAnon = String.fromEnvironment('SUPABASE_ANON_KEY');
   static const String _defGoogle =
       String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
+  static const String _defSentry = String.fromEnvironment('SENTRY_DSN');
 
   static String _read(String key, String compileTimeDefault) {
     final fromDotenv = dotenv.isInitialized ? dotenv.maybeGet(key) : null;
@@ -28,8 +29,14 @@ class Env {
   static String get googleWebClientId =>
       _read('GOOGLE_WEB_CLIENT_ID', _defGoogle);
 
+  /// Sentry DSN for crash reporting. Optional: when empty, error reporting is
+  /// disabled and the app logs locally only.
+  static String get sentryDsn => _read('SENTRY_DSN', _defSentry);
+
   static bool get isConfigured =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
   static bool get isGoogleConfigured => googleWebClientId.isNotEmpty;
+
+  static bool get isSentryConfigured => sentryDsn.isNotEmpty;
 }

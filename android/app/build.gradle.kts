@@ -60,6 +60,15 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
+            // R8: shrink + obfuscate the Android/Java layer (the Dart code is
+            // AOT-compiled and unaffected). Cuts APK size on Play. Keep rules for
+            // reflection-based plugins live in proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }

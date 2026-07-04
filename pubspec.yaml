@@ -54,6 +54,7 @@ dependencies:
   path_provider: ^2.1.6
   pdf: ^3.13.0
   quick_actions: ^1.1.0
+  sentry_flutter: ^9.6.0
   share_plus: ^13.2.0
   shared_preferences: ^2.5.5
   showcaseview: ^5.1.0

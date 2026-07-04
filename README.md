@@ -40,7 +40,10 @@
 - 🧩 **Riverpod** (`flutter_riverpod`) para estado
 - 🧭 **go_router** para navegação (com guard de autenticação)
 - ⚡ **supabase_flutter** (auth por e-mail/senha + Google, dados via PostgREST)
-- 📊 **fl_chart** para o gráfico de gastos, 🔤 **google_fonts** (IBM Plex Sans), 🌎 **intl** (pt-BR)
+- 📴 **Offline-first**: espelho local **sqflite** + fila de sincronização; **connectivity_plus**
+- 📊 **fl_chart** (gráficos), 🔤 **google_fonts** (IBM Plex Sans), 🌎 **intl** (pt-BR / en / es)
+- 🔒 **local_auth** (bloqueio biométrico), 🔔 **flutter_local_notifications**
+- 🐞 **sentry_flutter** (relatório de erros — opcional, ativado por `SENTRY_DSN`)
 
 ## Arquitetura
 
@@ -48,6 +51,24 @@ Organização por feature (`lib/features/<feature>/{data,domain,presentation}`) 
 uma camada `core` compartilhada, estado com Riverpod e repositórios sobre o
 Supabase. Veja **`ARCHITECTURE.md`** para o mapa completo e `CLAUDE.md` para as
 convenções de código.
+
+### Offline-first
+
+Em `lib/core/offline/`: um **espelho SQLite** (`sqflite`) dos dados do Supabase +
+uma **fila de mutações** (outbox). Os repositórios passam pelo `OfflineGateway`,
+que decide por chamada se lê do servidor (atualizando o cache), serve o espelho
+local, ou enfileira a escrita para replay. O `SyncController` drena a fila no
+login e ao reconectar, e limpa o cache no logout. Sem rede, o app mostra os
+últimos dados e aceita criar/editar/excluir; ao voltar a conexão, tudo sincroniza.
+Um banner discreto indica o estado offline. (Web roda online-only — SQLite não tem
+backend web.)
+
+### Tutoriais
+
+Tour interativo (spotlight, `showcaseview`) + tutoriais por tela, exibidos **uma
+vez** para usuários novos e re-assistíveis na tela de **Ajuda**. O progresso
+(`tutorials_seen`/`tutorials_armed`) fica em `profiles` (Supabase), então acompanha
+a conta entre aparelhos e anda no espelho offline.
 
 ## Pré-requisitos
 
@@ -71,6 +92,7 @@ cp .env.example .env
 SUPABASE_URL=https://<seu-ref>.supabase.co
 SUPABASE_ANON_KEY=sb_publishable_...      # chave PUBLICÁVEL (anon), nunca a secret
 GOOGLE_WEB_CLIENT_ID=...apps.googleusercontent.com   # opcional (login Google)
+SENTRY_DSN=                               # opcional (crash reporting); vazio = desativado
 ```
 
 Com isso você roda só com `flutter run` (o `.env` é lido via `flutter_dotenv`).
@@ -85,25 +107,24 @@ passe `--dart-define-from-file=env.json` ao rodar/buildar. Útil em CI.
 ### 2. Banco de dados (rode uma vez)
 
 No painel do Supabase → **SQL Editor** → New query, cole e execute **na ordem** o
-conteúdo de:
+conteúdo de cada arquivo em `supabase/migrations/`:
 
-```
-supabase/migrations/0001_init.sql   # tabelas base + RLS + trigger de perfil
-supabase/migrations/0002_installments_and_goals.sql   # parcelas + metas de economia
-supabase/migrations/0003_recurring_period.sql   # contas fixas por período
-supabase/migrations/0004_accounts.sql   # contas/carteiras + cartões
-supabase/migrations/0005_delete_account.sql   # RPC delete_user() (excluir a própria conta)
-supabase/migrations/0006_transfer_group.sql   # vincula as duas pernas de uma transferência
-```
+| Migração | O que adiciona |
+|---|---|
+| `0001_init.sql` | Tabelas base (`profiles`, `categories`, `transactions`, `recurring_bills`) + **RLS** + trigger que cria o perfil no cadastro |
+| `0002_installments_and_goals.sql` | Colunas de parcelamento em `transactions` + tabela `savings_goals` (metas) |
+| `0003_recurring_period.sql` | `start_month`/`total_months` em `recurring_bills` (contas fixas permanentes ou por período) |
+| `0004_accounts.sql` | `accounts` (carteiras/cartões) + `account_id` em `transactions` |
+| `0005_delete_account.sql` | RPC `delete_user()` (o usuário exclui a própria conta, cascade) |
+| `0006_transfer_group.sql` | `transfer_group` em `transactions` (vincula as duas pernas de uma transferência) |
+| `0007_account_opening_balance.sql` | `opening_balance` em `accounts` + view `account_balances` |
+| `0008_category_rollover.sql` | `rollover_enabled` em `categories` (saldo que sobra passa para o mês seguinte) |
+| `0009_transaction_tags.sql` | `tags` (`text[]`) em `transactions` |
+| `0010_recurring_type.sql` | `type` em `recurring_bills` (despesa fixa vs. receita recorrente) |
+| `0011_tutorial_progress.sql` | `tutorials_seen`/`tutorials_armed` em `profiles` (progresso dos tutoriais, cross-device) |
 
-A `0001` cria as tabelas (`profiles`, `categories`, `transactions`, `recurring_bills`),
-ativa **RLS** e o trigger que cria o perfil no cadastro. A `0002` adiciona as colunas de
-parcelamento em `transactions` e a tabela `savings_goals` (metas). A `0003` adiciona
-`start_month`/`total_months` em `recurring_bills` (contas fixas permanentes ou por período).
-A `0004` adiciona `accounts` (carteiras/cartões) e `account_id` em `transactions`. A `0005`
-cria a função `delete_user()` que permite ao usuário excluir a própria conta (e todos os
-dados via cascade). A `0006` adiciona `transfer_group` em `transactions` para vincular as
-duas pernas de uma transferência. Rode todas, em ordem, antes de usar o app.
+> Rode **todas, em ordem**, antes de usar o app. Não há `supabase db push` — a
+> aplicação é manual pelo SQL Editor.
 
 ### 3. Rodar (modo desenvolvimento)
 
@@ -203,6 +224,45 @@ Google não reconhece o app até você **cadastrar o SHA-1 daquele PC** no clien
 > SHA-1 fica **igual em todas as máquinas** e você cadastra uma vez só. É seguro para uma
 > keystore de *debug* (não é a de release). Peça ajuda se quiser configurar isso.
 
+## Publicar na Play Store (Android)
+
+### Gerar o App Bundle assinado
+
+A Play Store exige **App Bundle** (`.aab`), não APK:
+
+```bash
+flutter build appbundle --release
+# saída: build/app/outputs/bundle/release/app-release.aab
+```
+
+- **Assinatura**: a config lê `android/key.properties` (gitignored) apontando para
+  a keystore de release (`android/app/*.keystore`). Sem esse arquivo o build cai
+  para a chave de debug (que **não** serve para a Play). Modelo em
+  `android/key.properties.example`. **Guarde a keystore e as senhas com cuidado —
+  perdê-las impede publicar atualizações** (a menos que use o Play App Signing).
+- **R8/minify**: o build de release encolhe e ofusca a camada Android/Java
+  (`isMinifyEnabled`/`isShrinkResources`), com regras de keep em
+  `android/app/proguard-rules.pro`. O `.aab` universal parece grande porque inclui
+  libs nativas de todas as ABIs — a Play entrega bem menos por dispositivo.
+- **`.env` no build**: as credenciais (URL + chave **publishable**) são embutidas
+  como asset; o `.env` precisa existir na hora do build.
+- **Crash reporting (opcional)**: defina `SENTRY_DSN` no `.env` para ligar o Sentry.
+
+### Checklist antes do primeiro envio
+
+| Item | Onde |
+|---|---|
+| Migração **`0011`** (e todas anteriores) aplicadas no Supabase | SQL Editor |
+| SHA-1 do **Play App Signing** + chave de upload cadastrados no OAuth Android + Supabase | Google Cloud / Supabase (necessário para o **login Google** em produção) |
+| **Política de Privacidade** hospedada e no ar (link em `about_screen.dart`) | `docs/privacy-policy.html` via GitHub Pages |
+| Formulário **Segurança dos dados** (coleta e-mail + dados financeiros) | Play Console |
+| **Classificação de conteúdo** (questionário) e público-alvo | Play Console |
+| **Ficha da loja**: título, descrições, screenshots, feature graphic 1024×500, ícone 512×512 | Play Console — rascunhos em [`docs/play-store-listing.md`](docs/play-store-listing.md) |
+| Testar o `.aab` numa **faixa de teste interno** antes da produção | Play Console |
+
+> Só o **login com Google** depende do SHA-1 de release; e-mail/senha funciona
+> assim que as migrações rodam.
+
 ## Versionamento (automático)
 
 Versão gerida por [Release Please](https://github.com/googleapis/release-please) a
@@ -238,6 +298,7 @@ Para o build encontrar a configuração, adicione estes **secrets** do repositó
 | `SUPABASE_URL` | `https://<seu-ref>.supabase.co` |
 | `SUPABASE_ANON_KEY` | `sb_publishable_...` |
 | `GOOGLE_WEB_CLIENT_ID` | `...apps.googleusercontent.com` (ou vazio) |
+| `SENTRY_DSN` | DSN do Sentry (ou vazio — desativa o crash reporting) |
 
 ```bash
 dart run scripts/gen_version.dart        # gera version.json (metadados de git; gitignored)
@@ -257,6 +318,8 @@ flutter build web       # valida a compilação completa (usa o .env)
 - **`ARCHITECTURE.md`** — arquitetura detalhada (camadas, estado, navegação, dados).
 - **`CLAUDE.md`** — convenções e comandos para desenvolvimento.
 - **`CHANGELOG.md`** — histórico de versões (gerado pelo Release Please).
+- **`docs/play-store-listing.md`** — rascunhos da ficha da Play Store (pt/en/es) + gráficos.
+- **`docs/privacy-policy.html`** — política de privacidade (publique via GitHub Pages).
 
 ## Estrutura
 
@@ -264,7 +327,9 @@ flutter build web       # valida a compilação completa (usa o .env)
 lib/
 ├── app/            # MaterialApp, tema, router
 ├── core/           # supabase, config, logging, formatação, erros, versão, widgets
+│   └── offline/    # espelho SQLite + outbox + sync (offline-first)
 └── features/       # auth, onboarding, budget, transactions, recurring, dashboard, ...
-supabase/migrations # SQL do schema + RLS
+supabase/migrations # SQL do schema + RLS (0001–0011)
+docs/               # política de privacidade + rascunho da ficha da loja
 scripts/            # gen_version.dart, tag_version.dart
 ```

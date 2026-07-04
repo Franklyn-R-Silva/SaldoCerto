@@ -3,13 +3,14 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 // Flutter imports:
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -23,10 +24,14 @@ import 'core/offline/sync_engine.dart';
 import 'core/security/app_lock_provider.dart';
 import 'l10n/app_localizations.dart';
 
+/// True once Sentry has been initialized (a `SENTRY_DSN` was provided), so the
+/// error handlers know whether crash reporting is available.
+bool _sentryReady = false;
+
 void main() {
   // Global error boundary: everything runs inside a guarded zone so no error
   // escapes unlogged. Framework build errors, async/platform errors and
-  // uncaught zone errors are all routed through [log].
+  // uncaught zone errors are all routed through [log] (and Sentry if enabled).
   runZonedGuarded<Future<void>>(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
@@ -35,9 +40,16 @@ void main() {
         FlutterError.presentError(details);
         log.e('Erro de UI não tratado',
             error: details.exception, stackTrace: details.stack);
+        if (_sentryReady) {
+          unawaited(Sentry.captureException(details.exception,
+              stackTrace: details.stack));
+        }
       };
       PlatformDispatcher.instance.onError = (error, stack) {
         log.e('Erro assíncrono não tratado', error: error, stackTrace: stack);
+        if (_sentryReady) {
+          unawaited(Sentry.captureException(error, stackTrace: stack));
+        }
         return true;
       };
 
@@ -46,6 +58,20 @@ void main() {
         await dotenv.load(fileName: '.env');
       } catch (_) {
         log.w('Arquivo .env não encontrado.');
+      }
+
+      // Crash reporting (opt-in): só ativa quando um SENTRY_DSN é fornecido.
+      if (Env.isSentryConfigured) {
+        try {
+          await SentryFlutter.init((options) {
+            options.dsn = Env.sentryDsn;
+            options.tracesSampleRate = 0.2;
+            options.environment = kReleaseMode ? 'production' : 'debug';
+          });
+          _sentryReady = true;
+        } catch (e) {
+          log.w('Sentry indisponível: $e');
+        }
       }
 
       // pt-BR date symbols for intl formatting.
@@ -101,6 +127,9 @@ void main() {
     },
     (error, stack) {
       log.e('Erro fatal não capturado', error: error, stackTrace: stack);
+      if (_sentryReady) {
+        unawaited(Sentry.captureException(error, stackTrace: stack));
+      }
     },
   );
 }
