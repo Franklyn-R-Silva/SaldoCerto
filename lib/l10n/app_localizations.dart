@@ -3866,6 +3866,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ver planos'**
   String get dashboardRemoveAdsCta;
+
+  /// No description provided for @settingsAccentColor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cor de destaque'**
+  String get settingsAccentColor;
+
+  /// No description provided for @settingsAccentColorDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Personalize a cor do app'**
+  String get settingsAccentColorDesc;
+
+  /// No description provided for @settingsProBadge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pro'**
+  String get settingsProBadge;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -2104,4 +2104,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dashboardRemoveAdsCta => 'Ver planos';
+
+  @override
+  String get settingsAccentColor => 'Cor de destaque';
+
+  @override
+  String get settingsAccentColorDesc => 'Personalize a cor do app';
+
+  @override
+  String get settingsProBadge => 'Pro';
 }

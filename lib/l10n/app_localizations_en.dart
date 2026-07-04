@@ -2100,4 +2100,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardRemoveAdsCta => 'See plans';
+
+  @override
+  String get settingsAccentColor => 'Accent color';
+
+  @override
+  String get settingsAccentColorDesc => 'Personalize the app color';
+
+  @override
+  String get settingsProBadge => 'Pro';
 }
