@@ -13,6 +13,7 @@ import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/list_skeleton.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../transactions/presentation/transfer_sheet.dart';
@@ -58,6 +59,7 @@ class AccountsScreen extends ConsumerWidget {
       body: AsyncValueView(
         value: accountsAsync,
         onRetry: () => ref.invalidate(accountsControllerProvider),
+        loading: const ListSkeleton(showHeader: true),
         data: (accounts) {
           if (accounts.isEmpty) {
             return EmptyView(

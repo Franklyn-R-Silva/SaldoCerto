@@ -15,6 +15,7 @@ import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/list_skeleton.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
 import '../domain/savings_goal.dart';
@@ -48,6 +49,7 @@ class GoalsScreen extends ConsumerWidget {
       body: AsyncValueView(
         value: goalsAsync,
         onRetry: () => ref.invalidate(goalsControllerProvider),
+        loading: const ListSkeleton(),
         data: (goals) {
           if (goals.isEmpty) {
             return EmptyView(

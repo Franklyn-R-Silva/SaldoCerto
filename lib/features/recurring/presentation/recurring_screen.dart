@@ -13,6 +13,7 @@ import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/list_skeleton.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
@@ -34,6 +35,7 @@ class RecurringScreen extends ConsumerWidget {
     return AsyncValueView(
       value: billsAsync,
       onRetry: () => ref.invalidate(recurringControllerProvider),
+      loading: const ListSkeleton(showHeader: true),
       data: (bills) {
         if (bills.isEmpty) {
           return EmptyView(

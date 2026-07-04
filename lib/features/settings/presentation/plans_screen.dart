@@ -158,7 +158,7 @@ class PlansScreen extends ConsumerWidget {
           ),
 
           const SizedBox(height: AppSpacing.md),
-          // What Pro will unlock next — justifies its price.
+          // What Pro will unlock next — justifies its price (roadmap in scope).
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
@@ -173,14 +173,36 @@ class PlansScreen extends ConsumerWidget {
                     style: theme.textTheme.titleSmall
                         ?.copyWith(fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
-                Text(l10n.plansComingSoon1,
-                    style: theme.textTheme.bodyMedium),
+                Text(l10n.plansComingSoon1, style: theme.textTheme.bodyMedium),
                 const SizedBox(height: 4),
-                Text(l10n.plansComingSoon2,
-                    style: theme.textTheme.bodyMedium),
+                Text(l10n.plansComingSoon2, style: theme.textTheme.bodyMedium),
                 const SizedBox(height: 4),
-                Text(l10n.plansComingSoon3,
-                    style: theme.textTheme.bodyMedium),
+                Text(l10n.plansComingSoon3, style: theme.textTheme.bodyMedium),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          // FAQ — removes the doubts that block the purchase.
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: scheme.outlineVariant),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.plansFaqTitle,
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w800)),
+                const SizedBox(height: AppSpacing.md),
+                _FaqItem(question: l10n.plansFaqQ1, answer: l10n.plansFaqA1),
+                _FaqItem(question: l10n.plansFaqQ2, answer: l10n.plansFaqA2),
+                _FaqItem(
+                    question: l10n.plansFaqQ3,
+                    answer: l10n.plansFaqA3,
+                    isLast: true),
               ],
             ),
           ),
@@ -212,12 +234,6 @@ class PlansScreen extends ConsumerWidget {
                     ?.copyWith(color: scheme.onSurfaceVariant),
               ),
             ),
-          Center(
-            child: TextButton(
-              onPressed: pending ? null : notifier.restore,
-              child: Text(l10n.removeAdsRestore),
-            ),
-          ),
         ],
       ),
     );
@@ -225,6 +241,39 @@ class PlansScreen extends ConsumerWidget {
 }
 
 typedef _Feature = ({String text, bool included});
+
+/// A single question/answer row in the plans FAQ.
+class _FaqItem extends StatelessWidget {
+  const _FaqItem({
+    required this.question,
+    required this.answer,
+    this.isLast = false,
+  });
+
+  final String question;
+  final String answer;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: isLast ? 0 : AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(question,
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 2),
+          Text(answer,
+              style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant, height: 1.35)),
+        ],
+      ),
+    );
+  }
+}
 
 /// Golden accent for the Pro plan.
 const _kGold = Color(0xFFC9A227);

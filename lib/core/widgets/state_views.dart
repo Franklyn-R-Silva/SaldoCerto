@@ -6,26 +6,64 @@ import '../../app/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'animations/shimmer_loading.dart';
 
+/// Dashboard-shaped skeleton (month bar, balance card, assistant banner, period
+/// cards, chart) — mirrors the real home so the loading state doesn't jump.
+///
+/// Pass [showMonthBar] = false when the caller already renders a real month
+/// switcher above the skeleton (the dashboard does), to avoid a doubled bar.
 class LoadingView extends StatelessWidget {
-  const LoadingView({super.key});
+  const LoadingView({super.key, this.showMonthBar = true});
+
+  final bool showMonthBar;
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+    return Padding(
+      // When nested under a caller that already pads horizontally (the
+      // dashboard's ListView), don't double the inset — keep the skeleton the
+      // same width as the real cards.
+      padding: showMonthBar
+          ? const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md, vertical: AppSpacing.sm)
+          : EdgeInsets.zero,
       child: Column(
         children: [
-          ShimmerLoading(height: 140, borderRadius: BorderRadius.all(Radius.circular(20))),
-          SizedBox(height: AppSpacing.md),
-          Row(
+          // Month switcher bar (omitted when the caller already shows one).
+          if (showMonthBar) ...const [
+            Center(
+              child: ShimmerLoading(
+                  width: 180,
+                  height: 28,
+                  borderRadius: BorderRadius.all(Radius.circular(14))),
+            ),
+            SizedBox(height: AppSpacing.md),
+          ],
+          // Balance card.
+          const ShimmerLoading(
+              height: 150, borderRadius: BorderRadius.all(Radius.circular(20))),
+          const SizedBox(height: AppSpacing.md),
+          // Assistant banner.
+          const ShimmerLoading(
+              height: 64, borderRadius: BorderRadius.all(Radius.circular(16))),
+          const SizedBox(height: AppSpacing.md),
+          // Period spending cards.
+          const Row(
             children: [
-              Expanded(child: ShimmerLoading(height: 80, borderRadius: BorderRadius.all(Radius.circular(16)))),
+              Expanded(
+                  child: ShimmerLoading(
+                      height: 76,
+                      borderRadius: BorderRadius.all(Radius.circular(16)))),
               SizedBox(width: AppSpacing.md),
-              Expanded(child: ShimmerLoading(height: 80, borderRadius: BorderRadius.all(Radius.circular(16)))),
+              Expanded(
+                  child: ShimmerLoading(
+                      height: 76,
+                      borderRadius: BorderRadius.all(Radius.circular(16)))),
             ],
           ),
-          SizedBox(height: AppSpacing.md),
-          ShimmerLoading(height: 180, borderRadius: BorderRadius.all(Radius.circular(16))),
+          const SizedBox(height: AppSpacing.md),
+          // Chart.
+          const ShimmerLoading(
+              height: 200, borderRadius: BorderRadius.all(Radius.circular(20))),
         ],
       ),
     );

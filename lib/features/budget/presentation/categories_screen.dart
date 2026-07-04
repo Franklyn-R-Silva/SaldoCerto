@@ -13,6 +13,7 @@ import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/list_skeleton.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
@@ -33,6 +34,7 @@ class CategoriesScreen extends ConsumerWidget {
     return AsyncValueView(
       value: categoriesAsync,
       onRetry: () => ref.invalidate(categoriesControllerProvider),
+      loading: const ListSkeleton(showHeader: true),
       data: (categories) {
         if (categories.isEmpty) {
           return EmptyView(
