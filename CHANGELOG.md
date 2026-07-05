@@ -8,6 +8,13 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.24.2](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.24.1...v1.24.2) (2026-07-05)
+
+
+### Bug Fixes
+
+* corrigir consistencia do orcamento, vazamento de relatorio e travas de UX ([271e2f8](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/271e2f8c2eeb9c14c9a4c69509491425747566f8))
+
 ## [1.24.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.24.0...v1.24.1) (2026-07-05)
 
 
