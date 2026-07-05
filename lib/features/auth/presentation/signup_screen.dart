@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/widgets/money_field.dart';
+import '../../../core/widgets/password_field.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
 import 'auth_controller.dart';
@@ -26,12 +27,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _confirmPassword = TextEditingController();
 
   @override
   void dispose() {
     _name.dispose();
     _email.dispose();
     _password.dispose();
+    _confirmPassword.dispose();
     super.dispose();
   }
 
@@ -102,17 +105,29 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               },
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
+            PasswordField(
               controller: _password,
-              obscureText: true,
+              labelText: l10n.authPasswordLabel,
+              helperText: l10n.authPasswordMinHelper,
               autofillHints: const [AutofillHints.newPassword],
-              decoration: InputDecoration(
-                labelText: l10n.authPasswordLabel,
-                helperText: l10n.authPasswordMinHelper,
-              ),
+              textInputAction: TextInputAction.next,
               validator: (v) => (v == null || v.length < 6)
                   ? l10n.authPasswordMinLength
                   : null,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            PasswordField(
+              controller: _confirmPassword,
+              labelText: l10n.authConfirmPasswordLabel,
+              autofillHints: const [AutofillHints.newPassword],
+              textInputAction: TextInputAction.done,
+              validator: (v) {
+                if (v == null || v.isEmpty) {
+                  return l10n.authConfirmPasswordRequired;
+                }
+                if (v != _password.text) return l10n.authPasswordsDontMatch;
+                return null;
+              },
               onFieldSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: AppSpacing.lg),

@@ -57,6 +57,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAppLockUnavailable => 'Biometrics unavailable on this device';
 
   @override
+  String get biometricPromptTitle => 'Protect your data?';
+
+  @override
+  String get biometricPromptMessage =>
+      'Turn on biometric lock to require your fingerprint or face every time you open SaldoCerto. You can change this later in Settings › Privacy.';
+
+  @override
+  String get biometricPromptEnable => 'Enable lock';
+
+  @override
+  String get biometricPromptNotNow => 'Not now';
+
+  @override
+  String get biometricPromptEnabled => 'App lock enabled. 🔒';
+
+  @override
   String get lockScreenPrompt => 'Authenticate to access SaldoCerto';
 
   @override
@@ -546,6 +562,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authPasswordMinLength => 'The password must be at least 6 characters';
+
+  @override
+  String get authConfirmPasswordLabel => 'Confirm password';
+
+  @override
+  String get authConfirmPasswordRequired => 'Confirm your password';
+
+  @override
+  String get authPasswordsDontMatch => 'Passwords don\'t match';
+
+  @override
+  String get authShowPassword => 'Show password';
+
+  @override
+  String get authHidePassword => 'Hide password';
 
   @override
   String get authSignUp => 'Sign up';

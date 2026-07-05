@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/widgets/money_field.dart';
+import '../../../core/widgets/password_field.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
 
@@ -193,14 +194,13 @@ class _UpdatePasswordFormState extends ConsumerState<_UpdatePasswordForm> {
                     .titleLarge
                     ?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
+            PasswordField(
               controller: _password,
-              obscureText: true,
               autofocus: true,
-              decoration: InputDecoration(
-                labelText: l10n.authNewPasswordLabel,
-                helperText: l10n.authPasswordMinHelper,
-              ),
+              labelText: l10n.authNewPasswordLabel,
+              helperText: l10n.authPasswordMinHelper,
+              autofillHints: const [AutofillHints.newPassword],
+              textInputAction: TextInputAction.done,
               validator: (v) => (v == null || v.length < 6)
                   ? l10n.authPasswordMinLength
                   : null,

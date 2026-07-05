@@ -57,6 +57,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsAppLockUnavailable => 'Biometria indisponível neste dispositivo';
 
   @override
+  String get biometricPromptTitle => 'Proteger seus dados?';
+
+  @override
+  String get biometricPromptMessage =>
+      'Ative o bloqueio por biometria para exigir sua digital ou rosto sempre que abrir o SaldoCerto. Você pode mudar isso depois em Configurações › Privacidade.';
+
+  @override
+  String get biometricPromptEnable => 'Ativar bloqueio';
+
+  @override
+  String get biometricPromptNotNow => 'Agora não';
+
+  @override
+  String get biometricPromptEnabled => 'Bloqueio ativado. 🔒';
+
+  @override
   String get lockScreenPrompt => 'Autentique-se para acessar o SaldoCerto';
 
   @override
@@ -547,6 +563,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get authPasswordMinLength => 'A senha deve ter no mínimo 6 caracteres';
+
+  @override
+  String get authConfirmPasswordLabel => 'Confirmar senha';
+
+  @override
+  String get authConfirmPasswordRequired => 'Confirme sua senha';
+
+  @override
+  String get authPasswordsDontMatch => 'As senhas não coincidem';
+
+  @override
+  String get authShowPassword => 'Mostrar senha';
+
+  @override
+  String get authHidePassword => 'Ocultar senha';
 
   @override
   String get authSignUp => 'Cadastrar';

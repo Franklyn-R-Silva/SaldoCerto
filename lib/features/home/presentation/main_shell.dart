@@ -17,8 +17,10 @@ import '../../../core/notifications/notification_service.dart';
 import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/purchases/premium_controller.dart';
+import '../../../core/security/app_lock_provider.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/app_drawer.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/offline_banner.dart';
 import '../../budget/presentation/categories_screen.dart';
 import '../../budget/presentation/category_form_sheet.dart';
@@ -33,6 +35,7 @@ import '../../search/presentation/search_screen.dart';
 import '../../transactions/presentation/add_transaction_sheet.dart';
 import '../../transactions/presentation/transactions_screen.dart';
 import '../../settings/presentation/plans_screen.dart';
+import 'biometric_prompt_provider.dart';
 import 'first_transaction_provider.dart';
 import 'page_tutorial.dart';
 import 'plans_intro_provider.dart';
@@ -218,9 +221,46 @@ class _MainShellState extends ConsumerState<MainShell> {
       if (!mounted) return;
       if (_index != 0) setState(() => _index = 0);
       await showAddTransactionSheet(context);
-      // After the first-transaction nudge, softly introduce the plans page once.
+      // Offer the security lock once (before the upsell), then the plans page.
+      if (mounted) await _maybePromptBiometric();
       if (mounted) await _maybeShowPlansIntro();
     });
+  }
+
+  /// One-time offer, for new users, to turn on the biometric app lock that's
+  /// already available in Settings › Privacy. Only shown when the device can
+  /// actually do biometrics and the lock isn't already on; skippable and never
+  /// shown again once seen.
+  Future<void> _maybePromptBiometric() async {
+    if (ref.read(biometricPromptSeenProvider) != false) return; // null/true → skip
+    if (ref.read(appLockEnabledProvider)) return; // already protected
+    final available = await ref.read(biometricAvailableProvider.future);
+    if (!available || !mounted) return;
+    await ref.read(biometricPromptSeenProvider.notifier).markSeen();
+    if (!mounted) return;
+
+    final l10n = AppLocalizations.of(context);
+    final enable = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.fingerprint_rounded, size: 32),
+        title: Text(l10n.biometricPromptTitle),
+        content: Text(l10n.biometricPromptMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.biometricPromptNotNow),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.biometricPromptEnable),
+          ),
+        ],
+      ),
+    );
+    if (enable != true || !mounted) return;
+    await ref.read(appLockEnabledProvider.notifier).setEnabled(true);
+    if (mounted) showSuccessSnackBar(context, l10n.biometricPromptEnabled);
   }
 
   /// Offers the plans page a single time after onboarding (only for free users),

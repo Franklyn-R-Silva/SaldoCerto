@@ -189,6 +189,36 @@ abstract class AppLocalizations {
   /// **'Biometria indisponível neste dispositivo'**
   String get settingsAppLockUnavailable;
 
+  /// No description provided for @biometricPromptTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Proteger seus dados?'**
+  String get biometricPromptTitle;
+
+  /// No description provided for @biometricPromptMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ative o bloqueio por biometria para exigir sua digital ou rosto sempre que abrir o SaldoCerto. Você pode mudar isso depois em Configurações › Privacidade.'**
+  String get biometricPromptMessage;
+
+  /// No description provided for @biometricPromptEnable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativar bloqueio'**
+  String get biometricPromptEnable;
+
+  /// No description provided for @biometricPromptNotNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora não'**
+  String get biometricPromptNotNow;
+
+  /// No description provided for @biometricPromptEnabled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloqueio ativado. 🔒'**
+  String get biometricPromptEnabled;
+
   /// No description provided for @lockScreenPrompt.
   ///
   /// In pt, this message translates to:
@@ -1112,6 +1142,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'A senha deve ter no mínimo 6 caracteres'**
   String get authPasswordMinLength;
+
+  /// No description provided for @authConfirmPasswordLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar senha'**
+  String get authConfirmPasswordLabel;
+
+  /// No description provided for @authConfirmPasswordRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirme sua senha'**
+  String get authConfirmPasswordRequired;
+
+  /// No description provided for @authPasswordsDontMatch.
+  ///
+  /// In pt, this message translates to:
+  /// **'As senhas não coincidem'**
+  String get authPasswordsDontMatch;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar senha'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ocultar senha'**
+  String get authHidePassword;
 
   /// No description provided for @authSignUp.
   ///

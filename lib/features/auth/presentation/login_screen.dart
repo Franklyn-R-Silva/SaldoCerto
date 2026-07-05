@@ -11,6 +11,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/config/env.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/widgets/money_field.dart';
+import '../../../core/widgets/password_field.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 import 'auth_controller.dart';
 import 'password_reset.dart';
@@ -72,11 +73,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               validator: (v) => _validateEmail(v, l10n),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
+            PasswordField(
               controller: _password,
-              obscureText: true,
+              labelText: l10n.authPasswordLabel,
               autofillHints: const [AutofillHints.password],
-              decoration: InputDecoration(labelText: l10n.authPasswordLabel),
+              textInputAction: TextInputAction.done,
               validator: (v) =>
                   (v == null || v.isEmpty) ? l10n.authPasswordRequired : null,
               onFieldSubmitted: (_) => _submit(),
