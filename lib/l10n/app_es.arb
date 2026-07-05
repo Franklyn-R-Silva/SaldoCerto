@@ -607,6 +607,7 @@
   "removeAdsAlreadyOwned": "Ya quitaste los anuncios. ¡Gracias! 💚",
   "removeAdsUnavailable": "Tienda no disponible ahora. Inténtalo más tarde.",
   "removeAdsSuccess": "Anuncios eliminados. ¡Gracias por el apoyo!",
+  "proSuccess": "¡Bienvenido a Pro! Sin anuncios y con las novedades. 💛",
   "removeAdsError": "No se pudo completar la compra.",
   "proBuy": "Pro por {price}",
   "@proBuy": {

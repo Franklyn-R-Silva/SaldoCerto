@@ -14,9 +14,8 @@
         android:label="SaldoCerto"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
-        <!-- AdMob application id. TODO: replace this Google TEST id with your real
-             AdMob app id (ca-app-pub-XXXXXXXX~YYYYYYYY) before publishing. Ads
-             won't serve in production with the test id. -->
+        <!-- AdMob application id (real, production). The banner ad *unit* id is
+             configured separately via ADMOB_BANNER_ID in .env (see ad_config.dart). -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3940256099942544~3347511713" />

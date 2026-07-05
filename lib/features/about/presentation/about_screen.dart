@@ -13,9 +13,10 @@ import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/app_snackbar.dart';
 
 /// Public URL of the privacy policy (required by the Play Store).
-/// Hosted from `docs/privacy-policy.html` via GitHub Pages — see that file.
+/// Hosted from `docs/privacy-policy.html` via GitHub Pages on the custom domain
+/// `saldocerto.devfrs.com` (see `docs/CNAME`).
 const _privacyPolicyUrl =
-    'https://franklyn-r-silva.github.io/SaldoCerto/privacy-policy.html';
+    'https://saldocerto.devfrs.com/privacy-policy.html';
 
 class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});

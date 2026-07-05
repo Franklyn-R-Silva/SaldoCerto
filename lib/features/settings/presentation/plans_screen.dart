@@ -29,10 +29,12 @@ class PlansScreen extends ConsumerWidget {
 
     // Confirm a successful purchase; surface a purchase error.
     ref.listen(premiumControllerProvider, (prev, next) {
-      final becamePaid = ((prev?.adsRemoved ?? false) == false &&
-              next.adsRemoved) ||
-          ((prev?.isPro ?? false) == false && next.isPro);
-      if (becamePaid) {
+      final becamePro = (prev?.isPro ?? false) == false && next.isPro;
+      final becameAdFree =
+          (prev?.adsRemoved ?? false) == false && next.adsRemoved;
+      if (becamePro) {
+        showSuccessSnackBar(context, l10n.proSuccess);
+      } else if (becameAdFree) {
         showSuccessSnackBar(context, l10n.removeAdsSuccess);
       } else if (next.error != null && prev?.error != next.error) {
         showErrorSnackBar(context, l10n.removeAdsError);
@@ -124,24 +126,26 @@ class PlansScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // Ad-free.
-          StaggeredItem(
-            index: 1,
-            child: _PlanCard(
-              title: l10n.planNoAdsTitle,
-              price: premium.removeAdsPrice,
-              features: [
-                (text: l10n.planNoAdsFeature1, included: true),
-                (text: l10n.planNoAdsFeature2, included: true),
-              ],
-              isCurrent: plan == PlanTier.noAds,
-              onBuy: (plan == PlanTier.free && premium.available && !pending)
-                  ? () => notifier.buy(kRemoveAdsProductId)
-                  : null,
-              pending: pending,
+          // Ad-free — hidden once the user is Pro (Pro already includes it).
+          if (plan != PlanTier.pro) ...[
+            StaggeredItem(
+              index: 1,
+              child: _PlanCard(
+                title: l10n.planNoAdsTitle,
+                price: premium.removeAdsPrice,
+                features: [
+                  (text: l10n.planNoAdsFeature1, included: true),
+                  (text: l10n.planNoAdsFeature2, included: true),
+                ],
+                isCurrent: plan == PlanTier.noAds,
+                onBuy: (plan == PlanTier.free && premium.available && !pending)
+                    ? () => notifier.buy(kRemoveAdsProductId)
+                    : null,
+                pending: pending,
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.md),
+          ],
 
           // Free — baseline.
           StaggeredItem(
