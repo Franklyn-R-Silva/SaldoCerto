@@ -306,7 +306,7 @@ flutter build appbundle --release
 | **Política de Privacidade** hospedada e no ar (link em `about_screen.dart`) | `docs/privacy-policy.html` via GitHub Pages |
 | Formulário **Segurança dos dados** (coleta e-mail + dados financeiros) | Play Console |
 | **Classificação de conteúdo** (questionário) e público-alvo | Play Console |
-| **Ficha da loja**: título, descrições, screenshots, feature graphic 1024×500, ícone 512×512 | Play Console — rascunhos em [`docs/play-store-listing.md`](docs/play-store-listing.md) |
+| **Ficha da loja**: título, descrições, screenshots, feature graphic 1024×500, ícone 512×512 | Play Console — rascunhos em [`dev-docs/play-store-listing.md`](dev-docs/play-store-listing.md) |
 | Testar o `.aab` numa **faixa de teste interno** antes da produção | Play Console |
 
 > Só o **login com Google** depende do SHA-1 de release; e-mail/senha funciona
@@ -367,7 +367,7 @@ flutter build web       # valida a compilação completa (usa o .env)
 - **`ARCHITECTURE.md`** — arquitetura detalhada (camadas, estado, navegação, dados).
 - **`CLAUDE.md`** — convenções e comandos para desenvolvimento.
 - **`CHANGELOG.md`** — histórico de versões (gerado pelo Release Please).
-- **`docs/play-store-listing.md`** — rascunhos da ficha da Play Store (pt/en/es) + gráficos.
+- **`dev-docs/play-store-listing.md`** — rascunhos da ficha da Play Store (pt/en/es) + gráficos.
 - **`docs/privacy-policy.html`** — política de privacidade (publique via GitHub Pages).
 
 ## Estrutura
