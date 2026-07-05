@@ -13,6 +13,12 @@ import '../../../core/error/failure.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/supabase/supabase_providers.dart';
 
+/// Deep link that auth e-mails (sign-up confirmation, password recovery)
+/// redirect back to on mobile. Must match the intent-filter in
+/// `AndroidManifest.xml` and the Redirect URLs allow-list in Supabase. On web
+/// the redirect is the current origin, so this is only used off-web.
+const _authDeepLink = 'com.franklyn.saldocerto://login-callback';
+
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository(ref.watch(supabaseClientProvider));
 });
@@ -63,6 +69,10 @@ class AuthRepository {
         email: email,
         password: password,
         data: {'full_name': fullName},
+        // The confirmation e-mail deep-links back into the app (mobile), which
+        // completes the session so the user lands signed in — no need to return
+        // to the app and log in manually.
+        emailRedirectTo: kIsWeb ? null : _authDeepLink,
       );
     } catch (e) {
       throw mapError(e);
@@ -135,7 +145,7 @@ class AuthRepository {
     try {
       await _client.auth.resetPasswordForEmail(
         email,
-        redirectTo: kIsWeb ? null : 'com.franklyn.saldocerto://login-callback',
+        redirectTo: kIsWeb ? null : _authDeepLink,
       );
     } catch (e) {
       throw mapError(e);
