@@ -2002,6 +2002,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get removeAdsSuccess => 'Anúncios removidos. Obrigado pelo apoio!';
 
   @override
+  String get proSuccess => 'Bem-vindo ao Pro! Sem anúncios e com as novidades. 💛';
+
+  @override
   String get removeAdsError => 'Não foi possível concluir a compra.';
 
   @override

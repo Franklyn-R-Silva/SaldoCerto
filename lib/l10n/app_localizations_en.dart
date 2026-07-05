@@ -1998,6 +1998,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeAdsSuccess => 'Ads removed. Thanks for the support!';
 
   @override
+  String get proSuccess => 'Welcome to Pro! No ads and all the new features. 💛';
+
+  @override
   String get removeAdsError => 'Couldn\'t complete the purchase.';
 
   @override

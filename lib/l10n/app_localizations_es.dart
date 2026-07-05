@@ -2003,6 +2003,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get removeAdsSuccess => 'Anuncios eliminados. ¡Gracias por el apoyo!';
 
   @override
+  String get proSuccess => '¡Bienvenido a Pro! Sin anuncios y con las novedades. 💛';
+
+  @override
   String get removeAdsError => 'No se pudo completar la compra.';
 
   @override

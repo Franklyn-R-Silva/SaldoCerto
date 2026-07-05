@@ -3663,6 +3663,12 @@ abstract class AppLocalizations {
   /// **'Anúncios removidos. Obrigado pelo apoio!'**
   String get removeAdsSuccess;
 
+  /// No description provided for @proSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bem-vindo ao Pro! Sem anúncios e com as novidades. 💛'**
+  String get proSuccess;
+
   /// No description provided for @removeAdsError.
   ///
   /// In pt, this message translates to:
