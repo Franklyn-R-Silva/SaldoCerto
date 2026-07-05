@@ -8,6 +8,23 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.23.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.22.2...v1.23.0) (2026-07-05)
+
+
+### Features
+
+* add LoadingView, ErrorView, and EmptyView widgets for consistent state handling ([f36bf7d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f36bf7dce73dcc4ae492cd4b135cdc778484c853))
+* **auth:** confirmacao de e-mail abre o app ja autenticado (emailRedirectTo) ([addbbbf](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/addbbbfc4b0cda3dfbf7971b3b7519326de151cc))
+* **auth:** olhinho de senha, confirmar senha no cadastro e oferta de biometria no 1o acesso ([db286f0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/db286f01b3e6038c3d1ae2dca430ab5155136228))
+* **docs:** pagina de confirmacao de e-mail + favicon em todas as paginas ([ad59917](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ad599178274c23a254921b3cb2d05fa69c566ca6))
+* **profile:** editar o nome no drawer e exigir nome no onboarding ([c85f0ba](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c85f0ba83d20328183dd44ad2cd24c1779a66095))
+
+
+### Bug Fixes
+
+* **auth:** corrigir 'sessao expirada' no primeiro login (precisava clicar em tentar novamente) ([a1cd0b6](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a1cd0b698f0a041cf5fca04f6eb71937be7f79f3))
+* **profile:** nao abrir o teclado sozinho ao editar o salario do mes ([6d3f4ca](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6d3f4cad851ead41a8a06fd4657d4874e821867a))
+
 ## [1.22.2](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.22.1...v1.22.2) (2026-07-05)
 
 
