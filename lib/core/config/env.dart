@@ -16,6 +16,7 @@ class Env {
   static const String _defAdBanner = String.fromEnvironment('ADMOB_BANNER_ID');
   static const String _defLaunchOffer = String.fromEnvironment('LAUNCH_OFFER');
   static const String _defVerify = String.fromEnvironment('VERIFY_PURCHASES');
+  static const String _defForcePlan = String.fromEnvironment('FORCE_PLAN');
 
   static String _read(String key, String compileTimeDefault) {
     final fromDotenv = dotenv.isInitialized ? dotenv.maybeGet(key) : null;
@@ -52,4 +53,12 @@ class Env {
   /// (fine for MVP).
   static bool get verifyPurchases =>
       _read('VERIFY_PURCHASES', _defVerify).toLowerCase() == 'true';
+
+  /// **Debug only** entitlement override: `--dart-define=FORCE_PLAN=free|no_ads|pro`
+  /// (or `FORCE_PLAN` in `.env`). Lets you test the premium/Pro UI locally
+  /// without Play Billing. Ignored entirely in release builds — see
+  /// [PremiumController], which only reads this behind `kDebugMode`, so it can
+  /// never grant entitlements in a published app.
+  static String get forcePlan =>
+      _read('FORCE_PLAN', _defForcePlan).toLowerCase();
 }

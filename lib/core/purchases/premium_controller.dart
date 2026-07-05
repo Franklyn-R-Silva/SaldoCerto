@@ -2,7 +2,7 @@
 import 'dart:async';
 
 // Flutter imports:
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -89,8 +89,32 @@ class PremiumController extends Notifier<PremiumState> {
   @override
   PremiumState build() {
     ref.onDispose(() => _sub?.cancel());
+    // Debug-only entitlement override (see [Env.forcePlan]): grants the plan
+    // locally so the premium/Pro UI can be tested without Play Billing. Gated by
+    // kDebugMode, so it's dead code in release and can never grant in a
+    // published app. When set, skip the store init entirely.
+    final forced = _debugForcedState();
+    if (forced != null) return forced;
     unawaited(_init());
     return const PremiumState();
+  }
+
+  /// Maps `--dart-define=FORCE_PLAN=free|no_ads|pro` to a [PremiumState] in
+  /// debug builds; returns null (no override) in release or when unset/invalid.
+  PremiumState? _debugForcedState() {
+    if (!kDebugMode) return null;
+    switch (Env.forcePlan) {
+      case 'pro':
+        return const PremiumState(
+            loading: false, available: true, isPro: true, adsRemoved: true);
+      case 'no_ads':
+        return const PremiumState(
+            loading: false, available: true, adsRemoved: true);
+      case 'free':
+        return const PremiumState(loading: false, available: true);
+      default:
+        return null;
+    }
   }
 
   Future<void> _init() async {
