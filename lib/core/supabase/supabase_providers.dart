@@ -34,3 +34,12 @@ final currentUserProvider = Provider<User?>((ref) {
   ref.watch(authStateChangesProvider);
   return ref.watch(supabaseClientProvider).auth.currentUser;
 });
+
+/// The current signed-in user's id, or null. Data controllers watch this in
+/// their `build()` so they refetch when the account changes (login/logout) and
+/// never serve the previous user's cached rows — otherwise, after a sign-out
+/// (which wipes the local mirror) + sign-in, the in-memory providers would keep
+/// stale data or show nothing until a manual refresh.
+final authUserIdProvider = Provider<String?>((ref) {
+  return ref.watch(currentUserProvider)?.id;
+});

@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../core/supabase/supabase_providers.dart';
 import '../data/recurring_repository.dart';
 import '../domain/recurring_bill.dart';
 
@@ -13,7 +14,10 @@ class RecurringController extends AsyncNotifier<List<RecurringBill>> {
   RecurringRepository get _repo => ref.read(recurringRepositoryProvider);
 
   @override
-  Future<List<RecurringBill>> build() => _repo.fetchAll();
+  Future<List<RecurringBill>> build() {
+    ref.watch(authUserIdProvider); // refetch on account change
+    return _repo.fetchAll();
+  }
 
   Future<void> add(RecurringBill bill) async {
     await _repo.create(bill);

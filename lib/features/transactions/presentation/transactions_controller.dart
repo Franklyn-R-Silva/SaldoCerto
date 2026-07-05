@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../core/formatting/month_range.dart';
+import '../../../core/supabase/supabase_providers.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../data/transaction_repository.dart';
 import '../domain/transaction.dart';
@@ -35,6 +36,10 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
 
   @override
   Future<List<Tx>> build() {
+    // Refetch when the signed-in account changes, so logging out (which wipes
+    // the local mirror) then back in reloads fresh data instead of keeping the
+    // previous session's rows (or none).
+    ref.watch(authUserIdProvider);
     final month = ref.watch(selectedMonthProvider);
     return _repo.fetchForMonth(MonthRange(month));
   }

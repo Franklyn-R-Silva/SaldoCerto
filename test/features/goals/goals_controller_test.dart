@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 
 // Project imports:
 import 'package:saldocerto/core/formatting/month_range.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
 import 'package:saldocerto/features/goals/data/goals_repository.dart';
 import 'package:saldocerto/features/goals/domain/savings_goal.dart';
 import 'package:saldocerto/features/goals/presentation/goals_controller.dart';
@@ -41,6 +42,7 @@ void main() {
     final c = ProviderContainer(overrides: [
       goalsRepositoryProvider.overrideWithValue(goalsRepo),
       transactionRepositoryProvider.overrideWithValue(txRepo),
+      authUserIdProvider.overrideWithValue('test-user'),
     ]);
     addTearDown(c.dispose);
     await c.read(goalsControllerProvider.future);
@@ -71,6 +73,7 @@ void main() {
 
     final c = ProviderContainer(overrides: [
       goalsRepositoryProvider.overrideWithValue(goalsRepo),
+      authUserIdProvider.overrideWithValue('test-user'),
     ]);
     addTearDown(c.dispose);
     await c.read(goalsControllerProvider.future);

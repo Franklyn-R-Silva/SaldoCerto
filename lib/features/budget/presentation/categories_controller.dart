@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../core/supabase/supabase_providers.dart';
 import '../../transactions/presentation/transactions_controller.dart';
 import '../data/category_repository.dart';
 import '../domain/category.dart';
@@ -15,7 +16,10 @@ class CategoriesController extends AsyncNotifier<List<Category>> {
   CategoryRepository get _repo => ref.read(categoryRepositoryProvider);
 
   @override
-  Future<List<Category>> build() => _repo.fetchAll();
+  Future<List<Category>> build() {
+    ref.watch(authUserIdProvider); // refetch on account change
+    return _repo.fetchAll();
+  }
 
   Future<void> add(Category category) async {
     await _repo.create(category);

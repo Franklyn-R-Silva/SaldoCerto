@@ -8,6 +8,7 @@ import 'package:mocktail/mocktail.dart';
 
 // Project imports:
 import 'package:saldocerto/core/formatting/month_range.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
 import 'package:saldocerto/features/reports/presentation/reports_providers.dart';
 import 'package:saldocerto/features/transactions/data/transaction_repository.dart';
 import 'package:saldocerto/features/transactions/domain/transaction.dart';
@@ -52,6 +53,7 @@ void main() {
 
     final c = ProviderContainer(overrides: [
       transactionRepositoryProvider.overrideWithValue(repo),
+      authUserIdProvider.overrideWithValue('test-user'),
     ]);
     addTearDown(c.dispose);
 
@@ -71,6 +73,7 @@ void main() {
     when(() => repo.fetchForMonth(any())).thenAnswer((_) async => <Tx>[]);
     final c = ProviderContainer(overrides: [
       transactionRepositoryProvider.overrideWithValue(repo),
+      authUserIdProvider.overrideWithValue('test-user'),
     ]);
     addTearDown(c.dispose);
     expect(await c.read(rangeReportProvider.future), isNull);
@@ -88,6 +91,7 @@ void main() {
 
     final c = ProviderContainer(overrides: [
       transactionRepositoryProvider.overrideWithValue(repo),
+      authUserIdProvider.overrideWithValue('test-user'),
     ]);
     addTearDown(c.dispose);
 

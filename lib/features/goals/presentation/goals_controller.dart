@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../core/supabase/supabase_providers.dart';
 import '../../transactions/data/transaction_repository.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/transactions_controller.dart';
@@ -16,7 +17,10 @@ class GoalsController extends AsyncNotifier<List<SavingsGoal>> {
   GoalsRepository get _repo => ref.read(goalsRepositoryProvider);
 
   @override
-  Future<List<SavingsGoal>> build() => _repo.fetchAll();
+  Future<List<SavingsGoal>> build() {
+    ref.watch(authUserIdProvider); // refetch on account change
+    return _repo.fetchAll();
+  }
 
   Future<void> add(SavingsGoal goal) async {
     await _repo.create(goal);
