@@ -86,6 +86,13 @@ class ProfileRepository {
 }
 
 /// Current user's profile. Kept fresh; invalidate after editing salary.
+///
+/// Watches the signed-in user's id so it re-runs on sign-in/out. Without this,
+/// a fetch triggered during the sign-in transition (while `currentUser` is
+/// momentarily null → `requireUserId` throws "session expired") would cache that
+/// error and only clear on a manual retry. Re-keying on the id makes it
+/// self-heal the instant the user becomes available.
 final profileProvider = FutureProvider<Profile>((ref) {
+  ref.watch(currentUserProvider.select((u) => u?.id));
   return ref.watch(profileRepositoryProvider).fetchProfile();
 });
