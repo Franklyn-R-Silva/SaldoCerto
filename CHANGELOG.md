@@ -8,6 +8,13 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.24.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.23.0...v1.24.0) (2026-07-05)
+
+
+### Features
+
+* **dev:** override de plano so em debug (FORCE_PLAN) para testar premium sem Play Billing ([1637540](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/16375406ea6cfcdf9eb0326cf022887de5bd5c7c))
+
 ## [1.23.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.22.2...v1.23.0) (2026-07-05)
 
 
