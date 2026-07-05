@@ -8,6 +8,13 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.22.2](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.22.1...v1.22.2) (2026-07-05)
+
+
+### Bug Fixes
+
+* **plans:** mensagem propria do Pro e ocultar card sem-anuncio para assinantes Pro ([987a75b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/987a75b3b98d7f2b3bc9036dd1699bf970e00e30))
+
 ## [1.22.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.22.0...v1.22.1) (2026-07-04)
 
 
