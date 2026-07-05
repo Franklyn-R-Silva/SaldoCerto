@@ -5,6 +5,7 @@ import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../core/supabase/supabase_providers.dart';
 import '../../transactions/data/transaction_repository.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/transactions_controller.dart';
@@ -67,7 +68,12 @@ final reportRangeProvider =
 
 class ReportRange extends Notifier<DateTimeRange?> {
   @override
-  DateTimeRange? build() => null;
+  DateTimeRange? build() {
+    // Clear the selected range when the account changes, so the next user never
+    // inherits (or exports) the previous account's report period.
+    ref.watch(authUserIdProvider);
+    return null;
+  }
 
   void set(DateTimeRange? range) => state = range;
   void clear() => state = null;

@@ -104,8 +104,18 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
       return;
     }
 
-    final sourceAcc = accounts.firstWhere((a) => a.id == _sourceAccountId);
-    final destAcc = accounts.firstWhere((a) => a.id == _destAccountId);
+    // Resolve without firstWhere-throwing: an account could have been deleted
+    // elsewhere while this sheet is open, leaving a stale selected id.
+    Account? sourceAcc;
+    Account? destAcc;
+    for (final a in accounts) {
+      if (a.id == _sourceAccountId) sourceAcc = a;
+      if (a.id == _destAccountId) destAcc = a;
+    }
+    if (sourceAcc == null || destAcc == null) {
+      showErrorSnackBar(context, l10n.txTransferSelectAccounts);
+      return;
+    }
 
     setState(() => _saving = true);
     try {

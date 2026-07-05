@@ -32,10 +32,14 @@ Tx _tx({
       type: type,
     );
 
-RecurringBill _bill({required int dueDay, TxType type = TxType.expense}) =>
+RecurringBill _bill({
+  required int dueDay,
+  TxType type = TxType.expense,
+  String? categoryId,
+}) =>
     RecurringBill(
       id: 'b$dueDay',
-      categoryId: null,
+      categoryId: categoryId,
       name: 'Conta',
       amount: 100,
       dueDay: dueDay,
@@ -87,6 +91,20 @@ void main() {
       );
       // No spending, no income baseline → only the fallback.
       expect(insights.single.type, InsightType.allGood);
+    });
+
+    test('a fixed bill in the category counts toward its limit (matches '
+        'the dashboard, which sums transactions + active fixed bills)', () {
+      // Category limit 100, no transactions, one R\$100 fixed bill in it.
+      final insights = _run(
+        categories: [_cat('c1', 100)],
+        bills: [_bill(dueDay: 5, categoryId: 'c1')],
+      );
+      expect(
+        insights.any((i) =>
+            i.type == InsightType.limitExceeded && i.id == 'limit_exceeded_c1'),
+        isTrue,
+      );
     });
   });
 

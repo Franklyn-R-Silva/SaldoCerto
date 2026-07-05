@@ -54,7 +54,9 @@ class GoalsController extends AsyncNotifier<List<SavingsGoal>> {
           occurredOn: DateTime.now(),
           type: TxType.expense,
         );
-    ref.invalidate(transactionsControllerProvider);
+    // reloadSilently (not invalidate) so derived providers don't momentarily
+    // see an empty list — that would flash loading and fire spurious alerts.
+    await ref.read(transactionsControllerProvider.notifier).reloadSilently();
     await _reload();
   }
 

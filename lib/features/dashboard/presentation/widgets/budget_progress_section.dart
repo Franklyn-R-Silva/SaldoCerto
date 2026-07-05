@@ -60,8 +60,10 @@ class _BudgetTile extends ConsumerWidget {
     final color = Color(cat.colorValue);
     final isPrivate = ref.watch(privacyProvider);
 
-    final pct = spend.hasLimit ? (spend.spent / spend.limit).clamp(0.0, 1.0) : 0.0;
-    final over = spend.hasLimit && spend.spent > spend.limit;
+    // Use the canonical getters so the tile respects rollover (available =
+    // limit + rollover), staying consistent with the pie/insights.
+    final pct = spend.hasLimit ? spend.progress : 0.0;
+    final over = spend.overBudget;
 
     return AnimatedPressCard(
       child: Card(

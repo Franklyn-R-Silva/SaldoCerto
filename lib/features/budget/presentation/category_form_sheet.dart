@@ -147,7 +147,11 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                 controller: _limit,
                 label: l10n.budgetMonthlyLimitLabel,
                 validator: (value) {
-                  final parsed = Formatters.parseAmount(value ?? '');
+                  // Empty = no limit (uncapped category). _save reads
+                  // `parseAmount(...) ?? 0`, so blank must be allowed here.
+                  final text = value?.trim() ?? '';
+                  if (text.isEmpty) return null;
+                  final parsed = Formatters.parseAmount(text);
                   if (parsed == null || parsed < 0) {
                     return l10n.budgetInvalidValue;
                   }

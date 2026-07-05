@@ -122,13 +122,21 @@ List<InsightCardData> buildInsights({
 }) {
   final insights = <InsightCardData>[];
 
-  // 1. Check category budget limits
+  // 1. Check category budget limits. Category usage = variable expenses
+  // (transactions) + active fixed bills, matching the dashboard's
+  // categorySpendProvider — otherwise a category funded by a fixed bill would
+  // show over budget on the dashboard but never trigger an insight here.
   for (final cat in categories) {
     if (cat.monthlyLimit <= 0) continue;
-    final spent = txs
+    final txSpent = txs
         .where((t) =>
             t.categoryId == cat.id && t.type == TxType.expense && !t.isTransfer)
         .fold<double>(0, (sum, t) => sum + t.amount);
+    final billSpent = bills
+        .where((b) =>
+            b.isExpense && b.categoryId == cat.id && b.isActiveInMonth(month))
+        .fold<double>(0, (sum, b) => sum + b.amount);
+    final spent = txSpent + billSpent;
 
     final ratio = spent / cat.monthlyLimit;
     if (ratio >= 1.0) {

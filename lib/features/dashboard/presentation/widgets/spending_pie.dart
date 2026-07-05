@@ -38,13 +38,19 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
     final theme = Theme.of(context);
     final categorySpends = ref.watch(categorySpendProvider);
     final byCategory = ref.watch(spentByCategoryProvider);
+    final billsByCategory = ref.watch(billsByCategoryProvider);
+    // Categorized slices use CategorySpend.spent (transactions + fixed bills), so
+    // the uncategorized slice must also add uncategorized fixed bills — otherwise
+    // the total and every percentage are computed off an inconsistent basis.
+    final uncategorized =
+        (byCategory[null] ?? 0) + (billsByCategory[null] ?? 0);
 
     final slices = <_Slice>[
       for (final s in categorySpends)
         if (s.spent > 0)
           _Slice(s.category.name, s.spent, Color(s.category.colorValue)),
-      if ((byCategory[null] ?? 0) > 0)
-        _Slice(l10n.dashboardUncategorized, byCategory[null]!,
+      if (uncategorized > 0)
+        _Slice(l10n.dashboardUncategorized, uncategorized,
             theme.colorScheme.outline),
     ]..sort((a, b) => b.value.compareTo(a.value));
 

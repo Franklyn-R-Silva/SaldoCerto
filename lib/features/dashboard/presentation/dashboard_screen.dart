@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
+import '../../../core/error/error_mapper.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../profile/data/profile_repository.dart';
@@ -50,7 +52,13 @@ class DashboardScreen extends ConsumerWidget {
             ref.read(accountsControllerProvider.future),
             ref.read(transactionsControllerProvider.future),
           ]);
-        } catch (_) {}
+        } catch (e) {
+          // A failed refresh (offline / expired session) must not silently
+          // complete as if it succeeded.
+          if (context.mounted) {
+            showErrorSnackBar(context, localizeError(context, e));
+          }
+        }
       },
       child: ListView(
         controller: scrollController,
