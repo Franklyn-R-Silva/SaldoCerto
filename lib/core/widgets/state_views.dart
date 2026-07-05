@@ -18,7 +18,7 @@ class LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final content = Padding(
       // When nested under a caller that already pads horizontally (the
       // dashboard's ListView), don't double the inset — keep the skeleton the
       // same width as the real cards.
@@ -67,6 +67,16 @@ class LoadingView extends StatelessWidget {
         ],
       ),
     );
+
+    // Standalone (full-screen) usage gets a bounded height from the Scaffold
+    // body; make the fixed-height skeleton scroll so it never overflows in
+    // short/landscape viewports. The nested variant (showMonthBar = false)
+    // already lives inside the dashboard's own scrollable, so keep it a plain
+    // column there to avoid nesting scrollables.
+    return showMonthBar
+        ? SingleChildScrollView(
+            physics: const NeverScrollableScrollPhysics(), child: content)
+        : content;
   }
 }
 
