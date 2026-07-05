@@ -168,8 +168,9 @@ class _InsightCardView extends StatelessWidget {
         bgTint = Colors.orange.withValues(alpha: 0.12);
         break;
       case InsightSeverity.success:
-        tintColor = AppColors.income;
-        bgTint = AppColors.income.withValues(alpha: 0.12);
+        // Follow the accent (Pro custom color), not a fixed green.
+        tintColor = theme.colorScheme.primary;
+        bgTint = theme.colorScheme.primary.withValues(alpha: 0.12);
         break;
       case InsightSeverity.info:
         tintColor = theme.colorScheme.primary;

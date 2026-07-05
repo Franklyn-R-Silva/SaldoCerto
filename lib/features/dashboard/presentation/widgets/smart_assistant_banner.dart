@@ -23,11 +23,11 @@ class SmartAssistantBanner extends ConsumerWidget {
     final top = insights.first;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    // Warnings stay semantically red; everything else follows the accent
+    // (scheme.primary) so the Pro accent color actually tints the tip.
     final color = top.severity == InsightSeverity.warning
         ? AppColors.expense
-        : (top.severity == InsightSeverity.success
-            ? AppColors.income
-            : scheme.primary);
+        : scheme.primary;
 
     return AnimatedPressCard(
       onTap: () => Navigator.push(
