@@ -92,10 +92,12 @@ class _EditSalaryFormState extends ConsumerState<_EditSalaryForm> {
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant)),
             const SizedBox(height: AppSpacing.md),
+            // No autofocus: let the user tap the field to open the keyboard, so
+            // the sheet finishes animating in before the keyboard pushes it up
+            // (avoids a brief layout overflow during the entrance).
             MoneyField(
               controller: _salary,
               label: l10n.profileMonthlyIncome,
-              autofocus: true,
             ),
             const SizedBox(height: AppSpacing.lg),
             FilledButton(
