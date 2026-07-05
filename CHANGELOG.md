@@ -8,6 +8,14 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.24.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.24.0...v1.24.1) (2026-07-05)
+
+
+### Bug Fixes
+
+* **auth:** recarregar dados ao trocar de conta (grafico com dados obsoletos apos logout/login) ([7e447a8](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/7e447a8577790bef3d4bbad504399034689e495a))
+* **insights:** dica do assistente e insights 'success' seguem a cor de destaque ([daed015](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/daed015134fae748dfc3a2492c9e10ae786a3406))
+
 ## [1.24.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.23.0...v1.24.0) (2026-07-05)
 
 
