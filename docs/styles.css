@@ -42,3 +42,21 @@ th { font-size: 0.85em; text-transform: uppercase; letter-spacing: .03em; color:
 
 /* Utility: drop the trailing margin (used on the last paragraph inside .card). */
 .no-margin-bottom { margin-bottom: 0; }
+
+/* Confirmation / landing page (index.html). */
+.landing { text-align: center; padding-top: 8vh; }
+.landing .check { font-size: 64px; line-height: 1; margin-bottom: 8px; }
+.landing h1 { margin-bottom: 8px; }
+.landing .hint { color: #888; font-size: 0.9em; margin-top: 20px; }
+
+.btn {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 14px 28px;
+  background: #1E8E5A;
+  color: #fff;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.btn:hover { background: #18744a; }
