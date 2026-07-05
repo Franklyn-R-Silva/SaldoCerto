@@ -2007,6 +2007,12 @@ abstract class AppLocalizations {
   /// **'Informe seu nome'**
   String get profileFullNameValidation;
 
+  /// No description provided for @editNameTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar nome'**
+  String get editNameTitle;
+
   /// No description provided for @profileExpectedMonthlyIncomeLabel.
   ///
   /// In pt, this message translates to:

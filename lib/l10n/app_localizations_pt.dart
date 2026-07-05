@@ -1020,6 +1020,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profileFullNameValidation => 'Informe seu nome';
 
   @override
+  String get editNameTitle => 'Editar nome';
+
+  @override
   String get profileExpectedMonthlyIncomeLabel => 'Renda mensal esperada';
 
   @override

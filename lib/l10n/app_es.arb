@@ -319,6 +319,7 @@
   "profilePersonalInfo": "Información personal",
   "profileFullNameLabel": "Nombre completo",
   "profileFullNameValidation": "Ingrese su nombre",
+  "editNameTitle": "Editar nombre",
   "profileExpectedMonthlyIncomeLabel": "Ingreso mensual esperado",
   "profileSaveChanges": "Guardar cambios",
   "profileMonthlyIncome": "Ingreso mensual",

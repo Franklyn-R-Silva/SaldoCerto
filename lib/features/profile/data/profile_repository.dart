@@ -65,6 +65,16 @@ class ProfileRepository {
   Future<void> setPlan(String plan) =>
       _gateway.update(kEntityProfiles, _uid, _uid, {'plan': plan});
 
+  /// Updates only the user's display name. Rides the offline gateway so it
+  /// queues + syncs when offline like every other profile write.
+  Future<Profile> updateFullName(String fullName) async {
+    await _gateway.update(kEntityProfiles, _uid, _uid, {
+      'full_name': fullName,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    });
+    return fetchProfile();
+  }
+
   /// Persists the user's display currency (ISO code, e.g. `USD`).
   Future<Profile> updateCurrency(String currencyCode) async {
     await _gateway.update(kEntityProfiles, _uid, _uid, {

@@ -1021,6 +1021,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileFullNameValidation => 'Ingrese su nombre';
 
   @override
+  String get editNameTitle => 'Editar nombre';
+
+  @override
   String get profileExpectedMonthlyIncomeLabel => 'Ingreso mensual esperado';
 
   @override

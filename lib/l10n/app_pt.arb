@@ -337,6 +337,7 @@
   "profilePersonalInfo": "Informações pessoais",
   "profileFullNameLabel": "Nome completo",
   "profileFullNameValidation": "Informe seu nome",
+  "editNameTitle": "Editar nome",
   "profileExpectedMonthlyIncomeLabel": "Renda mensal esperada",
   "profileSaveChanges": "Salvar alterações",
   "profileMonthlyIncome": "Renda mensal",

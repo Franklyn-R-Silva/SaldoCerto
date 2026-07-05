@@ -16,6 +16,7 @@ import '../../features/home/presentation/page_tutorial.dart';
 import '../../features/home/presentation/tutorial_provider.dart';
 import '../../features/insights/presentation/insights_screen.dart';
 import '../../features/profile/data/profile_repository.dart';
+import '../../features/profile/presentation/edit_name_dialog.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/reports/presentation/reports_screen.dart';
 import '../../features/settings/presentation/plans_screen.dart';
@@ -79,15 +80,30 @@ class AppDrawer extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text(
-                  name.isEmpty ? 'SaldoCerto' : name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: scheme.onPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        name.isEmpty ? 'SaldoCerto' : name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: scheme.onPrimary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    IconButton(
+                      icon: Icon(Icons.edit_outlined,
+                          size: 18, color: scheme.onPrimary),
+                      tooltip: l10n.editNameTitle,
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => showEditNameDialog(context,
+                          currentName: name),
+                    ),
+                  ],
                 ),
                 if (email.isNotEmpty)
                   Text(

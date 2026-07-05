@@ -54,17 +54,20 @@ class OnboardingController extends AsyncNotifier<void> {
   @override
   void build() {}
 
-  /// Saves [salary] and the categories at [selectedIndices] (into
+  /// Saves [fullName], [salary] and the categories at [selectedIndices] (into
   /// [starterCategories]). State becomes [AsyncError] on failure so the screen
   /// can surface it; otherwise the profile is invalidated to exit onboarding.
   Future<void> finish({
     required double salary,
+    required String fullName,
     required Set<int> selectedIndices,
   }) async {
     state = const AsyncLoading();
     final l10n = resolveL10n(ref.read(localeProvider));
     state = await AsyncValue.guard(() async {
-      await ref.read(profileRepositoryProvider).updateSalary(salary);
+      await ref
+          .read(profileRepositoryProvider)
+          .updateSalary(salary, fullName: fullName);
       final chosen = selectedIndices
           .map((i) => Category(
                 id: '',

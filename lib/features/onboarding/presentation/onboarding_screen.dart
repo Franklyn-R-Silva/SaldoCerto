@@ -14,6 +14,7 @@ import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../budget/domain/category_icons.dart';
+import '../../profile/data/profile_repository.dart';
 import 'onboarding_controller.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -25,15 +26,18 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
   final _salary = TextEditingController();
   final _selected = <int>{0, 1, 2}; // first three pre-checked
   final _pageController = PageController();
   int _page = 0;
+  bool _namePrefilled = false;
 
   static const _pageDuration = Duration(milliseconds: 320);
 
   @override
   void dispose() {
+    _name.dispose();
     _salary.dispose();
     _pageController.dispose();
     super.dispose();
@@ -52,12 +56,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _finish() {
-    // Salary was already validated before leaving step 1.
+    // Name + salary were already validated before leaving step 1.
     final salary = Formatters.parseAmount(_salary.text)!;
     // Fire-and-forget: the controller owns the loading/error state, surfaced via
     // ref.watch (button spinner) and ref.listen (error snackbar) in build().
     ref.read(onboardingControllerProvider.notifier).finish(
           salary: salary,
+          fullName: _name.text.trim(),
           selectedIndices: _selected,
         );
   }
@@ -70,6 +75,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
     final onboardingState = ref.watch(onboardingControllerProvider);
     final saving = onboardingState.isLoading;
+
+    // Prefill the name once from the profile (set at sign-up or by Google), so
+    // the user only confirms it. Still required — guarantees a name is captured
+    // on first run regardless of how they signed in.
+    if (!_namePrefilled) {
+      final existing = ref.read(profileProvider).asData?.value.fullName ?? '';
+      if (existing.isNotEmpty) _name.text = existing;
+      _namePrefilled = true;
+    }
 
     ref.listen(onboardingControllerProvider, (_, next) {
       if (next.hasError) {
@@ -157,15 +171,28 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 const SizedBox(height: AppSpacing.xl),
                 StaggeredItem(
                   index: 3,
+                  child: TextFormField(
+                    controller: _name,
+                    textCapitalization: TextCapitalization.words,
+                    autofillHints: const [AutofillHints.name],
+                    textInputAction: TextInputAction.next,
+                    decoration: InputDecoration(labelText: l10n.authNameLabel),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? l10n.authNameRequired
+                        : null,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                StaggeredItem(
+                  index: 4,
                   child: MoneyField(
                     controller: _salary,
                     label: l10n.onboardingSalaryLabel,
-                    autofocus: true,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 StaggeredItem(
-                  index: 4,
+                  index: 5,
                   child: Text(
                     l10n.onboardingCategoriesTitle,
                     style: theme.textTheme.titleMedium?.copyWith(
@@ -175,7 +202,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
                 const SizedBox(height: 4),
                 StaggeredItem(
-                  index: 5,
+                  index: 6,
                   child: Text(
                     l10n.onboardingCategoriesHint,
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -185,7 +212,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 StaggeredItem(
-                  index: 6,
+                  index: 7,
                   child: Wrap(
                     spacing: AppSpacing.sm,
                     runSpacing: AppSpacing.sm,
@@ -226,7 +253,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 StaggeredItem(
-                  index: 7,
+                  index: 8,
                   child: AnimatedPressCard(
                     onTap: _next,
                     borderRadius: BorderRadius.circular(16),
