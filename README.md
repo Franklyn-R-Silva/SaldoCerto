@@ -30,9 +30,10 @@
 - **Supabase (painel do projeto):** https://supabase.com/dashboard/project/your-project-ref
 - **Google Cloud (credenciais OAuth):** https://console.cloud.google.com/apis/credentials
 - **Política de Privacidade:** `docs/privacy-policy.html` — publique via GitHub Pages
-  (Settings → Pages → branch `main`, pasta `/docs`). Fica em
-  `https://franklyn-r-silva.github.io/SaldoCerto/privacy-policy.html`, o link usado no app
-  (`about_screen.dart`). **Ajuste o e-mail de contato no HTML antes de publicar.**
+  (Settings → Pages → branch `main`, pasta `/docs`) no domínio custom fixado em
+  `docs/CNAME`. Fica em
+  `https://saldocerto.devfrs.com/privacy-policy.html`, o link usado no app
+  (`about_screen.dart`). Requer um registro DNS CNAME `saldocerto` → `franklyn-r-silva.github.io`.
 
 ## Stack
 
