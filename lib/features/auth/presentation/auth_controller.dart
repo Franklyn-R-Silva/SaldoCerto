@@ -29,12 +29,6 @@ class AuthController extends AsyncNotifier<void> {
 
   Future<bool> signInWithGoogle() => _run(_repo.signInWithGoogle);
 
-  Future<bool> resetPassword(String email) =>
-      _run(() => _repo.resetPassword(email));
-
-  Future<bool> updatePassword(String newPassword) =>
-      _run(() => _repo.updatePassword(newPassword));
-
   Future<void> signOut() => _run(_repo.signOut);
 
   /// Runs [action], reflecting loading/error in [state]. Returns whether it

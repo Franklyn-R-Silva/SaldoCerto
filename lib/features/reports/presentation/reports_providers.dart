@@ -83,13 +83,11 @@ class ReportRange extends Notifier<DateTimeRange?> {
 /// range is selected. Reuses [TransactionRepository.fetchBetween].
 class RangeReport {
   const RangeReport({
-    required this.range,
     required this.txs,
     required this.spent,
     required this.income,
   });
 
-  final DateTimeRange range;
   final List<Tx> txs;
   final double spent;
   final double income;
@@ -115,5 +113,5 @@ final rangeReportProvider = FutureProvider<RangeReport?>((ref) async {
       income += t.amount;
     }
   }
-  return RangeReport(range: range, txs: txs, spent: spent, income: income);
+  return RangeReport(txs: txs, spent: spent, income: income);
 });

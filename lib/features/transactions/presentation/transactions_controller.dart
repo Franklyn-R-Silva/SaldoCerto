@@ -193,7 +193,6 @@ class TransactionSearch extends Notifier<String> {
   String build() => '';
 
   void set(String query) => state = query.trim().toLowerCase();
-  void clear() => state = '';
 }
 
 /// Type filter for the transactions list (null = all).
@@ -216,7 +215,6 @@ class TransactionFilterTag extends Notifier<String?> {
   String? build() => null;
 
   void set(String? tag) => state = tag;
-  void clear() => state = null;
 }
 
 /// Distinct tags present in the selected month's transactions, sorted.

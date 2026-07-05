@@ -46,10 +46,4 @@ class AccentColorController extends Notifier<Color> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_key, color.toARGB32());
   }
-
-  Future<void> reset() async {
-    state = AppColors.seed;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_key);
-  }
 }

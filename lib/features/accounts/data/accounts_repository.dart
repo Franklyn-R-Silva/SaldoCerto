@@ -97,6 +97,4 @@ class AccountsRepository {
 
   Future<void> update(Account account) =>
       _gateway.update(kEntityAccounts, _uid, account.id, account.toUpdate());
-
-  Future<void> delete(String id) => _gateway.delete(kEntityAccounts, id);
 }
