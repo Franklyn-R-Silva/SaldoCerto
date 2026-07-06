@@ -21,6 +21,7 @@ este arquivo à mão.
 ### Bug Fixes
 
 * **budget:** oferecer o convite 50/30/20 tambem a usuarios existentes ([9f96d3c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/9f96d3ce16a3cfc689f6d57d3847788ea7689aa2))
+* **onboarding:** dar cor propria a categoria Poupanca do 50/30/20 ([3738e7f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/3738e7f4db48346ebc1b8d3efe1c8effeda53bae))
 
 ## [1.24.2](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.24.1...v1.24.2) (2026-07-05)
 
