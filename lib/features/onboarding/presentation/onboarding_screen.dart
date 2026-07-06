@@ -32,6 +32,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _pageController = PageController();
   int _page = 0;
   bool _namePrefilled = false;
+  bool _use503020 = false;
 
   static const _pageDuration = Duration(milliseconds: 320);
 
@@ -64,6 +65,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           salary: salary,
           fullName: _name.text.trim(),
           selectedIndices: _selected,
+          use503020: _use503020,
         );
   }
 
@@ -251,9 +253,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.lg),
                 StaggeredItem(
                   index: 8,
+                  child: Card(
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16)),
+                    child: SwitchListTile(
+                      value: _use503020,
+                      onChanged: (v) => setState(() => _use503020 = v),
+                      title: Text(l10n.onboarding503020Toggle,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(l10n.onboarding503020Desc),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                StaggeredItem(
+                  index: 9,
                   child: AnimatedPressCard(
                     onTap: _next,
                     borderRadius: BorderRadius.circular(16),

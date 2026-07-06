@@ -42,6 +42,11 @@ String starterCategoryName(AppLocalizations l10n, int index) {
   }
 }
 
+/// 50/30/20 bucket for the starter category at [index] (leisure = wants, the
+/// rest = needs). Savings gets its own starter category, added in [finish].
+CategoryBucket starterCategoryBucket(int index) =>
+    index == 4 ? CategoryBucket.wants : CategoryBucket.needs;
+
 final onboardingControllerProvider =
     AsyncNotifierProvider<OnboardingController, void>(OnboardingController.new);
 
@@ -61,13 +66,14 @@ class OnboardingController extends AsyncNotifier<void> {
     required double salary,
     required String fullName,
     required Set<int> selectedIndices,
+    bool use503020 = false,
   }) async {
     state = const AsyncLoading();
     final l10n = resolveL10n(ref.read(localeProvider));
     state = await AsyncValue.guard(() async {
-      await ref
-          .read(profileRepositoryProvider)
-          .updateSalary(salary, fullName: fullName);
+      final profileRepo = ref.read(profileRepositoryProvider);
+      await profileRepo.updateSalary(salary, fullName: fullName);
+      if (use503020) await profileRepo.setBudgetMethod('m503020');
       final chosen = selectedIndices
           .map((i) => Category(
                 id: '',
@@ -75,8 +81,20 @@ class OnboardingController extends AsyncNotifier<void> {
                 colorValue: starterCategories[i].$2,
                 iconKey: starterCategories[i].$1,
                 monthlyLimit: 0,
+                bucket: use503020 ? starterCategoryBucket(i) : null,
               ))
           .toList();
+      if (use503020) {
+        // Add a Savings starter so the 20% bucket isn't empty on day one.
+        chosen.add(Category(
+          id: '',
+          name: l10n.onboardingCategorySavings,
+          colorValue: 0xFF1E8E5A,
+          iconKey: 'savings',
+          monthlyLimit: 0,
+          bucket: CategoryBucket.savings,
+        ));
+      }
       await ref.read(categoryRepositoryProvider).createMany(chosen);
       // Brand-new user: arm the welcome walkthrough + per-page tutorials before
       // the profile refresh drops them into the shell.

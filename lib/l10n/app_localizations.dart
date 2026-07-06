@@ -1563,6 +1563,36 @@ abstract class AppLocalizations {
   /// **'Poupança'**
   String get bucketSavings;
 
+  /// No description provided for @method503020PromptTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Experimentar o método 50/30/20?'**
+  String get method503020PromptTitle;
+
+  /// No description provided for @method503020PromptMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Divide sua renda em 50% necessidades, 30% desejos e 20% poupança. Vamos organizar suas categorias automaticamente — você ajusta depois em Configurações.'**
+  String get method503020PromptMessage;
+
+  /// No description provided for @method503020PromptEnable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativar'**
+  String get method503020PromptEnable;
+
+  /// No description provided for @method503020Toggle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Método 50/30/20'**
+  String get method503020Toggle;
+
+  /// No description provided for @method503020ToggleDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Metas por balde (50% necessidades · 30% desejos · 20% poupança)'**
+  String get method503020ToggleDesc;
+
   /// No description provided for @txSearchHint.
   ///
   /// In pt, this message translates to:
@@ -3452,6 +3482,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Contas'**
   String get onboardingCategoryBills;
+
+  /// No description provided for @onboardingCategorySavings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Poupança'**
+  String get onboardingCategorySavings;
+
+  /// No description provided for @onboarding503020Toggle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar o método 50/30/20'**
+  String get onboarding503020Toggle;
+
+  /// No description provided for @onboarding503020Desc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Divide sua renda em 50% necessidades, 30% desejos e 20% poupança. Dá pra ligar/desligar depois.'**
+  String get onboarding503020Desc;
 
   /// No description provided for @configMissingTitle.
   ///

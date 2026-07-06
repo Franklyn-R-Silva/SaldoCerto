@@ -8,7 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/purchases/premium_controller.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../budget/presentation/categories_controller.dart';
 import '../../help/presentation/help_screen.dart';
+import '../../profile/data/profile_repository.dart';
 import 'account_settings_screen.dart';
 import 'appearance_settings_screen.dart';
 import 'notification_settings_screen.dart';
@@ -31,6 +33,8 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final plan = ref.watch(planProvider);
+    final uses503020 =
+        ref.watch(profileProvider).asData?.value.uses503020 ?? false;
 
     final entries = <({
       IconData icon,
@@ -91,22 +95,44 @@ class SettingsScreen extends ConsumerWidget {
         title: Text(l10n.settingsTitle),
         centerTitle: true,
       ),
-      body: ListView.separated(
+      body: ListView(
         padding: const EdgeInsets.all(16),
-        itemCount: entries.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 10),
-        itemBuilder: (context, i) {
-          final e = entries[i];
-          return StaggeredItem(
-            index: i,
-            child: SettingsTile(
-              icon: e.icon,
-              title: e.title,
-              subtitle: e.subtitle,
-              onTap: e.onTap,
+        children: [
+          SettingsGroupCard(
+            children: [
+              SettingsSwitchRow(
+                value: uses503020,
+                icon: Icons.pie_chart_outline_rounded,
+                title: l10n.method503020Toggle,
+                subtitle: l10n.method503020ToggleDesc,
+                onChanged: (v) async {
+                  if (v) {
+                    await ref
+                        .read(categoriesControllerProvider.notifier)
+                        .assignBucketsByHeuristic();
+                  }
+                  await ref
+                      .read(profileRepositoryProvider)
+                      .setBudgetMethod(v ? 'm503020' : 'none');
+                  ref.invalidate(profileProvider);
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          for (var i = 0; i < entries.length; i++) ...[
+            StaggeredItem(
+              index: i,
+              child: SettingsTile(
+                icon: entries[i].icon,
+                title: entries[i].title,
+                subtitle: entries[i].subtitle,
+                onTap: entries[i].onTap,
+              ),
             ),
-          );
-        },
+            if (i < entries.length - 1) const SizedBox(height: 10),
+          ],
+        ],
       ),
     );
   }

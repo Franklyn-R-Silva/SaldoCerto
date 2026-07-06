@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../../transactions/presentation/transactions_controller.dart';
 import '../data/category_repository.dart';
+import '../domain/budget_method.dart';
 import '../domain/category.dart';
 
 /// Loads and mutates the user's budget categories.
@@ -38,6 +39,17 @@ class CategoriesController extends AsyncNotifier<List<Category>> {
     // NULL); refresh silently so in-memory rows drop the dangling category_id
     // without a loading flash (which would fire spurious budget alerts).
     await ref.read(transactionsControllerProvider.notifier).reloadSilently();
+  }
+
+  /// Pre-classifies unclassified categories into 50/30/20 buckets by icon
+  /// heuristic (used when a user turns the method on). Leaves already-classified
+  /// categories untouched; the user can adjust any category afterwards.
+  Future<void> assignBucketsByHeuristic() async {
+    final cats = state.asData?.value ?? const <Category>[];
+    for (final c in cats.where((c) => c.bucket == null)) {
+      await _repo.update(c.copyWith(bucket: bucketForIcon(c.iconKey)));
+    }
+    await _reload();
   }
 
   Future<void> _reload() async {

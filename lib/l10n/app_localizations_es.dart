@@ -786,6 +786,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bucketSavings => 'Ahorro';
 
   @override
+  String get method503020PromptTitle => '¿Probar el método 50/30/20?';
+
+  @override
+  String get method503020PromptMessage =>
+      'Divide tus ingresos en 50% necesidades, 30% deseos y 20% ahorro. Organizaremos tus categorías automáticamente — puedes ajustarlas luego en Ajustes.';
+
+  @override
+  String get method503020PromptEnable => 'Activar';
+
+  @override
+  String get method503020Toggle => 'Método 50/30/20';
+
+  @override
+  String get method503020ToggleDesc => 'Metas por grupo (50% necesidades · 30% deseos · 20% ahorro)';
+
+  @override
   String get txSearchHint => 'Buscar por descripción o categoría...';
 
   @override
@@ -1875,6 +1891,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingCategoryBills => 'Cuentas';
+
+  @override
+  String get onboardingCategorySavings => 'Ahorro';
+
+  @override
+  String get onboarding503020Toggle => 'Usar el método 50/30/20';
+
+  @override
+  String get onboarding503020Desc =>
+      'Divide tus ingresos en 50% necesidades, 30% deseos y 20% ahorro. Puedes activarlo/desactivarlo luego.';
 
   @override
   String get configMissingTitle => 'Configuración ausente.';

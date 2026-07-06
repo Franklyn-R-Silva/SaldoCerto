@@ -1,6 +1,27 @@
 // Project imports:
 import 'category.dart';
 
+/// Best-guess bucket for a category from its icon key, used to pre-classify
+/// existing categories when a user turns the method on. Wants covers leisure/
+/// shopping; savings covers savings; everything else defaults to needs. The
+/// user can adjust any category afterwards in its form.
+CategoryBucket bucketForIcon(String iconKey) {
+  switch (iconKey) {
+    case 'entertainment':
+    case 'shopping':
+    case 'travel':
+    case 'games':
+    case 'gift':
+      return CategoryBucket.wants;
+    case 'savings':
+    case 'investment':
+    case 'invest':
+      return CategoryBucket.savings;
+    default:
+      return CategoryBucket.needs;
+  }
+}
+
 /// The 50/30/20 rule: share of net income allocated to each bucket.
 const kBucketShare = <CategoryBucket, double>{
   CategoryBucket.needs: 0.5,

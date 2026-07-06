@@ -35,7 +35,9 @@ import '../../search/presentation/search_screen.dart';
 import '../../transactions/presentation/add_transaction_sheet.dart';
 import '../../transactions/presentation/transactions_screen.dart';
 import '../../settings/presentation/plans_screen.dart';
+import '../../budget/presentation/categories_controller.dart';
 import 'biometric_prompt_provider.dart';
+import 'budget_method_prompt_provider.dart';
 import 'first_transaction_provider.dart';
 import 'page_tutorial.dart';
 import 'plans_intro_provider.dart';
@@ -221,8 +223,9 @@ class _MainShellState extends ConsumerState<MainShell> {
       if (!mounted) return;
       if (_index != 0) setState(() => _index = 0);
       await showAddTransactionSheet(context);
-      // Offer the security lock once (before the upsell), then the plans page.
+      // Offer the security lock, then the 50/30/20 method, then the plans page.
       if (mounted) await _maybePromptBiometric();
+      if (mounted) await _maybePromptBudgetMethod();
       if (mounted) await _maybeShowPlansIntro();
     });
   }
@@ -261,6 +264,45 @@ class _MainShellState extends ConsumerState<MainShell> {
     if (enable != true || !mounted) return;
     await ref.read(appLockEnabledProvider.notifier).setEnabled(true);
     if (mounted) showSuccessSnackBar(context, l10n.biometricPromptEnabled);
+  }
+
+  /// One-time invite, for existing users, to try the 50/30/20 method. Only when
+  /// it isn't already on and the user has a salary. Accepting classifies the
+  /// existing categories by heuristic (adjustable later) and turns it on.
+  Future<void> _maybePromptBudgetMethod() async {
+    if (ref.read(budgetMethodPromptSeenProvider) != false) return;
+    final profile = ref.read(profileProvider).asData?.value;
+    if (profile == null || profile.uses503020 || profile.monthlySalary <= 0) {
+      return;
+    }
+    await ref.read(budgetMethodPromptSeenProvider.notifier).markSeen();
+    if (!mounted) return;
+
+    final l10n = AppLocalizations.of(context);
+    final enable = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.pie_chart_outline_rounded, size: 32),
+        title: Text(l10n.method503020PromptTitle),
+        content: Text(l10n.method503020PromptMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.biometricPromptNotNow),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.method503020PromptEnable),
+          ),
+        ],
+      ),
+    );
+    if (enable != true || !mounted) return;
+    await ref
+        .read(categoriesControllerProvider.notifier)
+        .assignBucketsByHeuristic();
+    await ref.read(profileRepositoryProvider).setBudgetMethod('m503020');
+    ref.invalidate(profileProvider);
   }
 
   /// Offers the plans page a single time after onboarding (only for free users),

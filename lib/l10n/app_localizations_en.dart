@@ -784,6 +784,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bucketSavings => 'Savings';
 
   @override
+  String get method503020PromptTitle => 'Try the 50/30/20 method?';
+
+  @override
+  String get method503020PromptMessage =>
+      'Splits your income into 50% needs, 30% wants and 20% savings. We\'ll sort your categories automatically — you can adjust them later in Settings.';
+
+  @override
+  String get method503020PromptEnable => 'Turn on';
+
+  @override
+  String get method503020Toggle => '50/30/20 method';
+
+  @override
+  String get method503020ToggleDesc => 'Targets per bucket (50% needs · 30% wants · 20% savings)';
+
+  @override
   String get txSearchHint => 'Search by description or category...';
 
   @override
@@ -1871,6 +1887,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingCategoryBills => 'Bills';
+
+  @override
+  String get onboardingCategorySavings => 'Savings';
+
+  @override
+  String get onboarding503020Toggle => 'Use the 50/30/20 method';
+
+  @override
+  String get onboarding503020Desc =>
+      'Splits your income into 50% needs, 30% wants and 20% savings. You can turn it on/off later.';
 
   @override
   String get configMissingTitle => 'Missing configuration.';
