@@ -8,6 +8,20 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.25.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.24.2...v1.25.0) (2026-07-06)
+
+
+### Features
+
+* **budget:** base do metodo 50/30/20 (modelo, migracao, logica) ([c96782e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c96782e578c4d09ed75a07bfe2798a1128f61fad))
+* **budget:** onboarding, convite e toggle do metodo 50/30/20 ([0ca243a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0ca243aad67bf1328efaa4e3ee7fd51b0dfce45a))
+* **budget:** seção 50/30/20 no dashboard + seletor de balde na categoria ([388ad47](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/388ad4770e257eef0529640696c4a717ac4b14d4))
+
+
+### Bug Fixes
+
+* **budget:** oferecer o convite 50/30/20 tambem a usuarios existentes ([9f96d3c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/9f96d3ce16a3cfc689f6d57d3847788ea7689aa2))
+
 ## [1.24.2](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.24.1...v1.24.2) (2026-07-05)
 
 
