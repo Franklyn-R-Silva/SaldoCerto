@@ -12,6 +12,7 @@ import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/money_field.dart';
+import '../../profile/data/profile_repository.dart';
 import '../domain/category.dart';
 import '../domain/category_icons.dart';
 import 'categories_controller.dart';
@@ -45,6 +46,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
   late String _iconKey;
   late int _color;
   late bool _rolloverEnabled;
+  CategoryBucket? _bucket;
   bool _saving = false;
 
   bool get _isEdit => widget.existing != null;
@@ -61,6 +63,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
     _iconKey = e?.iconKey ?? 'category';
     _color = e?.colorValue ?? CategoryIcons.palette.first;
     _rolloverEnabled = e?.rolloverEnabled ?? false;
+    _bucket = e?.bucket;
   }
 
   @override
@@ -74,6 +77,11 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
     if (!_formKey.currentState!.validate()) return;
     final limit = Formatters.parseAmount(_limit.text) ?? 0;
 
+    // When the 50/30/20 method is on, ensure a bucket is set (default Needs).
+    final uses503020 =
+        ref.read(profileProvider).asData?.value.uses503020 ?? false;
+    final bucket = uses503020 ? (_bucket ?? CategoryBucket.needs) : _bucket;
+
     setState(() => _saving = true);
     try {
       final controller = ref.read(categoriesControllerProvider.notifier);
@@ -84,6 +92,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
           iconKey: _iconKey,
           colorValue: _color,
           rolloverEnabled: _rolloverEnabled,
+          bucket: bucket,
         ));
       } else {
         await controller.add(Category(
@@ -93,6 +102,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
           iconKey: _iconKey,
           colorValue: _color,
           rolloverEnabled: _rolloverEnabled,
+          bucket: bucket,
         ));
       }
       if (mounted) Navigator.of(context).pop();
@@ -107,6 +117,8 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final uses503020 =
+        ref.watch(profileProvider).asData?.value.uses503020 ?? false;
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -170,6 +182,29 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                 subtitle: Text(l10n.categoryRolloverToggleSubtitle),
               ),
             ),
+            if (uses503020) ...[
+              const SizedBox(height: AppSpacing.md),
+              StaggeredItem(
+                index: 3,
+                child: SegmentedButton<CategoryBucket>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                        value: CategoryBucket.needs,
+                        label: Text(l10n.bucketNeeds)),
+                    ButtonSegment(
+                        value: CategoryBucket.wants,
+                        label: Text(l10n.bucketWants)),
+                    ButtonSegment(
+                        value: CategoryBucket.savings,
+                        label: Text(l10n.bucketSavings)),
+                  ],
+                  selected: {_bucket ?? CategoryBucket.needs},
+                  onSelectionChanged: (s) =>
+                      setState(() => _bucket = s.first),
+                ),
+              ),
+            ],
             const SizedBox(height: AppSpacing.md),
             StaggeredItem(
               index: 4,

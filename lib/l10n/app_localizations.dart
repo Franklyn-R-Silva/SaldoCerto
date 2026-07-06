@@ -1539,6 +1539,30 @@ abstract class AppLocalizations {
   /// **'Orçamentos por categoria'**
   String get dashboardBudgetsByCategory;
 
+  /// No description provided for @method503020Title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Método 50/30/20'**
+  String get method503020Title;
+
+  /// No description provided for @bucketNeeds.
+  ///
+  /// In pt, this message translates to:
+  /// **'Necessidades'**
+  String get bucketNeeds;
+
+  /// No description provided for @bucketWants.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desejos'**
+  String get bucketWants;
+
+  /// No description provided for @bucketSavings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Poupança'**
+  String get bucketSavings;
+
   /// No description provided for @txSearchHint.
   ///
   /// In pt, this message translates to:

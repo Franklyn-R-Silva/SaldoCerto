@@ -774,6 +774,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dashboardBudgetsByCategory => 'Presupuestos por categoría';
 
   @override
+  String get method503020Title => 'Método 50/30/20';
+
+  @override
+  String get bucketNeeds => 'Necesidades';
+
+  @override
+  String get bucketWants => 'Deseos';
+
+  @override
+  String get bucketSavings => 'Ahorro';
+
+  @override
   String get txSearchHint => 'Buscar por descripción o categoría...';
 
   @override

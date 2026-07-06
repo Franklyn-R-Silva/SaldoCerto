@@ -22,6 +22,7 @@ import 'widgets/balance_card.dart';
 import 'widgets/budget_progress_section.dart';
 import 'widgets/charts_carousel.dart';
 import 'widgets/credit_cards_section.dart';
+import 'widgets/method_503020_section.dart';
 import 'widgets/period_spending_cards.dart';
 import 'widgets/remove_ads_card.dart';
 import 'widgets/smart_assistant_banner.dart';
@@ -79,9 +80,10 @@ class DashboardScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.lg),
             const StaggeredItem(index: 5, child: ChartsCarousel()),
             const SizedBox(height: AppSpacing.lg),
-            const StaggeredItem(index: 6, child: BudgetProgressSection()),
+            const StaggeredItem(index: 6, child: Method503020Section()),
+            const StaggeredItem(index: 7, child: BudgetProgressSection()),
             const SizedBox(height: AppSpacing.md),
-            const StaggeredItem(index: 7, child: RemoveAdsCard()),
+            const StaggeredItem(index: 8, child: RemoveAdsCard()),
           ],
         ],
       ),
