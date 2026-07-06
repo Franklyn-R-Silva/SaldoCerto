@@ -29,22 +29,42 @@ void main() {
       expect(c.iconKey, 'category');
       expect(c.monthlyLimit, 0);
       expect(c.rolloverEnabled, isFalse);
+      expect(c.bucket, isNull);
+    });
+
+    test('reads the 50/30/20 bucket, null when absent/unknown', () {
+      expect(
+        Category.fromMap({'id': 'c', 'name': 'X', 'bucket': 'needs'}).bucket,
+        CategoryBucket.needs,
+      );
+      expect(
+        Category.fromMap({'id': 'c', 'name': 'X', 'bucket': 'zzz'}).bucket,
+        isNull,
+      );
     });
   });
 
-  test('toInsert carries user id and rollover flag', () {
+  test('toInsert carries user id, rollover and bucket', () {
     const c = Category(
         id: '',
         name: 'Food',
         colorValue: 1,
         iconKey: 'food',
         monthlyLimit: 200,
-        rolloverEnabled: true);
+        rolloverEnabled: true,
+        bucket: CategoryBucket.needs);
     final map = c.toInsert('u1');
     expect(map['user_id'], 'u1');
     expect(map['monthly_limit'], 200);
     expect(map['rollover_enabled'], isTrue);
+    expect(map['bucket'], 'needs');
     expect(map.containsKey('id'), isFalse); // server generates the id
+  });
+
+  test('toUpdate sends null bucket when unclassified', () {
+    const c = Category(
+        id: 'c1', name: 'X', colorValue: 1, iconKey: 'food', monthlyLimit: 0);
+    expect(c.toUpdate()['bucket'], isNull);
   });
 
   test('copyWith flips rollover without mutating the original', () {

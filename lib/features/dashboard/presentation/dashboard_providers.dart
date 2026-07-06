@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../core/formatting/month_range.dart';
+import '../../budget/domain/budget_method.dart';
 import '../../budget/domain/category.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../../profile/data/profile_repository.dart';
@@ -220,4 +221,21 @@ final categorySpendProvider = Provider<List<CategorySpend>>((ref) {
         rollover: rollover[c.id] ?? 0,
       ),
   ];
+});
+
+/// The 50/30/20 buckets with spend vs target, for the dashboard section. Sums
+/// each classified category's spend into its bucket (unclassified excluded) and
+/// compares against `share × salary`. Reuses [categorySpendProvider], so the
+/// bars match the rest of the dashboard (transactions + fixed bills + rollover).
+final bucketSummaryProvider = Provider<List<BucketSummary>>((ref) {
+  final byBucket = <CategoryBucket, double>{};
+  for (final s in ref.watch(categorySpendProvider)) {
+    final bucket = s.category.bucket;
+    if (bucket == null) continue;
+    byBucket[bucket] = (byBucket[bucket] ?? 0) + s.spent;
+  }
+  return summarize503020(
+    income: ref.watch(salaryProvider),
+    spentByBucket: byBucket,
+  );
 });

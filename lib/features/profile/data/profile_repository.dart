@@ -65,6 +65,11 @@ class ProfileRepository {
   Future<void> setPlan(String plan) =>
       _gateway.update(kEntityProfiles, _uid, _uid, {'plan': plan});
 
+  /// Sets the active budgeting method (`none` / `m503020`). Rides the offline
+  /// gateway; callers invalidate [profileProvider] to refresh.
+  Future<void> setBudgetMethod(String method) =>
+      _gateway.update(kEntityProfiles, _uid, _uid, {'budget_method': method});
+
   /// Updates only the user's display name. Rides the offline gateway so it
   /// queues + syncs when offline like every other profile write.
   Future<Profile> updateFullName(String fullName) async {

@@ -1,3 +1,27 @@
+/// Which 50/30/20 bucket a category belongs to (null = unclassified). Stored as
+/// a snake/lower-case string in the `bucket` column. Mirrors the AccountType
+/// enum-as-string pattern, but nullable (a category may have no bucket).
+enum CategoryBucket {
+  needs,
+  wants,
+  savings;
+
+  static CategoryBucket? fromWire(String? value) {
+    switch (value) {
+      case 'needs':
+        return CategoryBucket.needs;
+      case 'wants':
+        return CategoryBucket.wants;
+      case 'savings':
+        return CategoryBucket.savings;
+      default:
+        return null;
+    }
+  }
+
+  String get wire => name; // needs / wants / savings
+}
+
 /// A user-defined budget category with a monthly spending limit.
 class Category {
   const Category({
@@ -7,6 +31,7 @@ class Category {
     required this.iconKey,
     required this.monthlyLimit,
     this.rolloverEnabled = false,
+    this.bucket,
   });
 
   final String id;
@@ -19,6 +44,9 @@ class Category {
   /// month's available budget for this category. Opt-in, off by default.
   final bool rolloverEnabled;
 
+  /// The 50/30/20 bucket, or null when unclassified / method not in use.
+  final CategoryBucket? bucket;
+
   factory Category.fromMap(Map<String, dynamic> map) {
     return Category(
       id: map['id'] as String,
@@ -27,6 +55,7 @@ class Category {
       iconKey: (map['icon'] as String?) ?? 'category',
       monthlyLimit: (map['monthly_limit'] as num?)?.toDouble() ?? 0,
       rolloverEnabled: (map['rollover_enabled'] as bool?) ?? false,
+      bucket: CategoryBucket.fromWire(map['bucket'] as String?),
     );
   }
 
@@ -37,6 +66,7 @@ class Category {
         'icon': iconKey,
         'monthly_limit': monthlyLimit,
         'rollover_enabled': rolloverEnabled,
+        'bucket': bucket?.wire,
       };
 
   Map<String, dynamic> toUpdate() => {
@@ -45,6 +75,7 @@ class Category {
         'icon': iconKey,
         'monthly_limit': monthlyLimit,
         'rollover_enabled': rolloverEnabled,
+        'bucket': bucket?.wire,
       };
 
   Category copyWith({
@@ -53,6 +84,7 @@ class Category {
     String? iconKey,
     double? monthlyLimit,
     bool? rolloverEnabled,
+    CategoryBucket? bucket,
   }) {
     return Category(
       id: id,
@@ -61,6 +93,7 @@ class Category {
       iconKey: iconKey ?? this.iconKey,
       monthlyLimit: monthlyLimit ?? this.monthlyLimit,
       rolloverEnabled: rolloverEnabled ?? this.rolloverEnabled,
+      bucket: bucket ?? this.bucket,
     );
   }
 }
