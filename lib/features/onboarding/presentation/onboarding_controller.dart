@@ -89,7 +89,7 @@ class OnboardingController extends AsyncNotifier<void> {
         chosen.add(Category(
           id: '',
           name: l10n.onboardingCategorySavings,
-          colorValue: 0xFF1E8E5A,
+          colorValue: 0xFFDB2777, // pink — distinct from the other starters
           iconKey: 'savings',
           monthlyLimit: 0,
           bucket: CategoryBucket.savings,
