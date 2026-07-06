@@ -74,6 +74,10 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// Reset whenever the tour is no longer pending, so replaying from Help works.
   bool _shellTourHandled = false;
 
+  /// Guards the one-time 50/30/20 invite for existing users (who never see the
+  /// first-run tour, so the post-onboarding nudge chain wouldn't reach them).
+  bool _budgetPromptHandled = false;
+
   // Showcase (first-run tutorial) targets. The AppBar, nav bar and FAB targets
   // are all mounted while the Dashboard tab is selected, which is where the
   // tour keeps the selection, so the whole sequence stays resolvable.
@@ -430,6 +434,19 @@ class _MainShellState extends ConsumerState<MainShell> {
       }
     } else {
       _shellTourHandled = false;
+    }
+
+    // Existing users skip the first-run tour, so the post-onboarding nudge chain
+    // never reaches them — offer the 50/30/20 invite here instead (once, and only
+    // when no tour is pending). New users still get it via the chain.
+    if (!_budgetPromptHandled &&
+        !tutorial.shouldAutoShow(TourIds.shell) &&
+        !walkthroughActive &&
+        ref.watch(profileProvider).asData?.value != null) {
+      _budgetPromptHandled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _maybePromptBudgetMethod();
+      });
     }
 
     ref.listen(recurringControllerProvider, (_, next) {

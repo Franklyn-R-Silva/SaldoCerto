@@ -72,4 +72,22 @@ void main() {
       expect(CategoryBucket.savings.wire, 'savings');
     });
   });
+
+  group('bucketForIcon heuristic', () {
+    test('discretionary icons → wants', () {
+      for (final k in ['entertainment', 'shopping', 'travel']) {
+        expect(bucketForIcon(k), CategoryBucket.wants, reason: k);
+      }
+    });
+
+    test('savings icon → savings', () {
+      expect(bucketForIcon('savings'), CategoryBucket.savings);
+    });
+
+    test('essentials and unknown default to needs', () {
+      for (final k in ['home', 'food', 'transport', 'health', 'bills', 'zzz']) {
+        expect(bucketForIcon(k), CategoryBucket.needs, reason: k);
+      }
+    });
+  });
 }

@@ -7,16 +7,14 @@ import 'category.dart';
 /// user can adjust any category afterwards in its form.
 CategoryBucket bucketForIcon(String iconKey) {
   switch (iconKey) {
+    // Discretionary categories (keys defined in CategoryIcons).
     case 'entertainment':
     case 'shopping':
     case 'travel':
-    case 'games':
-    case 'gift':
       return CategoryBucket.wants;
     case 'savings':
-    case 'investment':
-    case 'invest':
       return CategoryBucket.savings;
+    // home, food, transport, health, bills, education, pets, category → needs.
     default:
       return CategoryBucket.needs;
   }

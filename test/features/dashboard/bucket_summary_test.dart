@@ -1,0 +1,38 @@
+// Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+// Project imports:
+import 'package:saldocerto/features/budget/domain/category.dart';
+import 'package:saldocerto/features/dashboard/presentation/dashboard_providers.dart';
+
+Category _cat(CategoryBucket? bucket) => Category(
+      id: 'c',
+      name: 'X',
+      colorValue: 0,
+      iconKey: 'x',
+      monthlyLimit: 0,
+      bucket: bucket,
+    );
+
+void main() {
+  test('bucketSummaryProvider aggregates spend by bucket, excludes unclassified',
+      () {
+    final c = ProviderContainer(overrides: [
+      salaryProvider.overrideWithValue(1000),
+      categorySpendProvider.overrideWithValue([
+        CategorySpend(category: _cat(CategoryBucket.needs), spent: 300),
+        CategorySpend(category: _cat(CategoryBucket.needs), spent: 100),
+        CategorySpend(category: _cat(CategoryBucket.wants), spent: 200),
+        CategorySpend(category: _cat(null), spent: 999), // no bucket → excluded
+      ]),
+    ]);
+    addTearDown(c.dispose);
+
+    final s = c.read(bucketSummaryProvider);
+    // Always needs / wants / savings, in that order.
+    expect(s.map((b) => b.spent).toList(), [400, 200, 0]);
+    expect(s.map((b) => b.target).toList(), [500, 300, 200]);
+    expect(s[1].over, isFalse); // wants 200/300
+  });
+}
