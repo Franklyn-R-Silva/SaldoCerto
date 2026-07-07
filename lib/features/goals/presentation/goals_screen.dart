@@ -19,6 +19,7 @@ import '../../../core/widgets/list_skeleton.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
 import '../domain/savings_goal.dart';
+import 'emergency_fund_provider.dart';
 import 'goal_form_sheet.dart';
 import 'goals_controller.dart';
 
@@ -67,19 +68,27 @@ class GoalsScreen extends ConsumerWidget {
           // (cada meta recebe uma fatia da sobra, não a sobra inteira).
           final pending = goals.where((g) => !g.achieved).length;
           final surplusPerGoal = pending > 0 ? surplus / pending : 0.0;
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
-            itemCount: goals.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (context, i) => StaggeredItem(
-              index: i,
-              child: _GoalCard(
-                goal: goals[i],
-                isPrivate: isPrivate,
-                surplusShare: surplusPerGoal,
+          return Column(
+            children: [
+              const _EmergencyBanner(),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
+                  itemCount: goals.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpacing.md),
+                  itemBuilder: (context, i) => StaggeredItem(
+                    index: i,
+                    child: _GoalCard(
+                      goal: goals[i],
+                      isPrivate: isPrivate,
+                      surplusShare: surplusPerGoal,
+                    ),
+                  ),
+                ),
               ),
-            ),
+            ],
           );
         },
       ),
@@ -288,6 +297,75 @@ class _GoalCard extends StatelessWidget {
   }
 }
 
+/// Reserve status banner shown above the goals list once a goal is designated
+/// as the emergency reserve and there is spending history to base months on.
+class _EmergencyBanner extends ConsumerWidget {
+  const _EmergencyBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = ref.watch(emergencyStatusProvider);
+    if (status == null || status.avgMonthly <= 0) {
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isPrivate = ref.watch(privacyProvider);
+    final months = status.monthsSaved.toStringAsFixed(1).replaceAll('.', ',');
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md, AppSpacing.md, AppSpacing.md, 0),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: scheme.primaryContainer.withValues(alpha: 0.4),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: scheme.primary.withValues(alpha: 0.25)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.shield_rounded, color: scheme.primary, size: 20),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(l10n.emergencyFundTitle,
+                      style: theme.textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w700)),
+                ),
+                Text(l10n.emergencyFundMonths(months),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800, color: scheme.primary)),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: status.progress,
+                minHeight: 8,
+                backgroundColor: scheme.surfaceContainerHighest,
+                color: scheme.primary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.emergencyFundRecommended(isPrivate
+                  ? Formatters.masked()
+                  : Formatters.money(status.recommended)),
+              style: theme.textTheme.labelSmall
+                  ?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _GoalMenu extends ConsumerWidget {
   const _GoalMenu({required this.goal});
   final SavingsGoal goal;
@@ -295,11 +373,16 @@ class _GoalMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final isReserve = ref.watch(emergencyGoalIdProvider) == goal.id;
     return PopupMenuButton<String>(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       onSelected: (value) async {
         if (value == 'edit') {
           await showGoalFormSheet(context, existing: goal);
+        } else if (value == 'reserve') {
+          await ref
+              .read(emergencyGoalIdProvider.notifier)
+              .set(isReserve ? null : goal.id);
         } else if (value == 'delete') {
           final ok = await showDialog<bool>(
             context: context,
@@ -339,6 +422,19 @@ class _GoalMenu extends ConsumerWidget {
               const Icon(Icons.edit_outlined, size: 18),
               const SizedBox(width: 8),
               Text(l10n.goalsEdit),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'reserve',
+          child: Row(
+            children: [
+              Icon(isReserve ? Icons.shield_rounded : Icons.shield_outlined,
+                  size: 18),
+              const SizedBox(width: 8),
+              Text(isReserve
+                  ? l10n.emergencyFundUnset
+                  : l10n.emergencyFundSet),
             ],
           ),
         ),

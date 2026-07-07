@@ -1202,6 +1202,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goalsTitle => 'Metas de Economia';
 
   @override
+  String get emergencyFundTitle => 'Reserva de emergência';
+
+  @override
+  String emergencyFundMonths(String months) {
+    return '$months meses guardados';
+  }
+
+  @override
+  String emergencyFundRecommended(String value) {
+    return 'Recomendado: $value (6 meses de despesa)';
+  }
+
+  @override
+  String get emergencyFundSet => 'Definir como reserva';
+
+  @override
+  String get emergencyFundUnset => 'Remover reserva';
+
+  @override
   String get goalsNewGoal => 'Nova meta';
 
   @override

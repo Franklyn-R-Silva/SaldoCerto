@@ -2325,6 +2325,36 @@ abstract class AppLocalizations {
   /// **'Metas de Economia'**
   String get goalsTitle;
 
+  /// No description provided for @emergencyFundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reserva de emergência'**
+  String get emergencyFundTitle;
+
+  /// No description provided for @emergencyFundMonths.
+  ///
+  /// In pt, this message translates to:
+  /// **'{months} meses guardados'**
+  String emergencyFundMonths(String months);
+
+  /// No description provided for @emergencyFundRecommended.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recomendado: {value} (6 meses de despesa)'**
+  String emergencyFundRecommended(String value);
+
+  /// No description provided for @emergencyFundSet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Definir como reserva'**
+  String get emergencyFundSet;
+
+  /// No description provided for @emergencyFundUnset.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover reserva'**
+  String get emergencyFundUnset;
+
   /// No description provided for @goalsNewGoal.
   ///
   /// In pt, this message translates to:
