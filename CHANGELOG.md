@@ -8,6 +8,14 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.28.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.27.0...v1.28.0) (2026-07-07)
+
+
+### Features
+
+* **goals:** metas com data-alvo + aporte mensal sugerido ([52ccead](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/52ccead32a0d0552dce86b04fc647deb01a96cc4))
+* **transactions:** lancamento rapido (favoritos + quick actions) ([008ad52](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/008ad52e3104ae92ee4e43742f0c99ae1ae1e4e5))
+
 ## [1.27.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.26.0...v1.27.0) (2026-07-07)
 
 
