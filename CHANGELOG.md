@@ -8,6 +8,18 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.26.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.25.0...v1.26.0) (2026-07-07)
+
+
+### Features
+
+* **transactions:** filtro compacto, esconder etiquetas, texto e fim de parcela ([a82de13](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a82de13877beac2919d2eefd1482ea3ad0565c53))
+
+
+### Bug Fixes
+
+* **transactions:** exibicao como par exclusivo, texto completo padrao ([584e9bf](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/584e9bfe031a7d790a648a06e9c476769f9214ae))
+
 ## [1.25.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.24.2...v1.25.0) (2026-07-06)
 
 
