@@ -499,6 +499,8 @@
   "calendarTransactionsSection": "Movimientos Realizados",
   "calendarTransactionFallback": "Movimiento",
   "reportsTitle": "Análisis e Informes",
+  "tagReportTitle": "Gastos por etiqueta",
+  "tagReportEmpty": "No hay movimientos con etiqueta este mes.",
   "reportsExportTooltip": "Exportar",
   "reportsTrendSemantics": "Gráfico de gastos e ingresos de los últimos 6 meses. {details}",
   "reportsExportCsv": "Exportar CSV",

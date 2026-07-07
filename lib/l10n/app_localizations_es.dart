@@ -1639,6 +1639,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reportsTitle => 'Análisis e Informes';
 
   @override
+  String get tagReportTitle => 'Gastos por etiqueta';
+
+  @override
+  String get tagReportEmpty => 'No hay movimientos con etiqueta este mes.';
+
+  @override
   String get reportsExportTooltip => 'Exportar';
 
   @override

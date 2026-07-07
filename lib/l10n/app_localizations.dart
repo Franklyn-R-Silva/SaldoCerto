@@ -3057,6 +3057,18 @@ abstract class AppLocalizations {
   /// **'Análise & Relatórios'**
   String get reportsTitle;
 
+  /// No description provided for @tagReportTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gastos por etiqueta'**
+  String get tagReportTitle;
+
+  /// No description provided for @tagReportEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum lançamento com etiqueta neste mês.'**
+  String get tagReportEmpty;
+
   /// No description provided for @reportsExportTooltip.
   ///
   /// In pt, this message translates to:

@@ -549,6 +549,8 @@
   "calendarTransactionsSection": "Lançamentos Realizados",
   "calendarTransactionFallback": "Lançamento",
   "reportsTitle": "Análise & Relatórios",
+  "tagReportTitle": "Gastos por etiqueta",
+  "tagReportEmpty": "Nenhum lançamento com etiqueta neste mês.",
   "reportsExportTooltip": "Exportar",
   "reportsTrendSemantics": "Gráfico de gastos e receitas dos últimos 6 meses. {details}",
   "@reportsTrendSemantics": { "placeholders": { "details": { "type": "String" } } },

@@ -499,6 +499,8 @@
   "calendarTransactionsSection": "Transactions Made",
   "calendarTransactionFallback": "Transaction",
   "reportsTitle": "Analysis & Reports",
+  "tagReportTitle": "Spending by tag",
+  "tagReportEmpty": "No tagged entries this month.",
   "reportsExportTooltip": "Export",
   "reportsTrendSemantics": "Spending and income chart for the last 6 months. {details}",
   "reportsExportCsv": "Export CSV",

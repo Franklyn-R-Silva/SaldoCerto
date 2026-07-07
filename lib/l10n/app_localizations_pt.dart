@@ -1638,6 +1638,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reportsTitle => 'Análise & Relatórios';
 
   @override
+  String get tagReportTitle => 'Gastos por etiqueta';
+
+  @override
+  String get tagReportEmpty => 'Nenhum lançamento com etiqueta neste mês.';
+
+  @override
   String get reportsExportTooltip => 'Exportar';
 
   @override
