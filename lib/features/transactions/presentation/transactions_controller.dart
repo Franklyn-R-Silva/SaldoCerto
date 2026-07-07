@@ -44,7 +44,8 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
     return _repo.fetchForMonth(MonthRange(month));
   }
 
-  Future<void> add({
+  /// Adds a transaction and returns its new id (used for one-tap "undo").
+  Future<String> add({
     required String? categoryId,
     required double amount,
     required String description,
@@ -53,7 +54,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
     String? accountId,
     List<String> tags = const [],
   }) async {
-    await _repo.add(
+    final id = await _repo.add(
       categoryId: categoryId,
       amount: amount,
       description: description,
@@ -63,6 +64,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
       tags: tags,
     );
     await _reload();
+    return id;
   }
 
   /// Adds an installment purchase spread across [count] months.

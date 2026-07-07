@@ -10,6 +10,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/money_field.dart';
+import '../domain/goal_pace.dart';
 import '../domain/savings_goal.dart';
 import 'goals_controller.dart';
 
@@ -47,6 +48,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _target;
+  DateTime? _targetDate;
   bool _saving = false;
 
   bool get _isEdit => widget.existing != null;
@@ -58,6 +60,18 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
     final t = widget.existing?.targetAmount ?? 0;
     _target = TextEditingController(
         text: t <= 0 ? '' : t.toStringAsFixed(2).replaceAll('.', ','));
+    _targetDate = widget.existing?.targetDate;
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _targetDate ?? DateTime(now.year, now.month + 6, now.day),
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 20),
+    );
+    if (picked != null && mounted) setState(() => _targetDate = picked);
   }
 
   @override
@@ -78,6 +92,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
         await controller.edit(widget.existing!.copyWith(
           name: _name.text.trim(),
           targetAmount: target,
+          targetDate: _targetDate, // may be null → clears the deadline
         ));
       } else {
         await controller.add(SavingsGoal(
@@ -85,6 +100,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
           name: _name.text.trim(),
           targetAmount: target,
           savedAmount: 0,
+          targetDate: _targetDate,
         ));
       }
       if (mounted) Navigator.of(context).pop();
@@ -126,6 +142,31 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
             ),
             const SizedBox(height: AppSpacing.md),
             MoneyField(controller: _target, label: l10n.goalsTargetLabel),
+            const SizedBox(height: AppSpacing.md),
+            OutlinedButton.icon(
+              onPressed: _pickDate,
+              icon: const Icon(Icons.event_outlined),
+              label: Text(
+                _targetDate == null
+                    ? l10n.goalsTargetDateOptional
+                    : l10n.goalsTargetDateSet(Formatters.date(_targetDate!)),
+              ),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                alignment: Alignment.centerLeft,
+                shape:
+                    RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+            ),
+            if (_targetDate != null)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () => setState(() => _targetDate = null),
+                  icon: const Icon(Icons.close_rounded, size: 16),
+                  label: Text(l10n.goalsClearTargetDate),
+                ),
+              ),
             const SizedBox(height: AppSpacing.lg),
             FilledButton(
               onPressed: _saving ? null : _save,
@@ -153,8 +194,28 @@ class _DepositForm extends ConsumerStatefulWidget {
 
 class _DepositFormState extends ConsumerState<_DepositForm> {
   final _formKey = GlobalKey<FormState>();
-  final _amount = TextEditingController();
+  late final TextEditingController _amount;
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Prefill with the suggested monthly deposit when the goal has a deadline,
+    // so hitting a target date is one tap away.
+    final date = widget.goal.targetDate;
+    var initial = '';
+    if (date != null) {
+      final suggested = suggestedMonthlyDeposit(
+        remaining: widget.goal.remaining,
+        target: date,
+        now: DateTime.now(),
+      );
+      if (suggested > 0) {
+        initial = suggested.toStringAsFixed(2).replaceAll('.', ',');
+      }
+    }
+    _amount = TextEditingController(text: initial);
+  }
 
   @override
   void dispose() {

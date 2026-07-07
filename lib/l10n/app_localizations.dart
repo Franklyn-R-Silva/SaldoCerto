@@ -129,6 +129,48 @@ abstract class AppLocalizations {
   /// **'Voltar'**
   String get commonBack;
 
+  /// No description provided for @commonUndo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desfazer'**
+  String get commonUndo;
+
+  /// No description provided for @quickAddSaveFavorite.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar como favorito'**
+  String get quickAddSaveFavorite;
+
+  /// No description provided for @quickAddSaveFavoriteDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparece na faixa de lançamento rápido'**
+  String get quickAddSaveFavoriteDesc;
+
+  /// No description provided for @quickAddFavorite.
+  ///
+  /// In pt, this message translates to:
+  /// **'Favorito'**
+  String get quickAddFavorite;
+
+  /// No description provided for @quickAddLogged.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançado: {label}'**
+  String quickAddLogged(String label);
+
+  /// No description provided for @quickAddRemoveTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover favorito'**
+  String get quickAddRemoveTitle;
+
+  /// No description provided for @quickAddRemoveBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover o favorito \"{label}\"?'**
+  String quickAddRemoveBody(String label);
+
   /// No description provided for @monthPickerTitle.
   ///
   /// In pt, this message translates to:
@@ -2438,6 +2480,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Remover reserva'**
   String get emergencyFundUnset;
+
+  /// No description provided for @goalsTargetDateOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data-alvo (opcional)'**
+  String get goalsTargetDateOptional;
+
+  /// No description provided for @goalsTargetDateSet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data-alvo: {date}'**
+  String goalsTargetDateSet(String date);
+
+  /// No description provided for @goalsClearTargetDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover data'**
+  String get goalsClearTargetDate;
+
+  /// No description provided for @goalsPaceForecast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meta em {date} · guarde {value}/mês'**
+  String goalsPaceForecast(String date, String value);
+
+  /// No description provided for @goalsPaceOverdue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Prazo vencido · faltam {value}'**
+  String goalsPaceOverdue(String value);
 
   /// No description provided for @goalsNewGoal.
   ///

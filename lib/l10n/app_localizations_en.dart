@@ -27,6 +27,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonBack => 'Back';
 
   @override
+  String get commonUndo => 'Undo';
+
+  @override
+  String get quickAddSaveFavorite => 'Save as favorite';
+
+  @override
+  String get quickAddSaveFavoriteDesc => 'Shows up in the quick-entry strip';
+
+  @override
+  String get quickAddFavorite => 'Favorite';
+
+  @override
+  String quickAddLogged(String label) {
+    return 'Logged: $label';
+  }
+
+  @override
+  String get quickAddRemoveTitle => 'Remove favorite';
+
+  @override
+  String quickAddRemoveBody(String label) {
+    return 'Remove the favorite \"$label\"?';
+  }
+
+  @override
   String get monthPickerTitle => 'Select month';
 
   @override
@@ -1264,6 +1289,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emergencyFundUnset => 'Remove reserve';
+
+  @override
+  String get goalsTargetDateOptional => 'Target date (optional)';
+
+  @override
+  String goalsTargetDateSet(String date) {
+    return 'Target date: $date';
+  }
+
+  @override
+  String get goalsClearTargetDate => 'Clear date';
+
+  @override
+  String goalsPaceForecast(String date, String value) {
+    return 'By $date · save $value/mo';
+  }
+
+  @override
+  String goalsPaceOverdue(String value) {
+    return 'Past due · $value left';
+  }
 
   @override
   String get goalsNewGoal => 'New goal';

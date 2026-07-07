@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
+import 'package:uuid/uuid.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
@@ -22,13 +23,17 @@ import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../data/transaction_repository.dart';
 import '../domain/transaction.dart';
+import '../domain/tx_template.dart';
 import 'transactions_controller.dart';
+import 'tx_templates_provider.dart';
 
-/// Opens the transaction sheet. Pass [existing] to edit instead of add.
+/// Opens the transaction sheet. Pass [existing] to edit instead of add, or
+/// [template] to pre-fill a new entry from a saved favorite.
 ///
 /// When editing one parcel of an installment purchase, first asks whether to
 /// edit just that parcel or the whole plan (which re-splits the total).
-Future<void> showAddTransactionSheet(BuildContext context, {Tx? existing}) async {
+Future<void> showAddTransactionSheet(BuildContext context,
+    {Tx? existing, TxTemplate? template}) async {
   var editWholePlan = false;
   if (existing != null && existing.isInstallment) {
     final l10n = AppLocalizations.of(context);
@@ -65,16 +70,20 @@ Future<void> showAddTransactionSheet(BuildContext context, {Tx? existing}) async
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
-    builder: (_) =>
-        _AddTransactionForm(existing: existing, editWholePlan: editWholePlan),
+    builder: (_) => _AddTransactionForm(
+        existing: existing,
+        editWholePlan: editWholePlan,
+        template: template),
   );
 }
 
 enum _EditScope { one, all }
 
 class _AddTransactionForm extends ConsumerStatefulWidget {
-  const _AddTransactionForm({this.existing, this.editWholePlan = false});
+  const _AddTransactionForm(
+      {this.existing, this.editWholePlan = false, this.template});
   final Tx? existing;
+  final TxTemplate? template;
 
   /// When true, editing rebuilds the whole installment plan (re-splits the
   /// total across the parcels) instead of touching a single row.
@@ -96,6 +105,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
   int _installments = 1;
   List<String> _tags = const [];
   bool _saving = false;
+  bool _saveAsFavorite = false;
 
   // Ids currently available in the pickers, refreshed each build. A category or
   // account deleted after this row was created leaves a dangling id; these guard
@@ -123,13 +133,21 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
         : (_editPlan ? e.amount * (e.installmentTotal ?? 1) : e.amount)
             .toStringAsFixed(2)
             .replaceAll('.', ',');
+    // A favorite pre-fills a brand-new entry (never used when editing).
+    final tpl = e == null ? widget.template : null;
+    if (tpl != null) {
+      _initialAmountText = tpl.amount <= 0
+          ? ''
+          : tpl.amount.toStringAsFixed(2).replaceAll('.', ',');
+    }
     _amount = TextEditingController(text: _initialAmountText);
-    _description = TextEditingController(text: e?.description ?? '');
-    _type = e?.type ?? TxType.expense;
-    _categoryId = e?.categoryId;
-    _accountId = e?.accountId;
+    _description =
+        TextEditingController(text: e?.description ?? tpl?.description ?? '');
+    _type = e?.type ?? tpl?.type ?? TxType.expense;
+    _categoryId = e?.categoryId ?? tpl?.categoryId;
+    _accountId = e?.accountId ?? tpl?.accountId;
     _date = e?.occurredOn ?? DateTime.now();
-    _tags = e?.tags.toList() ?? const [];
+    _tags = e?.tags.toList() ?? tpl?.tags.toList() ?? const [];
     if (_editPlan) {
       _installments = e?.installmentTotal ?? 1;
       final group = e?.installmentGroup;
@@ -178,9 +196,10 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    final l10n = AppLocalizations.of(context);
     final amount = Formatters.parseAmount(_amount.text);
     if (amount == null || amount <= 0) {
-      showErrorSnackBar(context, AppLocalizations.of(context).txAmountPositive);
+      showErrorSnackBar(context, l10n.txAmountPositive);
       return;
     }
     // Drop a category/account id that no longer exists (deleted since this row
@@ -234,6 +253,24 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
           accountId: accountId,
           tags: _tags,
         );
+      }
+      // Persist a quick-entry favorite from the values just saved (new entries).
+      if (!_isEdit && !_editPlan && _saveAsFavorite) {
+        final desc = _description.text.trim();
+        final label = desc.isNotEmpty
+            ? desc
+            : (ref.read(categoryLookupProvider)[categoryId]?.name ??
+                l10n.quickAddFavorite);
+        await ref.read(txTemplatesProvider.notifier).add(TxTemplate(
+              id: const Uuid().v4(),
+              label: label,
+              type: _type,
+              amount: amount,
+              description: desc,
+              categoryId: _type == TxType.expense ? categoryId : null,
+              accountId: accountId,
+              tags: _tags,
+            ));
       }
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
@@ -470,9 +507,23 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                 ),
               ),
             ],
+            if (!_isEdit && !_editPlan) ...[
+              const SizedBox(height: AppSpacing.sm),
+              StaggeredItem(
+                index: 10,
+                child: SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _saveAsFavorite,
+                  onChanged: (v) => setState(() => _saveAsFavorite = v),
+                  secondary: const Icon(Icons.star_outline_rounded),
+                  title: Text(l10n.quickAddSaveFavorite),
+                  subtitle: Text(l10n.quickAddSaveFavoriteDesc),
+                ),
+              ),
+            ],
             const SizedBox(height: AppSpacing.lg),
             StaggeredItem(
-              index: 10,
+              index: 11,
               child: AnimatedPressCard(
                 onTap: _saving ? null : _save,
                 borderRadius: BorderRadius.circular(16),
