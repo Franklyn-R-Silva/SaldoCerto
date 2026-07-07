@@ -816,6 +816,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get txFilterIncomes => 'Receitas';
 
   @override
+  String get txFilterMenuTooltip => 'Filtrar e exibir';
+
+  @override
+  String get txHideTags => 'Esconder etiquetas';
+
+  @override
+  String get txExpandText => 'Texto completo';
+
+  @override
   String get txEmptyMonth => 'Nenhum lançamento neste mês.\nToque em \"Lançar\" para adicionar.';
 
   @override
@@ -942,6 +951,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String txInstallmentPreview(int count, String value) {
     return 'Serão $count parcelas de $value por mês';
+  }
+
+  @override
+  String txInstallmentEndsOn(String month) {
+    return 'Última parcela em $month';
   }
 
   @override

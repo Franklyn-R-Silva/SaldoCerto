@@ -26,6 +26,7 @@ import '../../budget/presentation/categories_controller.dart';
 import '../domain/transaction.dart';
 import 'add_transaction_sheet.dart';
 import 'transactions_controller.dart';
+import 'transactions_view_prefs.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
@@ -70,6 +71,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final searchQuery = ref.watch(transactionSearchProvider);
     final filterType = ref.watch(transactionFilterTypeProvider);
     final filterTag = ref.watch(transactionFilterTagProvider);
+    final hideTags = ref.watch(txHideTagsProvider);
+    final expanded = !hideTags; // mutually exclusive: one is always active
     final monthTags = ref.watch(monthTagsProvider);
     final lookup = ref.watch(categoryLookupProvider);
     final accounts = ref.watch(accountLookupProvider);
@@ -91,96 +94,97 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(
               AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
-          child: TextField(
-            controller: _searchController,
-            decoration: InputDecoration(
-              hintText: l10n.txSearchHint,
-              prefixIcon: const Icon(Icons.search_rounded, size: 20),
-              suffixIcon: searchQuery.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear_rounded, size: 18),
-                      tooltip: l10n.txClearSearch,
-                      onPressed: () => _searchController.clear(),
-                    )
-                  : null,
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(
-                  vertical: AppSpacing.sm, horizontal: AppSpacing.md),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.outlineVariant),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .outlineVariant
-                        .withValues(alpha: 0.5)),
-              ),
-            ),
-          ),
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md, 4, AppSpacing.md, AppSpacing.sm),
           child: Row(
             children: [
-              AnimatedPressCard(
-                onTap: () => _setFilter(null),
-                borderRadius: BorderRadius.circular(20),
-                child: ChoiceChip(
-                  label: Text(l10n.txFilterAll),
-                  selected: filterType == null,
-                  onSelected: (selected) {
-                    if (selected) _setFilter(null);
-                  },
+              Expanded(
+                child: TextField(
+                  controller: _searchController,
+                  decoration: InputDecoration(
+                    hintText: l10n.txSearchHint,
+                    prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                    suffixIcon: searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear_rounded, size: 18),
+                            tooltip: l10n.txClearSearch,
+                            onPressed: () => _searchController.clear(),
+                          )
+                        : null,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.sm, horizontal: AppSpacing.md),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                          color: Theme.of(context).colorScheme.outlineVariant),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .outlineVariant
+                              .withValues(alpha: 0.5)),
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              AnimatedPressCard(
-                onTap: () => _setFilter(TxType.expense),
-                borderRadius: BorderRadius.circular(20),
-                child: ChoiceChip(
-                  label: Text(l10n.txFilterExpenses),
-                  selected: filterType == TxType.expense,
-                  selectedColor: AppColors.expense.withValues(alpha: 0.15),
-                  labelStyle: TextStyle(
-                    color:
-                        filterType == TxType.expense ? AppColors.expense : null,
-                    fontWeight:
-                        filterType == TxType.expense ? FontWeight.bold : null,
-                  ),
-                  onSelected: (selected) {
-                    if (selected) _setFilter(TxType.expense);
-                  },
+              const SizedBox(width: 4),
+              // Compact filter + view options on the same line as the search:
+              // type filter (all/expenses/incomes), hide tags, full text.
+              PopupMenuButton<String>(
+                tooltip: l10n.txFilterMenuTooltip,
+                icon: Icon(
+                  Icons.tune_rounded,
+                  color: filterType != null
+                      ? Theme.of(context).colorScheme.primary
+                      : null,
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              AnimatedPressCard(
-                onTap: () => _setFilter(TxType.income),
-                borderRadius: BorderRadius.circular(20),
-                child: ChoiceChip(
-                  label: Text(l10n.txFilterIncomes),
-                  selected: filterType == TxType.income,
-                  selectedColor: AppColors.income.withValues(alpha: 0.15),
-                  labelStyle: TextStyle(
-                    color:
-                        filterType == TxType.income ? AppColors.income : null,
-                    fontWeight:
-                        filterType == TxType.income ? FontWeight.bold : null,
-                  ),
-                  onSelected: (selected) {
-                    if (selected) _setFilter(TxType.income);
-                  },
-                ),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+                onSelected: (value) {
+                  switch (value) {
+                    case 'all':
+                      _setFilter(null);
+                    case 'expense':
+                      _setFilter(TxType.expense);
+                    case 'income':
+                      _setFilter(TxType.income);
+                    case 'fulltext':
+                      ref.read(txHideTagsProvider.notifier).set(false);
+                    case 'hidetags':
+                      ref.read(txHideTagsProvider.notifier).set(true);
+                      _setTag(null); // a hidden tag filter would trap the user
+                  }
+                },
+                itemBuilder: (_) => [
+                  CheckedPopupMenuItem(
+                      value: 'all',
+                      checked: filterType == null,
+                      child: Text(l10n.txFilterAll)),
+                  CheckedPopupMenuItem(
+                      value: 'expense',
+                      checked: filterType == TxType.expense,
+                      child: Text(l10n.txFilterExpenses)),
+                  CheckedPopupMenuItem(
+                      value: 'income',
+                      checked: filterType == TxType.income,
+                      child: Text(l10n.txFilterIncomes)),
+                  const PopupMenuDivider(),
+                  // Mutually exclusive display mode (radio): exactly one active.
+                  CheckedPopupMenuItem(
+                      value: 'fulltext',
+                      checked: expanded,
+                      child: Text(l10n.txExpandText)),
+                  CheckedPopupMenuItem(
+                      value: 'hidetags',
+                      checked: hideTags,
+                      child: Text(l10n.txHideTags)),
+                ],
               ),
             ],
           ),
         ),
-        if (tagChips.isNotEmpty)
+        if (tagChips.isNotEmpty && !hideTags)
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(
@@ -271,6 +275,8 @@ class _TxTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final isPrivate = ref.watch(privacyProvider);
+    final hideTags = ref.watch(txHideTagsProvider);
+    final expanded = !hideTags;
     final isExpense = tx.type == TxType.expense;
     final color = isExpense ? AppColors.expense : AppColors.income;
     final iconColor =
@@ -361,8 +367,10 @@ class _TxTile extends ConsumerWidget {
                         tx.description.isEmpty
                             ? subtitle.split(' • ').first
                             : tx.description,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        maxLines: expanded ? null : 1,
+                        overflow: expanded
+                            ? TextOverflow.visible
+                            : TextOverflow.ellipsis,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -370,14 +378,16 @@ class _TxTile extends ConsumerWidget {
                       const SizedBox(height: 3),
                       Text(
                         subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        maxLines: expanded ? null : 1,
+                        overflow: expanded
+                            ? TextOverflow.visible
+                            : TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      if (tx.tags.isNotEmpty) ...[
+                      if (tx.tags.isNotEmpty && !hideTags) ...[
                         const SizedBox(height: 4),
                         Wrap(
                           spacing: 4,

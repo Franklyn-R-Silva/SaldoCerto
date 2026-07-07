@@ -1623,6 +1623,24 @@ abstract class AppLocalizations {
   /// **'Receitas'**
   String get txFilterIncomes;
 
+  /// No description provided for @txFilterMenuTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtrar e exibir'**
+  String get txFilterMenuTooltip;
+
+  /// No description provided for @txHideTags.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esconder etiquetas'**
+  String get txHideTags;
+
+  /// No description provided for @txExpandText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Texto completo'**
+  String get txExpandText;
+
   /// No description provided for @txEmptyMonth.
   ///
   /// In pt, this message translates to:
@@ -1862,6 +1880,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Serão {count} parcelas de {value} por mês'**
   String txInstallmentPreview(int count, String value);
+
+  /// No description provided for @txInstallmentEndsOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Última parcela em {month}'**
+  String txInstallmentEndsOn(String month);
 
   /// No description provided for @txDateLabel.
   ///

@@ -31,7 +31,6 @@ import '../../profile/data/profile_repository.dart';
 import '../../recurring/presentation/recurring_controller.dart';
 import '../../recurring/presentation/recurring_form_sheet.dart';
 import '../../recurring/presentation/recurring_screen.dart';
-import '../../search/presentation/search_screen.dart';
 import '../../transactions/presentation/add_transaction_sheet.dart';
 import '../../transactions/presentation/transactions_screen.dart';
 import '../../settings/presentation/plans_screen.dart';
@@ -381,17 +380,9 @@ class _MainShellState extends ConsumerState<MainShell> {
           ),
         ];
       case 1:
-        return [
-          AnimatedPressCard(
-            child: IconButton(
-              tooltip: l10n.homeSearchTooltip,
-              icon: const Icon(Icons.search_rounded),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const SearchScreen()),
-              ),
-            ),
-          ),
-        ];
+        // Search lives inline in the transactions list (one search only), so the
+        // app bar keeps no separate search action here.
+        return const [];
       case 2:
         return [
           AnimatedPressCard(

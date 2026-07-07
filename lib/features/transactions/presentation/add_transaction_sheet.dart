@@ -412,12 +412,35 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                     child: Builder(builder: (context) {
                       final total = Formatters.parseAmount(_amount.text);
                       if (total == null || total <= 0) return const SizedBox.shrink();
-                      return Text(
-                        l10n.txInstallmentPreview(_installments,
-                            Formatters.money(total / _installments)),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.w600),
+                      // Last parcel = start month advanced by (count - 1) months.
+                      // Day doesn't affect the month label, so normalize to the 1st.
+                      final endMonth = DateTime(
+                          _date.year, _date.month + (_installments - 1), 1);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.txInstallmentPreview(_installments,
+                                Formatters.money(total / _installments)),
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Theme.of(context).colorScheme.primary,
+                                    fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.txInstallmentEndsOn(
+                                Formatters.monthYear(endMonth)),
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                    fontWeight: FontWeight.w600),
+                          ),
+                        ],
                       );
                     }),
                   ),
