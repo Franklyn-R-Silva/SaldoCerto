@@ -2439,6 +2439,36 @@ abstract class AppLocalizations {
   /// **'Remover reserva'**
   String get emergencyFundUnset;
 
+  /// No description provided for @goalsTargetDateOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data-alvo (opcional)'**
+  String get goalsTargetDateOptional;
+
+  /// No description provided for @goalsTargetDateSet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data-alvo: {date}'**
+  String goalsTargetDateSet(String date);
+
+  /// No description provided for @goalsClearTargetDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover data'**
+  String get goalsClearTargetDate;
+
+  /// No description provided for @goalsPaceForecast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meta em {date} · guarde {value}/mês'**
+  String goalsPaceForecast(String date, String value);
+
+  /// No description provided for @goalsPaceOverdue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Prazo vencido · faltam {value}'**
+  String goalsPaceOverdue(String value);
+
   /// No description provided for @goalsNewGoal.
   ///
   /// In pt, this message translates to:

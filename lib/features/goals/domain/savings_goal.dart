@@ -1,3 +1,6 @@
+// Project imports:
+import '../../../core/formatting/formatters.dart';
+
 /// A savings goal: put aside money toward a target (e.g. an emergency fund).
 class SavingsGoal {
   const SavingsGoal({
@@ -5,12 +8,17 @@ class SavingsGoal {
     required this.name,
     required this.targetAmount,
     required this.savedAmount,
+    this.targetDate,
   });
 
   final String id;
   final String name;
   final double targetAmount;
   final double savedAmount;
+
+  /// Optional deadline. When set, the app suggests a monthly deposit to reach
+  /// the target by this date. Null = no deadline.
+  final DateTime? targetDate;
 
   double get progress => targetAmount <= 0
       ? 0
@@ -25,6 +33,7 @@ class SavingsGoal {
       name: map['name'] as String,
       targetAmount: (map['target_amount'] as num).toDouble(),
       savedAmount: (map['saved_amount'] as num?)?.toDouble() ?? 0,
+      targetDate: DateTime.tryParse((map['target_date'] as String?) ?? ''),
     );
   }
 
@@ -33,24 +42,34 @@ class SavingsGoal {
         'name': name,
         'target_amount': targetAmount,
         'saved_amount': savedAmount,
+        'target_date': targetDate == null ? null : Formatters.isoDate(targetDate!),
       };
 
   Map<String, dynamic> toUpdate() => {
         'name': name,
         'target_amount': targetAmount,
         'saved_amount': savedAmount,
+        'target_date': targetDate == null ? null : Formatters.isoDate(targetDate!),
       };
+
+  /// Sentinel so [copyWith] can tell "keep the current date" apart from an
+  /// explicit "clear it to null".
+  static const _keepDate = Object();
 
   SavingsGoal copyWith({
     String? name,
     double? targetAmount,
     double? savedAmount,
+    Object? targetDate = _keepDate,
   }) {
     return SavingsGoal(
       id: id,
       name: name ?? this.name,
       targetAmount: targetAmount ?? this.targetAmount,
       savedAmount: savedAmount ?? this.savedAmount,
+      targetDate: identical(targetDate, _keepDate)
+          ? this.targetDate
+          : targetDate as DateTime?,
     );
   }
 }

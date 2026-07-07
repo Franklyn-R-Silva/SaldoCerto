@@ -27,8 +27,13 @@ void main() {
   test('toInsert/toUpdate carry the amounts', () {
     const g = SavingsGoal(
         id: 'g1', name: 'Trip', targetAmount: 3000, savedAmount: 250);
-    expect(g.toInsert('u1'),
-        {'user_id': 'u1', 'name': 'Trip', 'target_amount': 3000, 'saved_amount': 250});
+    expect(g.toInsert('u1'), {
+      'user_id': 'u1',
+      'name': 'Trip',
+      'target_amount': 3000,
+      'saved_amount': 250,
+      'target_date': null,
+    });
     expect(g.toUpdate()['saved_amount'], 250);
   });
 

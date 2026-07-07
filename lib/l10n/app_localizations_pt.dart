@@ -1266,6 +1266,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get emergencyFundUnset => 'Remover reserva';
 
   @override
+  String get goalsTargetDateOptional => 'Data-alvo (opcional)';
+
+  @override
+  String goalsTargetDateSet(String date) {
+    return 'Data-alvo: $date';
+  }
+
+  @override
+  String get goalsClearTargetDate => 'Remover data';
+
+  @override
+  String goalsPaceForecast(String date, String value) {
+    return 'Meta em $date · guarde $value/mês';
+  }
+
+  @override
+  String goalsPaceOverdue(String value) {
+    return 'Prazo vencido · faltam $value';
+  }
+
+  @override
   String get goalsNewGoal => 'Nova meta';
 
   @override

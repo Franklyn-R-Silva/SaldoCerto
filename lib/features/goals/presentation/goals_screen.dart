@@ -18,6 +18,7 @@ import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/list_skeleton.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
+import '../domain/goal_pace.dart';
 import '../domain/savings_goal.dart';
 import 'emergency_fund_provider.dart';
 import 'goal_form_sheet.dart';
@@ -198,7 +199,11 @@ class _GoalCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (!goal.achieved && monthsNeeded != null) ...[
+              // Deadline-based pace takes priority; otherwise the surplus forecast.
+              if (!goal.achieved && goal.targetDate != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                _PaceChip(goal: goal, isPrivate: isPrivate),
+              ] else if (!goal.achieved && monthsNeeded != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Container(
                   padding:
@@ -292,6 +297,57 @@ class _GoalCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Deadline pace for a goal with a target date: the month to hit it and the
+/// suggested monthly deposit — or an overdue warning when the date has passed.
+class _PaceChip extends StatelessWidget {
+  const _PaceChip({required this.goal, required this.isPrivate});
+  final SavingsGoal goal;
+  final bool isPrivate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final date = goal.targetDate!;
+    final now = DateTime.now();
+    final overdue = date.isBefore(DateTime(now.year, now.month, now.day));
+    final suggested = suggestedMonthlyDeposit(
+        remaining: goal.remaining, target: date, now: now);
+    final color = overdue ? AppColors.expense : scheme.primary;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          Icon(overdue ? Icons.event_busy_rounded : Icons.event_available_rounded,
+              size: 15, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              overdue
+                  ? l10n.goalsPaceOverdue(isPrivate
+                      ? Formatters.masked()
+                      : Formatters.money(goal.remaining))
+                  : l10n.goalsPaceForecast(
+                      Formatters.monthYear(date),
+                      isPrivate
+                          ? Formatters.masked()
+                          : Formatters.money(suggested)),
+              style: theme.textTheme.labelSmall
+                  ?.copyWith(color: color, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1267,6 +1267,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get emergencyFundUnset => 'Quitar reserva';
 
   @override
+  String get goalsTargetDateOptional => 'Fecha objetivo (opcional)';
+
+  @override
+  String goalsTargetDateSet(String date) {
+    return 'Fecha objetivo: $date';
+  }
+
+  @override
+  String get goalsClearTargetDate => 'Quitar fecha';
+
+  @override
+  String goalsPaceForecast(String date, String value) {
+    return 'Meta en $date · guarda $value/mes';
+  }
+
+  @override
+  String goalsPaceOverdue(String value) {
+    return 'Vencida · faltan $value';
+  }
+
+  @override
   String get goalsNewGoal => 'Nueva meta';
 
   @override
