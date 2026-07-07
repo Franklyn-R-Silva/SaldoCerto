@@ -72,7 +72,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final filterType = ref.watch(transactionFilterTypeProvider);
     final filterTag = ref.watch(transactionFilterTagProvider);
     final hideTags = ref.watch(txHideTagsProvider);
-    final expanded = ref.watch(txExpandCardsProvider);
+    final expanded = !hideTags; // mutually exclusive: one is always active
     final monthTags = ref.watch(monthTagsProvider);
     final lookup = ref.watch(categoryLookupProvider);
     final accounts = ref.watch(accountLookupProvider);
@@ -149,12 +149,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       _setFilter(TxType.expense);
                     case 'income':
                       _setFilter(TxType.income);
-                    case 'tags':
-                      final willHide = !ref.read(txHideTagsProvider);
-                      ref.read(txHideTagsProvider.notifier).toggle();
-                      if (willHide) _setTag(null); // hidden filter would trap
-                    case 'expand':
-                      ref.read(txExpandCardsProvider.notifier).toggle();
+                    case 'fulltext':
+                      ref.read(txHideTagsProvider.notifier).set(false);
+                    case 'hidetags':
+                      ref.read(txHideTagsProvider.notifier).set(true);
+                      _setTag(null); // a hidden tag filter would trap the user
                   }
                 },
                 itemBuilder: (_) => [
@@ -171,14 +170,15 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       checked: filterType == TxType.income,
                       child: Text(l10n.txFilterIncomes)),
                   const PopupMenuDivider(),
+                  // Mutually exclusive display mode (radio): exactly one active.
                   CheckedPopupMenuItem(
-                      value: 'tags',
-                      checked: hideTags,
-                      child: Text(l10n.txHideTags)),
-                  CheckedPopupMenuItem(
-                      value: 'expand',
+                      value: 'fulltext',
                       checked: expanded,
                       child: Text(l10n.txExpandText)),
+                  CheckedPopupMenuItem(
+                      value: 'hidetags',
+                      checked: hideTags,
+                      child: Text(l10n.txHideTags)),
                 ],
               ),
             ],
@@ -276,7 +276,7 @@ class _TxTile extends ConsumerWidget {
     final theme = Theme.of(context);
     final isPrivate = ref.watch(privacyProvider);
     final hideTags = ref.watch(txHideTagsProvider);
-    final expanded = ref.watch(txExpandCardsProvider);
+    final expanded = !hideTags;
     final isExpense = tx.type == TxType.expense;
     final color = isExpense ? AppColors.expense : AppColors.income;
     final iconColor =

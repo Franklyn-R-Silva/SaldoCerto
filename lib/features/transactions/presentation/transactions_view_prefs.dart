@@ -2,18 +2,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// A single persisted on/off view preference for the transactions list. Loads
-/// its value from [SharedPreferences] on first read and writes back on toggle,
-/// mirroring the privacy toggle pattern.
-class _PersistedFlag extends Notifier<bool> {
-  _PersistedFlag(this._key);
-
-  final String _key;
+/// The transactions list has a single display mode with two mutually exclusive
+/// looks — exactly one is always active:
+///  * full text (default) — cards show their full title/subtitle and tag chips;
+///  * hide tags — a compact look that truncates each card to one line and drops
+///    the per-transaction tag chips.
+///
+/// Persisted as one bool (true = hide-tags/compact, false = full text), mirroring
+/// the privacy toggle. The pair can never be both on or both off.
+class TxDisplayMode extends Notifier<bool> {
+  static const _key = 'tx_hide_tags_mode';
 
   @override
   bool build() {
     _load();
-    return false;
+    return false; // full text by default
   }
 
   Future<void> _load() async {
@@ -22,18 +25,16 @@ class _PersistedFlag extends Notifier<bool> {
     if (value != state) state = value;
   }
 
-  Future<void> toggle() async {
-    state = !state;
+  /// [hideTags] true → compact look with tags hidden; false → full text + tags.
+  Future<void> set(bool hideTags) async {
+    if (hideTags == state) return;
+    state = hideTags;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_key, state);
+    await prefs.setBool(_key, hideTags);
   }
 }
 
-/// When true, the per-transaction tag chips are hidden from the list (declutter).
-final txHideTagsProvider = NotifierProvider<_PersistedFlag, bool>(
-    () => _PersistedFlag('tx_hide_tags'));
-
-/// When true, transaction cards show their full text; when false (default) each
-/// card's title and subtitle are truncated to one line (the compact look).
-final txExpandCardsProvider = NotifierProvider<_PersistedFlag, bool>(
-    () => _PersistedFlag('tx_expand_cards'));
+/// Whether the transactions list hides tags and uses the compact look. When
+/// false (the default) cards show full text and their tag chips.
+final txHideTagsProvider =
+    NotifierProvider<TxDisplayMode, bool>(TxDisplayMode.new);
