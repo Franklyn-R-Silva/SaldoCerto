@@ -8,6 +8,18 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.27.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.26.0...v1.27.0) (2026-07-07)
+
+
+### Features
+
+* **cards:** fatura de cartao por ciclo + melhorias no grafico de pizza ([0fab311](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0fab311281cf037f9d1bc901c99e479bf6eefc1c))
+* **cards:** fatura de cartao por ciclo + melhorias no grafico de pizza ([632a86a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/632a86a7455d23a46b281a108085103ebffe61f8))
+* **data:** backup e restauracao local em JSON ([f093c26](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f093c267ba658083fda5480b7c1829297abed5a5))
+* **goals:** reserva de emergencia (N meses de despesa guardados) ([2ba61e0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2ba61e08be57af1e93b05f0b16de0ce2674cca20))
+* **reports:** relatorio de gastos por etiqueta ([eb08107](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/eb0810782657f09437cc16f9f72a4059a469d570))
+* **reports:** retrospectiva anual (seu ano em numeros) ([ee7c765](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ee7c765b9e7d12afb57c88ac86f88153a2ff0c1a))
+
 ## [1.26.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.25.0...v1.26.0) (2026-07-07)
 
 
