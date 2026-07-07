@@ -744,6 +744,35 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String cardInvoiceTitle(String month) {
+    return 'Fatura de $month';
+  }
+
+  @override
+  String cardInvoiceClosingOn(String date) {
+    return 'Fecha em $date';
+  }
+
+  @override
+  String cardInvoiceDueOn(String date) {
+    return 'Vence em $date';
+  }
+
+  @override
+  String cardInvoiceBestDay(int day) {
+    return 'Melhor dia de compra: dia $day';
+  }
+
+  @override
+  String get cardInvoicePay => 'Pagar fatura';
+
+  @override
+  String get cardInvoiceEmpty => 'Nenhum lançamento nesta fatura.';
+
+  @override
+  String get cardInvoiceEdit => 'Editar cartão';
+
+  @override
   String get dashboardUncategorized => 'Sem categoria';
 
   @override
@@ -751,6 +780,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dashboardSpendingByCategory => 'Gastos por categoria';
+
+  @override
+  String get dashboardToggleLegend => 'Mostrar/ocultar descrição';
 
   @override
   String get dashboardNoSpending => 'Nenhum gasto registrado neste mês.';

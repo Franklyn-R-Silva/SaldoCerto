@@ -743,6 +743,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String cardInvoiceTitle(String month) {
+    return '$month invoice';
+  }
+
+  @override
+  String cardInvoiceClosingOn(String date) {
+    return 'Closes on $date';
+  }
+
+  @override
+  String cardInvoiceDueOn(String date) {
+    return 'Due on $date';
+  }
+
+  @override
+  String cardInvoiceBestDay(int day) {
+    return 'Best day to buy: day $day';
+  }
+
+  @override
+  String get cardInvoicePay => 'Pay invoice';
+
+  @override
+  String get cardInvoiceEmpty => 'No entries in this invoice.';
+
+  @override
+  String get cardInvoiceEdit => 'Edit card';
+
+  @override
   String get dashboardUncategorized => 'Uncategorized';
 
   @override
@@ -750,6 +779,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardSpendingByCategory => 'Spending by category';
+
+  @override
+  String get dashboardToggleLegend => 'Show/hide description';
 
   @override
   String get dashboardNoSpending => 'No spending recorded this month.';

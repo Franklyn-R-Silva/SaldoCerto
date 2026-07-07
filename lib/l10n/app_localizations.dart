@@ -1485,6 +1485,48 @@ abstract class AppLocalizations {
   /// **'{percent}% usado'**
   String dashboardPercentUsed(int percent);
 
+  /// No description provided for @cardInvoiceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fatura de {month}'**
+  String cardInvoiceTitle(String month);
+
+  /// No description provided for @cardInvoiceClosingOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fecha em {date}'**
+  String cardInvoiceClosingOn(String date);
+
+  /// No description provided for @cardInvoiceDueOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vence em {date}'**
+  String cardInvoiceDueOn(String date);
+
+  /// No description provided for @cardInvoiceBestDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Melhor dia de compra: dia {day}'**
+  String cardInvoiceBestDay(int day);
+
+  /// No description provided for @cardInvoicePay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagar fatura'**
+  String get cardInvoicePay;
+
+  /// No description provided for @cardInvoiceEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum lançamento nesta fatura.'**
+  String get cardInvoiceEmpty;
+
+  /// No description provided for @cardInvoiceEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar cartão'**
+  String get cardInvoiceEdit;
+
   /// No description provided for @dashboardUncategorized.
   ///
   /// In pt, this message translates to:
@@ -1502,6 +1544,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Gastos por categoria'**
   String get dashboardSpendingByCategory;
+
+  /// No description provided for @dashboardToggleLegend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar/ocultar descrição'**
+  String get dashboardToggleLegend;
 
   /// No description provided for @dashboardNoSpending.
   ///

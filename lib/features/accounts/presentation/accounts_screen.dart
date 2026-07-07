@@ -19,6 +19,7 @@ import '../../../core/widgets/state_views.dart';
 import '../../transactions/presentation/transfer_sheet.dart';
 import '../domain/account.dart';
 import 'account_form_sheet.dart';
+import 'account_invoice_sheet.dart';
 import 'accounts_controller.dart';
 import 'accounts_providers.dart';
 
@@ -197,7 +198,9 @@ class _AccountCard extends ConsumerWidget {
         : 0.0;
 
     return AnimatedPressCard(
-      onTap: () => showAccountFormSheet(context, existing: account),
+      onTap: () => account.isCard
+          ? showInvoiceSheet(context, account)
+          : showAccountFormSheet(context, existing: account),
       child: Card(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         child: Padding(

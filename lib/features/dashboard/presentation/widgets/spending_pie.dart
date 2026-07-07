@@ -11,6 +11,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/widgets/animations/animated_number.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
 import '../dashboard_providers.dart';
+import '../dashboard_view_prefs.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// One slice's worth of chart data.
@@ -39,6 +40,7 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
     final categorySpends = ref.watch(categorySpendProvider);
     final byCategory = ref.watch(spentByCategoryProvider);
     final billsByCategory = ref.watch(billsByCategoryProvider);
+    final showLegend = ref.watch(pieShowLegendProvider);
     // Categorized slices use CategorySpend.spent (transactions + fixed bills), so
     // the uncategorized slice must also add uncategorized fixed bills — otherwise
     // the total and every percentage are computed off an inconsistent basis.
@@ -76,12 +78,27 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
                     size: 22,
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    l10n.dashboardSpendingByCategory,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: Text(
+                      l10n.dashboardSpendingByCategory,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
+                  if (slices.isNotEmpty)
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: l10n.dashboardToggleLegend,
+                      icon: Icon(
+                        Icons.legend_toggle_rounded,
+                        color: showLegend
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.onSurfaceVariant,
+                      ),
+                      onPressed: () =>
+                          ref.read(pieShowLegendProvider.notifier).toggle(),
+                    ),
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -120,6 +137,10 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
                       touchedIndex: _touchedIndex,
                       onTouch: (i) => setState(() => _touchedIndex = i),
                     );
+
+                    // Legend hidden: just the donut (tap a slice for its detail),
+                    // so the card stays compact and grows only when shown.
+                    if (!showLegend) return Center(child: donut);
 
                     final legend = Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

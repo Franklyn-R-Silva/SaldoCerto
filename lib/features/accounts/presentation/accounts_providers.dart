@@ -6,6 +6,7 @@ import '../../transactions/data/transaction_repository.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/transactions_controller.dart';
 import '../data/accounts_repository.dart';
+import '../domain/account.dart';
 import 'accounts_controller.dart';
 
 /// Income/expense on an account within the selected month.
@@ -51,6 +52,66 @@ DateTime _clampedDay(int year, int month, int day) {
   return DateTime(year, month, day > lastDay ? lastDay : day);
 }
 
+/// The billing cycle of a credit card for a given [month]: the open cycle runs
+/// `(prevClose, thisClose]`, the invoice falls due on [dueDate], and the "best
+/// day to buy" ([bestPurchaseDay]) is the day right after closing (a purchase
+/// then lands on the *next* invoice, maximizing the interest-free float).
+class CardCycle {
+  const CardCycle({
+    required this.prevClose,
+    required this.thisClose,
+    required this.dueDate,
+    required this.bestPurchaseDay,
+  });
+
+  final DateTime prevClose;
+  final DateTime thisClose;
+  final DateTime dueDate;
+  final int bestPurchaseDay;
+
+  /// Whether an expense dated [d] belongs to this cycle.
+  bool contains(DateTime d) {
+    final day = DateTime(d.year, d.month, d.day);
+    return day.isAfter(prevClose) && !day.isAfter(thisClose);
+  }
+}
+
+/// Resolves a card's cycle for [month]. Falls back to the calendar month when
+/// the card has no [Account.closingDay] set.
+CardCycle cardCycleFor(Account card, DateTime month) {
+  final closing = card.closingDay;
+  if (closing == null) {
+    final thisClose = DateTime(month.year, month.month + 1, 0); // month end
+    final prevClose = DateTime(month.year, month.month, 0); // prev month end
+    return CardCycle(
+      prevClose: prevClose,
+      thisClose: thisClose,
+      dueDate: thisClose,
+      bestPurchaseDay: 1,
+    );
+  }
+  final thisClose = _clampedDay(month.year, month.month, closing);
+  final prev = DateTime(month.year, month.month - 1, 1);
+  final prevClose = _clampedDay(prev.year, prev.month, closing);
+
+  // Due date: the first `dueDay` strictly after closing (may roll to next month).
+  final dueDay = card.dueDay ?? closing;
+  var dueDate = _clampedDay(thisClose.year, thisClose.month, dueDay);
+  if (!dueDate.isAfter(thisClose)) {
+    dueDate = _clampedDay(thisClose.year, thisClose.month + 1, dueDay);
+  }
+
+  final lastDay = DateTime(month.year, month.month + 1, 0).day;
+  final bestPurchaseDay = closing >= lastDay ? 1 : closing + 1;
+
+  return CardCycle(
+    prevClose: prevClose,
+    thisClose: thisClose,
+    dueDate: dueDate,
+    bestPurchaseDay: bestPurchaseDay,
+  );
+}
+
 /// Credit-card invoice per card for the selected month (keyed by card id).
 ///
 /// If the card has a `closingDay`, the invoice covers the cycle
@@ -71,24 +132,67 @@ final cardInvoiceProvider = FutureProvider<Map<String, double>>((ref) async {
 
   final result = <String, double>{};
   for (final card in cards) {
-    final closing = card.closingDay;
+    final cycle = cardCycleFor(card, month);
     var sum = 0.0;
     for (final t in txs) {
       if (t.accountId != card.id || t.type != TxType.expense) continue;
-      final d = DateTime(
-          t.occurredOn.year, t.occurredOn.month, t.occurredOn.day);
-      final bool inCycle;
-      if (closing == null) {
-        inCycle = d.year == month.year && d.month == month.month;
-      } else {
-        final thisClose = _clampedDay(month.year, month.month, closing);
-        final prev = DateTime(month.year, month.month - 1, 1);
-        final prevClose = _clampedDay(prev.year, prev.month, closing);
-        inCycle = d.isAfter(prevClose) && !d.isAfter(thisClose);
-      }
-      if (inCycle) sum += t.amount;
+      if (cycle.contains(t.occurredOn)) sum += t.amount;
     }
     result[card.id] = sum;
   }
   return result;
+});
+
+/// A card's invoice for the selected month: the cycle, its total, and the
+/// expense transactions that make it up (newest first). Backs the invoice sheet.
+class CardInvoice {
+  const CardInvoice({
+    required this.cycle,
+    required this.total,
+    required this.txs,
+  });
+
+  final CardCycle cycle;
+  final double total;
+  final List<Tx> txs;
+}
+
+/// Detailed invoice for a single card in the selected month's cycle. Reuses the
+/// same window + cycle math as [cardInvoiceProvider], but also returns the rows.
+final cardInvoiceDetailProvider =
+    FutureProvider.family<CardInvoice, String>((ref, cardId) async {
+  ref.watch(transactionsControllerProvider); // refresh on transaction changes
+  final month = ref.watch(selectedMonthProvider);
+  final card = ref.watch(accountLookupProvider)[cardId];
+  if (card == null) {
+    // Card deleted while the sheet is open: return an empty calendar-month cycle.
+    final thisClose = DateTime(month.year, month.month + 1, 0);
+    return CardInvoice(
+      cycle: CardCycle(
+        prevClose: DateTime(month.year, month.month, 0),
+        thisClose: thisClose,
+        dueDate: thisClose,
+        bestPurchaseDay: 1,
+      ),
+      total: 0,
+      txs: const [],
+    );
+  }
+
+  final cycle = cardCycleFor(card, month);
+  final repo = ref.watch(transactionRepositoryProvider);
+  final windowStart = DateTime(month.year, month.month - 1, 1);
+  final windowEnd = DateTime(month.year, month.month + 1, 1);
+  final txs = await repo.fetchBetween(windowStart, windowEnd);
+
+  final cycleTxs = [
+    for (final t in txs)
+      if (t.accountId == cardId &&
+          t.type == TxType.expense &&
+          cycle.contains(t.occurredOn))
+        t,
+  ]..sort((a, b) => b.occurredOn.compareTo(a.occurredOn));
+  final total = cycleTxs.fold<double>(0, (s, t) => s + t.amount);
+
+  return CardInvoice(cycle: cycle, total: total, txs: cycleTxs);
 });
