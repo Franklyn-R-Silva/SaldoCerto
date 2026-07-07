@@ -22,7 +22,9 @@ import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/transactions_controller.dart';
 import '../data/csv_exporter.dart';
 import '../data/pdf_exporter.dart';
+import 'annual_recap_screen.dart';
 import 'reports_providers.dart';
+import 'tag_report_screen.dart';
 
 class ReportsScreen extends ConsumerWidget {
   const ReportsScreen({super.key});
@@ -64,6 +66,24 @@ class ReportsScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
               const _PeriodSelector(),
+              const SizedBox(height: AppSpacing.md),
+              _ReportNav(
+                icon: Icons.sell_outlined,
+                label: l10n.tagReportTitle,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const TagReportScreen()),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _ReportNav(
+                icon: Icons.calendar_month_outlined,
+                label: l10n.annualRecapTitle,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const AnnualRecapScreen()),
+                ),
+              ),
               const SizedBox(height: AppSpacing.lg),
               StaggeredItem(
                 index: 0,
@@ -651,6 +671,47 @@ class _TrendChart extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A tappable card linking to a sub-report (spending by tag, annual recap…).
+class _ReportNav extends StatelessWidget {
+  const _ReportNav(
+      {required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return AnimatedPressCard(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md, vertical: 14),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+              color: scheme.outlineVariant.withValues(alpha: 0.5)),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: scheme.primary, size: 22),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(label,
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w600)),
+            ),
+            Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+          ],
+        ),
       ),
     );
   }

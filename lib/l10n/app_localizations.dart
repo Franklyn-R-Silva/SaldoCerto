@@ -969,6 +969,90 @@ abstract class AppLocalizations {
   /// **'Senha e exclusão da conta'**
   String get settingsAccountDesc;
 
+  /// No description provided for @dataManagementTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup e restauração'**
+  String get dataManagementTitle;
+
+  /// No description provided for @dataManagementDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar ou restaurar seus dados'**
+  String get dataManagementDesc;
+
+  /// No description provided for @dataExportTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar dados'**
+  String get dataExportTitle;
+
+  /// No description provided for @dataExportDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar um backup (JSON) de tudo'**
+  String get dataExportDesc;
+
+  /// No description provided for @dataExportShareText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup do SaldoCerto'**
+  String get dataExportShareText;
+
+  /// No description provided for @dataExportEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada para exportar ainda.'**
+  String get dataExportEmpty;
+
+  /// No description provided for @dataImportTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restaurar dados'**
+  String get dataImportTitle;
+
+  /// No description provided for @dataImportDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Importar de um backup (colar o JSON)'**
+  String get dataImportDesc;
+
+  /// No description provided for @dataImportPasteTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restaurar backup'**
+  String get dataImportPasteTitle;
+
+  /// No description provided for @dataImportPasteWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Isto mescla os dados do backup na sua conta atual (por id). Precisa de conexão.'**
+  String get dataImportPasteWarning;
+
+  /// No description provided for @dataImportPasteHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cole aqui o conteúdo do arquivo de backup'**
+  String get dataImportPasteHint;
+
+  /// No description provided for @dataImportRestore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restaurar'**
+  String get dataImportRestore;
+
+  /// No description provided for @dataImportSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} itens restaurados.'**
+  String dataImportSuccess(int count);
+
+  /// No description provided for @dataImportInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup inválido. Verifique o conteúdo colado.'**
+  String get dataImportInvalid;
+
   /// No description provided for @settingsPasswordGoogleTitle.
   ///
   /// In pt, this message translates to:
@@ -1485,6 +1569,48 @@ abstract class AppLocalizations {
   /// **'{percent}% usado'**
   String dashboardPercentUsed(int percent);
 
+  /// No description provided for @cardInvoiceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fatura de {month}'**
+  String cardInvoiceTitle(String month);
+
+  /// No description provided for @cardInvoiceClosingOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fecha em {date}'**
+  String cardInvoiceClosingOn(String date);
+
+  /// No description provided for @cardInvoiceDueOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vence em {date}'**
+  String cardInvoiceDueOn(String date);
+
+  /// No description provided for @cardInvoiceBestDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Melhor dia de compra: dia {day}'**
+  String cardInvoiceBestDay(int day);
+
+  /// No description provided for @cardInvoicePay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagar fatura'**
+  String get cardInvoicePay;
+
+  /// No description provided for @cardInvoiceEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum lançamento nesta fatura.'**
+  String get cardInvoiceEmpty;
+
+  /// No description provided for @cardInvoiceEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar cartão'**
+  String get cardInvoiceEdit;
+
   /// No description provided for @dashboardUncategorized.
   ///
   /// In pt, this message translates to:
@@ -1502,6 +1628,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Gastos por categoria'**
   String get dashboardSpendingByCategory;
+
+  /// No description provided for @dashboardToggleLegend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar/ocultar descrição'**
+  String get dashboardToggleLegend;
 
   /// No description provided for @dashboardNoSpending.
   ///
@@ -2277,6 +2409,36 @@ abstract class AppLocalizations {
   /// **'Metas de Economia'**
   String get goalsTitle;
 
+  /// No description provided for @emergencyFundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reserva de emergência'**
+  String get emergencyFundTitle;
+
+  /// No description provided for @emergencyFundMonths.
+  ///
+  /// In pt, this message translates to:
+  /// **'{months} meses guardados'**
+  String emergencyFundMonths(String months);
+
+  /// No description provided for @emergencyFundRecommended.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recomendado: {value} (6 meses de despesa)'**
+  String emergencyFundRecommended(String value);
+
+  /// No description provided for @emergencyFundSet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Definir como reserva'**
+  String get emergencyFundSet;
+
+  /// No description provided for @emergencyFundUnset.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover reserva'**
+  String get emergencyFundUnset;
+
   /// No description provided for @goalsNewGoal.
   ///
   /// In pt, this message translates to:
@@ -3008,6 +3170,54 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Análise & Relatórios'**
   String get reportsTitle;
+
+  /// No description provided for @tagReportTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gastos por etiqueta'**
+  String get tagReportTitle;
+
+  /// No description provided for @tagReportEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum lançamento com etiqueta neste mês.'**
+  String get tagReportEmpty;
+
+  /// No description provided for @annualRecapTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu ano em números'**
+  String get annualRecapTitle;
+
+  /// No description provided for @annualRecapEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem dados neste ano.'**
+  String get annualRecapEmpty;
+
+  /// No description provided for @annualRecapSavingsRate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Taxa de poupança'**
+  String get annualRecapSavingsRate;
+
+  /// No description provided for @annualRecapMonthlySpend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gasto por mês'**
+  String get annualRecapMonthlySpend;
+
+  /// No description provided for @annualRecapTopCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'Maiores categorias'**
+  String get annualRecapTopCategories;
+
+  /// No description provided for @annualRecapTopTags.
+  ///
+  /// In pt, this message translates to:
+  /// **'Maiores etiquetas'**
+  String get annualRecapTopTags;
 
   /// No description provided for @reportsExportTooltip.
   ///

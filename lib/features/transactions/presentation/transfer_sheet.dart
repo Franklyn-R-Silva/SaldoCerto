@@ -16,10 +16,12 @@ import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/accounts_controller.dart';
 import 'transactions_controller.dart';
 
-/// Opens the transfer / bill payment sheet.
+/// Opens the transfer / bill payment sheet. Pass [initialDestAccount] to
+/// pre-select the destination (e.g. paying a credit-card invoice into the card).
 Future<void> showTransferSheet(
   BuildContext context, {
   Account? initialSourceAccount,
+  Account? initialDestAccount,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -29,13 +31,17 @@ Future<void> showTransferSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
-    builder: (_) => _TransferForm(initialSource: initialSourceAccount),
+    builder: (_) => _TransferForm(
+      initialSource: initialSourceAccount,
+      initialDest: initialDestAccount,
+    ),
   );
 }
 
 class _TransferForm extends ConsumerStatefulWidget {
-  const _TransferForm({this.initialSource});
+  const _TransferForm({this.initialSource, this.initialDest});
   final Account? initialSource;
+  final Account? initialDest;
 
   @override
   ConsumerState<_TransferForm> createState() => _TransferFormState();
@@ -57,6 +63,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
     _amount = TextEditingController();
     _description = TextEditingController();
     _sourceAccountId = widget.initialSource?.id;
+    _destAccountId = widget.initialDest?.id;
   }
 
   @override
@@ -151,7 +158,10 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
     final scheme = theme.colorScheme;
 
     if (_sourceAccountId == null && accounts.isNotEmpty) {
-      _sourceAccountId = accounts.first.id;
+      // Avoid defaulting the source to the (possibly pre-selected) destination.
+      _sourceAccountId = accounts
+          .firstWhere((a) => a.id != _destAccountId, orElse: () => accounts.first)
+          .id;
     }
     if (_destAccountId == null && accounts.length > 1) {
       _destAccountId = accounts.firstWhere((a) => a.id != _sourceAccountId, orElse: () => accounts.last).id;

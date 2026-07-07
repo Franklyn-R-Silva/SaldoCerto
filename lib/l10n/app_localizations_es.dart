@@ -477,6 +477,51 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsAccountDesc => 'Contraseña y eliminación de la cuenta';
 
   @override
+  String get dataManagementTitle => 'Copia y restauración';
+
+  @override
+  String get dataManagementDesc => 'Exportar o restaurar tus datos';
+
+  @override
+  String get dataExportTitle => 'Exportar datos';
+
+  @override
+  String get dataExportDesc => 'Guardar una copia (JSON) de todo';
+
+  @override
+  String get dataExportShareText => 'Copia de SaldoCerto';
+
+  @override
+  String get dataExportEmpty => 'Nada para exportar todavía.';
+
+  @override
+  String get dataImportTitle => 'Restaurar datos';
+
+  @override
+  String get dataImportDesc => 'Importar desde una copia (pegar el JSON)';
+
+  @override
+  String get dataImportPasteTitle => 'Restaurar copia';
+
+  @override
+  String get dataImportPasteWarning =>
+      'Esto combina los datos de la copia en tu cuenta actual (por id). Requiere conexión.';
+
+  @override
+  String get dataImportPasteHint => 'Pega aquí el contenido del archivo de copia';
+
+  @override
+  String get dataImportRestore => 'Restaurar';
+
+  @override
+  String dataImportSuccess(int count) {
+    return '$count elementos restaurados.';
+  }
+
+  @override
+  String get dataImportInvalid => 'Copia inválida. Revisa el contenido pegado.';
+
+  @override
   String get settingsPasswordGoogleTitle => 'Inicio de sesión con Google';
 
   @override
@@ -745,6 +790,35 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String cardInvoiceTitle(String month) {
+    return 'Factura de $month';
+  }
+
+  @override
+  String cardInvoiceClosingOn(String date) {
+    return 'Cierra el $date';
+  }
+
+  @override
+  String cardInvoiceDueOn(String date) {
+    return 'Vence el $date';
+  }
+
+  @override
+  String cardInvoiceBestDay(int day) {
+    return 'Mejor día de compra: día $day';
+  }
+
+  @override
+  String get cardInvoicePay => 'Pagar factura';
+
+  @override
+  String get cardInvoiceEmpty => 'Sin movimientos en esta factura.';
+
+  @override
+  String get cardInvoiceEdit => 'Editar tarjeta';
+
+  @override
   String get dashboardUncategorized => 'Sin categoría';
 
   @override
@@ -752,6 +826,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dashboardSpendingByCategory => 'Gastos por categoría';
+
+  @override
+  String get dashboardToggleLegend => 'Mostrar/ocultar descripción';
 
   @override
   String get dashboardNoSpending => 'No hay gastos registrados este mes.';
@@ -1169,6 +1246,25 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goalsTitle => 'Metas de ahorro';
+
+  @override
+  String get emergencyFundTitle => 'Fondo de emergencia';
+
+  @override
+  String emergencyFundMonths(String months) {
+    return '$months meses guardados';
+  }
+
+  @override
+  String emergencyFundRecommended(String value) {
+    return 'Recomendado: $value (6 meses de gastos)';
+  }
+
+  @override
+  String get emergencyFundSet => 'Definir como reserva';
+
+  @override
+  String get emergencyFundUnset => 'Quitar reserva';
 
   @override
   String get goalsNewGoal => 'Nueva meta';
@@ -1605,6 +1701,30 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reportsTitle => 'Análisis e Informes';
+
+  @override
+  String get tagReportTitle => 'Gastos por etiqueta';
+
+  @override
+  String get tagReportEmpty => 'No hay movimientos con etiqueta este mes.';
+
+  @override
+  String get annualRecapTitle => 'Tu año en números';
+
+  @override
+  String get annualRecapEmpty => 'Sin datos para este año.';
+
+  @override
+  String get annualRecapSavingsRate => 'Tasa de ahorro';
+
+  @override
+  String get annualRecapMonthlySpend => 'Gasto por mes';
+
+  @override
+  String get annualRecapTopCategories => 'Mayores categorías';
+
+  @override
+  String get annualRecapTopTags => 'Mayores etiquetas';
 
   @override
   String get reportsExportTooltip => 'Exportar';

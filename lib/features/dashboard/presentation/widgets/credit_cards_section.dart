@@ -11,7 +11,7 @@ import '../../../../core/privacy/privacy_provider.dart';
 import '../../../../core/widgets/animations/animated_number.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
 import '../../../accounts/domain/account.dart';
-import '../../../accounts/presentation/account_form_sheet.dart';
+import '../../../accounts/presentation/account_invoice_sheet.dart';
 import '../../../accounts/presentation/accounts_controller.dart';
 import '../../../accounts/presentation/accounts_providers.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
@@ -80,7 +80,7 @@ class _CardTile extends ConsumerWidget {
     final isPrivate = ref.watch(privacyProvider);
 
     return AnimatedPressCard(
-      onTap: () => showAccountFormSheet(context, existing: card),
+      onTap: () => showInvoiceSheet(context, card),
       child: Card(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(

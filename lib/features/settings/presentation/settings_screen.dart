@@ -13,6 +13,7 @@ import '../../help/presentation/help_screen.dart';
 import '../../profile/data/profile_repository.dart';
 import 'account_settings_screen.dart';
 import 'appearance_settings_screen.dart';
+import 'data_management_settings_screen.dart';
 import 'notification_settings_screen.dart';
 import 'privacy_settings_screen.dart';
 import 'plans_screen.dart';
@@ -87,6 +88,12 @@ class SettingsScreen extends ConsumerWidget {
         title: l10n.settingsAccountSection,
         subtitle: l10n.settingsAccountDesc,
         onTap: () => _open(context, const AccountSettingsScreen()),
+      ),
+      (
+        icon: Icons.backup_outlined,
+        title: l10n.dataManagementTitle,
+        subtitle: l10n.dataManagementDesc,
+        onTap: () => _open(context, const DataManagementSettingsScreen()),
       ),
     ];
 

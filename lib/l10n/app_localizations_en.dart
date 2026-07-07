@@ -475,6 +475,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAccountDesc => 'Password and account deletion';
 
   @override
+  String get dataManagementTitle => 'Backup & restore';
+
+  @override
+  String get dataManagementDesc => 'Export or restore your data';
+
+  @override
+  String get dataExportTitle => 'Export data';
+
+  @override
+  String get dataExportDesc => 'Save a backup (JSON) of everything';
+
+  @override
+  String get dataExportShareText => 'SaldoCerto backup';
+
+  @override
+  String get dataExportEmpty => 'Nothing to export yet.';
+
+  @override
+  String get dataImportTitle => 'Restore data';
+
+  @override
+  String get dataImportDesc => 'Import from a backup (paste the JSON)';
+
+  @override
+  String get dataImportPasteTitle => 'Restore backup';
+
+  @override
+  String get dataImportPasteWarning =>
+      'This merges the backup\'s data into your current account (by id). Requires a connection.';
+
+  @override
+  String get dataImportPasteHint => 'Paste the backup file\'s content here';
+
+  @override
+  String get dataImportRestore => 'Restore';
+
+  @override
+  String dataImportSuccess(int count) {
+    return '$count items restored.';
+  }
+
+  @override
+  String get dataImportInvalid => 'Invalid backup. Check the pasted content.';
+
+  @override
   String get settingsPasswordGoogleTitle => 'Signed in with Google';
 
   @override
@@ -743,6 +788,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String cardInvoiceTitle(String month) {
+    return '$month invoice';
+  }
+
+  @override
+  String cardInvoiceClosingOn(String date) {
+    return 'Closes on $date';
+  }
+
+  @override
+  String cardInvoiceDueOn(String date) {
+    return 'Due on $date';
+  }
+
+  @override
+  String cardInvoiceBestDay(int day) {
+    return 'Best day to buy: day $day';
+  }
+
+  @override
+  String get cardInvoicePay => 'Pay invoice';
+
+  @override
+  String get cardInvoiceEmpty => 'No entries in this invoice.';
+
+  @override
+  String get cardInvoiceEdit => 'Edit card';
+
+  @override
   String get dashboardUncategorized => 'Uncategorized';
 
   @override
@@ -750,6 +824,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardSpendingByCategory => 'Spending by category';
+
+  @override
+  String get dashboardToggleLegend => 'Show/hide description';
 
   @override
   String get dashboardNoSpending => 'No spending recorded this month.';
@@ -1168,6 +1245,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalsTitle => 'Savings Goals';
+
+  @override
+  String get emergencyFundTitle => 'Emergency fund';
+
+  @override
+  String emergencyFundMonths(String months) {
+    return '$months months saved';
+  }
+
+  @override
+  String emergencyFundRecommended(String value) {
+    return 'Recommended: $value (6 months of expenses)';
+  }
+
+  @override
+  String get emergencyFundSet => 'Set as reserve';
+
+  @override
+  String get emergencyFundUnset => 'Remove reserve';
 
   @override
   String get goalsNewGoal => 'New goal';
@@ -1602,6 +1698,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportsTitle => 'Analysis & Reports';
+
+  @override
+  String get tagReportTitle => 'Spending by tag';
+
+  @override
+  String get tagReportEmpty => 'No tagged entries this month.';
+
+  @override
+  String get annualRecapTitle => 'Your year in numbers';
+
+  @override
+  String get annualRecapEmpty => 'No data for this year.';
+
+  @override
+  String get annualRecapSavingsRate => 'Savings rate';
+
+  @override
+  String get annualRecapMonthlySpend => 'Spending by month';
+
+  @override
+  String get annualRecapTopCategories => 'Top categories';
+
+  @override
+  String get annualRecapTopTags => 'Top tags';
 
   @override
   String get reportsExportTooltip => 'Export';
