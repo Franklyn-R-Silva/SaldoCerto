@@ -477,6 +477,51 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsAccountDesc => 'Contraseña y eliminación de la cuenta';
 
   @override
+  String get dataManagementTitle => 'Copia y restauración';
+
+  @override
+  String get dataManagementDesc => 'Exportar o restaurar tus datos';
+
+  @override
+  String get dataExportTitle => 'Exportar datos';
+
+  @override
+  String get dataExportDesc => 'Guardar una copia (JSON) de todo';
+
+  @override
+  String get dataExportShareText => 'Copia de SaldoCerto';
+
+  @override
+  String get dataExportEmpty => 'Nada para exportar todavía.';
+
+  @override
+  String get dataImportTitle => 'Restaurar datos';
+
+  @override
+  String get dataImportDesc => 'Importar desde una copia (pegar el JSON)';
+
+  @override
+  String get dataImportPasteTitle => 'Restaurar copia';
+
+  @override
+  String get dataImportPasteWarning =>
+      'Esto combina los datos de la copia en tu cuenta actual (por id). Requiere conexión.';
+
+  @override
+  String get dataImportPasteHint => 'Pega aquí el contenido del archivo de copia';
+
+  @override
+  String get dataImportRestore => 'Restaurar';
+
+  @override
+  String dataImportSuccess(int count) {
+    return '$count elementos restaurados.';
+  }
+
+  @override
+  String get dataImportInvalid => 'Copia inválida. Revisa el contenido pegado.';
+
+  @override
   String get settingsPasswordGoogleTitle => 'Inicio de sesión con Google';
 
   @override

@@ -477,6 +477,51 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsAccountDesc => 'Senha e exclusão da conta';
 
   @override
+  String get dataManagementTitle => 'Backup e restauração';
+
+  @override
+  String get dataManagementDesc => 'Exportar ou restaurar seus dados';
+
+  @override
+  String get dataExportTitle => 'Exportar dados';
+
+  @override
+  String get dataExportDesc => 'Salvar um backup (JSON) de tudo';
+
+  @override
+  String get dataExportShareText => 'Backup do SaldoCerto';
+
+  @override
+  String get dataExportEmpty => 'Nada para exportar ainda.';
+
+  @override
+  String get dataImportTitle => 'Restaurar dados';
+
+  @override
+  String get dataImportDesc => 'Importar de um backup (colar o JSON)';
+
+  @override
+  String get dataImportPasteTitle => 'Restaurar backup';
+
+  @override
+  String get dataImportPasteWarning =>
+      'Isto mescla os dados do backup na sua conta atual (por id). Precisa de conexão.';
+
+  @override
+  String get dataImportPasteHint => 'Cole aqui o conteúdo do arquivo de backup';
+
+  @override
+  String get dataImportRestore => 'Restaurar';
+
+  @override
+  String dataImportSuccess(int count) {
+    return '$count itens restaurados.';
+  }
+
+  @override
+  String get dataImportInvalid => 'Backup inválido. Verifique o conteúdo colado.';
+
+  @override
   String get settingsPasswordGoogleTitle => 'Login pelo Google';
 
   @override

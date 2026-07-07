@@ -969,6 +969,90 @@ abstract class AppLocalizations {
   /// **'Senha e exclusão da conta'**
   String get settingsAccountDesc;
 
+  /// No description provided for @dataManagementTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup e restauração'**
+  String get dataManagementTitle;
+
+  /// No description provided for @dataManagementDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar ou restaurar seus dados'**
+  String get dataManagementDesc;
+
+  /// No description provided for @dataExportTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar dados'**
+  String get dataExportTitle;
+
+  /// No description provided for @dataExportDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar um backup (JSON) de tudo'**
+  String get dataExportDesc;
+
+  /// No description provided for @dataExportShareText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup do SaldoCerto'**
+  String get dataExportShareText;
+
+  /// No description provided for @dataExportEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada para exportar ainda.'**
+  String get dataExportEmpty;
+
+  /// No description provided for @dataImportTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restaurar dados'**
+  String get dataImportTitle;
+
+  /// No description provided for @dataImportDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Importar de um backup (colar o JSON)'**
+  String get dataImportDesc;
+
+  /// No description provided for @dataImportPasteTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restaurar backup'**
+  String get dataImportPasteTitle;
+
+  /// No description provided for @dataImportPasteWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Isto mescla os dados do backup na sua conta atual (por id). Precisa de conexão.'**
+  String get dataImportPasteWarning;
+
+  /// No description provided for @dataImportPasteHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cole aqui o conteúdo do arquivo de backup'**
+  String get dataImportPasteHint;
+
+  /// No description provided for @dataImportRestore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restaurar'**
+  String get dataImportRestore;
+
+  /// No description provided for @dataImportSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} itens restaurados.'**
+  String dataImportSuccess(int count);
+
+  /// No description provided for @dataImportInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup inválido. Verifique o conteúdo colado.'**
+  String get dataImportInvalid;
+
   /// No description provided for @settingsPasswordGoogleTitle.
   ///
   /// In pt, this message translates to:

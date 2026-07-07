@@ -475,6 +475,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAccountDesc => 'Password and account deletion';
 
   @override
+  String get dataManagementTitle => 'Backup & restore';
+
+  @override
+  String get dataManagementDesc => 'Export or restore your data';
+
+  @override
+  String get dataExportTitle => 'Export data';
+
+  @override
+  String get dataExportDesc => 'Save a backup (JSON) of everything';
+
+  @override
+  String get dataExportShareText => 'SaldoCerto backup';
+
+  @override
+  String get dataExportEmpty => 'Nothing to export yet.';
+
+  @override
+  String get dataImportTitle => 'Restore data';
+
+  @override
+  String get dataImportDesc => 'Import from a backup (paste the JSON)';
+
+  @override
+  String get dataImportPasteTitle => 'Restore backup';
+
+  @override
+  String get dataImportPasteWarning =>
+      'This merges the backup\'s data into your current account (by id). Requires a connection.';
+
+  @override
+  String get dataImportPasteHint => 'Paste the backup file\'s content here';
+
+  @override
+  String get dataImportRestore => 'Restore';
+
+  @override
+  String dataImportSuccess(int count) {
+    return '$count items restored.';
+  }
+
+  @override
+  String get dataImportInvalid => 'Invalid backup. Check the pasted content.';
+
+  @override
   String get settingsPasswordGoogleTitle => 'Signed in with Google';
 
   @override
