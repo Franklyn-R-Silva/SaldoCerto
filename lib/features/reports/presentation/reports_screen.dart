@@ -22,6 +22,7 @@ import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/transactions_controller.dart';
 import '../data/csv_exporter.dart';
 import '../data/pdf_exporter.dart';
+import 'annual_recap_screen.dart';
 import 'reports_providers.dart';
 import 'tag_report_screen.dart';
 
@@ -72,6 +73,15 @@ class ReportsScreen extends ConsumerWidget {
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                       builder: (_) => const TagReportScreen()),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _ReportNav(
+                icon: Icons.calendar_month_outlined,
+                label: l10n.annualRecapTitle,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const AnnualRecapScreen()),
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),

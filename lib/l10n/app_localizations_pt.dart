@@ -1644,6 +1644,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tagReportEmpty => 'Nenhum lançamento com etiqueta neste mês.';
 
   @override
+  String get annualRecapTitle => 'Seu ano em números';
+
+  @override
+  String get annualRecapEmpty => 'Sem dados neste ano.';
+
+  @override
+  String get annualRecapSavingsRate => 'Taxa de poupança';
+
+  @override
+  String get annualRecapMonthlySpend => 'Gasto por mês';
+
+  @override
+  String get annualRecapTopCategories => 'Maiores categorias';
+
+  @override
+  String get annualRecapTopTags => 'Maiores etiquetas';
+
+  @override
   String get reportsExportTooltip => 'Exportar';
 
   @override

@@ -3069,6 +3069,42 @@ abstract class AppLocalizations {
   /// **'Nenhum lançamento com etiqueta neste mês.'**
   String get tagReportEmpty;
 
+  /// No description provided for @annualRecapTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu ano em números'**
+  String get annualRecapTitle;
+
+  /// No description provided for @annualRecapEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem dados neste ano.'**
+  String get annualRecapEmpty;
+
+  /// No description provided for @annualRecapSavingsRate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Taxa de poupança'**
+  String get annualRecapSavingsRate;
+
+  /// No description provided for @annualRecapMonthlySpend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gasto por mês'**
+  String get annualRecapMonthlySpend;
+
+  /// No description provided for @annualRecapTopCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'Maiores categorias'**
+  String get annualRecapTopCategories;
+
+  /// No description provided for @annualRecapTopTags.
+  ///
+  /// In pt, this message translates to:
+  /// **'Maiores etiquetas'**
+  String get annualRecapTopTags;
+
   /// No description provided for @reportsExportTooltip.
   ///
   /// In pt, this message translates to:
