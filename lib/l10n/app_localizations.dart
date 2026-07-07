@@ -129,6 +129,48 @@ abstract class AppLocalizations {
   /// **'Voltar'**
   String get commonBack;
 
+  /// No description provided for @commonUndo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desfazer'**
+  String get commonUndo;
+
+  /// No description provided for @quickAddSaveFavorite.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar como favorito'**
+  String get quickAddSaveFavorite;
+
+  /// No description provided for @quickAddSaveFavoriteDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparece na faixa de lançamento rápido'**
+  String get quickAddSaveFavoriteDesc;
+
+  /// No description provided for @quickAddFavorite.
+  ///
+  /// In pt, this message translates to:
+  /// **'Favorito'**
+  String get quickAddFavorite;
+
+  /// No description provided for @quickAddLogged.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançado: {label}'**
+  String quickAddLogged(String label);
+
+  /// No description provided for @quickAddRemoveTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover favorito'**
+  String get quickAddRemoveTitle;
+
+  /// No description provided for @quickAddRemoveBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover o favorito \"{label}\"?'**
+  String quickAddRemoveBody(String label);
+
   /// No description provided for @monthPickerTitle.
   ///
   /// In pt, this message translates to:

@@ -27,6 +27,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String get commonBack => 'Voltar';
 
   @override
+  String get commonUndo => 'Desfazer';
+
+  @override
+  String get quickAddSaveFavorite => 'Salvar como favorito';
+
+  @override
+  String get quickAddSaveFavoriteDesc => 'Aparece na faixa de lançamento rápido';
+
+  @override
+  String get quickAddFavorite => 'Favorito';
+
+  @override
+  String quickAddLogged(String label) {
+    return 'Lançado: $label';
+  }
+
+  @override
+  String get quickAddRemoveTitle => 'Remover favorito';
+
+  @override
+  String quickAddRemoveBody(String label) {
+    return 'Remover o favorito \"$label\"?';
+  }
+
+  @override
   String get monthPickerTitle => 'Selecionar mês';
 
   @override

@@ -24,9 +24,11 @@ import '../../budget/domain/category.dart';
 import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../domain/transaction.dart';
+import '../domain/tx_template.dart';
 import 'add_transaction_sheet.dart';
 import 'transactions_controller.dart';
 import 'transactions_view_prefs.dart';
+import 'tx_templates_provider.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
@@ -91,6 +93,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           child: MonthSwitcher(),
         ),
         const Divider(height: 1),
+        const _FavoritesStrip(),
         Padding(
           padding: const EdgeInsets.fromLTRB(
               AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
@@ -260,6 +263,129 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Horizontal strip of quick-entry favorites. Tap logs the entry now (with an
+/// Undo); long-press removes the favorite. Hidden when there are none.
+class _FavoritesStrip extends ConsumerWidget {
+  const _FavoritesStrip();
+
+  Future<void> _quickAdd(
+      BuildContext context, WidgetRef ref, TxTemplate t) async {
+    final l10n = AppLocalizations.of(context);
+    // No saved amount → open the pre-filled sheet instead of logging a zero.
+    if (t.amount <= 0) {
+      await showAddTransactionSheet(context, template: t);
+      return;
+    }
+    try {
+      final id = await ref.read(transactionsControllerProvider.notifier).add(
+            categoryId: t.type == TxType.expense ? t.categoryId : null,
+            amount: t.amount,
+            description: t.description,
+            occurredOn: DateTime.now(),
+            type: t.type,
+            accountId: t.accountId,
+            tags: t.tags,
+          );
+      if (!context.mounted) return;
+      showSuccessSnackBar(
+        context,
+        l10n.quickAddLogged(t.label),
+        action: SnackBarAction(
+          label: l10n.commonUndo,
+          onPressed: () =>
+              ref.read(transactionsControllerProvider.notifier).remove(id),
+        ),
+      );
+    } catch (e) {
+      if (context.mounted) showErrorSnackBar(context, localizeError(context, e));
+    }
+  }
+
+  Future<void> _confirmRemove(
+      BuildContext context, WidgetRef ref, TxTemplate t) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(l10n.quickAddRemoveTitle),
+        content: Text(l10n.quickAddRemoveBody(t.label)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+              foregroundColor: Theme.of(ctx).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.commonDelete),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await ref.read(txTemplatesProvider.notifier).remove(t.id);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final templates = ref.watch(txTemplatesProvider);
+    if (templates.isEmpty) return const SizedBox.shrink();
+    final lookup = ref.watch(categoryLookupProvider);
+    final theme = Theme.of(context);
+
+    return SizedBox(
+      height: 52,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
+        itemCount: templates.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+        itemBuilder: (context, i) {
+          final t = templates[i];
+          final isExpense = t.type == TxType.expense;
+          final color = isExpense ? AppColors.expense : AppColors.income;
+          final cat = t.categoryId != null ? lookup[t.categoryId] : null;
+          final icon = cat != null
+              ? CategoryIcons.resolve(cat.iconKey)
+              : (isExpense
+                  ? Icons.south_west_rounded
+                  : Icons.north_east_rounded);
+          return Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => _quickAdd(context, ref, t),
+              onLongPress: () => _confirmRemove(context, ref, t),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md, vertical: 8),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: color.withValues(alpha: 0.30)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 16, color: color),
+                    const SizedBox(width: 6),
+                    Text(t.label,
+                        style: theme.textTheme.labelLarge
+                            ?.copyWith(fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

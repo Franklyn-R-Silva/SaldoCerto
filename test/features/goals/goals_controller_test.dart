@@ -37,7 +37,7 @@ void main() {
           description: any(named: 'description'),
           occurredOn: any(named: 'occurredOn'),
           type: any(named: 'type'),
-        )).thenAnswer((_) async {});
+        )).thenAnswer((_) async => 'tx-id');
 
     final c = ProviderContainer(overrides: [
       goalsRepositoryProvider.overrideWithValue(goalsRepo),

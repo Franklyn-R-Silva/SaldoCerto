@@ -141,7 +141,8 @@ class TransactionRepository {
     );
   }
 
-  Future<void> add({
+  /// Inserts a single transaction and returns its new id.
+  Future<String> add({
     required String? categoryId,
     required double amount,
     required String description,

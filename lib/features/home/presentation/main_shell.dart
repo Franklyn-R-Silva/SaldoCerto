@@ -31,8 +31,12 @@ import '../../profile/data/profile_repository.dart';
 import '../../recurring/presentation/recurring_controller.dart';
 import '../../recurring/presentation/recurring_form_sheet.dart';
 import '../../recurring/presentation/recurring_screen.dart';
+import '../../transactions/domain/transaction.dart';
+import '../../transactions/domain/tx_template.dart';
 import '../../transactions/presentation/add_transaction_sheet.dart';
+import '../../transactions/presentation/transactions_controller.dart';
 import '../../transactions/presentation/transactions_screen.dart';
+import '../../transactions/presentation/tx_templates_provider.dart';
 import '../../settings/presentation/plans_screen.dart';
 import '../../budget/presentation/categories_controller.dart';
 import 'biometric_prompt_provider.dart';
@@ -61,6 +65,7 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   /// Home-screen quick action (long-press the launcher icon → "New transaction").
   static const _quickAddType = 'add_transaction';
+  static const _quickTplPrefix = 'tpl_';
   final QuickActions _quickActions = const QuickActions();
 
   /// While the tour runs, the body shows this screen (so the tour can "walk"
@@ -150,18 +155,51 @@ class _MainShellState extends ConsumerState<MainShell> {
     // tap on "New transaction" from the home screen opens the add sheet.
     if (!kIsWeb) {
       _quickActions.initialize((type) {
-        if (type == _quickAddType && mounted) {
+        if (!mounted) return;
+        if (type == _quickAddType) {
           unawaited(showAddTransactionSheet(context));
+        } else if (type.startsWith(_quickTplPrefix)) {
+          _launchTemplate(type.substring(_quickTplPrefix.length));
         }
       });
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final l10n = AppLocalizations.of(context);
-        unawaited(_quickActions.setShortcutItems([
-          ShortcutItem(type: _quickAddType, localizedTitle: l10n.quickActionAdd),
-        ]));
+        if (mounted) _updateShortcuts(ref.read(txTemplatesProvider));
       });
     }
+  }
+
+  /// Rebuilds the launcher shortcuts: the base "New transaction" plus the top
+  /// 3 favorites (as `tpl_<id>`).
+  void _updateShortcuts(List<TxTemplate> templates) {
+    if (kIsWeb || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    unawaited(_quickActions.setShortcutItems([
+      ShortcutItem(type: _quickAddType, localizedTitle: l10n.quickActionAdd),
+      for (final t in templates.take(3))
+        ShortcutItem(type: '$_quickTplPrefix${t.id}', localizedTitle: t.label),
+    ]));
+  }
+
+  /// Logs the favorite [id] straight away (or opens the pre-filled sheet when it
+  /// has no fixed amount / is missing).
+  void _launchTemplate(String id) {
+    TxTemplate? tpl;
+    for (final t in ref.read(txTemplatesProvider)) {
+      if (t.id == id) tpl = t;
+    }
+    if (tpl == null || tpl.amount <= 0) {
+      unawaited(showAddTransactionSheet(context, template: tpl));
+      return;
+    }
+    unawaited(ref.read(transactionsControllerProvider.notifier).add(
+          categoryId: tpl.type == TxType.expense ? tpl.categoryId : null,
+          amount: tpl.amount,
+          description: tpl.description,
+          occurredOn: DateTime.now(),
+          type: tpl.type,
+          accountId: tpl.accountId,
+          tags: tpl.tags,
+        ));
   }
 
   @override
@@ -414,6 +452,12 @@ class _MainShellState extends ConsumerState<MainShell> {
     // re-armed from Help ("replay tutorial"). Uses watch + a reset guard so it
     // fires on the initial armed state (set during onboarding, before this
     // shell mounts) and on replay, but never twice for the same arming.
+    // Keep the launcher shortcuts in sync with the favorites list.
+    if (!kIsWeb) {
+      ref.listen<List<TxTemplate>>(
+          txTemplatesProvider, (_, next) => _updateShortcuts(next));
+    }
+
     final tutorial = ref.watch(tutorialControllerProvider);
     final walkthroughActive = ref.watch(tutorialActiveProvider);
     if (tutorial.shouldAutoShow(TourIds.shell) && !walkthroughActive) {

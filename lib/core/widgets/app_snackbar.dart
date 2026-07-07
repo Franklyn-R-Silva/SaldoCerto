@@ -36,8 +36,10 @@ void showErrorSnackBar(BuildContext context, String message) {
     );
 }
 
-/// Exibe um SnackBar flutuante de sucesso padronizado.
-void showSuccessSnackBar(BuildContext context, String message) {
+/// Exibe um SnackBar flutuante de sucesso padronizado. Passe [action] para
+/// oferecer uma ação (ex.: "Desfazer").
+void showSuccessSnackBar(BuildContext context, String message,
+    {SnackBarAction? action}) {
   final theme = Theme.of(context);
   final colorScheme = theme.colorScheme;
 
@@ -48,6 +50,7 @@ void showSuccessSnackBar(BuildContext context, String message) {
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         backgroundColor: colorScheme.tertiaryContainer,
+        action: action,
         content: Row(
           children: [
             Icon(
