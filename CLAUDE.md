@@ -86,6 +86,46 @@ router).
   Dashboard / Transactions / Budget / Recurring). Add/edit flows are modal bottom
   sheets (`show*FormSheet`) and dialogs, not routes.
 
+### Account isolation (multi-account on one device)
+
+Two accounts can sign in on the same device (log out → log in as someone else).
+Data from one account must NEVER bleed into another. There is no page reload to
+save you: the `ProviderScope` and every non-`autoDispose` provider survive a
+sign-out, so any per-account state that isn't explicitly re-keyed on the account
+change carries over. This has caused real "the two accounts got mixed" bugs.
+The rules, when adding ANY new provider or persisted state:
+
+- **Server-backed controllers must re-key on the account.** A data
+  `AsyncNotifier`/`FutureProvider` (transactions, categories, goals, profile…)
+  MUST `ref.watch(authUserIdProvider)` (or `currentUserProvider.select((u) => u?.id)`)
+  in `build()`, so it refetches when the signed-in id changes. RLS scopes the
+  *server* query, but the in-memory cache is not scoped for free.
+- **In-memory UI state must reset on the account.** Notifiers holding view state
+  (selected month, search text, filters, tutorial flags) also `ref.watch(authUserIdProvider)`
+  in `build()` so they fall back to defaults for the next account instead of
+  keeping the previous user's selection.
+- **Device-local persistence (`SharedPreferences`) MUST be user-scoped.** A fixed
+  key is one store shared by every account on the device — that is a direct leak
+  (it's exactly how quick-entry favorites, the emergency-reserve goal id, and the
+  50/30/20 prompt flag bled across accounts). Build the key with
+  `userScopedKey(base, ref.watch(authUserIdProvider))`
+  (`core/session/user_scoped_prefs.dart`); it returns `null` when signed out, which
+  means "load/persist nothing". Re-watch the id in `build()` so the key follows the
+  account, and guard late async loads (`if (_key != key) return;`) so a slow read
+  can't clobber a newer account. Genuinely device-wide prefs (theme, accent, locale,
+  the app-lock flag) are the deliberate exception — they stay un-scoped.
+- **The offline SQLite mirror is wiped on sign-out and that wipe is ordered before
+  the next sign-in's pull.** `core/offline/sync_controller.dart` wipes `records` +
+  `outbox` on `signedOut` and the sign-in path (`_syncAfterWipe`) awaits that wipe
+  before pulling, so a fast log-out → log-in can't pull the new account into the old
+  account's cache or replay its outbox. Keep this ordering if you touch the sync
+  lifecycle. Mirror rows are scoped by `user_id`; the outbox is not, which is why
+  the wipe must fully drain it before another account syncs.
+
+When adding a feature that stores anything per user, ask "what does account B see
+right after account A used this on the same device?" — the answer must be "nothing
+of A's."
+
 ## Conventions
 
 - Money input/parsing goes through `MoneyField` + `Formatters.parseAmount` (pt-BR:

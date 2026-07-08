@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../core/supabase/supabase_providers.dart';
 import '../../transactions/data/transaction_repository.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/transactions_controller.dart';
@@ -43,7 +44,10 @@ final searchFilterProvider =
 
 class SearchFilterNotifier extends Notifier<SearchFilterState> {
   @override
-  SearchFilterState build() => const SearchFilterState();
+  SearchFilterState build() {
+    ref.watch(authUserIdProvider); // reset search filters on account change
+    return const SearchFilterState();
+  }
 
   void setQuery(String q) => state = state.copyWith(query: q);
   void setType(TxType? t) => state = state.copyWith(type: () => t);

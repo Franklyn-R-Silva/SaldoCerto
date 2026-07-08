@@ -3,34 +3,51 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
+import '../../../core/session/user_scoped_prefs.dart';
+import '../../../core/supabase/supabase_providers.dart';
 import '../../reports/presentation/reports_providers.dart';
 import '../domain/savings_goal.dart';
 import 'goals_controller.dart';
 
 /// Id of the savings goal the user designated as their emergency reserve, or
-/// null. Stored locally (SharedPreferences) — no schema change needed.
+/// null. Stored locally (SharedPreferences) — no schema change needed — and
+/// scoped to the signed-in account so it never points at another account's goal
+/// on a shared device (see CLAUDE.md § "Account isolation").
 class EmergencyGoalId extends Notifier<String?> {
-  static const _key = 'emergency_goal_id';
+  static const _base = 'emergency_goal_id';
+
+  /// The SharedPreferences key for the current account, or null when signed out.
+  String? _key;
 
   @override
   String? build() {
+    // Re-key (and reload) on account change so the reserve resets to the new
+    // account's own choice instead of inheriting the previous one's.
+    _key = userScopedKey(_base, ref.watch(authUserIdProvider));
+    if (_key == null) return null;
     _load();
     return null;
   }
 
   Future<void> _load() async {
+    final key = _key;
+    if (key == null) return;
     final prefs = await SharedPreferences.getInstance();
-    final value = prefs.getString(_key);
+    final value = prefs.getString(key);
+    // Ignore a late load that resolved after the account changed.
+    if (_key != key) return;
     if (value != state) state = value;
   }
 
   Future<void> set(String? id) async {
+    final key = _key;
+    if (key == null) return;
     state = id;
     final prefs = await SharedPreferences.getInstance();
     if (id == null) {
-      await prefs.remove(_key);
+      await prefs.remove(key);
     } else {
-      await prefs.setString(_key, id);
+      await prefs.setString(key, id);
     }
   }
 }
