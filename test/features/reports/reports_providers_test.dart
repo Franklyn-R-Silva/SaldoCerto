@@ -9,6 +9,8 @@ import 'package:mocktail/mocktail.dart';
 // Project imports:
 import 'package:saldocerto/core/formatting/month_range.dart';
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/profile/data/profile_repository.dart';
+import 'package:saldocerto/features/profile/domain/profile.dart';
 import 'package:saldocerto/features/reports/presentation/reports_providers.dart';
 import 'package:saldocerto/features/transactions/data/transaction_repository.dart';
 import 'package:saldocerto/features/transactions/domain/transaction.dart';
@@ -66,6 +68,37 @@ void main() {
     expect(last.month.month, now.month);
     expect(last.spent, 100);
     expect(last.income, 50);
+  });
+
+  test('monthlyTotals: income includes the salary baseline every month',
+      () async {
+    final now = DateTime.now();
+    final thisMonth = DateTime(now.year, now.month, 15);
+    final repo = _MockTxRepo();
+    when(() => repo.fetchForMonth(any())).thenAnswer((_) async => <Tx>[]);
+    when(() => repo.fetchBetween(any(), any())).thenAnswer((_) async => [
+          _tx(amount: 100, on: thisMonth),
+          _tx(amount: 50, type: 'income', on: thisMonth),
+        ]);
+
+    final c = ProviderContainer(overrides: [
+      transactionRepositoryProvider.overrideWithValue(repo),
+      profileProvider
+          .overrideWith((ref) async => const Profile(id: 'u', monthlySalary: 2000)),
+      authUserIdProvider.overrideWithValue('test-user'),
+    ]);
+    addTearDown(c.dispose);
+
+    await c.read(transactionsControllerProvider.future);
+    await c.read(profileProvider.future);
+    final totals = await c.read(monthlyTotalsProvider.future);
+
+    final last = totals.last; // current month
+    // income = income tx (50) + salary (2000); spent = expense tx (100).
+    expect(last.income, 2050);
+    expect(last.spent, 100);
+    // Earlier months (no transactions) still carry the salary baseline.
+    expect(totals.first.income, 2000);
   });
 
   test('rangeReport: null when no range selected', () async {

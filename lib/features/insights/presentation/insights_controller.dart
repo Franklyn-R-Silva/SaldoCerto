@@ -184,15 +184,29 @@ List<InsightCardData> buildInsights({
     }
   }
 
-  // 3. Cashflow analysis
-  final totalExpense = txs
+  // 3. Cashflow analysis. Income and expense use the SAME definition as the
+  // dashboard, so the assistant never contradicts the balance card:
+  //   income  = salary + logged income + active recurring income
+  //   expense = logged expenses + active fixed bills
+  // The old code used `income txns OR salary`, so logging any small income (a
+  // gift, a refund) dropped the salary entirely and raised a false "expenses
+  // above income" alarm; and it ignored fixed bills on the expense side.
+  final txExpense = txs
       .where((t) => t.type == TxType.expense && !t.isTransfer)
       .fold<double>(0, (sum, t) => sum + t.amount);
-  final totalIncome = txs
+  final billExpense = bills
+      .where((b) => b.isExpense && b.isActiveInMonth(month))
+      .fold<double>(0, (sum, b) => sum + b.amount);
+  final totalExpense = txExpense + billExpense;
+
+  final txIncome = txs
       .where((t) => t.type == TxType.income && !t.isTransfer)
       .fold<double>(0, (sum, t) => sum + t.amount);
+  final billIncome = bills
+      .where((b) => b.isIncome && b.isActiveInMonth(month))
+      .fold<double>(0, (sum, b) => sum + b.amount);
   final monthlySalary = profile?.monthlySalary ?? 0;
-  final effectiveIncome = totalIncome > 0 ? totalIncome : monthlySalary;
+  final effectiveIncome = monthlySalary + txIncome + billIncome;
 
   if (effectiveIncome > 0) {
     final expenseRatio = totalExpense / effectiveIncome;

@@ -172,6 +172,40 @@ void main() {
         isTrue,
       );
     });
+
+    test('salary is NOT dropped when a small income tx is also present '
+        '(no false over-income alarm)', () {
+      // Regression: the old `income txns OR salary` rule made a R\$50 gift drop
+      // a R\$3000 salary, firing a false "expenses above income" alarm.
+      final insights = _run(
+        txs: [_tx(amount: 1500), _tx(amount: 50, type: TxType.income)],
+        profile: const Profile(id: 'u', monthlySalary: 3000),
+      );
+      expect(
+        insights.any((i) => i.type == InsightType.expenseOverIncome),
+        isFalse,
+      );
+    });
+
+    test('active fixed bills count on the expense side (matches the dashboard)',
+        () {
+      // salary 1000; a 950 expense alone is under income, but a 100 fixed bill
+      // pushes total expense to 1050 → over income.
+      final withBill = _run(
+        txs: [_tx(amount: 950)],
+        bills: [_bill(dueDay: 5)],
+        profile: const Profile(id: 'u', monthlySalary: 1000),
+      );
+      expect(withBill.any((i) => i.type == InsightType.expenseOverIncome),
+          isTrue);
+
+      final withoutBill = _run(
+        txs: [_tx(amount: 950)],
+        profile: const Profile(id: 'u', monthlySalary: 1000),
+      );
+      expect(withoutBill.any((i) => i.type == InsightType.expenseOverIncome),
+          isFalse);
+    });
   });
 
   test('no signals at all falls back to the allGood tip', () {

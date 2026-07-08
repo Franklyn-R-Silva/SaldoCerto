@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../core/supabase/supabase_providers.dart';
+import '../../profile/data/profile_repository.dart';
+import '../../recurring/domain/recurring_bill.dart';
+import '../../recurring/presentation/recurring_controller.dart';
 import '../../transactions/data/transaction_repository.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/transactions_controller.dart';
@@ -24,10 +27,21 @@ class MonthTotal {
 }
 
 /// Totals for the last 6 months (oldest → newest), for the trend chart.
+///
+/// Each month's figures match the dashboard's full cashflow, not just the loose
+/// transactions:
+///   spent  = expense transactions + that month's active fixed bills
+///   income = income transactions + active recurring income + salary
+/// Salary is not a transaction, so without it the income line read ~0 for
+/// salaried users; there is no salary history, so the *current* salary is used
+/// as a proxy for every month (an approximation, but far better than zero).
 final monthlyTotalsProvider = FutureProvider<List<MonthTotal>>((ref) async {
   // Recompute when the current month's transactions change (add/delete).
   ref.watch(transactionsControllerProvider);
   final repo = ref.watch(transactionRepositoryProvider);
+  final bills = ref.watch(recurringControllerProvider).asData?.value ??
+      const <RecurringBill>[];
+  final salary = ref.watch(profileProvider).asData?.value.monthlySalary ?? 0;
   final now = DateTime.now();
   final start = DateTime(now.year, now.month - 5, 1);
   final end = DateTime(now.year, now.month + 1, 1);
@@ -53,10 +67,16 @@ final monthlyTotalsProvider = FutureProvider<List<MonthTotal>>((ref) async {
       () {
         final m = DateTime(start.year, start.month + i, 1);
         final k = key(m);
+        final recurringExpense = bills
+            .where((b) => b.isExpense && b.isActiveInMonth(m))
+            .fold<double>(0, (s, b) => s + b.amount);
+        final recurringIncome = bills
+            .where((b) => b.isIncome && b.isActiveInMonth(m))
+            .fold<double>(0, (s, b) => s + b.amount);
         return MonthTotal(
           month: m,
-          spent: spent[k] ?? 0,
-          income: income[k] ?? 0,
+          spent: (spent[k] ?? 0) + recurringExpense,
+          income: (income[k] ?? 0) + recurringIncome + salary,
         );
       }(),
   ];
