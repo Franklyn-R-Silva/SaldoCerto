@@ -2,10 +2,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
 import 'package:saldocerto/core/formatting/month_range.dart';
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/budget/data/category_repository.dart';
 import 'package:saldocerto/features/goals/data/goals_repository.dart';
 import 'package:saldocerto/features/goals/domain/savings_goal.dart';
 import 'package:saldocerto/features/goals/presentation/goals_controller.dart';
@@ -16,8 +18,15 @@ class _MockGoalsRepo extends Mock implements GoalsRepository {}
 
 class _MockTxRepo extends Mock implements TransactionRepository {}
 
+class _MockCategoryRepo extends Mock implements CategoryRepository {}
+
 void main() {
+  // deposit() resolves the locale (for the savings category name), which reads
+  // SharedPreferences — needs an initialized binding + a mock store.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   setUpAll(() {
+    SharedPreferences.setMockInitialValues({});
     registerFallbackValue(
         const SavingsGoal(id: '', name: '', targetAmount: 0, savedAmount: 0));
     registerFallbackValue(DateTime(2020));
@@ -28,9 +37,12 @@ void main() {
   test('deposit adds to saved amount and logs a dated expense', () async {
     final goalsRepo = _MockGoalsRepo();
     final txRepo = _MockTxRepo();
+    final categoryRepo = _MockCategoryRepo();
     when(() => goalsRepo.fetchAll()).thenAnswer((_) async => []);
     when(() => goalsRepo.update(any())).thenAnswer((_) async {});
     when(() => txRepo.fetchForMonth(any())).thenAnswer((_) async => <Tx>[]);
+    when(() => categoryRepo.ensureSavingsCategoryId(any()))
+        .thenAnswer((_) async => 'savings-cat');
     when(() => txRepo.add(
           categoryId: any(named: 'categoryId'),
           amount: any(named: 'amount'),
@@ -42,6 +54,7 @@ void main() {
     final c = ProviderContainer(overrides: [
       goalsRepositoryProvider.overrideWithValue(goalsRepo),
       transactionRepositoryProvider.overrideWithValue(txRepo),
+      categoryRepositoryProvider.overrideWithValue(categoryRepo),
       authUserIdProvider.overrideWithValue('test-user'),
     ]);
     addTearDown(c.dispose);
@@ -55,9 +68,10 @@ void main() {
     final captured = verify(() => goalsRepo.update(captureAny())).captured;
     expect((captured.single as SavingsGoal).savedAmount, 250);
 
-    // An expense was logged so the money leaves the month's balance.
+    // An expense was logged (so the money leaves the month's balance) and
+    // attributed to the savings category (so it lands in the 50/30/20 bucket).
     verify(() => txRepo.add(
-          categoryId: null,
+          categoryId: 'savings-cat',
           amount: 50,
           description: 'Guardado: Fundo',
           occurredOn: any(named: 'occurredOn'),

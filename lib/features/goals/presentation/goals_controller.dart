@@ -2,7 +2,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../app/locale_provider.dart';
 import '../../../core/supabase/supabase_providers.dart';
+import '../../../l10n/l10n_resolver.dart';
+import '../../budget/data/category_repository.dart';
+import '../../budget/presentation/categories_controller.dart';
 import '../../transactions/data/transaction_repository.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/transactions_controller.dart';
@@ -41,19 +45,30 @@ class GoalsController extends AsyncNotifier<List<SavingsGoal>> {
   /// datada de hoje, para que o dinheiro guardado saia do saldo disponível do
   /// mês (o dashboard calcula o saldo a partir das transações). [amount] > 0.
   ///
+  /// O aporte é atribuído à categoria de poupança (bucket = savings), para que
+  /// entre no balde "Poupança" do método 50/30/20 em vez de sumir como uma
+  /// despesa sem categoria.
+  ///
   /// Nota: a despesa e o `saved_amount` são tabelas separadas; excluir a
   /// transação manualmente não reduz o total guardado da meta. A unificação
   /// exigiria uma FK `goal_id` nas transações (fora do escopo atual).
   Future<void> deposit(SavingsGoal goal, double amount) async {
     await _repo.update(
         goal.copyWith(savedAmount: goal.savedAmount + amount));
+    final l10n = resolveL10n(ref.read(localeProvider));
+    final savingsCategoryId = await ref
+        .read(categoryRepositoryProvider)
+        .ensureSavingsCategoryId(l10n.onboardingCategorySavings);
     await ref.read(transactionRepositoryProvider).add(
-          categoryId: null,
+          categoryId: savingsCategoryId,
           amount: amount,
           description: 'Guardado: ${goal.name}',
           occurredOn: DateTime.now(),
           type: TxType.expense,
         );
+    // The savings category may have just been created — refresh so it appears
+    // in the budget list and the 50/30/20 bucket picks up the deposit.
+    ref.invalidate(categoriesControllerProvider);
     // reloadSilently (not invalidate) so derived providers don't momentarily
     // see an empty list — that would flash loading and fire spurious alerts.
     await ref.read(transactionsControllerProvider.notifier).reloadSilently();
