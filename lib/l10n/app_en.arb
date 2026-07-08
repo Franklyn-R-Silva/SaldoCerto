@@ -531,6 +531,8 @@
   "aboutDescription": "Organize your finances precisely starting from your salary: set goals, log monthly transactions and track your available balance in real time.",
   "aboutPrivacyPolicy": "Privacy Policy",
   "calendarTitle": "Financial Calendar",
+  "calendarCollapse": "Collapse calendar",
+  "calendarExpand": "Show calendar",
   "calendarWeekdaySun": "Sun",
   "calendarWeekdayMon": "Mon",
   "calendarWeekdayTue": "Tue",

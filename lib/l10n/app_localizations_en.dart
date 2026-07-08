@@ -1720,6 +1720,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarTitle => 'Financial Calendar';
 
   @override
+  String get calendarCollapse => 'Collapse calendar';
+
+  @override
+  String get calendarExpand => 'Show calendar';
+
+  @override
   String get calendarWeekdaySun => 'Sun';
 
   @override

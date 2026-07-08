@@ -1718,6 +1718,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get calendarTitle => 'Calendario Financiero';
 
   @override
+  String get calendarCollapse => 'Contraer calendario';
+
+  @override
+  String get calendarExpand => 'Mostrar calendario';
+
+  @override
   String get calendarWeekdaySun => 'Dom';
 
   @override

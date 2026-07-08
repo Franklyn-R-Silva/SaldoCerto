@@ -25,6 +25,7 @@ import '../../recurring/presentation/recurring_form_sheet.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/add_transaction_sheet.dart';
 import '../../transactions/presentation/transactions_controller.dart';
+import 'calendar_view_prefs.dart';
 
 class CalendarScreen extends ConsumerStatefulWidget {
   const CalendarScreen({super.key});
@@ -80,8 +81,30 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
     // AsyncValueView data closure — so `ref.watch` stays in the right scope.
     if (txsAsync.hasValue) maybeStartTutorial();
 
+    // Collapse the month grid to give the day list the full height. Forced
+    // open while the calendar tour should run, so its grid spotlight target
+    // stays mounted (a returning user could have collapsed it before replaying).
+    final tut = ref.watch(tutorialControllerProvider);
+    final walkthroughActive = ref.watch(tutorialActiveProvider);
+    final collapsed = ref.watch(calendarCollapsedProvider) &&
+        !tut.shouldAutoShow(tourId) &&
+        !walkthroughActive;
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.calendarTitle), centerTitle: true),
+      appBar: AppBar(
+        title: Text(l10n.calendarTitle),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: collapsed ? l10n.calendarExpand : l10n.calendarCollapse,
+            icon: Icon(collapsed
+                ? Icons.calendar_view_month_rounded
+                : Icons.unfold_less_rounded),
+            onPressed: () =>
+                ref.read(calendarCollapsedProvider.notifier).toggle(),
+          ),
+        ],
+      ),
       body: AsyncValueView(
         value: txsAsync,
         onRetry: () => ref.invalidate(transactionsControllerProvider),
@@ -122,6 +145,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
                 ),
               ),
               const Divider(height: 1),
+              // The month grid collapses (giving the day list the full height)
+              // via the AppBar toggle; AnimatedSize slides it open/closed.
+              AnimatedSize(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeInOutCubic,
+                alignment: Alignment.topCenter,
+                child: collapsed
+                    ? const SizedBox(width: double.infinity)
+                    : Column(mainAxisSize: MainAxisSize.min, children: [
               // Day of week headers
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
@@ -213,6 +245,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
               ),
               const SizedBox(height: AppSpacing.sm),
               const Divider(height: 1),
+                    ]),
+              ),
               // Day details header
               tutorialTarget(
                 tutorialSteps(l10n)[2],

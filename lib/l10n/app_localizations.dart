@@ -3201,6 +3201,18 @@ abstract class AppLocalizations {
   /// **'Calendário Financeiro'**
   String get calendarTitle;
 
+  /// No description provided for @calendarCollapse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recolher calendário'**
+  String get calendarCollapse;
+
+  /// No description provided for @calendarExpand.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar calendário'**
+  String get calendarExpand;
+
   /// No description provided for @calendarWeekdaySun.
   ///
   /// In pt, this message translates to:

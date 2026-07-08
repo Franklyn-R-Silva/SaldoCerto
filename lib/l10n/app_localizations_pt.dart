@@ -1717,6 +1717,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get calendarTitle => 'Calendário Financeiro';
 
   @override
+  String get calendarCollapse => 'Recolher calendário';
+
+  @override
+  String get calendarExpand => 'Mostrar calendário';
+
+  @override
   String get calendarWeekdaySun => 'Dom';
 
   @override

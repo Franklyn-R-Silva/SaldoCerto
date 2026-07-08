@@ -582,6 +582,8 @@
   "aboutDescription": "Organize sua vida financeira com precisão a partir do seu salário: defina metas, registre transações mensais e acompanhe seu saldo disponível em tempo real.",
   "aboutPrivacyPolicy": "Política de Privacidade",
   "calendarTitle": "Calendário Financeiro",
+  "calendarCollapse": "Recolher calendário",
+  "calendarExpand": "Mostrar calendário",
   "calendarWeekdaySun": "Dom",
   "calendarWeekdayMon": "Seg",
   "calendarWeekdayTue": "Ter",
