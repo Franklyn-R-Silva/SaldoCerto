@@ -22,6 +22,7 @@ import '../../budget/domain/category.dart';
 import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../data/transaction_repository.dart';
+import '../domain/installment_math.dart';
 import '../domain/transaction.dart';
 import '../domain/tx_template.dart';
 import 'transactions_controller.dart';
@@ -107,6 +108,15 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
   bool _saving = false;
   bool _saveAsFavorite = false;
 
+  /// Installment input mode: false = the amount field is the TOTAL (split evenly
+  /// across parcels — interest-free); true = it's the per-parcel value (total =
+  /// parcel × count — the "parcelado com juros" the checkout quotes).
+  bool _perParcel = false;
+
+  /// Optional cash ("à vista") price, used only to reveal the interest of a
+  /// financed purchase; never persisted.
+  late final TextEditingController _cashPrice;
+
   // Ids currently available in the pickers, refreshed each build. A category or
   // account deleted after this row was created leaves a dangling id; these guard
   // the dropdowns (which assert on an unknown value) and the save payload.
@@ -141,6 +151,11 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
           : tpl.amount.toStringAsFixed(2).replaceAll('.', ',');
     }
     _amount = TextEditingController(text: _initialAmountText);
+    _cashPrice = TextEditingController();
+    // Keep the live installment preview (per-parcel value, total, interest) in
+    // sync as the amount / cash-price are typed.
+    _amount.addListener(_refreshPreview);
+    _cashPrice.addListener(_refreshPreview);
     _description =
         TextEditingController(text: e?.description ?? tpl?.description ?? '');
     _type = e?.type ?? tpl?.type ?? TxType.expense;
@@ -177,9 +192,14 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
   void _removeTag(String tag) =>
       setState(() => _tags = _tags.where((t) => t != tag).toList());
 
+  void _refreshPreview() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     _amount.dispose();
+    _cashPrice.dispose();
     _description.dispose();
     super.dispose();
   }
@@ -234,9 +254,12 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
           tags: _tags,
         );
       } else if (_type == TxType.expense && _installments > 1) {
+        // In per-parcel mode the field holds one parcel, so the plan total is
+        // parcel × count; otherwise the field already is the total.
+        final totalAmount = _perParcel ? amount * _installments : amount;
         await controller.addInstallments(
           categoryId: categoryId,
-          totalAmount: amount,
+          totalAmount: totalAmount,
           description: _description.text.trim(),
           firstDate: _date,
           count: _installments,
@@ -345,7 +368,11 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               child: MoneyField(
                 controller: _amount,
                 autofocus: true,
-                label: _editPlan ? l10n.txAmountTotal : l10n.txAmount,
+                label: _editPlan
+                    ? l10n.txAmountTotal
+                    : (_installments > 1 && _perParcel
+                        ? l10n.txAmountParcel
+                        : l10n.txAmount),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -443,41 +470,107 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                   ),
                 ),
                 if (_installments > 1) ...[
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: AppSpacing.sm),
+                  // "Parcelado com juros" is quoted as "12x de R$X", so let the
+                  // user enter the parcel value directly instead of the total.
                   StaggeredItem(
                     index: 8,
+                    child: SegmentedButton<bool>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(
+                            value: false,
+                            label: Text(l10n.txInstallmentByTotal)),
+                        ButtonSegment(
+                            value: true,
+                            label: Text(l10n.txInstallmentByParcel)),
+                      ],
+                      selected: {_perParcel},
+                      onSelectionChanged: (s) =>
+                          setState(() => _perParcel = s.first),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  // Optional cash price → reveals the financing interest.
+                  StaggeredItem(
+                    index: 9,
+                    child: MoneyField(
+                      controller: _cashPrice,
+                      label: l10n.txInstallmentCashPrice,
+                      validator: (value) {
+                        final s = (value ?? '').trim();
+                        if (s.isEmpty) return null; // optional field
+                        final parsed = Formatters.parseAmount(s);
+                        return (parsed == null || parsed <= 0)
+                            ? l10n.txAmountPositive
+                            : null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  StaggeredItem(
+                    index: 10,
                     child: Builder(builder: (context) {
-                      final total = Formatters.parseAmount(_amount.text);
-                      if (total == null || total <= 0) return const SizedBox.shrink();
+                      final entered = Formatters.parseAmount(_amount.text);
+                      if (entered == null || entered <= 0) {
+                        return const SizedBox.shrink();
+                      }
+                      final parcel =
+                          _perParcel ? entered : entered / _installments;
+                      final total =
+                          _perParcel ? entered * _installments : entered;
                       // Last parcel = start month advanced by (count - 1) months.
-                      // Day doesn't affect the month label, so normalize to the 1st.
                       final endMonth = DateTime(
                           _date.year, _date.month + (_installments - 1), 1);
+                      final theme = Theme.of(context);
+                      final cash = Formatters.parseAmount(_cashPrice.text);
+                      final children = <Widget>[
+                        Text(
+                          l10n.txInstallmentPreviewTotal(
+                              _installments,
+                              Formatters.money(parcel),
+                              Formatters.money(total)),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.txInstallmentEndsOn(
+                              Formatters.monthYear(endMonth)),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600),
+                        ),
+                      ];
+                      if (cash != null && cash > 0 && total > cash) {
+                        final interest = installmentInterest(
+                            cashPrice: cash,
+                            parcel: parcel,
+                            count: _installments);
+                        final rate = installmentMonthlyRate(
+                            cashPrice: cash,
+                            parcel: parcel,
+                            count: _installments);
+                        children
+                          ..add(const SizedBox(height: 2))
+                          ..add(Text(
+                            rate == null || rate <= 0
+                                ? l10n.txInstallmentInterest(
+                                    Formatters.money(interest))
+                                : l10n.txInstallmentInterestRate(
+                                    Formatters.money(interest),
+                                    (rate * 100)
+                                        .toStringAsFixed(1)
+                                        .replaceAll('.', ',')),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppColors.expense,
+                                fontWeight: FontWeight.w700),
+                          ));
+                      }
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.txInstallmentPreview(_installments,
-                                Formatters.money(total / _installments)),
-                            style:
-                                Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: Theme.of(context).colorScheme.primary,
-                                    fontWeight: FontWeight.w600),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            l10n.txInstallmentEndsOn(
-                                Formatters.monthYear(endMonth)),
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                                    fontWeight: FontWeight.w600),
-                          ),
-                        ],
+                        children: children,
                       );
                     }),
                   ),

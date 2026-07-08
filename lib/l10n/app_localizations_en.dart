@@ -1061,6 +1061,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get txAmountParcel => 'Installment amount';
+
+  @override
+  String get txInstallmentByTotal => 'Total';
+
+  @override
+  String get txInstallmentByParcel => 'Per installment';
+
+  @override
+  String get txInstallmentCashPrice => 'Cash price (optional)';
+
+  @override
+  String txInstallmentPreviewTotal(int count, String parcel, String total) {
+    return '${count}x of $parcel · total $total';
+  }
+
+  @override
+  String txInstallmentInterest(String amount) {
+    return 'Interest: $amount';
+  }
+
+  @override
+  String txInstallmentInterestRate(String amount, String rate) {
+    return 'Interest: $amount · ~$rate%/mo';
+  }
+
+  @override
   String txDateLabel(String date) {
     return 'Date: $date';
   }

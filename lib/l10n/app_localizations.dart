@@ -2061,6 +2061,48 @@ abstract class AppLocalizations {
   /// **'Última parcela em {month}'**
   String txInstallmentEndsOn(String month);
 
+  /// No description provided for @txAmountParcel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor da parcela'**
+  String get txAmountParcel;
+
+  /// No description provided for @txInstallmentByTotal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Total'**
+  String get txInstallmentByTotal;
+
+  /// No description provided for @txInstallmentByParcel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Parcela'**
+  String get txInstallmentByParcel;
+
+  /// No description provided for @txInstallmentCashPrice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor à vista (opcional)'**
+  String get txInstallmentCashPrice;
+
+  /// No description provided for @txInstallmentPreviewTotal.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count}x de {parcel} · total {total}'**
+  String txInstallmentPreviewTotal(int count, String parcel, String total);
+
+  /// No description provided for @txInstallmentInterest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Juros: {amount}'**
+  String txInstallmentInterest(String amount);
+
+  /// No description provided for @txInstallmentInterestRate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Juros: {amount} · ~{rate}% ao mês'**
+  String txInstallmentInterestRate(String amount, String rate);
+
   /// No description provided for @txDateLabel.
   ///
   /// In pt, this message translates to:
