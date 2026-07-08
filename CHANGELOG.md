@@ -8,6 +8,13 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.28.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.28.0...v1.28.1) (2026-07-08)
+
+
+### Bug Fixes
+
+* **auth:** isolar dados por conta ao trocar de usuario no mesmo aparelho ([03e8412](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/03e841289fa6432b24f08622b4f5e213e62c7ed1))
+
 ## [1.28.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.27.0...v1.28.0) (2026-07-07)
 
 
