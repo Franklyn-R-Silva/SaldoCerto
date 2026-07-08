@@ -10,6 +10,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
+import '../../../core/analytics/analytics_service.dart';
 import 'tutorial_provider.dart';
 
 /// Content of a single per-page tutorial sheet: a hero icon, a title, and a
@@ -133,6 +134,7 @@ class _PageTutorialState extends ConsumerState<PageTutorial> {
     // Record it before showing so a force-close can never make it re-appear.
     await ref.read(tutorialControllerProvider.notifier).markSeen(widget.id);
     if (!mounted) return;
+    unawaited(ref.read(analyticsProvider).tutorialPageViewed(widget.id));
     await showPageTutorialSheet(context, widget.contentBuilder(AppLocalizations.of(context)));
   }
 }

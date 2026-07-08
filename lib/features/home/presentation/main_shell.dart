@@ -13,6 +13,7 @@ import 'package:showcaseview/showcaseview.dart';
 
 // Project imports:
 import '../../../core/ads/ad_banner.dart';
+import '../../../core/analytics/analytics_service.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/privacy/privacy_provider.dart';
@@ -77,6 +78,10 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// Guards the welcome walkthrough so it is scheduled once per "armed" state.
   /// Reset whenever the tour is no longer pending, so replaying from Help works.
   bool _shellTourHandled = false;
+
+  /// The walkthrough step currently on screen (0-based), tracked for the
+  /// `tutorial_dismiss` analytics event (which step the user quit at).
+  int _currentShellStep = 0;
 
   /// Guards the one-time 50/30/20 invite for existing users (who never see the
   /// first-run tour, so the post-onboarding nudge chain wouldn't reach them).
@@ -146,8 +151,15 @@ class _MainShellState extends ConsumerState<MainShell> {
       autoPlay: false,
       enableAutoScroll: false,
       onStart: _onTourStepStart,
-      onFinish: _endTour,
-      onDismiss: (_) => _endTour(),
+      onFinish: () {
+        unawaited(ref.read(analyticsProvider).tutorialCompleted('shell'));
+        _endTour();
+      },
+      onDismiss: (_) {
+        unawaited(
+            ref.read(analyticsProvider).tutorialDismissed('shell', _currentShellStep));
+        _endTour();
+      },
     );
 
     // Wire the launcher quick action (Android/iOS only). Registering the handler
@@ -236,7 +248,9 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// Fired as each showcase step begins — swaps the body to reveal that tab's
   /// screen. Runs before the overlay measures the (AppBar/nav bar/FAB) target,
   /// and the body swap never moves those targets, so the overlay stays stable.
-  void _onTourStepStart(int? _, GlobalKey key) {
+  void _onTourStepStart(int? index, GlobalKey key) {
+    _currentShellStep = index ?? _currentShellStep;
+    unawaited(ref.read(analyticsProvider).tutorialStep('shell', _currentShellStep));
     final body = _bodyForStep(key);
     if (mounted && _tourBodyIndex != body) {
       setState(() => _tourBodyIndex = body);

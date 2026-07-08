@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 // Package imports:
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -18,6 +19,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
 import 'app/app.dart';
+import 'core/analytics/analytics_service.dart';
 import 'core/config/env.dart';
 import 'core/logging/app_logger.dart';
 import 'core/notifications/notification_service.dart';
@@ -111,6 +113,18 @@ void main() {
         }
       }
 
+      // Product analytics (tutorial funnel). Only when Firebase initialized
+      // (mobile, google-services.json present); a no-op otherwise, so web and
+      // unconfigured builds send nothing.
+      AnalyticsService? analytics;
+      if (_crashlyticsReady) {
+        try {
+          analytics = AnalyticsService(FirebaseAnalytics.instance);
+        } catch (e) {
+          log.w('Analytics indisponível: $e');
+        }
+      }
+
       // App lock: preload the persisted flag so the lock gate can lock on the
       // very first frame. Reading it async (as before) briefly left balances
       // visible without authentication on cold start.
@@ -126,6 +140,8 @@ void main() {
         overrides: [
           if (localStore != null)
             localStoreProvider.overrideWithValue(localStore),
+          if (analytics != null)
+            analyticsProvider.overrideWithValue(analytics),
           appLockInitialProvider.overrideWithValue(appLockEnabled),
         ],
         child: const SaldoCertoApp(),
