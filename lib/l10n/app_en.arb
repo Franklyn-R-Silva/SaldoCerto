@@ -741,5 +741,12 @@
   "dashboardRemoveAdsCta": "See plans",
   "settingsAccentColor": "Accent color",
   "settingsAccentColorDesc": "Personalize the app color",
-  "settingsProBadge": "Pro"
+  "settingsProBadge": "Pro",
+  "gettingStartedTitle": "Getting started",
+  "gettingStartedProgress": "{done} of {total}",
+  "gettingStartedDismiss": "Dismiss",
+  "gettingStartedTxTitle": "Log your first transaction",
+  "gettingStartedBudgetTitle": "Create a budget",
+  "gettingStartedRecurringTitle": "Add a recurring bill",
+  "gettingStartedGoalTitle": "Create a goal"
 }

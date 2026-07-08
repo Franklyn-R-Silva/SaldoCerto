@@ -2390,4 +2390,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsProBadge => 'Pro';
+
+  @override
+  String get gettingStartedTitle => 'Primeros pasos';
+
+  @override
+  String gettingStartedProgress(int done, int total) {
+    return '$done de $total';
+  }
+
+  @override
+  String get gettingStartedDismiss => 'Descartar';
+
+  @override
+  String get gettingStartedTxTitle => 'Registra tu primera transacción';
+
+  @override
+  String get gettingStartedBudgetTitle => 'Crear un presupuesto';
+
+  @override
+  String get gettingStartedRecurringTitle => 'Agregar una cuenta recurrente';
+
+  @override
+  String get gettingStartedGoalTitle => 'Crear una meta';
 }

@@ -2385,4 +2385,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsProBadge => 'Pro';
+
+  @override
+  String get gettingStartedTitle => 'Getting started';
+
+  @override
+  String gettingStartedProgress(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get gettingStartedDismiss => 'Dismiss';
+
+  @override
+  String get gettingStartedTxTitle => 'Log your first transaction';
+
+  @override
+  String get gettingStartedBudgetTitle => 'Create a budget';
+
+  @override
+  String get gettingStartedRecurringTitle => 'Add a recurring bill';
+
+  @override
+  String get gettingStartedGoalTitle => 'Create a goal';
 }

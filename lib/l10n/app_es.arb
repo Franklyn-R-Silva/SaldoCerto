@@ -741,5 +741,12 @@
   "dashboardRemoveAdsCta": "Ver planes",
   "settingsAccentColor": "Color de acento",
   "settingsAccentColorDesc": "Personaliza el color de la app",
-  "settingsProBadge": "Pro"
+  "settingsProBadge": "Pro",
+  "gettingStartedTitle": "Primeros pasos",
+  "gettingStartedProgress": "{done} de {total}",
+  "gettingStartedDismiss": "Descartar",
+  "gettingStartedTxTitle": "Registra tu primera transacción",
+  "gettingStartedBudgetTitle": "Crear un presupuesto",
+  "gettingStartedRecurringTitle": "Agregar una cuenta recurrente",
+  "gettingStartedGoalTitle": "Crear una meta"
 }

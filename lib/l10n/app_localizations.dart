@@ -4376,6 +4376,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Pro'**
   String get settingsProBadge;
+
+  /// No description provided for @gettingStartedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Primeiros passos'**
+  String get gettingStartedTitle;
+
+  /// No description provided for @gettingStartedProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {total}'**
+  String gettingStartedProgress(int done, int total);
+
+  /// No description provided for @gettingStartedDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dispensar'**
+  String get gettingStartedDismiss;
+
+  /// No description provided for @gettingStartedTxTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Registrar 1ª transação'**
+  String get gettingStartedTxTitle;
+
+  /// No description provided for @gettingStartedBudgetTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar um orçamento'**
+  String get gettingStartedBudgetTitle;
+
+  /// No description provided for @gettingStartedRecurringTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar conta a pagar'**
+  String get gettingStartedRecurringTitle;
+
+  /// No description provided for @gettingStartedGoalTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar uma meta'**
+  String get gettingStartedGoalTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
