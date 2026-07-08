@@ -3483,6 +3483,30 @@ abstract class AppLocalizations {
   /// **'Você comprometeu apenas {percent}% da sua renda até agora, mantendo margem segura para economias.'**
   String insightHealthySavingsDesc(int percent);
 
+  /// No description provided for @insightLowSavingsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua poupança está baixa'**
+  String get insightLowSavingsTitle;
+
+  /// No description provided for @insightLowSavingsDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você guardou só {percent}% da sua renda neste mês. Uma meta saudável é poupar cerca de 20%.'**
+  String insightLowSavingsDesc(int percent);
+
+  /// No description provided for @insightBucketOverTargetTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Balde {bucket} acima da meta'**
+  String insightBucketOverTargetTitle(String bucket);
+
+  /// No description provided for @insightBucketOverTargetDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já comprometeu {percent}% da renda com {bucket} — a meta do método 50/30/20 é {target}%.'**
+  String insightBucketOverTargetDesc(String bucket, int percent, int target);
+
   /// No description provided for @insightAllGoodTitle.
   ///
   /// In pt, this message translates to:

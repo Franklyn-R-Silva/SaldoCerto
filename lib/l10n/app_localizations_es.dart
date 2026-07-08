@@ -1901,6 +1901,24 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get insightLowSavingsTitle => 'Tu ahorro está bajo';
+
+  @override
+  String insightLowSavingsDesc(int percent) {
+    return 'Este mes ahorraste solo el $percent% de tus ingresos. Una meta saludable es ahorrar alrededor del 20%.';
+  }
+
+  @override
+  String insightBucketOverTargetTitle(String bucket) {
+    return 'Grupo $bucket sobre la meta';
+  }
+
+  @override
+  String insightBucketOverTargetDesc(String bucket, int percent, int target) {
+    return 'Ya comprometiste el $percent% de tus ingresos en $bucket — la meta del método 50/30/20 es $target%.';
+  }
+
+  @override
   String get insightAllGoodTitle => '¡Todo bajo control!';
 
   @override

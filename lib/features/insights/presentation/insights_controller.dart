@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Project imports:
 import '../../../core/formatting/formatters.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../budget/domain/budget_method.dart';
 import '../../budget/domain/category.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../../profile/data/profile_repository.dart';
@@ -25,6 +26,8 @@ enum InsightType {
   limitWarning,
   upcomingBills,
   expenseOverIncome,
+  lowSavings,
+  bucketOverTarget,
   healthySavings,
   allGood,
 }
@@ -40,6 +43,7 @@ class InsightCardData {
     this.amount2,
     this.percent,
     this.count,
+    this.bucket,
   });
 
   final String id;
@@ -54,6 +58,10 @@ class InsightCardData {
   final int? percent;
   final int? count;
 
+  /// The 50/30/20 bucket this insight is about (its localized name is resolved
+  /// in the UI). Only set for [InsightType.bucketOverTarget].
+  final CategoryBucket? bucket;
+
   String resolveTitle(AppLocalizations l10n) {
     switch (type) {
       case InsightType.limitExceeded:
@@ -64,6 +72,10 @@ class InsightCardData {
         return l10n.insightUpcomingBillsTitle(count ?? 0);
       case InsightType.expenseOverIncome:
         return l10n.insightExpenseOverIncomeTitle;
+      case InsightType.lowSavings:
+        return l10n.insightLowSavingsTitle;
+      case InsightType.bucketOverTarget:
+        return l10n.insightBucketOverTargetTitle(_bucketName(l10n));
       case InsightType.healthySavings:
         return l10n.insightHealthySavingsTitle;
       case InsightType.allGood:
@@ -81,10 +93,28 @@ class InsightCardData {
         return l10n.insightUpcomingBillsDesc(amount ?? '');
       case InsightType.expenseOverIncome:
         return l10n.insightExpenseOverIncomeDesc(amount ?? '', amount2 ?? '');
+      case InsightType.lowSavings:
+        return l10n.insightLowSavingsDesc(percent ?? 0);
+      case InsightType.bucketOverTarget:
+        return l10n.insightBucketOverTargetDesc(
+            _bucketName(l10n), percent ?? 0, count ?? 0);
       case InsightType.healthySavings:
         return l10n.insightHealthySavingsDesc(percent ?? 0);
       case InsightType.allGood:
         return l10n.insightAllGoodDesc;
+    }
+  }
+
+  String _bucketName(AppLocalizations l10n) {
+    switch (bucket) {
+      case CategoryBucket.needs:
+        return l10n.bucketNeeds;
+      case CategoryBucket.wants:
+        return l10n.bucketWants;
+      case CategoryBucket.savings:
+        return l10n.bucketSavings;
+      case null:
+        return '';
     }
   }
 }
@@ -210,6 +240,7 @@ List<InsightCardData> buildInsights({
 
   if (effectiveIncome > 0) {
     final expenseRatio = totalExpense / effectiveIncome;
+    final savingsRatePct = ((1 - expenseRatio) * 100).round();
     if (expenseRatio > 1.0) {
       insights.add(InsightCardData(
         id: 'expense_over_income',
@@ -219,6 +250,16 @@ List<InsightCardData> buildInsights({
         amount: Formatters.money(totalExpense),
         amount2: Formatters.money(effectiveIncome),
       ));
+    } else if (expenseRatio >= 0.9 && totalExpense > 0) {
+      // Saving between 0% and 10% of income — positive, but thin. Nudge toward
+      // the 20% of the 50/30/20 rule.
+      insights.add(InsightCardData(
+        id: 'low_savings',
+        type: InsightType.lowSavings,
+        severity: InsightSeverity.info,
+        icon: Icons.savings_outlined,
+        percent: savingsRatePct < 0 ? 0 : savingsRatePct,
+      ));
     } else if (expenseRatio <= 0.7 && totalExpense > 0) {
       insights.add(InsightCardData(
         id: 'healthy_savings',
@@ -226,6 +267,53 @@ List<InsightCardData> buildInsights({
         severity: InsightSeverity.success,
         icon: Icons.verified_rounded,
         percent: (expenseRatio * 100).toInt(),
+      ));
+    }
+  }
+
+  // 4. 50/30/20 buckets: warn when Needs or Wants is over its share of income.
+  // Only for users who classify categories (i.e. use the method); Savings is
+  // never flagged (saving MORE than 20% is good, not a problem). Bucket usage =
+  // variable expenses + active fixed bills, matching the dashboard's bars.
+  if (effectiveIncome > 0 && categories.any((c) => c.bucket != null)) {
+    final spentByBucket = <CategoryBucket, double>{};
+    for (final cat in categories) {
+      final bucket = cat.bucket;
+      if (bucket == null) continue;
+      final txSpent = txs
+          .where((t) =>
+              t.categoryId == cat.id &&
+              t.type == TxType.expense &&
+              !t.isTransfer)
+          .fold<double>(0, (sum, t) => sum + t.amount);
+      final billSpent = bills
+          .where((b) =>
+              b.isExpense && b.categoryId == cat.id && b.isActiveInMonth(month))
+          .fold<double>(0, (sum, b) => sum + b.amount);
+      spentByBucket[bucket] = (spentByBucket[bucket] ?? 0) + txSpent + billSpent;
+    }
+
+    // Surface only the single worst overshoot (by amount over target) so the
+    // assistant stays focused instead of stacking three cards.
+    CategoryBucket? worst;
+    var worstOver = 0.0;
+    for (final bucket in [CategoryBucket.needs, CategoryBucket.wants]) {
+      final target = (kBucketShare[bucket] ?? 0) * effectiveIncome;
+      final over = (spentByBucket[bucket] ?? 0) - target;
+      if (over > 0 && over > worstOver) {
+        worstOver = over;
+        worst = bucket;
+      }
+    }
+    if (worst != null) {
+      insights.add(InsightCardData(
+        id: 'bucket_over_${worst.name}',
+        type: InsightType.bucketOverTarget,
+        severity: InsightSeverity.warning,
+        icon: Icons.pie_chart_outline_rounded,
+        bucket: worst,
+        percent: (spentByBucket[worst]! / effectiveIncome * 100).round(),
+        count: ((kBucketShare[worst] ?? 0) * 100).round(),
       ));
     }
   }

@@ -1898,6 +1898,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get insightLowSavingsTitle => 'Your savings are low';
+
+  @override
+  String insightLowSavingsDesc(int percent) {
+    return 'You saved only $percent% of your income this month. A healthy target is to save around 20%.';
+  }
+
+  @override
+  String insightBucketOverTargetTitle(String bucket) {
+    return '$bucket bucket over target';
+  }
+
+  @override
+  String insightBucketOverTargetDesc(String bucket, int percent, int target) {
+    return 'You\'ve committed $percent% of your income to $bucket — the 50/30/20 target is $target%.';
+  }
+
+  @override
   String get insightAllGoodTitle => 'Everything under control!';
 
   @override

@@ -10,12 +10,13 @@ import 'package:saldocerto/features/transactions/domain/transaction.dart';
 
 final _month = DateTime(2026, 7, 1);
 
-Category _cat(String id, double limit) => Category(
+Category _cat(String id, double limit, {CategoryBucket? bucket}) => Category(
       id: id,
       name: 'Mercado',
       colorValue: 0xFF1E8E5A,
       iconKey: 'food',
       monthlyLimit: limit,
+      bucket: bucket,
     );
 
 Tx _tx({
@@ -205,6 +206,55 @@ void main() {
       );
       expect(withoutBill.any((i) => i.type == InsightType.expenseOverIncome),
           isFalse);
+    });
+  });
+
+  group('buildInsights — savings rate', () {
+    test('saving only 0-10% of income yields a lowSavings nudge', () {
+      // Expense 950 of a 1000 salary → saved 5%.
+      final insights = _run(
+        txs: [_tx(amount: 950)],
+        profile: const Profile(id: 'u', monthlySalary: 1000),
+      );
+      final low = insights.singleWhere((i) => i.type == InsightType.lowSavings);
+      expect(low.percent, 5);
+      expect(low.severity, InsightSeverity.info);
+    });
+  });
+
+  group('buildInsights — 50/30/20 buckets', () {
+    test('warns when the Wants bucket is over its 30% target', () {
+      final insights = _run(
+        categories: [_cat('w', 0, bucket: CategoryBucket.wants)],
+        txs: [_tx(categoryId: 'w', amount: 400)], // 40% of a 1000 income
+        profile: const Profile(id: 'u', monthlySalary: 1000),
+      );
+      final b =
+          insights.singleWhere((i) => i.type == InsightType.bucketOverTarget);
+      expect(b.bucket, CategoryBucket.wants);
+      expect(b.percent, 40); // 400 / 1000
+      expect(b.count, 30); // 30% target
+      expect(b.severity, InsightSeverity.warning);
+    });
+
+    test('never flags Savings for being over 20% (saving more is good)', () {
+      final insights = _run(
+        categories: [_cat('s', 0, bucket: CategoryBucket.savings)],
+        txs: [_tx(categoryId: 's', amount: 500)], // 50% into savings
+        profile: const Profile(id: 'u', monthlySalary: 1000),
+      );
+      expect(
+          insights.any((i) => i.type == InsightType.bucketOverTarget), isFalse);
+    });
+
+    test('no bucket insight when the user does not classify categories', () {
+      final insights = _run(
+        categories: [_cat('c', 0)], // no bucket → method not in use
+        txs: [_tx(categoryId: 'c', amount: 900)],
+        profile: const Profile(id: 'u', monthlySalary: 1000),
+      );
+      expect(
+          insights.any((i) => i.type == InsightType.bucketOverTarget), isFalse);
     });
   });
 
