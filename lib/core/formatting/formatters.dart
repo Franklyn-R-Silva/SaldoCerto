@@ -59,13 +59,35 @@ class Formatters {
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
 
-  /// Parse a user-typed amount like `1.234,56` or `1234,56` into a double.
+  /// Parse a user-typed amount into a double.
+  ///
+  /// pt-BR convention: `.` groups thousands, `,` is the decimal separator
+  /// (`1.234,56` → 1234.56). But `.` as a decimal point is extremely common
+  /// muscle memory (English keyboards, pasted values), and the naive "strip all
+  /// dots" rule turned `10.50` into `1050` — a silent 100× error on a *money*
+  /// value. So when there is no comma, a lone dot with 1–2 trailing digits is
+  /// read as a decimal point; 3-digit groups (`1.234`) and multiple dots
+  /// (`1.234.567`) stay thousands separators.
   static double? parseAmount(String input) {
     var text = input.trim();
     if (text.isEmpty) return null;
     text = text.replaceAll(RegExp(r'[^\d,.-]'), '');
-    // pt-BR: '.' is a thousands separator, ',' is the decimal separator.
-    text = text.replaceAll('.', '').replaceAll(',', '.');
+
+    if (text.contains(',')) {
+      // Comma present → unambiguous pt-BR: dots are thousands, comma decimal.
+      text = text.replaceAll('.', '').replaceAll(',', '.');
+    } else {
+      final dotCount = '.'.allMatches(text).length;
+      if (dotCount > 1) {
+        // Several dots can only be thousands separators (1.234.567).
+        text = text.replaceAll('.', '');
+      } else if (dotCount == 1) {
+        final decimals = text.length - text.indexOf('.') - 1;
+        // A single dot followed by exactly 3 digits is a thousands group
+        // (1.234); otherwise treat it as the decimal point (10.50, 0.99).
+        if (decimals == 3) text = text.replaceAll('.', '');
+      }
+    }
     return double.tryParse(text);
   }
 }
