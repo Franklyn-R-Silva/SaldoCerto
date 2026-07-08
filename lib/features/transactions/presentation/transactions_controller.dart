@@ -15,6 +15,9 @@ final selectedMonthProvider =
 class SelectedMonth extends Notifier<DateTime> {
   @override
   DateTime build() {
+    // Reset to the current month when the account changes, so a new sign-in
+    // never lands on the month the previous user was browsing.
+    ref.watch(authUserIdProvider);
     final now = DateTime.now();
     return DateTime(now.year, now.month, 1);
   }
@@ -192,7 +195,10 @@ final transactionSearchProvider =
 
 class TransactionSearch extends Notifier<String> {
   @override
-  String build() => '';
+  String build() {
+    ref.watch(authUserIdProvider); // clear the search on account change
+    return '';
+  }
 
   void set(String query) => state = query.trim().toLowerCase();
 }
@@ -203,7 +209,10 @@ final transactionFilterTypeProvider =
 
 class TransactionFilterType extends Notifier<TxType?> {
   @override
-  TxType? build() => null;
+  TxType? build() {
+    ref.watch(authUserIdProvider); // clear the filter on account change
+    return null;
+  }
 
   void set(TxType? type) => state = type;
 }
@@ -214,7 +223,10 @@ final transactionFilterTagProvider =
 
 class TransactionFilterTag extends Notifier<String?> {
   @override
-  String? build() => null;
+  String? build() {
+    ref.watch(authUserIdProvider); // clear the filter on account change
+    return null;
+  }
 
   void set(String? tag) => state = tag;
 }

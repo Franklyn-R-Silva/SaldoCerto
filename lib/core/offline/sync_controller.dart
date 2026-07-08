@@ -57,6 +57,13 @@ class SyncController extends Notifier<SyncState> {
   /// drains again afterwards instead of leaving the new op stuck.
   bool _dirty = false;
 
+  /// The in-flight sign-out wipe, if any. A fast log-out → log-in fires
+  /// `signedOut` then `signedIn` back-to-back; without this the new account's
+  /// [sync] (pull) could race the old account's [_wipe] and either be clobbered
+  /// by it or replay the previous account's outbox. The sign-in path awaits this
+  /// so the cache is guaranteed empty before the new account is pulled.
+  Future<void>? _wipeFuture;
+
   @override
   SyncState build() {
     final engine = ref.watch(syncEngineProvider);
@@ -76,9 +83,10 @@ class SyncController extends Notifier<SyncState> {
       final event = next.asData?.value.event;
       if (event == AuthChangeEvent.signedIn ||
           event == AuthChangeEvent.initialSession) {
-        unawaited(sync());
+        unawaited(_syncAfterWipe());
       } else if (event == AuthChangeEvent.signedOut) {
-        unawaited(_wipe());
+        _wipeFuture = _wipe();
+        unawaited(_wipeFuture);
       }
     });
 
@@ -107,6 +115,18 @@ class SyncController extends Notifier<SyncState> {
       pending: pending,
       lastError: state.lastError,
     );
+  }
+
+  /// Waits for any in-flight sign-out wipe to finish, then syncs — so a fast
+  /// log-out → log-in never pulls the new account into a cache the previous
+  /// account's wipe is still clearing (or replays its outbox).
+  Future<void> _syncAfterWipe() async {
+    try {
+      await _wipeFuture;
+    } catch (_) {
+      // [LocalStore.wipe] already logs any failure; sync regardless.
+    }
+    await sync();
   }
 
   /// Flushes the outbox and refreshes the mirror, updating [state] as it goes.

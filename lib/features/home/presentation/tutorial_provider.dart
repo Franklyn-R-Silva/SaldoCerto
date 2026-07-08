@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../core/supabase/supabase_providers.dart';
 import '../../profile/data/profile_repository.dart';
 
 /// Stable identifiers for every guided tour in the app. The shell "welcome"
@@ -109,7 +110,10 @@ final tutorialActiveProvider = NotifierProvider<TutorialActiveController, bool>(
 
 class TutorialActiveController extends Notifier<bool> {
   @override
-  bool build() => false;
+  bool build() {
+    ref.watch(authUserIdProvider); // reset on account change
+    return false;
+  }
 
   void set(bool active) => state = active;
 }
