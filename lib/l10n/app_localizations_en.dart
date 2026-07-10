@@ -1061,6 +1061,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String txCardInvoiceInfo(String month, String due) {
+    return 'Goes on the $month invoice · due $due';
+  }
+
+  @override
   String get txAmountParcel => 'Installment amount';
 
   @override

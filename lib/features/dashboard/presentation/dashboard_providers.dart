@@ -99,6 +99,16 @@ final totalIncomeProvider = Provider<double>((ref) {
       ref.watch(fixedIncomeProvider);
 });
 
+/// Income base for the 50/30/20 method: salary + recurring income only,
+/// EXCLUDING one-off logged income (a gift, a bonus, a refund). The 50/30/20
+/// rule budgets *recurring* net income, so its targets must stay stable month to
+/// month — folding a windfall into the base would balloon all three targets that
+/// month and make Needs/Wants look "within target" on an atypical month. Cash-
+/// flow figures (balance, savings rate) still use [totalIncomeProvider].
+final budgetBaseIncomeProvider = Provider<double>((ref) {
+  return ref.watch(salaryProvider) + ref.watch(fixedIncomeProvider);
+});
+
 /// What's left after the committed fixed bills AND the variable spending.
 /// remaining = income − fixed bills − variable expenses.
 final remainingProvider = Provider<double>((ref) {
@@ -225,11 +235,13 @@ final categorySpendProvider = Provider<List<CategorySpend>>((ref) {
 
 /// The 50/30/20 buckets with spend vs target, for the dashboard section. Sums
 /// each classified category's spend into its bucket (unclassified excluded) and
-/// compares against `share × total income`. The base is the month's *total*
-/// income (salary + recurring income + logged income), not just the base
-/// salary, so the targets track what actually came in for people with variable
-/// income. Reuses [categorySpendProvider], so the bars match the rest of the
-/// dashboard (transactions + fixed bills + rollover).
+/// compares against `share × recurring income`. The base is
+/// [budgetBaseIncomeProvider] (salary + recurring income), NOT the month's total
+/// income — one-off logged income (a bonus, a gift) must not inflate the targets,
+/// or Needs/Wants would look "within target" on an atypical month and the base
+/// would jump around as windfalls are logged. Reuses [categorySpendProvider], so
+/// the bars match the rest of the dashboard (transactions + fixed bills +
+/// rollover).
 final bucketSummaryProvider = Provider<List<BucketSummary>>((ref) {
   final byBucket = <CategoryBucket, double>{};
   for (final s in ref.watch(categorySpendProvider)) {
@@ -238,7 +250,7 @@ final bucketSummaryProvider = Provider<List<BucketSummary>>((ref) {
     byBucket[bucket] = (byBucket[bucket] ?? 0) + s.spent;
   }
   return summarize503020(
-    income: ref.watch(totalIncomeProvider),
+    income: ref.watch(budgetBaseIncomeProvider),
     spentByBucket: byBucket,
   );
 });

@@ -335,6 +335,8 @@
   "txInstallmentCount": "{count}x en tarjeta/mensual",
   "txInstallmentPreview": "Serán {count} cuotas de {value} por mes",
   "txInstallmentEndsOn": "Última cuota en {month}",
+  "txCardInvoiceInfo": "Entra en la factura de {month} · vence {due}",
+  "@txCardInvoiceInfo": { "placeholders": { "month": { "type": "String" }, "due": { "type": "String" } } },
   "txAmountParcel": "Valor de la cuota",
   "txInstallmentByTotal": "Total",
   "txInstallmentByParcel": "Cuota",

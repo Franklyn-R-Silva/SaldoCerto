@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Project imports:
 import '../../../core/formatting/month_range.dart';
 import '../../../core/supabase/supabase_providers.dart';
+import '../../accounts/presentation/accounts_controller.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../data/transaction_repository.dart';
 import '../domain/transaction.dart';
@@ -37,6 +38,14 @@ final transactionsControllerProvider =
 class TransactionsController extends AsyncNotifier<List<Tx>> {
   TransactionRepository get _repo => ref.read(transactionRepositoryProvider);
 
+  /// The credit-card closing day for [accountId] (null for non-cards or none),
+  /// so the repository can compute the invoice-month competence of a purchase.
+  int? _closingDayFor(String? accountId) {
+    if (accountId == null) return null;
+    final account = ref.read(accountLookupProvider)[accountId];
+    return account != null && account.isCard ? account.closingDay : null;
+  }
+
   @override
   Future<List<Tx>> build() {
     // Refetch when the signed-in account changes, so logging out (which wipes
@@ -64,6 +73,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
       occurredOn: occurredOn,
       type: type,
       accountId: accountId,
+      closingDay: _closingDayFor(accountId),
       tags: tags,
     );
     await _reload();
@@ -87,6 +97,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
       firstDate: firstDate,
       count: count,
       accountId: accountId,
+      closingDay: _closingDayFor(accountId),
       tags: tags,
     );
     await _reload();
@@ -110,6 +121,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
       occurredOn: occurredOn,
       type: type,
       accountId: accountId,
+      closingDay: _closingDayFor(accountId),
       tags: tags,
     );
     await _reload();
@@ -132,6 +144,7 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
       description: description,
       count: count,
       accountId: accountId,
+      closingDay: _closingDayFor(accountId),
       tags: tags,
     );
     await _reload();

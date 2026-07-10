@@ -21,13 +21,14 @@ class Tx {
     required this.description,
     required this.occurredOn,
     required this.type,
+    DateTime? competenceDate,
     this.accountId,
     this.installmentGroup,
     this.installmentNumber,
     this.installmentTotal,
     this.transferGroup,
     this.tags = const [],
-  });
+  }) : competenceDate = competenceDate ?? occurredOn;
 
   final String id;
   final String? categoryId;
@@ -35,6 +36,13 @@ class Tx {
   final String description;
   final DateTime occurredOn;
   final TxType type;
+
+  /// The month this transaction counts toward for the balance and monthly
+  /// budget. Equals [occurredOn] for most rows; for a credit-card purchase it is
+  /// the month the card's invoice closes (see `competenceFor`), so a purchase
+  /// made after the card closed lands on the next invoice's month. Falls back to
+  /// [occurredOn] for rows created before the `competence_date` column existed.
+  final DateTime competenceDate;
   final String? accountId;
   final String? installmentGroup;
   final int? installmentNumber;
@@ -66,6 +74,9 @@ class Tx {
       description: (map['description'] as String?) ?? '',
       occurredOn: DateTime.parse(map['occurred_on'] as String),
       type: TxType.fromString(map['type'] as String?),
+      competenceDate: (map['competence_date'] as String?) == null
+          ? null
+          : DateTime.parse(map['competence_date'] as String),
       accountId: map['account_id'] as String?,
       installmentGroup: map['installment_group'] as String?,
       installmentNumber: (map['installment_number'] as num?)?.toInt(),
@@ -82,6 +93,7 @@ class Tx {
     required String description,
     required DateTime occurredOn,
     required TxType type,
+    DateTime? competenceDate,
     String? accountId,
     String? installmentGroup,
     int? installmentNumber,
@@ -95,6 +107,9 @@ class Tx {
       'amount': amount,
       'description': description,
       'occurred_on': Formatters.isoDate(occurredOn),
+      // Defaults to the purchase date; the caller passes the card's invoice month
+      // for credit-card purchases (see competenceFor). Requires migration 0016.
+      'competence_date': Formatters.isoDate(competenceDate ?? occurredOn),
       'type': type.name,
     };
     // Send the optional columns only when used, so plain expenses keep working

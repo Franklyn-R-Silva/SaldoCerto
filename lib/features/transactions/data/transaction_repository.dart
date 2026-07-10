@@ -12,6 +12,7 @@ import '../../../core/offline/offline_entities.dart';
 import '../../../core/offline/offline_gateway.dart';
 import '../../../core/offline/offline_sort.dart';
 import '../../../core/supabase/supabase_providers.dart';
+import '../domain/competence.dart';
 import '../domain/transaction.dart';
 
 final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
@@ -26,7 +27,10 @@ class TransactionRepository {
   final SupabaseClient _client;
   String get _uid => requireUserId(_client);
 
-  /// Transactions within [range], newest first.
+  /// Transactions whose **competence** falls in [range], newest first. The month
+  /// axis is competence, not the purchase date, so a credit-card purchase counts
+  /// in its invoice month (see [competenceFor]). Rows created before the
+  /// `competence_date` column existed fall back to `occurred_on`.
   Future<List<Tx>> fetchForMonth(MonthRange range) {
     return _gateway.readList(
       entity: kEntityTransactions,
@@ -36,8 +40,8 @@ class TransactionRepository {
             .from('transactions')
             .select()
             .eq('user_id', _uid)
-            .gte('occurred_on', range.startIso)
-            .lt('occurred_on', range.endIso)
+            .gte('competence_date', range.startIso)
+            .lt('competence_date', range.endIso)
             .order('occurred_on', ascending: false)
             .order('created_at', ascending: false);
         return rows.cast<Map<String, dynamic>>();
@@ -45,7 +49,8 @@ class TransactionRepository {
       cached: () async {
         final docs = await _gateway.cachedDocs(kEntityTransactions, _uid);
         final inRange = docs.where((d) {
-          final on = d['occurred_on'] as String?;
+          // Coalesce to occurred_on for rows synced before the column existed.
+          final on = (d['competence_date'] ?? d['occurred_on']) as String?;
           return on != null && on.compareTo(range.startIso) >= 0 &&
               on.compareTo(range.endIso) < 0;
         }).toList()
@@ -141,7 +146,9 @@ class TransactionRepository {
     );
   }
 
-  /// Inserts a single transaction and returns its new id.
+  /// Inserts a single transaction and returns its new id. [closingDay] is the
+  /// account's credit-card closing day (null for non-cards), used to compute the
+  /// invoice-month competence.
   Future<String> add({
     required String? categoryId,
     required double amount,
@@ -149,6 +156,7 @@ class TransactionRepository {
     required DateTime occurredOn,
     TxType type = TxType.expense,
     String? accountId,
+    int? closingDay,
     List<String> tags = const [],
   }) {
     return _gateway.insert(
@@ -160,6 +168,7 @@ class TransactionRepository {
         amount: amount,
         description: description,
         occurredOn: occurredOn,
+        competenceDate: competenceFor(occurredOn, closingDay),
         type: type,
         accountId: accountId,
         tags: tags,
@@ -177,6 +186,7 @@ class TransactionRepository {
     required DateTime occurredOn,
     required TxType type,
     String? accountId,
+    int? closingDay,
     List<String> tags = const [],
   }) {
     return _gateway.update(kEntityTransactions, _uid, id, {
@@ -184,6 +194,9 @@ class TransactionRepository {
       'amount': amount,
       'description': description,
       'occurred_on': Formatters.isoDate(occurredOn),
+      // Recompute competence: the date and/or account may have changed.
+      'competence_date':
+          Formatters.isoDate(competenceFor(occurredOn, closingDay)),
       'type': type.name,
       'account_id': accountId,
       'tags': tags,
@@ -221,26 +234,31 @@ class TransactionRepository {
     required DateTime firstDate,
     required int count,
     String? accountId,
+    int? closingDay,
     List<String> tags = const [],
   }) {
     final amounts = splitInstallmentAmounts(totalAmount, count);
     return [
       for (var i = 0; i < count; i++)
-        Tx.insertMap(
-          userId: _uid,
-          categoryId: categoryId,
-          amount: amounts[i],
-          description: description,
-          // Advance one month per parcel, clamping the day to the target
-          // month's length so e.g. Jan 31 → Feb 28 (not Mar 2/3).
-          occurredOn: installmentDate(firstDate, i),
-          type: TxType.expense,
-          accountId: accountId,
-          installmentGroup: groupId,
-          installmentNumber: i + 1,
-          installmentTotal: count,
-          tags: tags,
-        ),
+        () {
+          // Advance one month per parcel, clamping the day to the target month's
+          // length so e.g. Jan 31 → Feb 28 (not Mar 2/3).
+          final occurredOn = installmentDate(firstDate, i);
+          return Tx.insertMap(
+            userId: _uid,
+            categoryId: categoryId,
+            amount: amounts[i],
+            description: description,
+            occurredOn: occurredOn,
+            competenceDate: competenceFor(occurredOn, closingDay),
+            type: TxType.expense,
+            accountId: accountId,
+            installmentGroup: groupId,
+            installmentNumber: i + 1,
+            installmentTotal: count,
+            tags: tags,
+          );
+        }(),
     ];
   }
 
@@ -253,6 +271,7 @@ class TransactionRepository {
     required DateTime firstDate,
     required int count,
     String? accountId,
+    int? closingDay,
     List<String> tags = const [],
   }) {
     return _gateway.insertMany(
@@ -266,6 +285,7 @@ class TransactionRepository {
         firstDate: firstDate,
         count: count,
         accountId: accountId,
+        closingDay: closingDay,
         tags: tags,
       ),
     );
@@ -282,6 +302,7 @@ class TransactionRepository {
     required String description,
     required int count,
     String? accountId,
+    int? closingDay,
     List<String> tags = const [],
   }) async {
     final firstDate = await _installmentAnchor(oldGroupId);
@@ -296,6 +317,7 @@ class TransactionRepository {
         firstDate: firstDate,
         count: count,
         accountId: accountId,
+        closingDay: closingDay,
         tags: tags,
       ),
     );

@@ -15,7 +15,9 @@ import '../../../profile/data/profile_repository.dart';
 import '../dashboard_providers.dart';
 
 /// The 50/30/20 overview: three bars (Needs/Wants/Savings) showing spend vs
-/// target (= share × salary). Hidden unless the method is on and a salary is set.
+/// target (= share × recurring income: salary + recurring income, excluding
+/// one-off logged income — see budgetBaseIncomeProvider). Hidden unless the
+/// method is on and a salary is set.
 class Method503020Section extends ConsumerWidget {
   const Method503020Section({super.key});
 

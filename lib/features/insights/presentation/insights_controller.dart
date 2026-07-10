@@ -187,7 +187,7 @@ List<InsightCardData> buildInsights({
         icon: Icons.warning_amber_rounded,
         categoryName: cat.name,
         amount: Formatters.money(spent),
-        percent: (ratio * 100).toInt(),
+        percent: (ratio * 100).round(),
       ));
     }
   }
@@ -266,7 +266,7 @@ List<InsightCardData> buildInsights({
         type: InsightType.healthySavings,
         severity: InsightSeverity.success,
         icon: Icons.verified_rounded,
-        percent: (expenseRatio * 100).toInt(),
+        percent: (expenseRatio * 100).round(),
       ));
     }
   }
@@ -275,7 +275,12 @@ List<InsightCardData> buildInsights({
   // Only for users who classify categories (i.e. use the method); Savings is
   // never flagged (saving MORE than 20% is good, not a problem). Bucket usage =
   // variable expenses + active fixed bills, matching the dashboard's bars.
-  if (effectiveIncome > 0 && categories.any((c) => c.bucket != null)) {
+  //
+  // The target base is salary + recurring income (NOT effectiveIncome), so a
+  // one-off logged income doesn't inflate the 50/30/20 targets for the month —
+  // matching the dashboard's bucketSummaryProvider (budgetBaseIncomeProvider).
+  final bucketBaseIncome = monthlySalary + billIncome;
+  if (bucketBaseIncome > 0 && categories.any((c) => c.bucket != null)) {
     final spentByBucket = <CategoryBucket, double>{};
     for (final cat in categories) {
       final bucket = cat.bucket;
@@ -298,7 +303,7 @@ List<InsightCardData> buildInsights({
     CategoryBucket? worst;
     var worstOver = 0.0;
     for (final bucket in [CategoryBucket.needs, CategoryBucket.wants]) {
-      final target = (kBucketShare[bucket] ?? 0) * effectiveIncome;
+      final target = (kBucketShare[bucket] ?? 0) * bucketBaseIncome;
       final over = (spentByBucket[bucket] ?? 0) - target;
       if (over > 0 && over > worstOver) {
         worstOver = over;
@@ -312,7 +317,7 @@ List<InsightCardData> buildInsights({
         severity: InsightSeverity.warning,
         icon: Icons.pie_chart_outline_rounded,
         bucket: worst,
-        percent: (spentByBucket[worst]! / effectiveIncome * 100).round(),
+        percent: (spentByBucket[worst]! / bucketBaseIncome * 100).round(),
         count: ((kBucketShare[worst] ?? 0) * 100).round(),
       ));
     }
