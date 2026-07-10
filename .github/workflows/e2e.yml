@@ -1,0 +1,51 @@
+name: E2E
+
+# Testes end-to-end (integration_test) rodam num emulador Android provisionado
+# em CI, pois `integration_test` compila e instala o app num device real.
+# Separado do ci.yml (analyze/test/build) porque o emulador é mais lento.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration-test:
+    name: Integration tests (Android emulator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # `.env` é asset declarado no pubspec; placeholders bastam (o E2E de boot
+      # mocka o Supabase e não conecta).
+      - name: Create placeholder .env
+        run: cp .env.example .env
+
+      - run: flutter pub get
+
+      # KVM habilita aceleração do emulador no runner Linux.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run integration tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          script: flutter test integration_test
