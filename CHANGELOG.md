@@ -8,6 +8,25 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.29.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.28.1...v1.29.0) (2026-07-10)
+
+
+### Features
+
+* **analytics:** telemetria do funil do tutorial (Firebase Analytics) ([02d0465](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/02d04652ba479642efbef0b69fba404228cc3c68))
+* **budget:** 50/30/20 usa a renda total do mes como base ([c735927](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c7359279639982dd109f05742739b6b6abe28a1b))
+* **calendar:** opcao de recolher o calendario (telas pequenas) ([4a295ae](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/4a295ae737575913c7478d8be34c8bd0ff017153))
+* **goals:** aporte em meta conta como poupanca no 50/30/20 ([805642a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/805642ad358bc6f7bcea3009afdc953dac51c7c3))
+* **insights:** baldes 50/30/20 e taxa de poupanca no assistente ([2e41852](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2e418528851d90bbdcda70a1b04260b4026e2055))
+* **onboarding:** checklist "Primeiros passos" no dashboard ([bfd974b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/bfd974b1e8f7b23dfd5fbbb6f32f865149cd1b7b))
+* **transactions:** parcelamento com juros ([5c19a06](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/5c19a06c2907724acabf9cb6a645aeeaed1cbdad))
+
+
+### Bug Fixes
+
+* **finance:** assistente e grafico de tendencia com o fluxo real ([5e4049f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/5e4049fd29f2388bd1924031ea9e916ab429ad04))
+* **money:** parseAmount nao trata mais ponto decimal como milhar ([a69aabe](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a69aabec0636f510da048e93ae5ba359c6cd6986))
+
 ## [1.28.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.28.0...v1.28.1) (2026-07-08)
 
 
