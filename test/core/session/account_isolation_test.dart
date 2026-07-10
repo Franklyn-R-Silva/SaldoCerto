@@ -5,12 +5,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/calendar/presentation/calendar_view_prefs.dart';
+import 'package:saldocerto/features/dashboard/presentation/dashboard_view_prefs.dart';
 import 'package:saldocerto/features/home/presentation/biometric_prompt_provider.dart';
 import 'package:saldocerto/features/home/presentation/first_transaction_provider.dart';
 import 'package:saldocerto/features/home/presentation/plans_intro_provider.dart';
 import 'package:saldocerto/features/transactions/domain/transaction.dart';
 import 'package:saldocerto/features/transactions/domain/tx_template.dart';
 import 'package:saldocerto/features/transactions/presentation/transactions_controller.dart';
+import 'package:saldocerto/features/transactions/presentation/transactions_view_prefs.dart';
 import 'package:saldocerto/features/transactions/presentation/tx_templates_provider.dart';
 
 /// A controllable stand-in for the signed-in user id, to simulate logging out of
@@ -113,5 +116,42 @@ void main() {
     // Switching accounts must land back on the current month, not A's choice.
     c.read(_userIdProvider.notifier).set('user-b');
     expect(c.read(selectedMonthProvider), thisMonth);
+  });
+
+  test('cosmetic view toggles do NOT bleed between accounts', () async {
+    SharedPreferences.setMockInitialValues({});
+    final c = ProviderContainer(overrides: [
+      authUserIdProvider.overrideWith((ref) => ref.watch(_userIdProvider)),
+    ]);
+    addTearDown(c.dispose);
+    c
+      ..listen(calendarCollapsedProvider, (_, _) {})
+      ..listen(pieShowLegendProvider, (_, _) {})
+      ..listen(txHideTagsProvider, (_, _) {});
+    await _settle();
+
+    // Account A flips all three away from their defaults
+    // (calendar false→true, pie legend true→false, tags false→true).
+    await c.read(calendarCollapsedProvider.notifier).toggle();
+    await c.read(pieShowLegendProvider.notifier).toggle();
+    await c.read(txHideTagsProvider.notifier).set(true);
+    expect(c.read(calendarCollapsedProvider), isTrue);
+    expect(c.read(pieShowLegendProvider), isFalse);
+    expect(c.read(txHideTagsProvider), isTrue);
+
+    // Account B must start at the defaults, not inherit A's look.
+    c.read(_userIdProvider.notifier).set('user-b');
+    await _settle();
+    expect(c.read(calendarCollapsedProvider), isFalse,
+        reason: "account B must not inherit account A's collapsed calendar");
+    expect(c.read(pieShowLegendProvider), isTrue);
+    expect(c.read(txHideTagsProvider), isFalse);
+
+    // Switching back to A restores A's own choices.
+    c.read(_userIdProvider.notifier).set('user-a');
+    await _settle();
+    expect(c.read(calendarCollapsedProvider), isTrue);
+    expect(c.read(pieShowLegendProvider), isFalse);
+    expect(c.read(txHideTagsProvider), isTrue);
   });
 }
