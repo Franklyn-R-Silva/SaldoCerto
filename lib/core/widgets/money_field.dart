@@ -17,6 +17,7 @@ class MoneyField extends StatelessWidget {
     this.hint,
     this.validator,
     this.autofocus = false,
+    this.suffixIcon,
   });
 
   final TextEditingController controller;
@@ -24,6 +25,9 @@ class MoneyField extends StatelessWidget {
   final String? hint;
   final String? Function(String?)? validator;
   final bool autofocus;
+
+  /// Optional trailing widget (e.g. an [InfoHint] explaining the field).
+  final Widget? suffixIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +46,7 @@ class MoneyField extends StatelessWidget {
         labelText: effectiveLabel,
         hintText: hint,
         prefixText: '${Formatters.currency.symbol} ',
+        suffixIcon: suffixIcon,
       ),
       validator: validator ??
           (value) {

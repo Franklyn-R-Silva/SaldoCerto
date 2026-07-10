@@ -9,6 +9,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/privacy/privacy_provider.dart';
+import '../../../../core/widgets/info_hint.dart';
 import '../../../budget/domain/budget_method.dart';
 import '../../../budget/domain/category.dart';
 import '../../../profile/data/profile_repository.dart';
@@ -43,6 +44,11 @@ class Method503020Section extends ConsumerWidget {
             Text(l10n.method503020Title,
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(width: 6),
+            InfoHint(
+              title: l10n.info503020Title,
+              message: l10n.info503020Body,
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),

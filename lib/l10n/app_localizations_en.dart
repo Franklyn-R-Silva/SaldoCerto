@@ -12,6 +12,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'SaldoCerto';
 
   @override
+  String get commonGotIt => 'Got it';
+
+  @override
+  String get infoHintLabel => 'Help';
+
+  @override
+  String get infoBalanceTitle => 'What is the balance?';
+
+  @override
+  String get infoBalanceBody =>
+      'It\'s how much is left for you to spend this month. It starts from your income and goes down as you log fixed bills and expenses. If it turns red, you spent more than you earned this month.';
+
+  @override
+  String get info503020Title => 'What is the 50/30/20 method?';
+
+  @override
+  String get info503020Body =>
+      'A simple rule for splitting income: 50% for Needs (rent, groceries, bills), 30% for Wants (leisure, shopping) and 20% for Savings. The bars show how much of each part you have used against the target.';
+
+  @override
+  String get infoUnbudgetedTitle => 'What is \'free to budget\'?';
+
+  @override
+  String get infoUnbudgetedBody =>
+      'It\'s the part of your salary you haven\'t yet assigned to any category. The goal is to get close to zero — every real with a purpose. If it goes negative, the limits you set add up to more than you earn.';
+
+  @override
+  String get infoCategoryLimitTitle => 'What is the monthly limit?';
+
+  @override
+  String get infoCategoryLimitBody =>
+      'It\'s the cap you choose for spending in that category during the month (its \'budget\'). Leave it blank if you don\'t want a cap. The app warns you when you get close to or pass it.';
+
+  @override
+  String get infoRolloverTitle => 'What is rollover?';
+
+  @override
+  String get infoRolloverBody =>
+      'If you spend less than the limit in a month, the leftover carries into the next month and increases the available limit. Useful for spending that varies, like gifts or car maintenance.';
+
+  @override
+  String get infoEmergencyTitle => 'What is the emergency fund?';
+
+  @override
+  String get infoEmergencyBody =>
+      'It\'s money set aside only for the unexpected — losing your income, a medical emergency. The classic advice is to save 3 to 6 months of your expenses. The app shows how many months you already have saved.';
+
+  @override
+  String get infoInvoiceTitle => 'Why does the purchase go on this invoice?';
+
+  @override
+  String get infoInvoiceBody =>
+      'On a credit card the money doesn\'t leave right away: the purchase goes on the open invoice. If you buy after the closing day, it lands on next month\'s invoice — so the amount counts in the month the invoice closes, not on the purchase day.';
+
+  @override
+  String get infoFixedBillsTitle => 'Fixed bills × Expenses';
+
+  @override
+  String get infoFixedBillsBody =>
+      'Fixed bills are expenses that repeat every month (rent, subscriptions). Expenses are the day-to-day purchases you log one by one. Both, added together, come out of your income to form the month\'s balance.';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override

@@ -13,6 +13,7 @@ import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/info_hint.dart';
 import '../../../core/widgets/list_skeleton.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../../core/widgets/state_views.dart';
@@ -117,6 +118,8 @@ class _BudgetSummaryHeader extends ConsumerWidget {
               label: overAllocated ? l10n.budgetExceeded : l10n.budgetFreeToBudget,
               value: unbudgeted.abs(),
               color: overAllocated ? AppColors.expense : AppColors.income,
+              infoTitle: l10n.infoUnbudgetedTitle,
+              infoMessage: l10n.infoUnbudgetedBody,
             ),
           ),
         ],
@@ -130,26 +133,49 @@ class _SummaryItem extends StatelessWidget {
     required this.label,
     required this.value,
     required this.color,
+    this.infoTitle,
+    this.infoMessage,
   });
 
   final String label;
   final double value;
   final Color color;
 
+  /// Optional plain-language explainer shown as an (i) next to the label.
+  final String? infoTitle;
+  final String? infoMessage;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final labelStyle = theme.textTheme.labelSmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+      fontWeight: FontWeight.w600,
+    );
     return Column(
       children: [
-        Text(
-          label,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w600,
+        if (infoTitle != null && infoMessage != null)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(label,
+                    style: labelStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+              ),
+              const SizedBox(width: 3),
+              InfoHint(title: infoTitle!, message: infoMessage!, size: 14),
+            ],
+          )
+        else
+          Text(
+            label,
+            style: labelStyle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
         const SizedBox(height: 4),
         AnimatedNumber(
           value: value,

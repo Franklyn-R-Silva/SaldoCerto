@@ -11,6 +11,7 @@ import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
+import '../../../core/widgets/info_hint.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../profile/data/profile_repository.dart';
 import '../domain/category.dart';
@@ -158,6 +159,13 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
               child: MoneyField(
                 controller: _limit,
                 label: l10n.budgetMonthlyLimitLabel,
+                suffixIcon: Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: InfoHint(
+                    title: l10n.infoCategoryLimitTitle,
+                    message: l10n.infoCategoryLimitBody,
+                  ),
+                ),
                 validator: (value) {
                   // Empty = no limit (uncapped category). _save reads
                   // `parseAmount(...) ?? 0`, so blank must be allowed here.
@@ -178,7 +186,18 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                 contentPadding: EdgeInsets.zero,
                 value: _rolloverEnabled,
                 onChanged: (v) => setState(() => _rolloverEnabled = v),
-                title: Text(l10n.categoryRolloverToggle),
+                title: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(child: Text(l10n.categoryRolloverToggle)),
+                    const SizedBox(width: 4),
+                    InfoHint(
+                      title: l10n.infoRolloverTitle,
+                      message: l10n.infoRolloverBody,
+                      size: 16,
+                    ),
+                  ],
+                ),
                 subtitle: Text(l10n.categoryRolloverToggleSubtitle),
               ),
             ),
