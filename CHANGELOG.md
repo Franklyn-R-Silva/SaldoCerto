@@ -8,6 +8,19 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.30.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.29.0...v1.30.0) (2026-07-10)
+
+
+### Features
+
+* **transactions:** competência de fatura para compras no cartão ([fa52413](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/fa5241329956f04f97212753782b4a170ef18df6))
+
+
+### Bug Fixes
+
+* **finance:** corrige regras dos baldes, poupança, semana, juros e renda ([6617a9b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6617a9b93f06db44c0173191e47b0e945d008606))
+* **insights:** base do 50/30/20 usa renda recorrente e arredonda taxas ([ebc8c8b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ebc8c8bb272b5329b3bd5aa2c629789aad6d9380))
+
 ## [1.29.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.28.1...v1.29.0) (2026-07-10)
 
 
