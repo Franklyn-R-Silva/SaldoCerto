@@ -18,10 +18,12 @@ import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/accounts_controller.dart';
+import '../../accounts/presentation/accounts_providers.dart';
 import '../../budget/domain/category.dart';
 import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../data/transaction_repository.dart';
+import '../domain/competence.dart';
 import '../domain/installment_math.dart';
 import '../domain/transaction.dart';
 import '../domain/tx_template.dart';
@@ -421,6 +423,40 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                 ),
               ),
             ],
+            // Credit-card expense → surface which invoice it lands on. The
+            // purchase counts on the month the card's invoice closes (its
+            // competence), so a buy after closing shows the next invoice.
+            if (_type == TxType.expense)
+              Builder(builder: (context) {
+                Account? card;
+                for (final a in accounts) {
+                  if (a.id == _accountId && a.isCard) card = a;
+                }
+                if (card == null) return const SizedBox.shrink();
+                final invoiceMonth = competenceFor(_date, card.closingDay);
+                final due = cardCycleFor(card, invoiceMonth).dueDate;
+                final theme = Theme.of(context);
+                return Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: Row(
+                    children: [
+                      Icon(Icons.receipt_long_rounded,
+                          size: 16, color: theme.colorScheme.primary),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          l10n.txCardInvoiceInfo(
+                              Formatters.monthYear(invoiceMonth),
+                              Formatters.date(due)),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
             if (_type == TxType.expense) ...[
               const SizedBox(height: AppSpacing.md),
               StaggeredItem(

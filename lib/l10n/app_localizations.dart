@@ -2061,6 +2061,12 @@ abstract class AppLocalizations {
   /// **'Última parcela em {month}'**
   String txInstallmentEndsOn(String month);
 
+  /// No description provided for @txCardInvoiceInfo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entra na fatura de {month} · vence {due}'**
+  String txCardInvoiceInfo(String month, String due);
+
   /// No description provided for @txAmountParcel.
   ///
   /// In pt, this message translates to:

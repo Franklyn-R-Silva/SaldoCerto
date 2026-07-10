@@ -335,6 +335,8 @@
   "txInstallmentCount": "{count}x on card/monthly",
   "txInstallmentPreview": "That's {count} installments of {value} per month",
   "txInstallmentEndsOn": "Last installment in {month}",
+  "txCardInvoiceInfo": "Goes on the {month} invoice · due {due}",
+  "@txCardInvoiceInfo": { "placeholders": { "month": { "type": "String" }, "due": { "type": "String" } } },
   "txAmountParcel": "Installment amount",
   "txInstallmentByTotal": "Total",
   "txInstallmentByParcel": "Per installment",

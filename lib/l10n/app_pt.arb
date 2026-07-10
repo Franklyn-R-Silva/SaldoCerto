@@ -353,6 +353,8 @@
   "@txInstallmentPreview": { "placeholders": { "count": { "type": "int" }, "value": { "type": "String" } } },
   "txInstallmentEndsOn": "Última parcela em {month}",
   "@txInstallmentEndsOn": { "placeholders": { "month": { "type": "String" } } },
+  "txCardInvoiceInfo": "Entra na fatura de {month} · vence {due}",
+  "@txCardInvoiceInfo": { "placeholders": { "month": { "type": "String" }, "due": { "type": "String" } } },
   "txAmountParcel": "Valor da parcela",
   "txInstallmentByTotal": "Total",
   "txInstallmentByParcel": "Parcela",
