@@ -35,6 +35,11 @@ class MonthTotal {
 /// Salary is not a transaction, so without it the income line read ~0 for
 /// salaried users; there is no salary history, so the *current* salary is used
 /// as a proxy for every month (an approximation, but far better than zero).
+///
+/// Transactions are bucketed by **competence** (their invoice month for card
+/// purchases), the same axis the dashboard uses — so the trend bar for a month
+/// matches the "gasto do mês" the dashboard shows, instead of splitting a card
+/// purchase into a different month by its purchase date.
 final monthlyTotalsProvider = FutureProvider<List<MonthTotal>>((ref) async {
   // Recompute when the current month's transactions change (add/delete).
   ref.watch(transactionsControllerProvider);
@@ -46,7 +51,11 @@ final monthlyTotalsProvider = FutureProvider<List<MonthTotal>>((ref) async {
   final start = DateTime(now.year, now.month - 5, 1);
   final end = DateTime(now.year, now.month + 1, 1);
 
-  final txs = await repo.fetchBetween(start, end);
+  // Fetch one extra month back: a card purchase late in the month before `start`
+  // can have its competence (invoice month) fall inside the window. The rows are
+  // bucketed by competence below, so the extra month only supplies boundary rows.
+  final txs =
+      await repo.fetchBetween(DateTime(now.year, now.month - 6, 1), end);
 
   final spent = <String, double>{};
   final income = <String, double>{};
@@ -54,7 +63,7 @@ final monthlyTotalsProvider = FutureProvider<List<MonthTotal>>((ref) async {
 
   for (final t in txs) {
     if (t.isTransfer) continue; // transfers move money, not spend/earn it
-    final k = key(t.occurredOn);
+    final k = key(t.competenceDate); // competence axis, matching the dashboard
     if (t.type == TxType.expense) {
       spent[k] = (spent[k] ?? 0) + t.amount;
     } else {
