@@ -8,6 +8,22 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.31.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.30.1...v1.31.0) (2026-07-10)
+
+
+### Features
+
+* add Supabase and Postgres best practices agent skills and documentation ([a03bc92](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a03bc923216e3592d2c3860e30c346fed370e39d))
+* **budget:** botão para auto-sugerir limites das categorias ([d288fe7](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/d288fe703c32b1e0e3a03a9e83cddaca095bb811))
+* **ui:** ícones de ajuda (i) explicando conceitos para público leigo ([c6deb5a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c6deb5a1a0b6fd168d2891f65a159404de29b853))
+* **ui:** ícones de ajuda (i) explicando conceitos para público leigo ([c2d572b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c2d572b387fa7d8f4536b34276ae79d8f6221f9f))
+* **ui:** mais ícones de ajuda (i) e ignora devtools_options.yaml ([83ef165](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/83ef1653f03dc8dc1f40b033032a3eaf930c5a14))
+
+
+### Bug Fixes
+
+* **db:** garante competence_date nunca nulo (trigger) ([1c8726f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1c8726f81cd42dfa445d3053fe1661de8620fe1c))
+
 ## [1.30.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.30.0...v1.30.1) (2026-07-10)
 
 
