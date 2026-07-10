@@ -119,8 +119,15 @@ o `version:` do `pubspec.yaml`; o app a exibe via `package_info_plus`
 
 ## Testes
 
-Testes unitários em `test/` com `flutter_test` + `mocktail`: formatação
-(`Formatters`), regra de orçamento (`CategorySpend`) e o `AuthController` (com
-repositório mockado via `ProviderContainer` + override). Repositórios que dependem
-do encadeamento do `SupabaseClient` não são testados por unidade — cobertos por
-verificação manual/E2E.
+- **Unitários/widget** em `test/`, organizados **espelhando `lib/`**
+  (`test/core/<subsistema>/`, `test/features/<feature>/`), com `flutter_test` +
+  `mocktail`: formatação (`Formatters`), regras de orçamento (`CategorySpend`),
+  metas, contas, isolamento multi-conta, plano/premium, notificações, app lock, o
+  `AuthController` (repositório mockado via `ProviderContainer` + override) e o
+  espelho offline (SQLite in-memory via `sqflite_common_ffi`).
+- **E2E** em `integration_test/` com o pacote oficial `integration_test`: montam a
+  árvore inteira (router, temas, i18n). O boot deslogado é determinístico (mocka o
+  `SupabaseClient`); fluxos autenticados apontam para um Supabase de teste. Rodam
+  num emulador Android no CI (`.github/workflows/e2e.yml`).
+- Repositórios que só encadeiam o `SupabaseClient` seguem cobertos por E2E +
+  verificação manual, não por unidade.

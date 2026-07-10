@@ -5,38 +5,46 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
 import 'package:saldocerto/core/privacy/privacy_provider.dart';
+import 'package:saldocerto/core/session/user_scoped_prefs.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
 
-const _prefKey = 'privacy_hide_balance';
+// A chave real é escopada por conta (privacy_hide_balance__<uid>).
+String _keyFor(String uid) => userScopedKey('privacy_hide_balance', uid)!;
 
-/// Waits for the provider's async `_load` (SharedPreferences read) to settle.
+/// Espera o `_load` assíncrono (leitura de SharedPreferences) assentar.
 Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 30));
+
+ProviderContainer _containerFor(String? uid) {
+  final c = ProviderContainer(
+    overrides: [authUserIdProvider.overrideWithValue(uid)],
+  );
+  addTearDown(c.dispose);
+  return c;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('defaults to visible (false) when nothing is stored', () async {
+  test('default visível (false) quando nada está salvo', () async {
     SharedPreferences.setMockInitialValues({});
-    final c = ProviderContainer();
-    addTearDown(c.dispose);
+    final c = _containerFor('user-a');
     expect(c.read(privacyProvider), isFalse);
   });
 
-  test('toggle hides balances and persists the choice', () async {
+  test('toggle oculta saldos e persiste na chave escopada', () async {
     SharedPreferences.setMockInitialValues({});
-    final c = ProviderContainer();
-    addTearDown(c.dispose);
+    final c = _containerFor('user-a');
 
     await c.read(privacyProvider.notifier).toggle();
 
     expect(c.read(privacyProvider), isTrue);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getBool(_prefKey), isTrue);
+    expect(prefs.getBool(_keyFor('user-a')), isTrue);
   });
 
-  test('toggle twice returns to visible', () async {
+  test('toggle duas vezes volta a visível', () async {
     SharedPreferences.setMockInitialValues({});
-    final c = ProviderContainer();
-    addTearDown(c.dispose);
+    final c = _containerFor('user-a');
 
     await c.read(privacyProvider.notifier).toggle();
     await c.read(privacyProvider.notifier).toggle();
@@ -44,14 +52,38 @@ void main() {
     expect(c.read(privacyProvider), isFalse);
   });
 
-  test('loads a persisted "hidden" value on build', () async {
-    SharedPreferences.setMockInitialValues({_prefKey: true});
-    final c = ProviderContainer();
-    addTearDown(c.dispose);
+  test('carrega o valor "oculto" persistido no build', () async {
+    SharedPreferences.setMockInitialValues({_keyFor('user-a'): true});
+    final c = _containerFor('user-a');
 
-    // build() returns false synchronously, then _load() applies the stored value.
+    // build() retorna false síncrono; _load() aplica o valor salvo.
     expect(c.read(privacyProvider), isFalse);
     await _settle();
     expect(c.read(privacyProvider), isTrue);
+  });
+
+  test('isolamento: a escolha da conta A não vaza para a conta B', () async {
+    // A ocultou o saldo; B nunca mexeu.
+    SharedPreferences.setMockInitialValues({_keyFor('user-a'): true});
+
+    final b = _containerFor('user-b');
+    expect(b.read(privacyProvider), isFalse);
+    await _settle();
+    expect(b.read(privacyProvider), isFalse); // B continua visível — não herdou A
+
+    final a = _containerFor('user-a');
+    expect(a.read(privacyProvider), isFalse); // dispara build/_load (lazy)
+    await _settle();
+    expect(a.read(privacyProvider), isTrue); // A mantém a própria escolha
+  });
+
+  test('deslogado (uid null) fica visível e não persiste', () async {
+    SharedPreferences.setMockInitialValues({});
+    final c = _containerFor(null);
+
+    await c.read(privacyProvider.notifier).toggle();
+    expect(c.read(privacyProvider), isFalse);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool(_keyFor('user-a')), isNull);
   });
 }

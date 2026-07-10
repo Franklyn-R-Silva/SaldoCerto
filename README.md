@@ -134,9 +134,15 @@ conteúdo de cada arquivo em `supabase/migrations/`:
 | `0015_goal_target_date.sql` | `target_date` em `savings_goals` (prazo da meta + depósito mensal sugerido) |
 | `0016_transaction_competence.sql` | `competence_date` em `transactions` — mês em que a compra **conta** (fatura do cartão), separado da data da compra |
 | `0017_competence_never_null.sql` | Trigger que garante `competence_date` nunca nulo (preenche com `occurred_on`) — evita transação sumir do painel em clientes antigos |
+| `0018_security_and_perf_hardening.sql` | Endurecimento: RLS via `(select auth.uid())` (perf), índices de FK, `search_path` fixo em função |
+| `0019_revoke_definer_from_public.sql` | Revoga `execute` de `public` nas funções `SECURITY DEFINER` de gatilho (fecha os avisos do linter) |
+| `0020_verified_purchases.sql` | Tabela `verified_purchases` — antifraude: vincula cada `purchaseToken` a uma conta (usada pela edge function) |
 
 > Rode **todas, em ordem**, antes de usar o app. Não há `supabase db push` — a
 > aplicação é manual pelo SQL Editor.
+>
+> Após aplicar mudanças de schema, rode o **Database Linter** (Supabase → Advisors,
+> ou o MCP do Supabase) para pegar RLS faltante e gargalos de performance.
 
 ### 3. Rodar (modo desenvolvimento)
 
@@ -246,8 +252,8 @@ tem qualquer um dos dois (`isPremiumProvider`); `isProProvider` fica pronto para
 liberar recursos Pro no futuro.
 
 **AdMob** (`google_mobile_ads`):
-- O **App ID** fica no `AndroidManifest.xml` (`com.google.android.gms.ads.APPLICATION_ID`).
-  Está com o **ID de teste do Google** — troque pelo real antes de publicar.
+- O **App ID** fica no `AndroidManifest.xml` (`com.google.android.gms.ads.APPLICATION_ID`)
+  e já é o **App ID real** da conta AdMob (não mais o de teste).
 - O **ad unit** do banner vem de `ADMOB_BANNER_ID` no `.env`. Vazio → anúncio de
   **teste** no debug e **nenhum** no release (nunca sobe anúncio de teste para produção).
 - Crie uma conta em [AdMob](https://admob.google.com), registre o app, e gere um
@@ -267,6 +273,8 @@ liberar recursos Pro no futuro.
   spoofável). Para validar de verdade, deploie a edge function e ligue `VERIFY_PURCHASES=true`.
 - A função valida o *purchase token* na **Google Play Developer API** e grava
   `profiles.plan` com a service role; o cliente para de gravar o plano.
+- **Antifraude:** cada `purchaseToken` é vinculado a uma conta em `verified_purchases`
+  (migração `0020`); reapresentar o mesmo token em outra conta é recusado (`409`).
 - Setup: no Google Cloud vinculado à Play, ative a **Android Publisher API**, crie
   uma **service account** com acesso ao app e guarde a chave:
   `supabase secrets set GOOGLE_SERVICE_ACCOUNT_JSON="$(cat sa.json)"`, depois
@@ -302,7 +310,8 @@ flutter build appbundle --release
 
 | Item | Onde |
 |---|---|
-| Migração **`0017`** (e todas anteriores) aplicadas no Supabase | SQL Editor |
+| Migração **`0020`** (e todas anteriores) aplicadas no Supabase + **Advisors sem alertas** | SQL Editor / Advisors |
+| **Leaked Password Protection** ativado (Auth → Providers → Email) | Supabase |
 | **AdMob**: App ID real no manifest + `ADMOB_BANNER_ID` no `.env` | AdMob + `.env` |
 | Produtos **`premium_remove_ads`** (R$ 4,99) e **`premium_pro`** (R$ 9,99), não consumíveis | Play Console → Monetização |
 | Crashlytics: `android/app/google-services.json` do projeto Firebase (opcional) | Firebase Console |
@@ -358,47 +367,55 @@ dart run scripts/gen_version.dart        # gera version.json (metadados de git; 
 dart run scripts/tag_version.dart --push # cria/empurra a tag da versão atual (uso pontual)
 ```
 
-## MCP do Supabase (leitura — opcional)
+## Servidores MCP (para agentes de IA — opcional)
 
-Para inspecionar o banco a partir de um agente de IA (ex.: Claude Code) — "quantos
-usuários, transações por mês, checar schema" — o projeto traz um servidor **MCP
-oficial do Supabase** configurado em `.mcp.json`, rodando **local** e em
-**somente leitura** (`--read-only`).
+Para trabalhar o projeto com um agente de IA (ex.: Claude Code), o `.mcp.json`
+configura vários servidores **MCP** rodando **local** via `npx` (requer Node):
 
-**Segurança (leia antes):**
+| Servidor | Para que serve |
+|---|---|
+| **supabase** | Inspecionar o banco em **somente leitura** (`--read-only`): schema, dados, **Advisors** (segurança/perf) |
+| **dart** | Análise, testes e ferramentas Dart/Flutter |
+| **context7** | Documentação atualizada de bibliotecas (Flutter, Riverpod, Supabase…) |
+| **github** | Ler/gerenciar issues, PRs e o repositório |
+| **playwright** / **puppeteer** / **browsermcp** | Automação de navegador (testes web, screenshots) |
+| **filesystem** | Acesso a arquivos do projeto |
+| **sequentialthinking** | Raciocínio estruturado em passos |
 
-- 🔴 O token **não** vai no `.env`. Aquele `.env` é empacotado como asset do app
-  (`pubspec.yaml`), então um token de admin lá viajaria **dentro do APK**. O token
-  do MCP fica num arquivo separado, **`supabase-mcp.env`**, que é gitignored
-  (`*.env`) e **não** é asset — só existe na sua máquina.
-- 🔴 Prefira o servidor **local** (este setup) ao fluxo OAuth hospedado quando a
-  conta do Claude/IDE **não for sua**: o OAuth guardaria a autorização do seu
-  Supabase na conta de outra pessoa. O local usa um token no seu disco e não passa
-  por conta nenhuma na nuvem.
-- ⚠️ Um **Personal Access Token** dá acesso de administrador à sua conta Supabase.
-  O `--read-only` limita o MCP a leituras, mas o token em si é poderoso — mantenha
-  local e **revogue** no painel quando não precisar mais.
+**Segredos (leia antes):**
+
+- 🔴 Tokens **não** vão no `.env` do app. Aquele `.env` é empacotado como asset
+  (`pubspec.yaml`), então um token de admin lá viajaria **dentro do APK**. Os
+  segredos de MCP ficam em **`mcp.env`**, gitignored (`*.env`) e **não** asset —
+  só na sua máquina. O `.mcp.json` os carrega com `dotenv-cli`.
+- ⚠️ Um **Personal Access Token** (Supabase ou GitHub) dá acesso amplo à sua conta.
+  Mantenha local e **revogue** no painel quando não precisar mais.
 
 **Setup:**
 
 ```bash
-cp supabase-mcp.env.example supabase-mcp.env
-# 1. Gere um token em https://supabase.com/dashboard/account/tokens
-# 2. Cole em supabase-mcp.env (SUPABASE_ACCESS_TOKEN=sbp_...)
-# 3. Reinicie o Claude Code e aprove o servidor MCP "supabase" (confiança local)
+cp mcp.env.example mcp.env
+# 1. Supabase: gere um token em https://supabase.com/dashboard/account/tokens
+# 2. GitHub:   gere um token em https://github.com/settings/tokens
+# 3. Cole os dois em mcp.env (SUPABASE_ACCESS_TOKEN=... / GITHUB_PERSONAL_ACCESS_TOKEN=...)
+# 4. Reinicie o Claude Code e aprove os servidores MCP (confiança local)
 ```
-
-O `.mcp.json` roda `@supabase/mcp-server-supabase` via `npx` (requer Node), lendo o
-token com `dotenv-cli` do `supabase-mcp.env`, fixado no `project-ref` do projeto e
-em modo somente-leitura.
 
 ## Testes e verificação
 
 ```bash
-flutter analyze
-flutter test
-flutter build web       # valida a compilação completa (usa o .env)
+flutter analyze                     # deve ficar zerado antes de commitar
+flutter test                        # testes unitários/widget (test/, espelha lib/)
+flutter test --coverage             # gera coverage/lcov.info
+flutter test integration_test/      # E2E (precisa de device/emulador) — ver integration_test/README.md
+flutter build web                   # valida a compilação completa (usa o .env)
 ```
+
+- **Unitários/widget** em `test/`, organizados espelhando `lib/` (`test/core/<subsistema>/`,
+  `test/features/<feature>/`).
+- **E2E** em `integration_test/` com o pacote oficial `integration_test`: montam o
+  app inteiro (router, temas, i18n). Rodam em emulador no CI (`.github/workflows/e2e.yml`).
+- CI (`.github/workflows/ci.yml`): `analyze` + `test --coverage` + `build web` a cada PR/push.
 
 ## Documentação
 
@@ -407,6 +424,7 @@ flutter build web       # valida a compilação completa (usa o .env)
 - **`CHANGELOG.md`** — histórico de versões (gerado pelo Release Please).
 - **`dev-docs/play-store-listing.md`** — rascunhos da ficha da Play Store (pt/en/es) + gráficos.
 - **`docs/privacy-policy.html`** — política de privacidade (publique via GitHub Pages).
+- **`integration_test/README.md`** — como rodar os testes E2E (local, CI, fluxos autenticados).
 
 ## Estrutura
 
@@ -414,9 +432,16 @@ flutter build web       # valida a compilação completa (usa o .env)
 lib/
 ├── app/            # MaterialApp, tema, router
 ├── core/           # supabase, config, logging, formatação, erros, versão, widgets
-│   └── offline/    # espelho SQLite + outbox + sync (offline-first)
+│   ├── offline/    # espelho SQLite + outbox + sync (offline-first)
+│   ├── ads/        # banner AdMob        · purchases/  # in-app purchase
+│   ├── security/   # bloqueio biométrico · session/    # scoping por conta
+│   └── notifications/ · analytics/ · privacy/
 └── features/       # auth, onboarding, budget, transactions, recurring, dashboard, ...
-supabase/migrations # SQL do schema + RLS (0001–0017)
-docs/               # política de privacidade + rascunho da ficha da loja
+test/               # unitários/widget (espelha lib/)
+integration_test/   # E2E (pacote oficial integration_test)
+supabase/
+├── migrations/     # SQL do schema + RLS (0001–0020)
+└── functions/      # edge functions (verify-purchase)
+docs/               # política de privacidade + exclusão de conta (GitHub Pages)
 scripts/            # gen_version.dart, tag_version.dart
 ```

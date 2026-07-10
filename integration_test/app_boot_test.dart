@@ -34,7 +34,7 @@ void main() {
     final auth = _MockGoTrueClient();
     when(() => auth.currentUser).thenReturn(null);
     when(() => auth.onAuthStateChange)
-        .thenAnswer((_) => Stream<AuthState>.empty());
+        .thenAnswer((_) => const Stream<AuthState>.empty());
     final client = _MockSupabaseClient();
     when(() => client.auth).thenReturn(auth);
 
