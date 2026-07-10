@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
+import '../../../core/error/error_mapper.dart';
 import '../../../core/offline/local_store.dart';
 import '../../../core/offline/offline_entities.dart';
 import '../../../core/offline/sync_engine.dart';
@@ -36,11 +37,15 @@ class BackupService {
     final data = <String, List<Map<String, dynamic>>>{};
     for (final e in kOfflineEntities) {
       // Prefer the local mirror; fall back to the server (e.g. web has no store).
-      final rows = store != null
-          ? await store.allDocs(e.table, _uid)
-          : (await _client.from(e.table).select().eq(e.userColumn, _uid))
-              .cast<Map<String, dynamic>>();
-      data[e.table] = rows;
+      try {
+        final rows = store != null
+            ? await store.allDocs(e.table, _uid)
+            : (await _client.from(e.table).select().eq(e.userColumn, _uid))
+                .cast<Map<String, dynamic>>();
+        data[e.table] = rows;
+      } catch (err, st) {
+        throw mapError(err, st);
+      }
     }
     return data;
   }
@@ -110,7 +115,11 @@ class BackupService {
             {...r.cast<String, dynamic>(), e.userColumn: _uid},
       ];
       if (rows.isEmpty) continue;
-      await _client.from(e.table).upsert(rows);
+      try {
+        await _client.from(e.table).upsert(rows);
+      } catch (err, st) {
+        throw mapError(err, st);
+      }
       total += rows.length;
     }
     return total;
