@@ -34,4 +34,18 @@ jobs:
         run: flutter analyze
 
       - name: Test
-        run: flutter test
+        run: flutter test --coverage
+
+      # Compila a árvore inteira para pegar erros que o `analyze` não pega
+      # (ex.: geração de código, assets, tree-shaking de ícones). `build web`
+      # é o check de compilação full-tree mais rápido e não exige assinatura.
+      - name: Build (compile check)
+        run: flutter build web --no-web-resources-cdn
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          if-no-files-found: ignore

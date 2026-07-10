@@ -74,8 +74,41 @@ Deno.serve(async (req) => {
       return json({ error: 'not_purchased' }, 402);
     }
 
-    // Grant with the service role, escalating only (never downgrade).
     const admin = createClient(supabaseUrl, serviceKey);
+
+    // Antifraude: um purchaseToken pertence a UMA conta. Se já foi resgatado por
+    // outro usuário, recusa (evita compartilhar um token entre contas). O mesmo
+    // usuário reapresentando o token (restaurar compra) é idempotente e segue.
+    const { data: claim } = await admin
+      .from('verified_purchases')
+      .select('user_id')
+      .eq('purchase_token', purchaseToken)
+      .maybeSingle();
+    if (claim && claim.user_id !== user.id) {
+      return json({ error: 'token_already_claimed' }, 409);
+    }
+    if (!claim) {
+      const { error: insErr } = await admin.from('verified_purchases').insert({
+        purchase_token: purchaseToken,
+        user_id: user.id,
+        product_id: productId,
+        order_id: purchase.data.orderId ?? null,
+      });
+      // Corrida: se dois requests inserirem o mesmo token ao mesmo tempo, a PK
+      // rejeita o segundo. Revalida o dono; se for outra conta, recusa.
+      if (insErr) {
+        const { data: raced } = await admin
+          .from('verified_purchases')
+          .select('user_id')
+          .eq('purchase_token', purchaseToken)
+          .maybeSingle();
+        if (raced && raced.user_id !== user.id) {
+          return json({ error: 'token_already_claimed' }, 409);
+        }
+      }
+    }
+
+    // Grant with the service role, escalating only (never downgrade).
     const { data: current } = await admin
       .from('profiles')
       .select('plan')
@@ -88,6 +121,9 @@ Deno.serve(async (req) => {
 
     return json({ plan });
   } catch (e) {
-    return json({ error: String(e) }, 500);
+    // Loga o detalhe no servidor, mas devolve mensagem genérica ao cliente
+    // (não vaza stack/interno para quem chama).
+    console.error('verify-purchase error:', e);
+    return json({ error: 'internal_error' }, 500);
   }
 });
