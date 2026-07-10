@@ -8,6 +8,13 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.30.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.30.0...v1.30.1) (2026-07-10)
+
+
+### Bug Fixes
+
+* **reports:** totais mensais por competência, iguais ao dashboard ([fbd4fdd](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/fbd4fdd5f8bc8ac1d7f028ce31f0237683ab18ad))
+
 ## [1.30.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.29.0...v1.30.0) (2026-07-10)
 
 
