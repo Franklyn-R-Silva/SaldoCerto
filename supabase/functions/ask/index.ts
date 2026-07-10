@@ -237,8 +237,9 @@ Deno.serve(async (req) => {
     const answer = await personify(question, intent, result);
     return json({ intent, data: result, answer });
   } catch (e) {
-    // Loga o detalhe no servidor; devolve mensagem genérica ao cliente.
+    // DEBUG TEMPORÁRIO: devolve o erro real no próprio texto do chat, com status
+    // 200, para diagnosticar de dentro do app. REVERTER depois de identificar.
     console.error('ask error:', e);
-    return json({ error: 'internal_error' }, 500);
+    return json({ intent: 'DEBUG', answer: 'DEBUG: ' + String((e as any)?.message ?? e) });
   }
 });
