@@ -130,6 +130,10 @@ conteúdo de cada arquivo em `supabase/migrations/`:
 | `0011_tutorial_progress.sql` | `tutorials_seen`/`tutorials_armed` em `profiles` (progresso dos tutoriais, cross-device) |
 | `0012_fix_delete_account.sql` | Endurece `delete_user()`: apaga os dados de todas as tabelas explicitamente (LGPD) |
 | `0013_profile_plan.sql` | `plan` em `profiles` (espelho do plano comprado: `free`/`no_ads`/`pro`, server-side) |
+| `0014_budget_method.sql` | `budget_method` em `profiles` + `bucket` em `categories` (método **50/30/20**) |
+| `0015_goal_target_date.sql` | `target_date` em `savings_goals` (prazo da meta + depósito mensal sugerido) |
+| `0016_transaction_competence.sql` | `competence_date` em `transactions` — mês em que a compra **conta** (fatura do cartão), separado da data da compra |
+| `0017_competence_never_null.sql` | Trigger que garante `competence_date` nunca nulo (preenche com `occurred_on`) — evita transação sumir do painel em clientes antigos |
 
 > Rode **todas, em ordem**, antes de usar o app. Não há `supabase db push` — a
 > aplicação é manual pelo SQL Editor.
@@ -298,7 +302,7 @@ flutter build appbundle --release
 
 | Item | Onde |
 |---|---|
-| Migração **`0011`** (e todas anteriores) aplicadas no Supabase | SQL Editor |
+| Migração **`0017`** (e todas anteriores) aplicadas no Supabase | SQL Editor |
 | **AdMob**: App ID real no manifest + `ADMOB_BANNER_ID` no `.env` | AdMob + `.env` |
 | Produtos **`premium_remove_ads`** (R$ 4,99) e **`premium_pro`** (R$ 9,99), não consumíveis | Play Console → Monetização |
 | Crashlytics: `android/app/google-services.json` do projeto Firebase (opcional) | Firebase Console |
@@ -354,6 +358,40 @@ dart run scripts/gen_version.dart        # gera version.json (metadados de git; 
 dart run scripts/tag_version.dart --push # cria/empurra a tag da versão atual (uso pontual)
 ```
 
+## MCP do Supabase (leitura — opcional)
+
+Para inspecionar o banco a partir de um agente de IA (ex.: Claude Code) — "quantos
+usuários, transações por mês, checar schema" — o projeto traz um servidor **MCP
+oficial do Supabase** configurado em `.mcp.json`, rodando **local** e em
+**somente leitura** (`--read-only`).
+
+**Segurança (leia antes):**
+
+- 🔴 O token **não** vai no `.env`. Aquele `.env` é empacotado como asset do app
+  (`pubspec.yaml`), então um token de admin lá viajaria **dentro do APK**. O token
+  do MCP fica num arquivo separado, **`supabase-mcp.env`**, que é gitignored
+  (`*.env`) e **não** é asset — só existe na sua máquina.
+- 🔴 Prefira o servidor **local** (este setup) ao fluxo OAuth hospedado quando a
+  conta do Claude/IDE **não for sua**: o OAuth guardaria a autorização do seu
+  Supabase na conta de outra pessoa. O local usa um token no seu disco e não passa
+  por conta nenhuma na nuvem.
+- ⚠️ Um **Personal Access Token** dá acesso de administrador à sua conta Supabase.
+  O `--read-only` limita o MCP a leituras, mas o token em si é poderoso — mantenha
+  local e **revogue** no painel quando não precisar mais.
+
+**Setup:**
+
+```bash
+cp supabase-mcp.env.example supabase-mcp.env
+# 1. Gere um token em https://supabase.com/dashboard/account/tokens
+# 2. Cole em supabase-mcp.env (SUPABASE_ACCESS_TOKEN=sbp_...)
+# 3. Reinicie o Claude Code e aprove o servidor MCP "supabase" (confiança local)
+```
+
+O `.mcp.json` roda `@supabase/mcp-server-supabase` via `npx` (requer Node), lendo o
+token com `dotenv-cli` do `supabase-mcp.env`, fixado no `project-ref` do projeto e
+em modo somente-leitura.
+
 ## Testes e verificação
 
 ```bash
@@ -378,7 +416,7 @@ lib/
 ├── core/           # supabase, config, logging, formatação, erros, versão, widgets
 │   └── offline/    # espelho SQLite + outbox + sync (offline-first)
 └── features/       # auth, onboarding, budget, transactions, recurring, dashboard, ...
-supabase/migrations # SQL do schema + RLS (0001–0011)
+supabase/migrations # SQL do schema + RLS (0001–0017)
 docs/               # política de privacidade + rascunho da ficha da loja
 scripts/            # gen_version.dart, tag_version.dart
 ```
