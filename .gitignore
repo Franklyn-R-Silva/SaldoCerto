@@ -69,3 +69,6 @@ devtools_options.yaml
 
 # Terminal Paste Image folder
 .cp-images/
+
+# Local tool logs (MCP servers etc.) — machine-local, never versioned
+logs/
