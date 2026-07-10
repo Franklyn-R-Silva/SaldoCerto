@@ -5,6 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/home/presentation/biometric_prompt_provider.dart';
+import 'package:saldocerto/features/home/presentation/first_transaction_provider.dart';
+import 'package:saldocerto/features/home/presentation/plans_intro_provider.dart';
 import 'package:saldocerto/features/transactions/domain/transaction.dart';
 import 'package:saldocerto/features/transactions/domain/tx_template.dart';
 import 'package:saldocerto/features/transactions/presentation/transactions_controller.dart';
@@ -61,6 +64,35 @@ void main() {
     c.read(_userIdProvider.notifier).set('user-a');
     await _settle();
     expect(c.read(txTemplatesProvider).map((t) => t.id), ['a1']);
+  });
+
+  test('one-time onboarding nudges do NOT carry over to another account',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+    final c = ProviderContainer(overrides: [
+      authUserIdProvider.overrideWith((ref) => ref.watch(_userIdProvider)),
+    ]);
+    addTearDown(c.dispose);
+    c
+      ..listen(firstTransactionPromptProvider, (_, _) {})
+      ..listen(biometricPromptSeenProvider, (_, _) {})
+      ..listen(plansIntroSeenProvider, (_, _) {});
+    await _settle();
+
+    // Account A goes through the whole nudge chain.
+    await c.read(firstTransactionPromptProvider.notifier).markSeen();
+    await c.read(biometricPromptSeenProvider.notifier).markSeen();
+    await c.read(plansIntroSeenProvider.notifier).markSeen();
+    expect(c.read(firstTransactionPromptProvider), isTrue);
+
+    // Account B must start fresh (false = "still offer it"), not inherit A's
+    // "already seen" flags — otherwise B silently skips its onboarding.
+    c.read(_userIdProvider.notifier).set('user-b');
+    await _settle();
+    expect(c.read(firstTransactionPromptProvider), isFalse,
+        reason: 'account B must still be offered the first-transaction nudge');
+    expect(c.read(biometricPromptSeenProvider), isFalse);
+    expect(c.read(plansIntroSeenProvider), isFalse);
   });
 
   test('selected month resets to the current month on account change', () async {

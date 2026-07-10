@@ -1061,6 +1061,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get txAmountParcel => 'Installment amount';
+
+  @override
+  String get txInstallmentByTotal => 'Total';
+
+  @override
+  String get txInstallmentByParcel => 'Per installment';
+
+  @override
+  String get txInstallmentCashPrice => 'Cash price (optional)';
+
+  @override
+  String txInstallmentPreviewTotal(int count, String parcel, String total) {
+    return '${count}x of $parcel · total $total';
+  }
+
+  @override
+  String txInstallmentInterest(String amount) {
+    return 'Interest: $amount';
+  }
+
+  @override
+  String txInstallmentInterestRate(String amount, String rate) {
+    return 'Interest: $amount · ~$rate%/mo';
+  }
+
+  @override
   String txDateLabel(String date) {
     return 'Date: $date';
   }
@@ -1693,6 +1720,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarTitle => 'Financial Calendar';
 
   @override
+  String get calendarCollapse => 'Collapse calendar';
+
+  @override
+  String get calendarExpand => 'Show calendar';
+
+  @override
   String get calendarWeekdaySun => 'Sun';
 
   @override
@@ -1895,6 +1928,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String insightHealthySavingsDesc(int percent) {
     return 'You have committed only $percent% of your income so far, maintaining a safe margin for savings.';
+  }
+
+  @override
+  String get insightLowSavingsTitle => 'Your savings are low';
+
+  @override
+  String insightLowSavingsDesc(int percent) {
+    return 'You saved only $percent% of your income this month. A healthy target is to save around 20%.';
+  }
+
+  @override
+  String insightBucketOverTargetTitle(String bucket) {
+    return '$bucket bucket over target';
+  }
+
+  @override
+  String insightBucketOverTargetDesc(String bucket, int percent, int target) {
+    return 'You\'ve committed $percent% of your income to $bucket — the 50/30/20 target is $target%.';
   }
 
   @override
@@ -2385,4 +2436,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsProBadge => 'Pro';
+
+  @override
+  String get gettingStartedTitle => 'Getting started';
+
+  @override
+  String gettingStartedProgress(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get gettingStartedDismiss => 'Dismiss';
+
+  @override
+  String get gettingStartedTxTitle => 'Log your first transaction';
+
+  @override
+  String get gettingStartedBudgetTitle => 'Create a budget';
+
+  @override
+  String get gettingStartedRecurringTitle => 'Add a recurring bill';
+
+  @override
+  String get gettingStartedGoalTitle => 'Create a goal';
 }

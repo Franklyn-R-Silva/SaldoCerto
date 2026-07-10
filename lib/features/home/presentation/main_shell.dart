@@ -13,6 +13,7 @@ import 'package:showcaseview/showcaseview.dart';
 
 // Project imports:
 import '../../../core/ads/ad_banner.dart';
+import '../../../core/analytics/analytics_service.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/privacy/privacy_provider.dart';
@@ -77,6 +78,10 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// Guards the welcome walkthrough so it is scheduled once per "armed" state.
   /// Reset whenever the tour is no longer pending, so replaying from Help works.
   bool _shellTourHandled = false;
+
+  /// The walkthrough step currently on screen (0-based), tracked for the
+  /// `tutorial_dismiss` analytics event (which step the user quit at).
+  int _currentShellStep = 0;
 
   /// Guards the one-time 50/30/20 invite for existing users (who never see the
   /// first-run tour, so the post-onboarding nudge chain wouldn't reach them).
@@ -146,8 +151,15 @@ class _MainShellState extends ConsumerState<MainShell> {
       autoPlay: false,
       enableAutoScroll: false,
       onStart: _onTourStepStart,
-      onFinish: _endTour,
-      onDismiss: (_) => _endTour(),
+      onFinish: () {
+        unawaited(ref.read(analyticsProvider).tutorialCompleted('shell'));
+        _endTour();
+      },
+      onDismiss: (_) {
+        unawaited(
+            ref.read(analyticsProvider).tutorialDismissed('shell', _currentShellStep));
+        _endTour();
+      },
     );
 
     // Wire the launcher quick action (Android/iOS only). Registering the handler
@@ -236,7 +248,9 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// Fired as each showcase step begins — swaps the body to reveal that tab's
   /// screen. Runs before the overlay measures the (AppBar/nav bar/FAB) target,
   /// and the body swap never moves those targets, so the overlay stays stable.
-  void _onTourStepStart(int? _, GlobalKey key) {
+  void _onTourStepStart(int? index, GlobalKey key) {
+    _currentShellStep = index ?? _currentShellStep;
+    unawaited(ref.read(analyticsProvider).tutorialStep('shell', _currentShellStep));
     final body = _bodyForStep(key);
     if (mounted && _tourBodyIndex != body) {
       setState(() => _tourBodyIndex = body);
@@ -250,16 +264,23 @@ class _MainShellState extends ConsumerState<MainShell> {
     if (mounted && _tourBodyIndex != null) {
       setState(() => _tourBodyIndex = null);
     }
-    _maybePromptFirstTransaction();
+    unawaited(_maybePromptFirstTransaction());
   }
 
   /// After the very first tour, gently guide the user into logging their first
   /// transaction: land on the Dashboard and open the add-transaction form. It
   /// is fully skippable (they can just close the sheet) and only ever fires
   /// once — a replay of the tutorial from Settings won't re-trigger it.
-  void _maybePromptFirstTransaction() {
-    if (ref.read(firstTransactionPromptProvider) != false) return;
-    ref.read(firstTransactionPromptProvider.notifier).markSeen();
+  ///
+  /// Awaits the persisted flag first: reading its `null` loading state as "seen"
+  /// would drop the nudge for a genuine new user when the tour ends before the
+  /// async read settles (a fast skip on a cold start).
+  Future<void> _maybePromptFirstTransaction() async {
+    if (await ref.read(firstTransactionPromptProvider.notifier).ensureLoaded()) {
+      return;
+    }
+    if (!mounted) return;
+    await ref.read(firstTransactionPromptProvider.notifier).markSeen();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       if (_index != 0) setState(() => _index = 0);
@@ -276,8 +297,10 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// actually do biometrics and the lock isn't already on; skippable and never
   /// shown again once seen.
   Future<void> _maybePromptBiometric() async {
-    if (ref.read(biometricPromptSeenProvider) != false) return; // null/true → skip
-    if (ref.read(appLockEnabledProvider)) return; // already protected
+    if (await ref.read(biometricPromptSeenProvider.notifier).ensureLoaded()) {
+      return; // already seen
+    }
+    if (!mounted || ref.read(appLockEnabledProvider)) return; // already protected
     final available = await ref.read(biometricAvailableProvider.future);
     if (!available || !mounted) return;
     await ref.read(biometricPromptSeenProvider.notifier).markSeen();
@@ -311,7 +334,10 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// it isn't already on and the user has a salary. Accepting classifies the
   /// existing categories by heuristic (adjustable later) and turns it on.
   Future<void> _maybePromptBudgetMethod() async {
-    if (ref.read(budgetMethodPromptSeenProvider) != false) return;
+    if (await ref.read(budgetMethodPromptSeenProvider.notifier).ensureLoaded()) {
+      return;
+    }
+    if (!mounted) return;
     final profile = ref.read(profileProvider).asData?.value;
     if (profile == null || profile.uses503020 || profile.monthlySalary <= 0) {
       return;
@@ -349,8 +375,10 @@ class _MainShellState extends ConsumerState<MainShell> {
   /// Offers the plans page a single time after onboarding (only for free users),
   /// then never again. Non-forcing: it's a normal pushed page the user can leave.
   Future<void> _maybeShowPlansIntro() async {
-    if (ref.read(plansIntroSeenProvider) != false) return; // null/true → skip
-    if (ref.read(isPremiumProvider)) return;
+    if (await ref.read(plansIntroSeenProvider.notifier).ensureLoaded()) {
+      return; // already seen
+    }
+    if (!mounted || ref.read(isPremiumProvider)) return;
     await ref.read(plansIntroSeenProvider.notifier).markSeen();
     if (!mounted) return;
     await Navigator.of(context).push(

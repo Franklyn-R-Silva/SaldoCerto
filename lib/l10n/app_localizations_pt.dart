@@ -1061,6 +1061,33 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get txAmountParcel => 'Valor da parcela';
+
+  @override
+  String get txInstallmentByTotal => 'Total';
+
+  @override
+  String get txInstallmentByParcel => 'Parcela';
+
+  @override
+  String get txInstallmentCashPrice => 'Valor à vista (opcional)';
+
+  @override
+  String txInstallmentPreviewTotal(int count, String parcel, String total) {
+    return '${count}x de $parcel · total $total';
+  }
+
+  @override
+  String txInstallmentInterest(String amount) {
+    return 'Juros: $amount';
+  }
+
+  @override
+  String txInstallmentInterestRate(String amount, String rate) {
+    return 'Juros: $amount · ~$rate% ao mês';
+  }
+
+  @override
   String txDateLabel(String date) {
     return 'Data: $date';
   }
@@ -1690,6 +1717,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get calendarTitle => 'Calendário Financeiro';
 
   @override
+  String get calendarCollapse => 'Recolher calendário';
+
+  @override
+  String get calendarExpand => 'Mostrar calendário';
+
+  @override
   String get calendarWeekdaySun => 'Dom';
 
   @override
@@ -1897,6 +1930,24 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String insightHealthySavingsDesc(int percent) {
     return 'Você comprometeu apenas $percent% da sua renda até agora, mantendo margem segura para economias.';
+  }
+
+  @override
+  String get insightLowSavingsTitle => 'Sua poupança está baixa';
+
+  @override
+  String insightLowSavingsDesc(int percent) {
+    return 'Você guardou só $percent% da sua renda neste mês. Uma meta saudável é poupar cerca de 20%.';
+  }
+
+  @override
+  String insightBucketOverTargetTitle(String bucket) {
+    return 'Balde $bucket acima da meta';
+  }
+
+  @override
+  String insightBucketOverTargetDesc(String bucket, int percent, int target) {
+    return 'Você já comprometeu $percent% da renda com $bucket — a meta do método 50/30/20 é $target%.';
   }
 
   @override
@@ -2389,4 +2440,27 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsProBadge => 'Pro';
+
+  @override
+  String get gettingStartedTitle => 'Primeiros passos';
+
+  @override
+  String gettingStartedProgress(int done, int total) {
+    return '$done de $total';
+  }
+
+  @override
+  String get gettingStartedDismiss => 'Dispensar';
+
+  @override
+  String get gettingStartedTxTitle => 'Registrar 1ª transação';
+
+  @override
+  String get gettingStartedBudgetTitle => 'Criar um orçamento';
+
+  @override
+  String get gettingStartedRecurringTitle => 'Adicionar conta a pagar';
+
+  @override
+  String get gettingStartedGoalTitle => 'Criar uma meta';
 }

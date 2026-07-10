@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 // Project imports:
+import '../../../core/analytics/analytics_service.dart';
 import '../../../l10n/app_localizations.dart';
 import 'tutorial_provider.dart';
 
@@ -95,8 +96,14 @@ mixin ScreenTutorialHost<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       scope: tutorialScope,
       autoPlay: false,
       enableAutoScroll: true,
-      onFinish: _markSeen,
-      onDismiss: (_) => _markSeen(),
+      onFinish: () {
+        unawaited(ref.read(analyticsProvider).tutorialCompleted(tourId));
+        unawaited(_markSeen());
+      },
+      onDismiss: (_) {
+        unawaited(ref.read(analyticsProvider).tutorialDismissed(tourId, 0));
+        unawaited(_markSeen());
+      },
     );
   }
 

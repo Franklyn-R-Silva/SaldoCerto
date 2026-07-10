@@ -1062,6 +1062,33 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get txAmountParcel => 'Valor de la cuota';
+
+  @override
+  String get txInstallmentByTotal => 'Total';
+
+  @override
+  String get txInstallmentByParcel => 'Cuota';
+
+  @override
+  String get txInstallmentCashPrice => 'Precio de contado (opcional)';
+
+  @override
+  String txInstallmentPreviewTotal(int count, String parcel, String total) {
+    return '${count}x de $parcel · total $total';
+  }
+
+  @override
+  String txInstallmentInterest(String amount) {
+    return 'Intereses: $amount';
+  }
+
+  @override
+  String txInstallmentInterestRate(String amount, String rate) {
+    return 'Intereses: $amount · ~$rate%/mes';
+  }
+
+  @override
   String txDateLabel(String date) {
     return 'Fecha: $date';
   }
@@ -1691,6 +1718,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get calendarTitle => 'Calendario Financiero';
 
   @override
+  String get calendarCollapse => 'Contraer calendario';
+
+  @override
+  String get calendarExpand => 'Mostrar calendario';
+
+  @override
   String get calendarWeekdaySun => 'Dom';
 
   @override
@@ -1898,6 +1931,24 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String insightHealthySavingsDesc(int percent) {
     return 'Solo has comprometido el $percent% de tus ingresos hasta ahora, manteniendo un margen seguro para ahorrar.';
+  }
+
+  @override
+  String get insightLowSavingsTitle => 'Tu ahorro está bajo';
+
+  @override
+  String insightLowSavingsDesc(int percent) {
+    return 'Este mes ahorraste solo el $percent% de tus ingresos. Una meta saludable es ahorrar alrededor del 20%.';
+  }
+
+  @override
+  String insightBucketOverTargetTitle(String bucket) {
+    return 'Grupo $bucket sobre la meta';
+  }
+
+  @override
+  String insightBucketOverTargetDesc(String bucket, int percent, int target) {
+    return 'Ya comprometiste el $percent% de tus ingresos en $bucket — la meta del método 50/30/20 es $target%.';
   }
 
   @override
@@ -2390,4 +2441,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsProBadge => 'Pro';
+
+  @override
+  String get gettingStartedTitle => 'Primeros pasos';
+
+  @override
+  String gettingStartedProgress(int done, int total) {
+    return '$done de $total';
+  }
+
+  @override
+  String get gettingStartedDismiss => 'Descartar';
+
+  @override
+  String get gettingStartedTxTitle => 'Registra tu primera transacción';
+
+  @override
+  String get gettingStartedBudgetTitle => 'Crear un presupuesto';
+
+  @override
+  String get gettingStartedRecurringTitle => 'Agregar una cuenta recurrente';
+
+  @override
+  String get gettingStartedGoalTitle => 'Crear una meta';
 }

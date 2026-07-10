@@ -22,6 +22,7 @@ import 'widgets/balance_card.dart';
 import 'widgets/budget_progress_section.dart';
 import 'widgets/charts_carousel.dart';
 import 'widgets/credit_cards_section.dart';
+import 'widgets/getting_started_card.dart';
 import 'widgets/method_503020_section.dart';
 import 'widgets/period_spending_cards.dart';
 import 'widgets/remove_ads_card.dart';
@@ -73,17 +74,20 @@ class DashboardScreen extends ConsumerWidget {
           else ...[
             const StaggeredItem(index: 1, child: _BalanceSection()),
             const SizedBox(height: AppSpacing.md),
-            const StaggeredItem(index: 2, child: SmartAssistantBanner()),
+            // Activation checklist for new users; hides itself once complete or
+            // dismissed (carries its own bottom margin, so no spacer here).
+            const StaggeredItem(index: 2, child: GettingStartedCard()),
+            const StaggeredItem(index: 3, child: SmartAssistantBanner()),
             const SizedBox(height: AppSpacing.sm),
-            const StaggeredItem(index: 3, child: PeriodSpendingCards()),
-            const StaggeredItem(index: 4, child: CreditCardsSection()),
+            const StaggeredItem(index: 4, child: PeriodSpendingCards()),
+            const StaggeredItem(index: 5, child: CreditCardsSection()),
             const SizedBox(height: AppSpacing.lg),
-            const StaggeredItem(index: 5, child: ChartsCarousel()),
+            const StaggeredItem(index: 6, child: ChartsCarousel()),
             const SizedBox(height: AppSpacing.lg),
-            const StaggeredItem(index: 6, child: Method503020Section()),
-            const StaggeredItem(index: 7, child: BudgetProgressSection()),
+            const StaggeredItem(index: 7, child: Method503020Section()),
+            const StaggeredItem(index: 8, child: BudgetProgressSection()),
             const SizedBox(height: AppSpacing.md),
-            const StaggeredItem(index: 8, child: RemoveAdsCard()),
+            const StaggeredItem(index: 9, child: RemoveAdsCard()),
           ],
         ],
       ),

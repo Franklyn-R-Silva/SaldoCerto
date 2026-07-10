@@ -1,32 +1,19 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+// Project imports:
+import '../../../core/session/account_scoped_flag.dart';
 
 /// Tracks whether the one-time "enable app lock?" prompt — offered once to new
 /// users right after onboarding — has already been shown.
 ///
-/// `null` while loading, `false` when it should still be shown, `true` once seen.
+/// `null` while loading, `false` when it should still be shown, `true` once
+/// seen. Per-account (see [AccountScopedFlag]).
 final biometricPromptSeenProvider =
     NotifierProvider<BiometricPromptController, bool?>(
         BiometricPromptController.new);
 
-class BiometricPromptController extends Notifier<bool?> {
-  static const _key = 'biometric_prompt_seen';
-
+class BiometricPromptController extends AccountScopedFlag {
   @override
-  bool? build() {
-    _load();
-    return null;
-  }
-
-  Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
-    state = prefs.getBool(_key) ?? false;
-  }
-
-  Future<void> markSeen() async {
-    state = true;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_key, true);
-  }
+  String get baseKey => 'biometric_prompt_seen';
 }

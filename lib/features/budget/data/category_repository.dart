@@ -14,6 +14,15 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
       ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
+/// The account's dedicated savings category (bucket = savings + savings icon),
+/// or null when none exists yet. Pure so the selection rule is unit-testable.
+Category? findSavingsCategory(List<Category> categories) {
+  for (final c in categories) {
+    if (c.bucket == CategoryBucket.savings && c.iconKey == 'savings') return c;
+  }
+  return null;
+}
+
 class CategoryRepository {
   CategoryRepository(this._gateway, this._client);
 
@@ -45,6 +54,23 @@ class CategoryRepository {
 
   Future<void> create(Category category) =>
       _gateway.insert(kEntityCategories, _uid, category.toInsert(_uid));
+
+  /// The id of the account's savings category, creating one named [name] if it
+  /// doesn't exist yet. Goal deposits attribute to it so the money lands in the
+  /// 50/30/20 savings bucket instead of vanishing as an uncategorized expense.
+  Future<String> ensureSavingsCategoryId(String name) async {
+    final existing = findSavingsCategory(await fetchAll());
+    if (existing != null) return existing.id;
+    final category = Category(
+      id: '',
+      name: name,
+      colorValue: 0xFFDB2777, // pink — matches the onboarding savings starter
+      iconKey: 'savings',
+      monthlyLimit: 0,
+      bucket: CategoryBucket.savings,
+    );
+    return _gateway.insert(kEntityCategories, _uid, category.toInsert(_uid));
+  }
 
   Future<void> update(Category category) => _gateway.update(
       kEntityCategories, _uid, category.id, category.toUpdate());

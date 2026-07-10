@@ -2061,6 +2061,48 @@ abstract class AppLocalizations {
   /// **'Última parcela em {month}'**
   String txInstallmentEndsOn(String month);
 
+  /// No description provided for @txAmountParcel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor da parcela'**
+  String get txAmountParcel;
+
+  /// No description provided for @txInstallmentByTotal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Total'**
+  String get txInstallmentByTotal;
+
+  /// No description provided for @txInstallmentByParcel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Parcela'**
+  String get txInstallmentByParcel;
+
+  /// No description provided for @txInstallmentCashPrice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor à vista (opcional)'**
+  String get txInstallmentCashPrice;
+
+  /// No description provided for @txInstallmentPreviewTotal.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count}x de {parcel} · total {total}'**
+  String txInstallmentPreviewTotal(int count, String parcel, String total);
+
+  /// No description provided for @txInstallmentInterest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Juros: {amount}'**
+  String txInstallmentInterest(String amount);
+
+  /// No description provided for @txInstallmentInterestRate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Juros: {amount} · ~{rate}% ao mês'**
+  String txInstallmentInterestRate(String amount, String rate);
+
   /// No description provided for @txDateLabel.
   ///
   /// In pt, this message translates to:
@@ -3159,6 +3201,18 @@ abstract class AppLocalizations {
   /// **'Calendário Financeiro'**
   String get calendarTitle;
 
+  /// No description provided for @calendarCollapse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recolher calendário'**
+  String get calendarCollapse;
+
+  /// No description provided for @calendarExpand.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar calendário'**
+  String get calendarExpand;
+
   /// No description provided for @calendarWeekdaySun.
   ///
   /// In pt, this message translates to:
@@ -3482,6 +3536,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Você comprometeu apenas {percent}% da sua renda até agora, mantendo margem segura para economias.'**
   String insightHealthySavingsDesc(int percent);
+
+  /// No description provided for @insightLowSavingsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua poupança está baixa'**
+  String get insightLowSavingsTitle;
+
+  /// No description provided for @insightLowSavingsDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você guardou só {percent}% da sua renda neste mês. Uma meta saudável é poupar cerca de 20%.'**
+  String insightLowSavingsDesc(int percent);
+
+  /// No description provided for @insightBucketOverTargetTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Balde {bucket} acima da meta'**
+  String insightBucketOverTargetTitle(String bucket);
+
+  /// No description provided for @insightBucketOverTargetDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já comprometeu {percent}% da renda com {bucket} — a meta do método 50/30/20 é {target}%.'**
+  String insightBucketOverTargetDesc(String bucket, int percent, int target);
 
   /// No description provided for @insightAllGoodTitle.
   ///
@@ -4376,6 +4454,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Pro'**
   String get settingsProBadge;
+
+  /// No description provided for @gettingStartedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Primeiros passos'**
+  String get gettingStartedTitle;
+
+  /// No description provided for @gettingStartedProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {total}'**
+  String gettingStartedProgress(int done, int total);
+
+  /// No description provided for @gettingStartedDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dispensar'**
+  String get gettingStartedDismiss;
+
+  /// No description provided for @gettingStartedTxTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Registrar 1ª transação'**
+  String get gettingStartedTxTitle;
+
+  /// No description provided for @gettingStartedBudgetTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar um orçamento'**
+  String get gettingStartedBudgetTitle;
+
+  /// No description provided for @gettingStartedRecurringTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar conta a pagar'**
+  String get gettingStartedRecurringTitle;
+
+  /// No description provided for @gettingStartedGoalTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar uma meta'**
+  String get gettingStartedGoalTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

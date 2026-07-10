@@ -34,6 +34,10 @@
     <li><strong>Dados de diagnóstico (falhas):</strong> se o app travar, é gerado
       um relatório de erro com informações técnicas (mensagem de erro, rastro de
       pilha e dados do dispositivo/versão), conforme a seção 6.</li>
+    <li><strong>Dados de uso (analytics):</strong> registramos eventos anônimos
+      de interação com o tutorial (qual passo foi exibido, concluído ou pulado)
+      para entender onde melhorar o onboarding. Não incluem seus dados
+      financeiros. Detalhes na seção 6.</li>
   </ul>
   <p>
     Não coletamos localização nem contatos. Não <strong>vendemos</strong> seus
@@ -82,12 +86,20 @@
     compra pode ser verificado com a Google Play para validar o direito ao plano.
   </p>
 
-  <h2>6. Relatórios de falhas (Crashlytics)</h2>
+  <h2>6. Diagnóstico e análise de uso (Firebase)</h2>
   <p>
     Usamos o <strong>Firebase Crashlytics</strong> (Google) para receber relatórios
     automáticos quando o app trava, ajudando a corrigir problemas. Esses relatórios
     contêm dados técnicos (erro, rastro de pilha, modelo do aparelho, versão do
     sistema e do app) e <strong>não</strong> incluem seus dados financeiros.
+  </p>
+  <p>
+    Usamos também o <strong>Firebase Analytics</strong> (Google) para medir, de
+    forma <strong>anônima e agregada</strong>, como as pessoas percorrem o
+    tutorial de introdução (qual passo é exibido, concluído ou pulado). Isso nos
+    ajuda a melhorar o onboarding. Esses eventos <strong>não</strong> contêm seus
+    dados financeiros nem o conteúdo dos seus lançamentos. Analytics e Crashlytics
+    só funcionam nas versões para celular (Android); a versão web não os utiliza.
   </p>
 
   <h2>7. Notificações</h2>
@@ -151,10 +163,11 @@
   <!--
     AJUSTE ANTES DE PUBLICAR:
     - Confirme o e-mail de contato (franklyn.dev.mobile@gmail.com).
-    - Se um dia REMOVER os anúncios (AdMob) ou o Crashlytics do app, apague as
-      seções 4 e/ou 6 para a política continuar fiel ao que o app realmente faz.
+    - Se um dia REMOVER os anúncios (AdMob), o Crashlytics ou o Analytics do app,
+      apague as seções 4 e/ou 6 para a política continuar fiel ao que o app faz.
     - Mantenha o formulário "Segurança dos dados" do Play Console coerente com esta
-      página: conta (e-mail), dados financeiros, diagnóstico/falhas e anúncios.
+      página: conta (e-mail), dados financeiros, diagnóstico/falhas, uso/analytics
+      (App interactions) e anúncios.
     - Hospedagem: Settings → Pages → Source = "main" / pasta "/docs". O domínio
       custom saldocerto.devfrs.com está fixado em docs/CNAME (crie no DNS um registro
       CNAME apontando saldocerto → franklyn-r-silva.github.io).
