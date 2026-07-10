@@ -8,6 +8,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 // Project imports:
 import '../../features/about/presentation/about_screen.dart';
 import '../../features/accounts/presentation/accounts_screen.dart';
+import '../../features/assistant/presentation/assistant_screen.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/calendar/presentation/calendar_screen.dart';
 import '../../features/goals/presentation/goals_screen.dart';
@@ -204,6 +205,14 @@ class AppDrawer extends ConsumerWidget {
                 ),
                 StaggeredItem(
                   index: 8,
+                  child: _DrawerItem(
+                    icon: Icons.forum_outlined,
+                    label: l10n.drawerAssistant,
+                    onTap: () => _open(context, const AssistantScreen()),
+                  ),
+                ),
+                StaggeredItem(
+                  index: 9,
                   child: _SectionLabel(l10n.drawerSectionApp),
                 ),
                 StaggeredItem(

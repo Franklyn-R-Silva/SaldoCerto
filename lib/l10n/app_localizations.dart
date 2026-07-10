@@ -4700,6 +4700,72 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Criar uma meta'**
   String get gettingStartedGoalTitle;
+
+  /// No description provided for @drawerAssistant.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assistente'**
+  String get drawerAssistant;
+
+  /// No description provided for @assistantTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pergunte ao SaldoCerto'**
+  String get assistantTitle;
+
+  /// No description provided for @assistantInputHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pergunte sobre suas finanças…'**
+  String get assistantInputHint;
+
+  /// No description provided for @assistantSendTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar'**
+  String get assistantSendTooltip;
+
+  /// No description provided for @assistantThinking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pensando…'**
+  String get assistantThinking;
+
+  /// No description provided for @assistantError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não consegui responder agora. Tente novamente.'**
+  String get assistantError;
+
+  /// No description provided for @assistantEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pergunte ao SaldoCerto'**
+  String get assistantEmptyTitle;
+
+  /// No description provided for @assistantEmptyBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tire dúvidas sobre seus gastos e saldo. Por exemplo:'**
+  String get assistantEmptyBody;
+
+  /// No description provided for @assistantExample1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto gastei com mercado esse mês?'**
+  String get assistantExample1;
+
+  /// No description provided for @assistantExample2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual é o meu saldo?'**
+  String get assistantExample2;
+
+  /// No description provided for @assistantExample3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Neste ritmo, fecho o mês no vermelho?'**
+  String get assistantExample3;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -798,5 +798,16 @@
   "gettingStartedTxTitle": "Log your first transaction",
   "gettingStartedBudgetTitle": "Create a budget",
   "gettingStartedRecurringTitle": "Add a recurring bill",
-  "gettingStartedGoalTitle": "Create a goal"
+  "gettingStartedGoalTitle": "Create a goal",
+  "drawerAssistant": "Assistant",
+  "assistantTitle": "Ask SaldoCerto",
+  "assistantInputHint": "Ask about your finances…",
+  "assistantSendTooltip": "Send",
+  "assistantThinking": "Thinking…",
+  "assistantError": "I couldn't answer right now. Please try again.",
+  "assistantEmptyTitle": "Ask SaldoCerto",
+  "assistantEmptyBody": "Ask about your spending and balance. For example:",
+  "assistantExample1": "How much did I spend on groceries this month?",
+  "assistantExample2": "What's my balance?",
+  "assistantExample3": "At this rate, will I end the month in the red?"
 }

@@ -2584,4 +2584,37 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gettingStartedGoalTitle => 'Crear una meta';
+
+  @override
+  String get drawerAssistant => 'Asistente';
+
+  @override
+  String get assistantTitle => 'Pregúntale a SaldoCerto';
+
+  @override
+  String get assistantInputHint => 'Pregunta sobre tus finanzas…';
+
+  @override
+  String get assistantSendTooltip => 'Enviar';
+
+  @override
+  String get assistantThinking => 'Pensando…';
+
+  @override
+  String get assistantError => 'No pude responder ahora. Inténtalo de nuevo.';
+
+  @override
+  String get assistantEmptyTitle => 'Pregúntale a SaldoCerto';
+
+  @override
+  String get assistantEmptyBody => 'Pregunta sobre tus gastos y saldo. Por ejemplo:';
+
+  @override
+  String get assistantExample1 => '¿Cuánto gasté en el supermercado este mes?';
+
+  @override
+  String get assistantExample2 => '¿Cuál es mi saldo?';
+
+  @override
+  String get assistantExample3 => '¿A este ritmo, cerraré el mes en rojo?';
 }

@@ -798,5 +798,16 @@
   "gettingStartedTxTitle": "Registra tu primera transacción",
   "gettingStartedBudgetTitle": "Crear un presupuesto",
   "gettingStartedRecurringTitle": "Agregar una cuenta recurrente",
-  "gettingStartedGoalTitle": "Crear una meta"
+  "gettingStartedGoalTitle": "Crear una meta",
+  "drawerAssistant": "Asistente",
+  "assistantTitle": "Pregúntale a SaldoCerto",
+  "assistantInputHint": "Pregunta sobre tus finanzas…",
+  "assistantSendTooltip": "Enviar",
+  "assistantThinking": "Pensando…",
+  "assistantError": "No pude responder ahora. Inténtalo de nuevo.",
+  "assistantEmptyTitle": "Pregúntale a SaldoCerto",
+  "assistantEmptyBody": "Pregunta sobre tus gastos y saldo. Por ejemplo:",
+  "assistantExample1": "¿Cuánto gasté en el supermercado este mes?",
+  "assistantExample2": "¿Cuál es mi saldo?",
+  "assistantExample3": "¿A este ritmo, cerraré el mes en rojo?"
 }

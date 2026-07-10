@@ -2579,4 +2579,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gettingStartedGoalTitle => 'Create a goal';
+
+  @override
+  String get drawerAssistant => 'Assistant';
+
+  @override
+  String get assistantTitle => 'Ask SaldoCerto';
+
+  @override
+  String get assistantInputHint => 'Ask about your finances…';
+
+  @override
+  String get assistantSendTooltip => 'Send';
+
+  @override
+  String get assistantThinking => 'Thinking…';
+
+  @override
+  String get assistantError => 'I couldn\'t answer right now. Please try again.';
+
+  @override
+  String get assistantEmptyTitle => 'Ask SaldoCerto';
+
+  @override
+  String get assistantEmptyBody => 'Ask about your spending and balance. For example:';
+
+  @override
+  String get assistantExample1 => 'How much did I spend on groceries this month?';
+
+  @override
+  String get assistantExample2 => 'What\'s my balance?';
+
+  @override
+  String get assistantExample3 => 'At this rate, will I end the month in the red?';
 }
