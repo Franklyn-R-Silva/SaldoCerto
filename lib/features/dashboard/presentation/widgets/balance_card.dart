@@ -10,6 +10,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/privacy/privacy_provider.dart';
 import '../../../../core/widgets/animations/animated_number.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
+import '../../../../core/widgets/info_hint.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// The hero card: how much is left this month, with a breakdown of income,
@@ -93,6 +94,13 @@ class BalanceCard extends ConsumerWidget {
                         color: onContainer.withValues(alpha: 0.9),
                         fontWeight: FontWeight.w600,
                       ),
+                    ),
+                    const SizedBox(width: 4),
+                    InfoHint(
+                      title: l10n.infoBalanceTitle,
+                      message: l10n.infoBalanceBody,
+                      color: onContainer.withValues(alpha: 0.9),
+                      size: 16,
                     ),
                   ],
                 ),
@@ -194,6 +202,8 @@ class BalanceCard extends ConsumerWidget {
               sign: '−',
               onContainer: onContainer,
               isPrivate: isPrivate,
+              infoTitle: l10n.infoFixedBillsTitle,
+              infoMessage: l10n.infoFixedBillsBody,
             ),
             const SizedBox(height: AppSpacing.md),
             _BreakdownRow(
@@ -221,6 +231,8 @@ class _BreakdownRow extends StatelessWidget {
     required this.sign,
     required this.onContainer,
     required this.isPrivate,
+    this.infoTitle,
+    this.infoMessage,
   });
 
   final IconData icon;
@@ -230,6 +242,10 @@ class _BreakdownRow extends StatelessWidget {
   final String sign;
   final Color onContainer;
   final bool isPrivate;
+
+  /// Optional plain-language explainer shown as an (i) next to the label.
+  final String? infoTitle;
+  final String? infoMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -246,7 +262,7 @@ class _BreakdownRow extends StatelessWidget {
           child: Icon(icon, color: color, size: 16),
         ),
         const SizedBox(width: AppSpacing.md),
-        Expanded(
+        Flexible(
           child: Text(
             label,
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -255,6 +271,16 @@ class _BreakdownRow extends StatelessWidget {
             ),
           ),
         ),
+        if (infoTitle != null && infoMessage != null) ...[
+          const SizedBox(width: 4),
+          InfoHint(
+            title: infoTitle!,
+            message: infoMessage!,
+            color: onContainer.withValues(alpha: 0.85),
+            size: 15,
+          ),
+        ],
+        const Spacer(),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
           child: isPrivate

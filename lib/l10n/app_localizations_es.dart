@@ -12,6 +12,68 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appName => 'SaldoCerto';
 
   @override
+  String get commonGotIt => 'Entendido';
+
+  @override
+  String get infoHintLabel => 'Ayuda';
+
+  @override
+  String get infoBalanceTitle => '¿Qué es el saldo?';
+
+  @override
+  String get infoBalanceBody =>
+      'Es cuánto te queda para gastar este mes. Parte de tus ingresos y baja a medida que registras las cuentas fijas y los gastos. Si se pone en rojo, gastaste más de lo que ganaste en el mes.';
+
+  @override
+  String get info503020Title => '¿Qué es el método 50/30/20?';
+
+  @override
+  String get info503020Body =>
+      'Una regla simple para dividir los ingresos: 50% para Necesidades (alquiler, comida, cuentas), 30% para Deseos (ocio, compras) y 20% para Ahorro. Las barras muestran cuánto usaste de cada parte respecto a la meta.';
+
+  @override
+  String get infoUnbudgetedTitle => '¿Qué es \'libre para presupuestar\'?';
+
+  @override
+  String get infoUnbudgetedBody =>
+      'Es la parte de tu salario que aún no asignaste a ninguna categoría. Lo ideal es acercarse a cero — cada peso con un destino. Si queda negativo, los límites que definiste suman más de lo que ganas.';
+
+  @override
+  String get infoCategoryLimitTitle => '¿Qué es el límite mensual?';
+
+  @override
+  String get infoCategoryLimitBody =>
+      'Es el tope que eliges para gastar en esa categoría durante el mes (su \'presupuesto\'). Déjalo en blanco si no quieres un tope. La app te avisa cuando te acercas o lo superas.';
+
+  @override
+  String get infoRolloverTitle => '¿Qué es la acumulación (rollover)?';
+
+  @override
+  String get infoRolloverBody =>
+      'Si gastas menos que el límite en un mes, lo que sobra pasa al mes siguiente y aumenta el límite disponible. Útil para gastos que varían, como regalos o mantenimiento del auto.';
+
+  @override
+  String get infoEmergencyTitle => '¿Qué es el fondo de emergencia?';
+
+  @override
+  String get infoEmergencyBody =>
+      'Es dinero guardado solo para imprevistos — perder el ingreso, una emergencia médica. La recomendación clásica es juntar de 3 a 6 meses de tus gastos. La app muestra cuántos meses ya tienes guardados.';
+
+  @override
+  String get infoInvoiceTitle => '¿Por qué la compra entra en esta factura?';
+
+  @override
+  String get infoInvoiceBody =>
+      'En la tarjeta de crédito el dinero no sale enseguida: la compra entra en la factura abierta. Si compras después del día de cierre, cae en la factura del mes siguiente — por eso el monto cuenta en el mes en que cierra la factura, no el día de la compra.';
+
+  @override
+  String get infoFixedBillsTitle => 'Cuentas fijas × Gastos';
+
+  @override
+  String get infoFixedBillsBody =>
+      'Las cuentas fijas son gastos que se repiten cada mes (alquiler, suscripciones). Los gastos son las compras del día a día que registras una a una. Ambos, sumados, salen de tus ingresos para formar el saldo del mes.';
+
+  @override
   String get commonCancel => 'Cancelar';
 
   @override

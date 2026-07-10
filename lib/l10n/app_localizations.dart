@@ -99,6 +99,114 @@ abstract class AppLocalizations {
   /// **'SaldoCerto'**
   String get appName;
 
+  /// No description provided for @commonGotIt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get commonGotIt;
+
+  /// No description provided for @infoHintLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajuda'**
+  String get infoHintLabel;
+
+  /// No description provided for @infoBalanceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é o saldo?'**
+  String get infoBalanceTitle;
+
+  /// No description provided for @infoBalanceBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'É quanto ainda sobra para você gastar este mês. Começa na sua renda e vai diminuindo conforme você lança as contas fixas e os gastos. Se ficar vermelho, você gastou mais do que ganhou no mês.'**
+  String get infoBalanceBody;
+
+  /// No description provided for @info503020Title.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é o método 50/30/20?'**
+  String get info503020Title;
+
+  /// No description provided for @info503020Body.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma regra simples para dividir a renda: 50% para Necessidades (aluguel, mercado, contas), 30% para Desejos (lazer, compras) e 20% para Poupança. As barras mostram quanto de cada parte você já usou em relação à meta.'**
+  String get info503020Body;
+
+  /// No description provided for @infoUnbudgetedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é \'livre para orçar\'?'**
+  String get infoUnbudgetedTitle;
+
+  /// No description provided for @infoUnbudgetedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'É a parte do seu salário que você ainda não distribuiu em nenhuma categoria. O ideal é chegar perto de zero — cada real com um destino. Se ficar negativo, os limites que você definiu somam mais do que você ganha.'**
+  String get infoUnbudgetedBody;
+
+  /// No description provided for @infoCategoryLimitTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é o limite mensal?'**
+  String get infoCategoryLimitTitle;
+
+  /// No description provided for @infoCategoryLimitBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'É o teto que você escolhe para gastar naquela categoria no mês (o \'orçamento\' dela). Pode deixar em branco se não quiser um teto. O app avisa quando você se aproxima ou passa desse valor.'**
+  String get infoCategoryLimitBody;
+
+  /// No description provided for @infoRolloverTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é acúmulo (rollover)?'**
+  String get infoRolloverTitle;
+
+  /// No description provided for @infoRolloverBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se você gastar menos que o limite num mês, a sobra passa para o mês seguinte e aumenta o limite disponível. Útil para gastos que variam, como presentes ou manutenção do carro.'**
+  String get infoRolloverBody;
+
+  /// No description provided for @infoEmergencyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é a reserva de emergência?'**
+  String get infoEmergencyTitle;
+
+  /// No description provided for @infoEmergencyBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'É um dinheiro guardado só para imprevistos — perder a renda, uma emergência médica. A recomendação clássica é juntar de 3 a 6 meses dos seus gastos. O app mostra quantos meses você já tem guardado.'**
+  String get infoEmergencyBody;
+
+  /// No description provided for @infoInvoiceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por que a compra entra nesta fatura?'**
+  String get infoInvoiceTitle;
+
+  /// No description provided for @infoInvoiceBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'No cartão de crédito o gasto não sai na hora: ele entra na fatura que está aberta. Se você compra depois do dia de fechamento, cai na fatura do mês seguinte — por isso o valor conta no mês em que a fatura fecha, não no dia da compra.'**
+  String get infoInvoiceBody;
+
+  /// No description provided for @infoFixedBillsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas fixas × Gastos'**
+  String get infoFixedBillsTitle;
+
+  /// No description provided for @infoFixedBillsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas fixas são despesas que se repetem todo mês (aluguel, assinaturas). Gastos são as compras do dia a dia que você registra uma a uma. As duas, somadas, saem da sua renda para formar o saldo do mês.'**
+  String get infoFixedBillsBody;
+
   /// No description provided for @commonCancel.
   ///
   /// In pt, this message translates to:

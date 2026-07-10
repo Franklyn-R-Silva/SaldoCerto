@@ -10,6 +10,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/privacy/privacy_provider.dart';
 import '../../../../core/widgets/animations/animated_number.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
+import '../../../../core/widgets/info_hint.dart';
 import '../../../accounts/domain/account.dart';
 import '../../../accounts/presentation/account_invoice_sheet.dart';
 import '../../../accounts/presentation/accounts_controller.dart';
@@ -113,10 +114,21 @@ class _CardTile extends ConsumerWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(l10n.dashboardInvoice,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          )),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          InfoHint(
+                            title: l10n.infoInvoiceTitle,
+                            message: l10n.infoInvoiceBody,
+                            size: 14,
+                          ),
+                          const SizedBox(width: 3),
+                          Text(l10n.dashboardInvoice,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              )),
+                        ],
+                      ),
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 300),
                         child: isPrivate

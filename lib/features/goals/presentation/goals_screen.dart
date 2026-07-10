@@ -15,6 +15,7 @@ import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/info_hint.dart';
 import '../../../core/widgets/list_skeleton.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
@@ -387,11 +388,18 @@ class _EmergencyBanner extends ConsumerWidget {
               children: [
                 Icon(Icons.shield_rounded, color: scheme.primary, size: 20),
                 const SizedBox(width: AppSpacing.sm),
-                Expanded(
+                Flexible(
                   child: Text(l10n.emergencyFundTitle,
                       style: theme.textTheme.titleSmall
                           ?.copyWith(fontWeight: FontWeight.w700)),
                 ),
+                const SizedBox(width: 4),
+                InfoHint(
+                  title: l10n.infoEmergencyTitle,
+                  message: l10n.infoEmergencyBody,
+                  size: 16,
+                ),
+                const Spacer(),
                 Text(l10n.emergencyFundMonths(months),
                     style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w800, color: scheme.primary)),
