@@ -93,7 +93,11 @@ class _BucketBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final barColor = summary.over ? AppColors.expense : scheme.primary;
+    // Overshooting Needs/Wants is bad (red); overshooting Savings is GOOD —
+    // saving more than the 20% target is a win, so show it in the income green.
+    final isSavings = summary.bucket == CategoryBucket.savings;
+    final Color overColor = isSavings ? AppColors.income : AppColors.expense;
+    final barColor = summary.over ? overColor : scheme.primary;
     final spentText =
         isPrivate ? Formatters.masked() : Formatters.money(summary.spent);
     final targetText =
@@ -119,8 +123,7 @@ class _BucketBar extends StatelessWidget {
               Text(
                 '$spentText / $targetText',
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color:
-                      summary.over ? AppColors.expense : scheme.onSurfaceVariant,
+                  color: summary.over ? overColor : scheme.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
                 ),
               ),

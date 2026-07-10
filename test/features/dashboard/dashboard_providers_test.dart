@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
+import 'package:saldocerto/features/accounts/domain/account.dart';
+import 'package:saldocerto/features/accounts/presentation/accounts_controller.dart';
 import 'package:saldocerto/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:saldocerto/features/transactions/domain/transaction.dart';
 import 'package:saldocerto/features/transactions/presentation/transactions_controller.dart';
@@ -20,19 +22,28 @@ Tx _tx({
   String type = 'expense',
   String? categoryId,
   String? transferGroup,
+  String? accountId,
   DateTime? on,
 }) {
   final d = on ?? DateTime(2026, 7, 15);
   return Tx.fromMap({
-    'id': 't${amount * 100}$type${transferGroup ?? ''}',
+    'id': 't${amount * 100}$type${transferGroup ?? ''}${accountId ?? ''}',
     'amount': amount,
     'type': type,
     'category_id': categoryId,
     'transfer_group': transferGroup,
+    'account_id': accountId,
     'occurred_on':
         '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
   });
 }
+
+Account _savingsAccount(String id) => Account(
+      id: id,
+      name: 'Poupança',
+      type: AccountType.savings,
+      colorValue: 0,
+    );
 
 Future<ProviderContainer> _container(List<Tx> txs) async {
   final c = ProviderContainer(overrides: [
@@ -91,9 +102,20 @@ void main() {
   });
 
   group('today / week spending exclude transfers', () {
+    // today/week fetch the week window by purchase date; override that provider
+    // directly (the transfer/expense filtering still runs in today/weekSpent).
+    Future<ProviderContainer> weekContainer(List<Tx> txs) async {
+      final c = ProviderContainer(overrides: [
+        currentWeekTxProvider.overrideWith((ref) async => txs),
+      ]);
+      addTearDown(c.dispose);
+      await c.read(currentWeekTxProvider.future);
+      return c;
+    }
+
     test('todaySpentProvider ignores transfer legs dated today', () async {
       final now = DateTime.now();
-      final c = await _container([
+      final c = await weekContainer([
         _tx(amount: 25, on: now),
         _tx(amount: 500, transferGroup: 'g1', on: now),
       ]);
@@ -103,11 +125,45 @@ void main() {
     test('weekSpentProvider ignores transfer legs in the current week',
         () async {
       final now = DateTime.now();
-      final c = await _container([
+      final c = await weekContainer([
         _tx(amount: 60, on: now),
         _tx(amount: 500, transferGroup: 'g1', on: now),
       ]);
       expect(c.read(weekSpentProvider), 60);
+    });
+  });
+
+  group('savingsInflowProvider', () {
+    Future<ProviderContainer> savingsContainer(List<Tx> txs) async {
+      final c = ProviderContainer(overrides: [
+        transactionsControllerProvider.overrideWith(() => _FakeTxController(txs)),
+        accountLookupProvider.overrideWithValue({'sav': _savingsAccount('sav')}),
+      ]);
+      addTearDown(c.dispose);
+      await c.read(transactionsControllerProvider.future);
+      return c;
+    }
+
+    test('nets deposits minus withdrawals on savings accounts', () async {
+      final c = await savingsContainer([
+        // Deposit into savings (income leg of a transfer).
+        _tx(amount: 300, type: 'income', transferGroup: 'g1', accountId: 'sav'),
+        // Withdrawal from savings (expense leg of a transfer).
+        _tx(amount: 100, transferGroup: 'g2', accountId: 'sav'),
+        // A plain expense on the savings account is not a transfer → ignored.
+        _tx(amount: 999, accountId: 'sav'),
+        // A transfer on a non-savings account → ignored (unknown id).
+        _tx(amount: 500, type: 'income', transferGroup: 'g3', accountId: 'chk'),
+      ]);
+      expect(c.read(savingsInflowProvider), 200); // 300 − 100
+    });
+
+    test('floors at zero when withdrawals exceed deposits', () async {
+      final c = await savingsContainer([
+        _tx(amount: 50, type: 'income', transferGroup: 'g1', accountId: 'sav'),
+        _tx(amount: 200, transferGroup: 'g2', accountId: 'sav'),
+      ]);
+      expect(c.read(savingsInflowProvider), 0);
     });
   });
 

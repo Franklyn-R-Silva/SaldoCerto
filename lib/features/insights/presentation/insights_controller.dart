@@ -29,6 +29,7 @@ enum InsightType {
   lowSavings,
   bucketOverTarget,
   healthySavings,
+  duplicateIncome,
   allGood,
 }
 
@@ -78,6 +79,8 @@ class InsightCardData {
         return l10n.insightBucketOverTargetTitle(_bucketName(l10n));
       case InsightType.healthySavings:
         return l10n.insightHealthySavingsTitle;
+      case InsightType.duplicateIncome:
+        return l10n.insightDuplicateIncomeTitle;
       case InsightType.allGood:
         return l10n.insightAllGoodTitle;
     }
@@ -100,6 +103,8 @@ class InsightCardData {
             _bucketName(l10n), percent ?? 0, count ?? 0);
       case InsightType.healthySavings:
         return l10n.insightHealthySavingsDesc(percent ?? 0);
+      case InsightType.duplicateIncome:
+        return l10n.insightDuplicateIncomeDesc(amount ?? '');
       case InsightType.allGood:
         return l10n.insightAllGoodDesc;
     }
@@ -320,6 +325,27 @@ List<InsightCardData> buildInsights({
         percent: (spentByBucket[worst]! / bucketBaseIncome * 100).round(),
         count: ((kBucketShare[worst] ?? 0) * 100).round(),
       ));
+    }
+  }
+
+  // 5. Possible double-counted income: the profile salary is already counted as
+  // income, so a recurring income entry close to it (a "Salário" bill on top of
+  // the profile salary) likely double-counts the same money and inflates the
+  // balance. Gentle info nudge; only recurring income (the common culprit), not
+  // one-off entries. Within 5% of the salary counts as "close".
+  if (monthlySalary > 0) {
+    for (final b in bills) {
+      if (!b.isIncome || !b.isActiveInMonth(month)) continue;
+      if ((b.amount - monthlySalary).abs() <= monthlySalary * 0.05) {
+        insights.add(InsightCardData(
+          id: 'duplicate_income',
+          type: InsightType.duplicateIncome,
+          severity: InsightSeverity.info,
+          icon: Icons.copy_all_rounded,
+          amount: Formatters.money(b.amount),
+        ));
+        break; // one nudge is enough
+      }
     }
   }
 
