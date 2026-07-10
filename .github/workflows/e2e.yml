@@ -48,4 +48,12 @@ jobs:
           api-level: 34
           arch: x86_64
           profile: pixel_6
+          cores: 2
+          ram-size: 4096M
+          # Sem estas flags o QEMU trava no runner headless ("hanging thread
+          # QEMU2 main loop"): o modo GPU/janela padrão não funciona sem display.
+          # swiftshader_indirect faz render por software; -no-window/-no-snapshot
+          # dão boot frio determinístico; sem áudio/boot-anim para não pendurar.
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none
           script: flutter test integration_test
