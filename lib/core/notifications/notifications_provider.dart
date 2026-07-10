@@ -9,6 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../app/locale_provider.dart';
 import '../../features/recurring/presentation/recurring_controller.dart';
 import '../../l10n/l10n_resolver.dart';
+import '../session/user_scoped_prefs.dart';
+import '../supabase/supabase_providers.dart';
 import 'notification_preferences.dart';
 import 'notification_service.dart';
 
@@ -19,6 +21,9 @@ final notificationPreferencesProvider =
 
 class NotificationPreferencesController
     extends Notifier<NotificationPreferences> {
+  // Base names; the real SharedPreferences keys are scoped to the signed-in
+  // account so one account's notification schedule never bleeds to another on a
+  // shared device — see CLAUDE.md § "Account isolation".
   static const _keyEnabled = 'notifications_enabled';
   static const _keyHour = 'notif_remind_hour';
   static const _keyMinute = 'notif_remind_minute';
@@ -28,23 +33,35 @@ class NotificationPreferencesController
   static const _keyDailyMinute = 'notif_daily_minute';
   static const _keyBudgetAlerts = 'notif_budget_alerts';
 
+  /// The signed-in account id the current keys are scoped to (null = signed out).
+  String? _uid;
+
   @override
   NotificationPreferences build() {
+    // Re-key (and reload) on account change so settings reset to the new
+    // account's own choices instead of inheriting the previous one's.
+    _uid = ref.watch(authUserIdProvider);
+    if (_uid == null) return const NotificationPreferences();
     _load();
     return const NotificationPreferences();
   }
 
   Future<void> _load() async {
+    final uid = _uid;
+    if (uid == null) return;
     final prefs = await SharedPreferences.getInstance();
+    // Ignore a late load that resolved after the account changed.
+    if (_uid != uid) return;
+    String k(String base) => userScopedKey(base, uid)!;
     final loaded = NotificationPreferences(
-      enabled: prefs.getBool(_keyEnabled) ?? false,
-      reminderHour: prefs.getInt(_keyHour) ?? 9,
-      reminderMinute: prefs.getInt(_keyMinute) ?? 0,
-      daysInAdvance: prefs.getInt(_keyDaysAdvance) ?? 0,
-      dailySummaryEnabled: prefs.getBool(_keyDailyEnabled) ?? false,
-      dailySummaryHour: prefs.getInt(_keyDailyHour) ?? 20,
-      dailySummaryMinute: prefs.getInt(_keyDailyMinute) ?? 0,
-      budgetAlertsEnabled: prefs.getBool(_keyBudgetAlerts) ?? false,
+      enabled: prefs.getBool(k(_keyEnabled)) ?? false,
+      reminderHour: prefs.getInt(k(_keyHour)) ?? 9,
+      reminderMinute: prefs.getInt(k(_keyMinute)) ?? 0,
+      daysInAdvance: prefs.getInt(k(_keyDaysAdvance)) ?? 0,
+      dailySummaryEnabled: prefs.getBool(k(_keyDailyEnabled)) ?? false,
+      dailySummaryHour: prefs.getInt(k(_keyDailyHour)) ?? 20,
+      dailySummaryMinute: prefs.getInt(k(_keyDailyMinute)) ?? 0,
+      budgetAlertsEnabled: prefs.getBool(k(_keyBudgetAlerts)) ?? false,
     );
     if (loaded != state) {
       state = loaded;
@@ -55,16 +72,19 @@ class NotificationPreferencesController
   }
 
   Future<void> _save(NotificationPreferences prefs) async {
+    final uid = _uid;
+    if (uid == null) return; // signed out: nothing to persist
     state = prefs;
     final sp = await SharedPreferences.getInstance();
-    await sp.setBool(_keyEnabled, prefs.enabled);
-    await sp.setInt(_keyHour, prefs.reminderHour);
-    await sp.setInt(_keyMinute, prefs.reminderMinute);
-    await sp.setInt(_keyDaysAdvance, prefs.daysInAdvance);
-    await sp.setBool(_keyDailyEnabled, prefs.dailySummaryEnabled);
-    await sp.setInt(_keyDailyHour, prefs.dailySummaryHour);
-    await sp.setInt(_keyDailyMinute, prefs.dailySummaryMinute);
-    await sp.setBool(_keyBudgetAlerts, prefs.budgetAlertsEnabled);
+    String k(String base) => userScopedKey(base, uid)!;
+    await sp.setBool(k(_keyEnabled), prefs.enabled);
+    await sp.setInt(k(_keyHour), prefs.reminderHour);
+    await sp.setInt(k(_keyMinute), prefs.reminderMinute);
+    await sp.setInt(k(_keyDaysAdvance), prefs.daysInAdvance);
+    await sp.setBool(k(_keyDailyEnabled), prefs.dailySummaryEnabled);
+    await sp.setInt(k(_keyDailyHour), prefs.dailySummaryHour);
+    await sp.setInt(k(_keyDailyMinute), prefs.dailySummaryMinute);
+    await sp.setBool(k(_keyBudgetAlerts), prefs.budgetAlertsEnabled);
 
     if (prefs.enabled) {
       await _reschedule();
