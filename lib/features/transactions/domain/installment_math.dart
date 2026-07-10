@@ -11,8 +11,9 @@ import 'dart:math';
 ///
 /// Returns 0 when there is no interest (the parcels sum to ≤ the cash price) and
 /// null when the inputs can't describe a financing (non-positive values or
-/// count < 1). The search brackets `i` in (0, 100%/mês]; an implausibly steep
-/// plan saturates at ~1.0 rather than diverging.
+/// count < 1). The search brackets `i` in (0, 100%/mês]; a plan whose rate would
+/// exceed that ceiling returns null (the rate is unreliable — the caller shows
+/// just the interest amount) instead of a misleading pinned "100,0%".
 double? installmentMonthlyRate({
   required double cashPrice,
   required double parcel,
@@ -36,7 +37,10 @@ double? installmentMonthlyRate({
       high = mid;
     }
   }
-  return (low + high) / 2;
+  final rate = (low + high) / 2;
+  // Saturated at the 100%/mês bracket: the true rate is off the chart, so the
+  // bisection can't pin it — don't report a bogus ~100%.
+  return rate > 0.99 ? null : rate;
 }
 
 /// Total interest paid on an installment plan: `parcel · count − cashPrice`,

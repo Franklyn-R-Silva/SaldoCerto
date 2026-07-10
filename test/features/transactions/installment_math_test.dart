@@ -31,6 +31,13 @@ void main() {
           installmentMonthlyRate(cashPrice: 1000, parcel: 90, count: 10), 0);
     });
 
+    test('null when the rate would exceed the 100%/mês ceiling (unreliable)', () {
+      // 12 parcels of 100 (total 1200) for a 10 cash price implies an absurd
+      // rate off the chart → null instead of a bogus pinned ~100%.
+      expect(installmentMonthlyRate(cashPrice: 10, parcel: 100, count: 12),
+          isNull);
+    });
+
     test('null for invalid inputs', () {
       expect(installmentMonthlyRate(cashPrice: 0, parcel: 100, count: 10),
           isNull);

@@ -3543,6 +3543,18 @@ abstract class AppLocalizations {
   /// **'Você comprometeu apenas {percent}% da sua renda até agora, mantendo margem segura para economias.'**
   String insightHealthySavingsDesc(int percent);
 
+  /// No description provided for @insightDuplicateIncomeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Renda parecida com o salário'**
+  String get insightDuplicateIncomeTitle;
+
+  /// No description provided for @insightDuplicateIncomeDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você tem uma entrada recorrente de {amount} próxima do seu salário cadastrado. Confira se não está contando a mesma renda duas vezes.'**
+  String insightDuplicateIncomeDesc(String amount);
+
   /// No description provided for @insightLowSavingsTitle.
   ///
   /// In pt, this message translates to:

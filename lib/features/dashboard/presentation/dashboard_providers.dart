@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../core/formatting/month_range.dart';
+import '../../accounts/domain/account.dart';
+import '../../accounts/presentation/accounts_controller.dart';
 import '../../budget/domain/budget_method.dart';
 import '../../budget/domain/category.dart';
 import '../../budget/presentation/categories_controller.dart';
@@ -56,9 +58,24 @@ final isCurrentMonthProvider = Provider<bool>((ref) {
   return selected.year == now.year && selected.month == now.month;
 });
 
+/// Transactions in the current week window (Mon–Sun), fetched by PURCHASE date
+/// (occurred_on) — NOT by competence. "Today" and "this week" are about real
+/// spending days, so they must include a card purchase made today even when it
+/// lands on next month's invoice, and must not under-count at the month boundary
+/// (the selected-month list only holds one month's competence). Refetches when
+/// transactions change.
+final currentWeekTxProvider = FutureProvider<List<Tx>>((ref) async {
+  ref.watch(transactionsControllerProvider); // refresh on any tx change
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final weekStart = today.subtract(Duration(days: now.weekday - 1));
+  final weekEnd = weekStart.add(const Duration(days: 7));
+  return ref.watch(transactionRepositoryProvider).fetchBetween(weekStart, weekEnd);
+});
+
 /// Expenses dated today.
 final todaySpentProvider = Provider<double>((ref) {
-  final txs = ref.watch(transactionsControllerProvider).asData?.value ?? [];
+  final txs = ref.watch(currentWeekTxProvider).asData?.value ?? const [];
   final now = DateTime.now();
   bool isToday(DateTime d) =>
       d.year == now.year && d.month == now.month && d.day == now.day;
@@ -70,17 +87,10 @@ final todaySpentProvider = Provider<double>((ref) {
 
 /// Expenses in the current week (Monday–Sunday).
 final weekSpentProvider = Provider<double>((ref) {
-  final txs = ref.watch(transactionsControllerProvider).asData?.value ?? [];
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final weekStart = today.subtract(Duration(days: now.weekday - 1));
-  final weekEnd = weekStart.add(const Duration(days: 7));
-  return txs.where((t) {
-    if (t.type != TxType.expense || t.isTransfer) return false;
-    final d = DateTime(
-        t.occurredOn.year, t.occurredOn.month, t.occurredOn.day);
-    return !d.isBefore(weekStart) && d.isBefore(weekEnd);
-  }).fold<double>(0, (sum, t) => sum + t.amount);
+  final txs = ref.watch(currentWeekTxProvider).asData?.value ?? const [];
+  return txs
+      .where((t) => t.type == TxType.expense && !t.isTransfer)
+      .fold<double>(0, (sum, t) => sum + t.amount);
 });
 
 /// Extra income logged as transactions in the selected month (on top of salary).
@@ -233,6 +243,27 @@ final categorySpendProvider = Provider<List<CategorySpend>>((ref) {
   ];
 });
 
+/// Net money moved INTO savings-type accounts in the selected month, via
+/// transfers (deposits minus withdrawals). This is real saving — a transfer to a
+/// savings wallet — that expense/spend providers deliberately ignore. It credits
+/// the 50/30/20 "savings" bucket, which otherwise would only ever see money
+/// logged as an *expense* in a savings category and so read near-zero for anyone
+/// who saves the normal way (moving money aside). Floored at 0: a month where you
+/// dipped into savings shows no savings progress rather than a negative bar.
+final savingsInflowProvider = Provider<double>((ref) {
+  final txs = ref.watch(transactionsControllerProvider).asData?.value ?? const [];
+  final accounts = ref.watch(accountLookupProvider);
+  var net = 0.0;
+  for (final t in txs) {
+    if (!t.isTransfer || t.accountId == null) continue;
+    if (accounts[t.accountId]?.type != AccountType.savings) continue;
+    // The income leg on a savings account is a deposit; the expense leg a
+    // withdrawal.
+    net += t.type == TxType.income ? t.amount : -t.amount;
+  }
+  return net < 0 ? 0 : net;
+});
+
 /// The 50/30/20 buckets with spend vs target, for the dashboard section. Sums
 /// each classified category's spend into its bucket (unclassified excluded) and
 /// compares against `share × recurring income`. The base is
@@ -249,6 +280,10 @@ final bucketSummaryProvider = Provider<List<BucketSummary>>((ref) {
     if (bucket == null) continue;
     byBucket[bucket] = (byBucket[bucket] ?? 0) + s.spent;
   }
+  // Credit real saving (transfers into savings accounts) to the savings bucket,
+  // on top of anything logged as an expense in a savings category.
+  byBucket[CategoryBucket.savings] =
+      (byBucket[CategoryBucket.savings] ?? 0) + ref.watch(savingsInflowProvider);
   return summarize503020(
     income: ref.watch(budgetBaseIncomeProvider),
     spentByBucket: byBucket,

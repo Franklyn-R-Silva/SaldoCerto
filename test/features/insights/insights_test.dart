@@ -258,6 +258,27 @@ void main() {
     });
   });
 
+  group('buildInsights — duplicate income', () {
+    test('recurring income close to the salary is flagged', () {
+      final insights = _run(
+        bills: [_bill(dueDay: 5, type: TxType.income)], // R\$100 recurring income
+        profile: const Profile(id: 'u', monthlySalary: 100),
+      );
+      final dup =
+          insights.singleWhere((i) => i.type == InsightType.duplicateIncome);
+      expect(dup.severity, InsightSeverity.info);
+    });
+
+    test('a recurring income far from the salary is not flagged', () {
+      final insights = _run(
+        bills: [_bill(dueDay: 5, type: TxType.income)], // R\$100
+        profile: const Profile(id: 'u', monthlySalary: 3000),
+      );
+      expect(
+          insights.any((i) => i.type == InsightType.duplicateIncome), isFalse);
+    });
+  });
+
   test('no signals at all falls back to the allGood tip', () {
     expect(_run().single.type, InsightType.allGood);
   });

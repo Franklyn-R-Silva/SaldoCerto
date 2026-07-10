@@ -1938,6 +1938,14 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get insightDuplicateIncomeTitle => 'Renda parecida com o salário';
+
+  @override
+  String insightDuplicateIncomeDesc(String amount) {
+    return 'Você tem uma entrada recorrente de $amount próxima do seu salário cadastrado. Confira se não está contando a mesma renda duas vezes.';
+  }
+
+  @override
   String get insightLowSavingsTitle => 'Sua poupança está baixa';
 
   @override
