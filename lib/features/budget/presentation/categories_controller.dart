@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../core/supabase/supabase_providers.dart';
+import '../../profile/data/profile_repository.dart';
 import '../../transactions/presentation/transactions_controller.dart';
 import '../data/category_repository.dart';
 import '../domain/budget_method.dart';
@@ -50,6 +51,28 @@ class CategoriesController extends AsyncNotifier<List<Category>> {
       await _repo.update(c.copyWith(bucket: bucketForIcon(c.iconKey)));
     }
     await _reload();
+  }
+
+  /// Fills a suggested monthly limit into every category that has none, spreading
+  /// the salary (per 50/30/20 bucket when the method is on). Only touches empty
+  /// categories — user-set limits are preserved. Returns how many changed.
+  Future<int> applySuggestedLimits() async {
+    final profile = ref.read(profileProvider).asData?.value;
+    final salary = profile?.monthlySalary ?? 0;
+    final cats = state.asData?.value ?? const <Category>[];
+    final suggestions = suggestCategoryLimits(
+      salary: salary,
+      uses503020: profile?.uses503020 ?? false,
+      categories: cats,
+    );
+    if (suggestions.isEmpty) return 0;
+    for (final c in cats) {
+      final limit = suggestions[c.id];
+      if (limit == null) continue;
+      await _repo.update(c.copyWith(monthlyLimit: limit));
+    }
+    await _reload();
+    return suggestions.length;
   }
 
   Future<void> _reload() async {

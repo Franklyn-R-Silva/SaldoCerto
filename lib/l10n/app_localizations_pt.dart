@@ -74,6 +74,30 @@ class AppLocalizationsPt extends AppLocalizations {
       'Contas fixas são despesas que se repetem todo mês (aluguel, assinaturas). Gastos são as compras do dia a dia que você registra uma a uma. As duas, somadas, saem da sua renda para formar o saldo do mês.';
 
   @override
+  String get infoSavingsRateTitle => 'O que é a taxa de poupança?';
+
+  @override
+  String get infoSavingsRateBody =>
+      'É a porcentagem da sua renda que sobrou depois dos gastos no período. Quanto maior, melhor — uma meta saudável é guardar cerca de 20%.';
+
+  @override
+  String get infoTransferTitle => 'O que é uma transferência?';
+
+  @override
+  String get infoTransferBody =>
+      'É mover dinheiro entre as suas próprias carteiras ou contas (ex.: da conta corrente para a poupança). Não é ganho nem gasto, então não altera o saldo do mês.';
+
+  @override
+  String get infoBucketPerCategoryTitle => 'Grupo no 50/30/20';
+
+  @override
+  String get infoBucketPerCategoryBody =>
+      'Escolha se esta categoria é Necessidade, Desejo ou Poupança. É assim que o método sabe em qual dos três grupos somar os gastos dela.';
+
+  @override
+  String get budgetBucketSectionLabel => 'Grupo no método 50/30/20';
+
+  @override
   String get commonCancel => 'Cancelar';
 
   @override
@@ -1289,6 +1313,27 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get budgetFreeToBudget => 'Livre a orçar';
+
+  @override
+  String get budgetSuggestLimitsButton => 'Sugerir limites';
+
+  @override
+  String get budgetSuggestLimitsTitle => 'Distribuir seu salário nas categorias?';
+
+  @override
+  String get budgetSuggestLimitsBody =>
+      'Vou sugerir um limite mensal para as categorias que ainda estão sem, dividindo o que sobra da sua renda entre elas. Você pode ajustar qualquer valor depois.';
+
+  @override
+  String get budgetSuggestLimitsConfirm => 'Distribuir';
+
+  @override
+  String budgetSuggestLimitsDone(int count) {
+    return '$count categorias com limite sugerido';
+  }
+
+  @override
+  String get budgetSuggestLimitsNothing => 'Nada a sugerir agora — defina seu salário ou ajuste as categorias.';
 
   @override
   String budgetSpentOfLimit(String spent, String limit) {

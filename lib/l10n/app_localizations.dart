@@ -207,6 +207,48 @@ abstract class AppLocalizations {
   /// **'Contas fixas são despesas que se repetem todo mês (aluguel, assinaturas). Gastos são as compras do dia a dia que você registra uma a uma. As duas, somadas, saem da sua renda para formar o saldo do mês.'**
   String get infoFixedBillsBody;
 
+  /// No description provided for @infoSavingsRateTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é a taxa de poupança?'**
+  String get infoSavingsRateTitle;
+
+  /// No description provided for @infoSavingsRateBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'É a porcentagem da sua renda que sobrou depois dos gastos no período. Quanto maior, melhor — uma meta saudável é guardar cerca de 20%.'**
+  String get infoSavingsRateBody;
+
+  /// No description provided for @infoTransferTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é uma transferência?'**
+  String get infoTransferTitle;
+
+  /// No description provided for @infoTransferBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'É mover dinheiro entre as suas próprias carteiras ou contas (ex.: da conta corrente para a poupança). Não é ganho nem gasto, então não altera o saldo do mês.'**
+  String get infoTransferBody;
+
+  /// No description provided for @infoBucketPerCategoryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grupo no 50/30/20'**
+  String get infoBucketPerCategoryTitle;
+
+  /// No description provided for @infoBucketPerCategoryBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha se esta categoria é Necessidade, Desejo ou Poupança. É assim que o método sabe em qual dos três grupos somar os gastos dela.'**
+  String get infoBucketPerCategoryBody;
+
+  /// No description provided for @budgetBucketSectionLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grupo no método 50/30/20'**
+  String get budgetBucketSectionLabel;
+
   /// No description provided for @commonCancel.
   ///
   /// In pt, this message translates to:
@@ -2480,6 +2522,42 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Livre a orçar'**
   String get budgetFreeToBudget;
+
+  /// No description provided for @budgetSuggestLimitsButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sugerir limites'**
+  String get budgetSuggestLimitsButton;
+
+  /// No description provided for @budgetSuggestLimitsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Distribuir seu salário nas categorias?'**
+  String get budgetSuggestLimitsTitle;
+
+  /// No description provided for @budgetSuggestLimitsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vou sugerir um limite mensal para as categorias que ainda estão sem, dividindo o que sobra da sua renda entre elas. Você pode ajustar qualquer valor depois.'**
+  String get budgetSuggestLimitsBody;
+
+  /// No description provided for @budgetSuggestLimitsConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Distribuir'**
+  String get budgetSuggestLimitsConfirm;
+
+  /// No description provided for @budgetSuggestLimitsDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} categorias com limite sugerido'**
+  String budgetSuggestLimitsDone(int count);
+
+  /// No description provided for @budgetSuggestLimitsNothing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada a sugerir agora — defina seu salário ou ajuste as categorias.'**
+  String get budgetSuggestLimitsNothing;
 
   /// No description provided for @budgetSpentOfLimit.
   ///

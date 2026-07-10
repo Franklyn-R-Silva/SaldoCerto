@@ -11,6 +11,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/info_hint.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
@@ -220,11 +221,18 @@ class _SavingsCard extends StatelessWidget {
           Icon(positive ? Icons.savings_rounded : Icons.warning_amber_rounded,
               color: color),
           const SizedBox(width: AppSpacing.md),
-          Expanded(
+          Flexible(
             child: Text(l10n.annualRecapSavingsRate,
                 style: theme.textTheme.titleSmall
                     ?.copyWith(fontWeight: FontWeight.w600)),
           ),
+          const SizedBox(width: 4),
+          InfoHint(
+            title: l10n.infoSavingsRateTitle,
+            message: l10n.infoSavingsRateBody,
+            size: 16,
+          ),
+          const Spacer(),
           Text('${(rate * 100).round()}%',
               style: theme.textTheme.titleLarge
                   ?.copyWith(fontWeight: FontWeight.w800, color: color)),
