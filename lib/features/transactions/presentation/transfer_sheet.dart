@@ -11,6 +11,7 @@ import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
+import '../../../core/widgets/info_hint.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/accounts_controller.dart';
@@ -193,9 +194,20 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(l10n.txTransferTitle,
-                            style: theme.textTheme.titleLarge
-                                ?.copyWith(fontWeight: FontWeight.w700)),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(l10n.txTransferTitle,
+                                  style: theme.textTheme.titleLarge
+                                      ?.copyWith(fontWeight: FontWeight.w700)),
+                            ),
+                            const SizedBox(width: 4),
+                            InfoHint(
+                              title: l10n.infoTransferTitle,
+                              message: l10n.infoTransferBody,
+                            ),
+                          ],
+                        ),
                         Text(l10n.txTransferSubtitle,
                             style: theme.textTheme.bodySmall?.copyWith(
                                 color: scheme.onSurfaceVariant)),

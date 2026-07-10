@@ -205,6 +205,27 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
               const SizedBox(height: AppSpacing.md),
               StaggeredItem(
                 index: 3,
+                child: Row(
+                  children: [
+                    Text(
+                      l10n.budgetBucketSectionLabel,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                    const SizedBox(width: 4),
+                    InfoHint(
+                      title: l10n.infoBucketPerCategoryTitle,
+                      message: l10n.infoBucketPerCategoryBody,
+                      size: 16,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              StaggeredItem(
+                index: 3,
                 child: SegmentedButton<CategoryBucket>(
                   showSelectedIcon: false,
                   segments: [

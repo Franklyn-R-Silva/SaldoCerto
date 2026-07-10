@@ -207,6 +207,48 @@ abstract class AppLocalizations {
   /// **'Contas fixas são despesas que se repetem todo mês (aluguel, assinaturas). Gastos são as compras do dia a dia que você registra uma a uma. As duas, somadas, saem da sua renda para formar o saldo do mês.'**
   String get infoFixedBillsBody;
 
+  /// No description provided for @infoSavingsRateTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é a taxa de poupança?'**
+  String get infoSavingsRateTitle;
+
+  /// No description provided for @infoSavingsRateBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'É a porcentagem da sua renda que sobrou depois dos gastos no período. Quanto maior, melhor — uma meta saudável é guardar cerca de 20%.'**
+  String get infoSavingsRateBody;
+
+  /// No description provided for @infoTransferTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é uma transferência?'**
+  String get infoTransferTitle;
+
+  /// No description provided for @infoTransferBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'É mover dinheiro entre as suas próprias carteiras ou contas (ex.: da conta corrente para a poupança). Não é ganho nem gasto, então não altera o saldo do mês.'**
+  String get infoTransferBody;
+
+  /// No description provided for @infoBucketPerCategoryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grupo no 50/30/20'**
+  String get infoBucketPerCategoryTitle;
+
+  /// No description provided for @infoBucketPerCategoryBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha se esta categoria é Necessidade, Desejo ou Poupança. É assim que o método sabe em qual dos três grupos somar os gastos dela.'**
+  String get infoBucketPerCategoryBody;
+
+  /// No description provided for @budgetBucketSectionLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grupo no método 50/30/20'**
+  String get budgetBucketSectionLabel;
+
   /// No description provided for @commonCancel.
   ///
   /// In pt, this message translates to:
