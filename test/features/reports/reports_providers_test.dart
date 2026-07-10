@@ -18,11 +18,15 @@ import 'package:saldocerto/features/transactions/presentation/transactions_contr
 
 class _MockTxRepo extends Mock implements TransactionRepository {}
 
+String _iso(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
 Tx _tx({
   required double amount,
   String type = 'expense',
   String? transferGroup,
   DateTime? on,
+  DateTime? competence,
 }) {
   final d = on ?? DateTime(2026, 7, 15);
   return Tx.fromMap({
@@ -30,8 +34,8 @@ Tx _tx({
     'amount': amount,
     'type': type,
     'transfer_group': transferGroup,
-    'occurred_on':
-        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
+    'occurred_on': _iso(d),
+    if (competence != null) 'competence_date': _iso(competence),
   });
 }
 
@@ -99,6 +103,31 @@ void main() {
     expect(last.spent, 100);
     // Earlier months (no transactions) still carry the salary baseline.
     expect(totals.first.income, 2000);
+  });
+
+  test('monthlyTotals buckets by competence, not purchase date', () async {
+    final now = DateTime.now();
+    final thisMonthFirst = DateTime(now.year, now.month, 1);
+    final prevMonthLast = thisMonthFirst.subtract(const Duration(days: 1));
+    final repo = _MockTxRepo();
+    when(() => repo.fetchForMonth(any())).thenAnswer((_) async => <Tx>[]);
+    // A card purchase made LAST month whose invoice closes THIS month →
+    // competence = this month. It must land in the current bucket, not last's.
+    when(() => repo.fetchBetween(any(), any())).thenAnswer((_) async => [
+          _tx(amount: 100, on: prevMonthLast, competence: thisMonthFirst),
+        ]);
+
+    final c = ProviderContainer(overrides: [
+      transactionRepositoryProvider.overrideWithValue(repo),
+      authUserIdProvider.overrideWithValue('test-user'),
+    ]);
+    addTearDown(c.dispose);
+
+    await c.read(transactionsControllerProvider.future);
+    final totals = await c.read(monthlyTotalsProvider.future);
+    expect(totals.last.month.month, now.month);
+    expect(totals.last.spent, 100); // counted this month by competence
+    expect(totals[totals.length - 2].spent, 0); // not in last month's bucket
   });
 
   test('rangeReport: null when no range selected', () async {
