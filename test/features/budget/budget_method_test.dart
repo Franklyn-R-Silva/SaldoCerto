@@ -73,6 +73,66 @@ void main() {
     });
   });
 
+  group('suggestCategoryLimits', () {
+    Category cat(String id, double limit, {CategoryBucket? bucket}) => Category(
+          id: id,
+          name: id,
+          colorValue: 0,
+          iconKey: 'x',
+          monthlyLimit: limit,
+          bucket: bucket,
+        );
+
+    test('no salary or no categories → nothing', () {
+      expect(
+          suggestCategoryLimits(
+              salary: 0, uses503020: false, categories: [cat('a', 0)]),
+          isEmpty);
+      expect(
+          suggestCategoryLimits(
+              salary: 1000, uses503020: false, categories: const []),
+          isEmpty);
+    });
+
+    test('without method: splits the unbudgeted salary evenly over empty ones',
+        () {
+      final s = suggestCategoryLimits(
+        salary: 1000,
+        uses503020: false,
+        categories: [cat('a', 0), cat('b', 0), cat('c', 400)],
+      );
+      // 400 already set → 600 left over 2 empty = 300 each; 'c' untouched.
+      expect(s, {'a': 300.0, 'b': 300.0});
+      expect(s.containsKey('c'), isFalse);
+    });
+
+    test('with 50/30/20: needs/wants get bucket share, savings is skipped', () {
+      final s = suggestCategoryLimits(
+        salary: 1000,
+        uses503020: true,
+        categories: [
+          cat('n1', 0, bucket: CategoryBucket.needs),
+          cat('n2', 0, bucket: CategoryBucket.needs),
+          cat('w1', 0, bucket: CategoryBucket.wants),
+          cat('s1', 0, bucket: CategoryBucket.savings),
+        ],
+      );
+      expect(s['n1'], 250.0); // 50% of 1000 = 500 over 2 needs
+      expect(s['n2'], 250.0);
+      expect(s['w1'], 300.0); // 30% of 1000 over 1 want
+      expect(s.containsKey('s1'), isFalse); // savings never capped
+    });
+
+    test('a null bucket falls back to needs when the method is on', () {
+      final s = suggestCategoryLimits(
+        salary: 1000,
+        uses503020: true,
+        categories: [cat('x', 0)], // no bucket
+      );
+      expect(s['x'], 500.0); // whole 50% needs share
+    });
+  });
+
   group('bucketForIcon heuristic', () {
     test('discretionary icons → wants', () {
       for (final k in ['entertainment', 'shopping', 'travel']) {

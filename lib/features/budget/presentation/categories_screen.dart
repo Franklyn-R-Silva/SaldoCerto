@@ -86,6 +86,12 @@ class _BudgetSummaryHeader extends ConsumerWidget {
     final unbudgeted = ref.watch(unbudgetedProvider);
     final theme = Theme.of(context);
     final overAllocated = unbudgeted < 0;
+    final categories =
+        ref.watch(categoriesControllerProvider).asData?.value ?? const [];
+    // Offer the one-tap distribution only when there's a salary to spread and at
+    // least one category still without a limit (the actionable state).
+    final showSuggest =
+        salary > 0 && categories.any((c) => c.monthlyLimit <= 0);
 
     return Container(
       margin: const EdgeInsets.all(AppSpacing.md),
@@ -97,34 +103,82 @@ class _BudgetSummaryHeader extends ConsumerWidget {
           color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
         ),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: _SummaryItem(
-              label: l10n.budgetExpectedIncome,
-              value: salary,
-              color: theme.colorScheme.onSurface,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: _SummaryItem(
+                  label: l10n.budgetExpectedIncome,
+                  value: salary,
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
+              Expanded(
+                child: _SummaryItem(
+                  label: l10n.budgetTotalBudgeted,
+                  value: budgeted,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              Expanded(
+                child: _SummaryItem(
+                  label: overAllocated
+                      ? l10n.budgetExceeded
+                      : l10n.budgetFreeToBudget,
+                  value: unbudgeted.abs(),
+                  color: overAllocated ? AppColors.expense : AppColors.income,
+                  infoTitle: l10n.infoUnbudgetedTitle,
+                  infoMessage: l10n.infoUnbudgetedBody,
+                ),
+              ),
+            ],
           ),
-          Expanded(
-            child: _SummaryItem(
-              label: l10n.budgetTotalBudgeted,
-              value: budgeted,
-              color: theme.colorScheme.primary,
+          if (showSuggest) ...[
+            const SizedBox(height: AppSpacing.sm),
+            OutlinedButton.icon(
+              onPressed: () => _suggestLimits(context, ref),
+              icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+              label: Text(l10n.budgetSuggestLimitsButton),
             ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _suggestLimits(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(l10n.budgetSuggestLimitsTitle),
+        content: Text(l10n.budgetSuggestLimitsBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
           ),
-          Expanded(
-            child: _SummaryItem(
-              label: overAllocated ? l10n.budgetExceeded : l10n.budgetFreeToBudget,
-              value: unbudgeted.abs(),
-              color: overAllocated ? AppColors.expense : AppColors.income,
-              infoTitle: l10n.infoUnbudgetedTitle,
-              infoMessage: l10n.infoUnbudgetedBody,
-            ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.budgetSuggestLimitsConfirm),
           ),
         ],
       ),
     );
+    if (ok != true || !context.mounted) return;
+    final count = await ref
+        .read(categoriesControllerProvider.notifier)
+        .applySuggestedLimits();
+    if (!context.mounted) return;
+    if (count > 0) {
+      showSuccessSnackBar(context, l10n.budgetSuggestLimitsDone(count));
+    } else {
+      showErrorSnackBar(context, l10n.budgetSuggestLimitsNothing);
+    }
   }
 }
 

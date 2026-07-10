@@ -67,3 +67,51 @@ List<BucketSummary> summarize503020({
       ),
   ];
 }
+
+/// Suggests a monthly limit for each category that currently has NONE (limit 0),
+/// spreading the part of the salary that isn't already budgeted. Never touches a
+/// limit the user already set — returns `id -> suggested limit` only for the
+/// categories that should change. Pure so it can be unit-tested.
+///
+/// With [uses503020] on, distribution respects each bucket's share of the salary
+/// (50% needs / 30% wants); a category with no bucket falls back to needs.
+/// Savings categories are deliberately skipped — a spending cap on money you mean
+/// to save makes no sense (the 20% is a target, tracked by the bucket, not a
+/// limit). Without the method, the unbudgeted salary is split evenly across the
+/// empty categories. Amounts are rounded to whole units.
+Map<String, double> suggestCategoryLimits({
+  required double salary,
+  required bool uses503020,
+  required List<Category> categories,
+}) {
+  if (salary <= 0 || categories.isEmpty) return const {};
+  final result = <String, double>{};
+
+  void fill(List<Category> group, double target) {
+    final empty = group.where((c) => c.monthlyLimit <= 0).toList();
+    if (empty.isEmpty) return;
+    final alreadySet = group
+        .where((c) => c.monthlyLimit > 0)
+        .fold<double>(0, (s, c) => s + c.monthlyLimit);
+    final available = target - alreadySet;
+    if (available <= 0) return;
+    final per = (available / empty.length).roundToDouble();
+    if (per <= 0) return;
+    for (final c in empty) {
+      result[c.id] = per;
+    }
+  }
+
+  if (uses503020) {
+    // Only Needs and Wants get a limit; Savings is a target, not a cap.
+    for (final bucket in [CategoryBucket.needs, CategoryBucket.wants]) {
+      final group = categories
+          .where((c) => (c.bucket ?? CategoryBucket.needs) == bucket)
+          .toList();
+      fill(group, (kBucketShare[bucket] ?? 0) * salary);
+    }
+  } else {
+    fill(categories, salary);
+  }
+  return result;
+}

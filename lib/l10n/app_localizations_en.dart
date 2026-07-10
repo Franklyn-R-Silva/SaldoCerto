@@ -1315,6 +1315,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetFreeToBudget => 'Free to budget';
 
   @override
+  String get budgetSuggestLimitsButton => 'Suggest limits';
+
+  @override
+  String get budgetSuggestLimitsTitle => 'Spread your salary across the categories?';
+
+  @override
+  String get budgetSuggestLimitsBody =>
+      'I\'ll suggest a monthly limit for the categories that don\'t have one yet, splitting the rest of your income between them. You can adjust any value later.';
+
+  @override
+  String get budgetSuggestLimitsConfirm => 'Spread';
+
+  @override
+  String budgetSuggestLimitsDone(int count) {
+    return '$count categories got a suggested limit';
+  }
+
+  @override
+  String get budgetSuggestLimitsNothing => 'Nothing to suggest right now — set your salary or adjust the categories.';
+
+  @override
   String budgetSpentOfLimit(String spent, String limit) {
     return '$spent of $limit';
   }

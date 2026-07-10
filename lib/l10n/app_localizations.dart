@@ -2523,6 +2523,42 @@ abstract class AppLocalizations {
   /// **'Livre a orçar'**
   String get budgetFreeToBudget;
 
+  /// No description provided for @budgetSuggestLimitsButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sugerir limites'**
+  String get budgetSuggestLimitsButton;
+
+  /// No description provided for @budgetSuggestLimitsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Distribuir seu salário nas categorias?'**
+  String get budgetSuggestLimitsTitle;
+
+  /// No description provided for @budgetSuggestLimitsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vou sugerir um limite mensal para as categorias que ainda estão sem, dividindo o que sobra da sua renda entre elas. Você pode ajustar qualquer valor depois.'**
+  String get budgetSuggestLimitsBody;
+
+  /// No description provided for @budgetSuggestLimitsConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Distribuir'**
+  String get budgetSuggestLimitsConfirm;
+
+  /// No description provided for @budgetSuggestLimitsDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} categorias com limite sugerido'**
+  String budgetSuggestLimitsDone(int count);
+
+  /// No description provided for @budgetSuggestLimitsNothing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada a sugerir agora — defina seu salário ou ajuste as categorias.'**
+  String get budgetSuggestLimitsNothing;
+
   /// No description provided for @budgetSpentOfLimit.
   ///
   /// In pt, this message translates to:
