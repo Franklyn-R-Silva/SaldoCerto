@@ -19,8 +19,9 @@ void main() {
   test('bucketSummaryProvider aggregates spend by bucket, excludes unclassified',
       () {
     final c = ProviderContainer(overrides: [
-      // 50/30/20 targets are a share of the month's total income.
-      totalIncomeProvider.overrideWithValue(1000),
+      // 50/30/20 targets are a share of the recurring income base (salary +
+      // recurring income), NOT one-off logged income.
+      budgetBaseIncomeProvider.overrideWithValue(1000),
       categorySpendProvider.overrideWithValue([
         CategorySpend(category: _cat(CategoryBucket.needs), spent: 300),
         CategorySpend(category: _cat(CategoryBucket.needs), spent: 100),
