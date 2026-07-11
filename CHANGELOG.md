@@ -8,6 +8,25 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.37.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.36.0...v1.37.0) (2026-07-11)
+
+
+### Features
+
+* alerta de gasto atípico (3x a média) como insight na tela ([#97](https://github.com/Franklyn-R-Silva/SaldoCerto/issues/97)) ([2256bda](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2256bdad504a7bead127aa686b73ab1e59265ae2))
+* assistente — contexto de conversa + conselheiro robusto ([86e337e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/86e337e2877a838fe2c21d7d77383092557e33fa))
+* assistente conselheiro robusto (recomendações, quanto gastar, dados suspeitos) ([05e7bfd](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/05e7bfdce71fa3a2b06630acc92f3c485834f3cb))
+* assistente responde no idioma do usuário + renderiza Markdown ([b270350](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b270350c59be564d3240732e479928f4d13f0610))
+* assistente responde poupança, saldo das contas e metas ([#96](https://github.com/Franklyn-R-Silva/SaldoCerto/issues/96)) ([4520a83](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/4520a83ec5801867b5b33c260ae8a5299c9a2857))
+* IA de dúvidas do app na tela de Ajuda ([f761b60](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f761b60c2eef762c5306d949a563d7ed5bec08e6))
+* IA de dúvidas do app na tela de Ajuda ([bcbc73d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/bcbc73dd41e367bd0b923614d736fafbc03bd288))
+
+
+### Bug Fixes
+
+* chave i18n infoFixedBills duplicada (contas fixas) ([d15b7db](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/d15b7db7739453077df4af3b53e51b17d0804c01))
+* chave i18n infoFixedBills duplicada (pt/en/es) ([a625f78](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a625f78a1e65b06027d988dc1f434738aafb2c52))
+
 ## [1.36.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.35.0...v1.36.0) (2026-07-11)
 
 
