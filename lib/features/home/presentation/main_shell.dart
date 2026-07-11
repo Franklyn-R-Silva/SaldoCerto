@@ -23,6 +23,7 @@ import '../../../core/security/app_lock_provider.dart';
 import '../../../core/support/bug_report.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/app_drawer.dart';
+import '../../../core/widgets/drawer/drawer_providers.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/offline_banner.dart';
 import '../../budget/presentation/categories_screen.dart';
@@ -695,6 +696,11 @@ class _MainShellState extends ConsumerState<MainShell>
 
     return Scaffold(
       drawer: const AppDrawer(),
+      // Clear the drawer's visual selection each time it opens, so a previously
+      // tapped item isn't still highlighted on the next open.
+      onDrawerChanged: (opened) {
+        if (opened) ref.read(drawerSelectedProvider.notifier).clear();
+      },
       appBar: AppBar(
         leading: Showcase(
           key: _menuKey,

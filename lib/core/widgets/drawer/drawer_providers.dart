@@ -48,4 +48,8 @@ class DrawerSelectedController extends Notifier<String?> {
   String? build() => null;
 
   void select(String id) => state = id;
+
+  /// Clears the highlight so the pill doesn't persist to the next time the
+  /// drawer is opened (called from the shell's onDrawerChanged).
+  void clear() => state = null;
 }
