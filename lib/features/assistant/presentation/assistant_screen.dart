@@ -97,6 +97,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
 
   void _openHistory() => showSpringBottomSheet<void>(
         context: context,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         builder: (_) => const _HistorySheet(),
       );
 
@@ -104,6 +105,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     final suggestions = _suggestions();
     showSpringBottomSheet<void>(
       context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       builder: (_) => _SuggestionsSheet(
         suggestions: suggestions,
         onPick: (q) {
