@@ -997,6 +997,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get drawerSectionApp => 'App';
 
   @override
+  String get drawerSearchHint => 'Buscar…';
+
+  @override
+  String get drawerNoResults => 'Nada encontrado no menu.';
+
+  @override
+  String get drawerDarkMode => 'Modo escuro';
+
+  @override
+  String get drawerExpand => 'Expandir menu';
+
+  @override
+  String get drawerCollapse => 'Recolher menu';
+
+  @override
+  String get drawerReportsOverview => 'Visão geral';
+
+  @override
   String get drawerSettings => 'Configurações';
 
   @override
