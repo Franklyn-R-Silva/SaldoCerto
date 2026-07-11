@@ -8,6 +8,21 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.36.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.35.0...v1.36.0) (2026-07-11)
+
+
+### Features
+
+* assistente entende PERÍODO (mês passado, ano, últimos N meses, mês por nome) ([94f228b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/94f228beef7f0ac2e3c063191bc5a96b301c2883))
+* assistente mais inteligente — persona de especialista + perguntas amplas ([abdc353](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/abdc35343b6070560677428d8882df795c1140b5))
+* assistente robusto — qualquer pergunta vira conselho fundamentado ([321f7e0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/321f7e03e77861d3250ff881eaa2c33112440ce0))
+* assistente robusto — qualquer pergunta vira conselho fundamentado ([1e755b4](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1e755b4493cedbf60c80150a7da25348c44c3aed))
+* botões de ajuda (i) nas seções da home ([6dbc46f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6dbc46f2feb7b283c1a927f1ba5576227f070f80))
+* card de projeção do mês na dashboard ([ad90a04](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ad90a046e493139fd523e73ac811c5a80a1cca45))
+* exportar transações em CSV (Excel/Sheets) ([6b85181](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6b851810e529c9467326832793084dcf9b88abc2))
+* lembrete de fatura do cartão (fechando e vencendo) ([c5d38a4](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c5d38a4750e8a489bb81aafb170d7051121d8447))
+* spring_bottom_sheet nos sheets sem teclado ([5043026](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/504302695d29328feee2d6e29136a1b8037c4fe4))
+
 ## [1.35.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.34.1...v1.35.0) (2026-07-11)
 
 
