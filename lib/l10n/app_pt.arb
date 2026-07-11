@@ -884,5 +884,15 @@
   "assistantNewChat": "Nova conversa",
   "assistantHistoryEmpty": "Nenhuma conversa salva ainda.",
   "assistantDeleteChat": "Apagar conversa",
-  "assistantDeleteChatConfirm": "Apagar esta conversa? Esta ação não pode ser desfeita."
+  "assistantDeleteChatConfirm": "Apagar esta conversa? Esta ação não pode ser desfeita.",
+  "assistantSuggestions": "Recomendações",
+  "assistantSuggestBalance": "Qual é o meu saldo este mês?",
+  "assistantSuggestTop": "Quais foram meus maiores gastos?",
+  "assistantSuggestForecast": "Neste ritmo, fecho o mês no vermelho?",
+  "assistantSuggestCategory": "Quanto gastei com {category} este mês?",
+  "@assistantSuggestCategory": { "placeholders": { "category": { "type": "String" } } },
+  "assistantCopy": "Copiar resposta",
+  "assistantCopied": "Copiado",
+  "assistantRegenerate": "Refazer",
+  "assistantSearch": "Pesquisar conversas"
 }

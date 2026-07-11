@@ -1,21 +1,23 @@
 // Flutter imports:
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 // Package imports:
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../budget/presentation/categories_controller.dart';
 import '../domain/chat_message.dart';
 import 'assistant_controller.dart';
 
-/// "Pergunte ao SaldoCerto" — chat over the MSLR assistant, with a per-account
-/// conversation history. The reply and all numbers come from the `ask` Edge
-/// Function (deterministic, under RLS); this screen renders the open thread,
-/// lets the user start/switch/delete conversations, and shows which free router
-/// answered ("via …").
+/// "Pergunte ao SaldoCerto" — chat over the MSLR assistant with a per-account
+/// conversation history, data-driven suggestions, copy/regenerate actions and a
+/// searchable history. The reply/numbers come from the `ask` Edge Function
+/// (deterministic, under RLS).
 class AssistantScreen extends ConsumerStatefulWidget {
   const AssistantScreen({super.key});
 
@@ -42,6 +44,19 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     _scrollToEnd();
   }
 
+  void _regenerate() {
+    ref.read(assistantControllerProvider.notifier).regenerate();
+    _scrollToEnd();
+  }
+
+  void _copy(String text) {
+    Clipboard.setData(ClipboardData(text: text));
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.assistantCopied), duration: const Duration(seconds: 1)),
+    );
+  }
+
   void _scrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
@@ -54,12 +69,37 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     });
   }
 
-  void _openHistory() {
+  /// Suggested questions built from the user's own categories + core intents.
+  List<String> _suggestions() {
+    final l10n = AppLocalizations.of(context);
+    final cats = ref.read(categoriesControllerProvider).asData?.value ?? const [];
+    return [
+      l10n.assistantSuggestBalance,
+      l10n.assistantSuggestTop,
+      l10n.assistantSuggestForecast,
+      for (final c in cats.take(4)) l10n.assistantSuggestCategory(c.name),
+    ];
+  }
+
+  void _openHistory() => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (_) => const _HistorySheet(),
+      );
+
+  void _openSuggestions() {
+    final suggestions = _suggestions();
     showModalBottomSheet<void>(
       context: context,
-      isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => const _HistorySheet(),
+      builder: (_) => _SuggestionsSheet(
+        suggestions: suggestions,
+        onPick: (q) {
+          Navigator.pop(context);
+          _send(q);
+        },
+      ),
     );
   }
 
@@ -69,9 +109,11 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     final state = ref.watch(assistantControllerProvider);
     ref.listen(assistantControllerProvider, (_, _) => _scrollToEnd());
 
+    final lastIndex = state.messages.length - 1;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.assistantTitle),
+        title: AutoSizeText(l10n.assistantTitle, maxLines: 1, minFontSize: 14),
         actions: [
           IconButton(
             icon: const Icon(Icons.history_rounded),
@@ -90,106 +132,61 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
         children: [
           Expanded(
             child: state.messages.isEmpty
-                ? _EmptyState(onExample: _send)
+                ? _EmptyState(
+                    suggestions: _suggestions(),
+                    onExample: _send,
+                    onMore: _openSuggestions,
+                  )
                 : ListView.builder(
                     controller: _scroll,
                     padding: const EdgeInsets.all(AppSpacing.md),
                     itemCount: state.messages.length + (state.sending ? 1 : 0),
-                    itemBuilder: (context, i) => i >= state.messages.length
-                        ? const _ThinkingBubble()
-                        : _Bubble(message: state.messages[i]),
+                    itemBuilder: (context, i) {
+                      if (i >= state.messages.length) return const _ThinkingBubble();
+                      final m = state.messages[i];
+                      final isLastAssistant =
+                          m.role == ChatRole.assistant && i == lastIndex;
+                      return _Bubble(
+                        message: m,
+                        onCopy: m.role == ChatRole.assistant && !m.isError
+                            ? () => _copy(m.text)
+                            : null,
+                        onRegenerate:
+                            isLastAssistant && !state.sending ? _regenerate : null,
+                      );
+                    },
                   ),
           ),
-          _InputBar(controller: _input, sending: state.sending, onSend: _send),
+          _InputBar(
+            controller: _input,
+            sending: state.sending,
+            onSend: _send,
+            onSuggestions: _openSuggestions,
+          ),
         ],
       ),
     );
   }
 }
 
-/// Bottom sheet listing saved conversations: tap to open, trash to delete.
-class _HistorySheet extends ConsumerWidget {
+/// Searchable bottom sheet listing saved conversations.
+class _HistorySheet extends ConsumerStatefulWidget {
   const _HistorySheet();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final state = ref.watch(assistantControllerProvider);
-    final ctrl = ref.read(assistantControllerProvider.notifier);
-    final convs = state.conversations;
+  ConsumerState<_HistorySheet> createState() => _HistorySheetState();
+}
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
-              child: Row(
-                children: [
-                  Text(l10n.assistantHistory,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w800)),
-                  const Spacer(),
-                  TextButton.icon(
-                    icon: const Icon(Icons.add_comment_outlined, size: 18),
-                    label: Text(l10n.assistantNewChat),
-                    onPressed: () {
-                      ctrl.newConversation();
-                      Navigator.pop(context);
-                    },
-                  ),
-                ],
-              ),
-            ),
-            if (convs.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Text(l10n.assistantHistoryEmpty,
-                    style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
-              )
-            else
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: convs.length,
-                  itemBuilder: (context, i) {
-                    final c = convs[i];
-                    final selected = c.id == state.currentId;
-                    return ListTile(
-                      leading: const Icon(Icons.forum_outlined),
-                      title: Text(c.title.isEmpty ? l10n.assistantTitle : c.title,
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
-                      subtitle: Text(Formatters.date(c.updatedAt)),
-                      selected: selected,
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline_rounded),
-                        tooltip: l10n.assistantDeleteChat,
-                        onPressed: () async {
-                          final ok = await _confirmDelete(context, l10n);
-                          if (ok) await ctrl.delete(c.id);
-                        },
-                      ),
-                      onTap: () {
-                        ctrl.select(c.id);
-                        Navigator.pop(context);
-                      },
-                    );
-                  },
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
+class _HistorySheetState extends ConsumerState<_HistorySheet> {
+  final _query = TextEditingController();
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
   }
 
-  Future<bool> _confirmDelete(BuildContext context, AppLocalizations l10n) async {
+  Future<bool> _confirmDelete(AppLocalizations l10n) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
@@ -209,14 +206,153 @@ class _HistorySheet extends ConsumerWidget {
     );
     return ok ?? false;
   }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(assistantControllerProvider);
+    final ctrl = ref.read(assistantControllerProvider.notifier);
+    final q = _query.text.trim().toLowerCase();
+    final convs = q.isEmpty
+        ? state.conversations
+        : state.conversations
+            .where((c) => c.title.toLowerCase().contains(q))
+            .toList();
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg, 0, AppSpacing.sm, AppSpacing.sm),
+              child: Row(
+                children: [
+                  Text(l10n.assistantHistory,
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  const Spacer(),
+                  TextButton.icon(
+                    icon: const Icon(Icons.add_comment_outlined, size: 18),
+                    label: Text(l10n.assistantNewChat),
+                    onPressed: () {
+                      ctrl.newConversation();
+                      Navigator.pop(context);
+                    },
+                  ),
+                ],
+              ),
+            ),
+            if (state.conversations.length > 3)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: TextField(
+                  controller: _query,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    hintText: l10n.assistantSearch,
+                    isDense: true,
+                    border: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(24)),
+                    ),
+                  ),
+                ),
+              ),
+            if (state.conversations.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Text(l10n.assistantHistoryEmpty,
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              )
+            else
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: convs.length,
+                  itemBuilder: (context, i) {
+                    final c = convs[i];
+                    return ListTile(
+                      leading: const Icon(Icons.forum_outlined),
+                      title: Text(
+                          c.title.isEmpty ? l10n.assistantTitle : c.title,
+                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                      subtitle: Text(Formatters.date(c.updatedAt)),
+                      selected: c.id == state.currentId,
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        tooltip: l10n.assistantDeleteChat,
+                        onPressed: () async {
+                          if (await _confirmDelete(l10n)) await ctrl.delete(c.id);
+                        },
+                      ),
+                      onTap: () {
+                        ctrl.select(c.id);
+                        Navigator.pop(context);
+                      },
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-/// One chat bubble. User messages hug the right; assistant replies hug the left
-/// and show a small "via …" hint (which free router answered).
+/// Bottom sheet of suggested questions (data-driven), tap to ask.
+class _SuggestionsSheet extends StatelessWidget {
+  const _SuggestionsSheet({required this.suggestions, required this.onPick});
+
+  final List<String> suggestions;
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(l10n.assistantSuggestions,
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w800)),
+            ),
+          ),
+          for (final s in suggestions)
+            ListTile(
+              leading: const Icon(Icons.lightbulb_outline_rounded),
+              title: Text(s),
+              onTap: () => onPick(s),
+            ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+      ),
+    );
+  }
+}
+
+/// One chat bubble. Assistant replies show a "via …" hint plus copy and (on the
+/// latest reply) regenerate actions.
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message});
+  const _Bubble({required this.message, this.onCopy, this.onRegenerate});
 
   final ChatMessage message;
+  final VoidCallback? onCopy;
+  final VoidCallback? onRegenerate;
 
   static const _viaLabel = {
     'groq': 'Groq',
@@ -268,14 +404,36 @@ class _Bubble extends StatelessWidget {
             ),
             child: SelectableText(text, style: TextStyle(color: fg, height: 1.3)),
           ),
-          if (via != null)
-            Padding(
-              padding: const EdgeInsets.only(left: 6, bottom: 4, top: 2),
-              child: Text(
-                'via ${_viaLabel[via] ?? via}',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant),
-              ),
+          if (!isUser && !message.isError)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (via != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 6, right: 4),
+                    child: Text('via ${_viaLabel[via] ?? via}',
+                        style: Theme.of(context)
+                            .textTheme
+                            .labelSmall
+                            ?.copyWith(color: scheme.onSurfaceVariant)),
+                  ),
+                if (onCopy != null)
+                  IconButton(
+                    icon: const Icon(Icons.copy_rounded, size: 16),
+                    tooltip: l10n.assistantCopy,
+                    visualDensity: VisualDensity.compact,
+                    color: scheme.onSurfaceVariant,
+                    onPressed: onCopy,
+                  ),
+                if (onRegenerate != null)
+                  IconButton(
+                    icon: const Icon(Icons.refresh_rounded, size: 16),
+                    tooltip: l10n.assistantRegenerate,
+                    visualDensity: VisualDensity.compact,
+                    color: scheme.onSurfaceVariant,
+                    onPressed: onRegenerate,
+                  ),
+              ],
             ),
         ],
       ),
@@ -323,21 +481,22 @@ class _ThinkingBubble extends StatelessWidget {
   }
 }
 
-/// Empty state with a few example questions that pre-fill and send on tap.
+/// Empty state with data-driven suggestion chips + a "more suggestions" button.
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.onExample});
+  const _EmptyState({
+    required this.suggestions,
+    required this.onExample,
+    required this.onMore,
+  });
 
+  final List<String> suggestions;
   final ValueChanged<String> onExample;
+  final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final examples = [
-      l10n.assistantExample1,
-      l10n.assistantExample2,
-      l10n.assistantExample3,
-    ];
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -361,7 +520,7 @@ class _EmptyState extends StatelessWidget {
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpacing.md),
-            for (final ex in examples)
+            for (final ex in suggestions.take(3))
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: ActionChip(
@@ -370,6 +529,12 @@ class _EmptyState extends StatelessWidget {
                   onPressed: () => onExample(ex),
                 ),
               ),
+            const SizedBox(height: AppSpacing.sm),
+            TextButton.icon(
+              icon: const Icon(Icons.lightbulb_outline_rounded),
+              label: Text(l10n.assistantSuggestions),
+              onPressed: onMore,
+            ),
           ],
         ),
       ),
@@ -377,17 +542,19 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-/// Text input + send button, padded for the keyboard (pb-safe).
+/// Suggestions button + text input + send button, padded for the keyboard.
 class _InputBar extends StatelessWidget {
   const _InputBar({
     required this.controller,
     required this.sending,
     required this.onSend,
+    required this.onSuggestions,
   });
 
   final TextEditingController controller;
   final bool sending;
   final ValueChanged<String> onSend;
+  final VoidCallback onSuggestions;
 
   @override
   Widget build(BuildContext context) {
@@ -399,11 +566,16 @@ class _InputBar extends StatelessWidget {
       elevation: 8,
       color: scheme.surface,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.sm,
+        padding: EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.sm,
             AppSpacing.sm + viewInsets),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
+            IconButton(
+              icon: const Icon(Icons.lightbulb_outline_rounded),
+              tooltip: l10n.assistantSuggestions,
+              onPressed: onSuggestions,
+            ),
             Expanded(
               child: TextField(
                 controller: controller,

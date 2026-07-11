@@ -2627,4 +2627,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantDeleteChatConfirm => 'Delete this conversation? This can\'t be undone.';
+
+  @override
+  String get assistantSuggestions => 'Suggestions';
+
+  @override
+  String get assistantSuggestBalance => 'What\'s my balance this month?';
+
+  @override
+  String get assistantSuggestTop => 'What were my biggest expenses?';
+
+  @override
+  String get assistantSuggestForecast => 'At this rate, will I end the month in the red?';
+
+  @override
+  String assistantSuggestCategory(String category) {
+    return 'How much did I spend on $category this month?';
+  }
+
+  @override
+  String get assistantCopy => 'Copy answer';
+
+  @override
+  String get assistantCopied => 'Copied';
+
+  @override
+  String get assistantRegenerate => 'Regenerate';
+
+  @override
+  String get assistantSearch => 'Search conversations';
 }

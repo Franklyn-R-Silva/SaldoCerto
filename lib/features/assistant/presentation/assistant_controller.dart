@@ -136,6 +136,31 @@ class AssistantController extends Notifier<AssistantState> {
     await _persist();
   }
 
+  /// Calls the assistant for [q] and appends its reply to the open conversation.
+  Future<void> _ask(String q) async {
+    state = state.copyWith(sending: true);
+    try {
+      final reply = await ref.read(assistantRepositoryProvider).ask(q);
+      final answer = reply.answer.trim();
+      _setCurrentMessages([
+        ...state.messages,
+        ChatMessage(
+          role: ChatRole.assistant,
+          text: answer,
+          isError: answer.isEmpty,
+          via: reply.via,
+        ),
+      ]);
+    } catch (_) {
+      _setCurrentMessages([
+        ...state.messages,
+        const ChatMessage(role: ChatRole.assistant, text: '', isError: true),
+      ]);
+    }
+    state = state.copyWith(sending: false);
+    await _persist();
+  }
+
   /// Sends [question], appending it and the reply to the open conversation
   /// (creating one on the first message). No-ops on empty input or while a
   /// previous request is still in flight.
@@ -161,27 +186,27 @@ class AssistantController extends Notifier<AssistantState> {
       [...state.messages, ChatMessage(role: ChatRole.user, text: q)],
       title: firstMessage ? _titleFrom(q) : null,
     );
-    state = state.copyWith(sending: true);
+    await _ask(q);
+  }
 
-    try {
-      final reply = await ref.read(assistantRepositoryProvider).ask(q);
-      final answer = reply.answer.trim();
-      _setCurrentMessages([
-        ...state.messages,
-        ChatMessage(
-          role: ChatRole.assistant,
-          text: answer,
-          isError: answer.isEmpty,
-          via: reply.via,
-        ),
-      ]);
-    } catch (_) {
-      _setCurrentMessages([
-        ...state.messages,
-        const ChatMessage(role: ChatRole.assistant, text: '', isError: true),
-      ]);
+  /// Re-asks the last question, replacing the last answer (a "regenerate").
+  Future<void> regenerate() async {
+    if (state.sending) return;
+    final msgs = state.messages;
+    String? lastQuestion;
+    for (var i = msgs.length - 1; i >= 0; i--) {
+      if (msgs[i].role == ChatRole.user) {
+        lastQuestion = msgs[i].text;
+        break;
+      }
     }
-    state = state.copyWith(sending: false);
-    await _persist();
+    if (lastQuestion == null) return;
+    // Drop the trailing assistant answer(s) so the new reply replaces them.
+    final trimmed = [...msgs];
+    while (trimmed.isNotEmpty && trimmed.last.role == ChatRole.assistant) {
+      trimmed.removeLast();
+    }
+    _setCurrentMessages(trimmed);
+    await _ask(lastQuestion);
   }
 }

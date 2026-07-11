@@ -13,8 +13,17 @@ import 'package:saldocerto/core/supabase/supabase_providers.dart';
 import 'package:saldocerto/features/assistant/data/assistant_repository.dart';
 import 'package:saldocerto/features/assistant/domain/chat_message.dart';
 import 'package:saldocerto/features/assistant/presentation/assistant_screen.dart';
+import 'package:saldocerto/features/budget/domain/category.dart';
+import 'package:saldocerto/features/budget/presentation/categories_controller.dart';
 
 class _MockRepo extends Mock implements AssistantRepository {}
+
+/// No categories, so the suggestions come from the core intents only (avoids the
+/// real controller touching Supabase in the test).
+class _FakeCategories extends CategoriesController {
+  @override
+  Future<List<Category>> build() async => const [];
+}
 
 Future<void> _pump(WidgetTester tester, AssistantRepository repo) {
   return tester.pumpWidget(
@@ -22,6 +31,7 @@ Future<void> _pump(WidgetTester tester, AssistantRepository repo) {
       overrides: [
         authUserIdProvider.overrideWithValue('user-1'),
         assistantRepositoryProvider.overrideWithValue(repo),
+        categoriesControllerProvider.overrideWith(_FakeCategories.new),
       ],
       child: const MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -36,11 +46,11 @@ Future<void> _pump(WidgetTester tester, AssistantRepository repo) {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('empty state offers example questions', (tester) async {
+  testWidgets('empty state offers suggested questions', (tester) async {
     await _pump(tester, _MockRepo());
     await tester.pumpAndSettle();
-    // One of the example chips is visible before any conversation.
-    expect(find.text('Qual é o meu saldo?'), findsOneWidget);
+    // A core suggestion chip is visible before any conversation.
+    expect(find.text('Qual é o meu saldo este mês?'), findsOneWidget);
   });
 
   testWidgets('sending renders the question then the reply', (tester) async {

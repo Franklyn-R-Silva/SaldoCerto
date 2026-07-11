@@ -2632,4 +2632,33 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get assistantDeleteChatConfirm => '¿Borrar esta conversación? No se puede deshacer.';
+
+  @override
+  String get assistantSuggestions => 'Recomendaciones';
+
+  @override
+  String get assistantSuggestBalance => '¿Cuál es mi saldo este mes?';
+
+  @override
+  String get assistantSuggestTop => '¿Cuáles fueron mis mayores gastos?';
+
+  @override
+  String get assistantSuggestForecast => '¿A este ritmo, cerraré el mes en rojo?';
+
+  @override
+  String assistantSuggestCategory(String category) {
+    return '¿Cuánto gasté en $category este mes?';
+  }
+
+  @override
+  String get assistantCopy => 'Copiar respuesta';
+
+  @override
+  String get assistantCopied => 'Copiado';
+
+  @override
+  String get assistantRegenerate => 'Rehacer';
+
+  @override
+  String get assistantSearch => 'Buscar conversaciones';
 }

@@ -54,6 +54,26 @@ void main() {
     expect(s.messages.last.via, 'groq'); // which AI answered
   });
 
+  test('regenerate re-asks the last question and replaces the answer', () async {
+    final repo = _MockRepo();
+    var n = 0;
+    when(() => repo.ask(any())).thenAnswer((_) async {
+      n++;
+      return AssistantReply(answer: 'resposta $n');
+    });
+    final c = _container(repo);
+
+    await c.read(assistantControllerProvider.notifier).send('quanto?');
+    expect(c.read(assistantControllerProvider).messages.last.text, 'resposta 1');
+
+    await c.read(assistantControllerProvider.notifier).regenerate();
+
+    final s = c.read(assistantControllerProvider);
+    expect(s.messages.length, 2); // still one question + one (new) answer
+    expect(s.messages.last.text, 'resposta 2');
+    verify(() => repo.ask('quanto?')).called(2);
+  });
+
   test('a repository failure appends an errored assistant line', () async {
     final repo = _MockRepo();
     when(() => repo.ask(any())).thenThrow(Exception('boom'));

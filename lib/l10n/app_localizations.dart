@@ -4796,6 +4796,60 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Apagar esta conversa? Esta ação não pode ser desfeita.'**
   String get assistantDeleteChatConfirm;
+
+  /// No description provided for @assistantSuggestions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recomendações'**
+  String get assistantSuggestions;
+
+  /// No description provided for @assistantSuggestBalance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual é o meu saldo este mês?'**
+  String get assistantSuggestBalance;
+
+  /// No description provided for @assistantSuggestTop.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quais foram meus maiores gastos?'**
+  String get assistantSuggestTop;
+
+  /// No description provided for @assistantSuggestForecast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Neste ritmo, fecho o mês no vermelho?'**
+  String get assistantSuggestForecast;
+
+  /// No description provided for @assistantSuggestCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto gastei com {category} este mês?'**
+  String assistantSuggestCategory(String category);
+
+  /// No description provided for @assistantCopy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar resposta'**
+  String get assistantCopy;
+
+  /// No description provided for @assistantCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiado'**
+  String get assistantCopied;
+
+  /// No description provided for @assistantRegenerate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Refazer'**
+  String get assistantRegenerate;
+
+  /// No description provided for @assistantSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pesquisar conversas'**
+  String get assistantSearch;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
