@@ -2656,4 +2656,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantSearch => 'Search conversations';
+
+  @override
+  String get assistantLike => 'Helpful';
+
+  @override
+  String get assistantDislike => 'Not helpful';
+
+  @override
+  String get assistantRename => 'Rename';
+
+  @override
+  String get assistantRenameHint => 'Conversation name';
 }

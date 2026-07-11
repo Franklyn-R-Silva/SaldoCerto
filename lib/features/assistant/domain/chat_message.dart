@@ -9,6 +9,7 @@ class ChatMessage {
     required this.text,
     this.isError = false,
     this.via,
+    this.feedback = 0,
   });
 
   final ChatRole role;
@@ -22,11 +23,23 @@ class ChatMessage {
   /// (null for user lines or errors). Shown as a small "via …" hint.
   final String? via;
 
+  /// User rating of an assistant reply: `1` 👍, `-1` 👎, `0` none.
+  final int feedback;
+
+  ChatMessage copyWith({int? feedback}) => ChatMessage(
+        role: role,
+        text: text,
+        isError: isError,
+        via: via,
+        feedback: feedback ?? this.feedback,
+      );
+
   Map<String, dynamic> toJson() => {
         'role': role.name,
         'text': text,
         'isError': isError,
         if (via != null) 'via': via,
+        if (feedback != 0) 'feedback': feedback,
       };
 
   factory ChatMessage.fromJson(Map<String, dynamic> m) => ChatMessage(
@@ -34,6 +47,7 @@ class ChatMessage {
         text: (m['text'] as String?) ?? '',
         isError: (m['isError'] as bool?) ?? false,
         via: m['via'] as String?,
+        feedback: (m['feedback'] as num?)?.toInt() ?? 0,
       );
 }
 

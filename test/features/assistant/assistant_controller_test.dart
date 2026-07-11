@@ -74,6 +74,34 @@ void main() {
     verify(() => repo.ask('quanto?')).called(2);
   });
 
+  test('setFeedback rates a reply and toggles off when repeated', () async {
+    final repo = _MockRepo();
+    when(() => repo.ask(any()))
+        .thenAnswer((_) async => const AssistantReply(answer: 'ok'));
+    final c = _container(repo);
+
+    await c.read(assistantControllerProvider.notifier).send('oi');
+    await c.read(assistantControllerProvider.notifier).setFeedback(1, 1);
+    expect(c.read(assistantControllerProvider).messages[1].feedback, 1);
+
+    await c.read(assistantControllerProvider.notifier).setFeedback(1, 1);
+    expect(c.read(assistantControllerProvider).messages[1].feedback, 0);
+  });
+
+  test('rename changes a conversation title', () async {
+    final repo = _MockRepo();
+    when(() => repo.ask(any()))
+        .thenAnswer((_) async => const AssistantReply(answer: 'ok'));
+    final c = _container(repo);
+
+    await c.read(assistantControllerProvider.notifier).send('primeira pergunta');
+    final id = c.read(assistantControllerProvider).conversations.first.id;
+    await c.read(assistantControllerProvider.notifier).rename(id, 'Meu orçamento');
+
+    expect(c.read(assistantControllerProvider).conversations.first.title,
+        'Meu orçamento');
+  });
+
   test('a repository failure appends an errored assistant line', () async {
     final repo = _MockRepo();
     when(() => repo.ask(any())).thenThrow(Exception('boom'));

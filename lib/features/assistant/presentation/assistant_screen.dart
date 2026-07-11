@@ -146,13 +146,17 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       final m = state.messages[i];
                       final isLastAssistant =
                           m.role == ChatRole.assistant && i == lastIndex;
+                      final canAct = m.role == ChatRole.assistant && !m.isError;
                       return _Bubble(
                         message: m,
-                        onCopy: m.role == ChatRole.assistant && !m.isError
-                            ? () => _copy(m.text)
-                            : null,
+                        onCopy: canAct ? () => _copy(m.text) : null,
                         onRegenerate:
                             isLastAssistant && !state.sending ? _regenerate : null,
+                        onFeedback: canAct
+                            ? (v) => ref
+                                .read(assistantControllerProvider.notifier)
+                                .setFeedback(i, v)
+                            : null,
                       );
                     },
                   ),
@@ -205,6 +209,35 @@ class _HistorySheetState extends ConsumerState<_HistorySheet> {
       ),
     );
     return ok ?? false;
+  }
+
+  Future<void> _rename(
+      AppLocalizations l10n, AssistantController ctrl, String id, String current) async {
+    final field = TextEditingController(text: current);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: Text(l10n.assistantRename),
+        content: TextField(
+          controller: field,
+          autofocus: true,
+          decoration: InputDecoration(hintText: l10n.assistantRenameHint),
+          onSubmitted: (v) => Navigator.pop(dialogCtx, v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogCtx, field.text),
+            child: Text(l10n.assistantRename),
+          ),
+        ],
+      ),
+    );
+    field.dispose();
+    if (name != null && name.trim().isNotEmpty) await ctrl.rename(id, name);
   }
 
   @override
@@ -284,11 +317,21 @@ class _HistorySheetState extends ConsumerState<_HistorySheet> {
                           maxLines: 1, overflow: TextOverflow.ellipsis),
                       subtitle: Text(Formatters.date(c.updatedAt)),
                       selected: c.id == state.currentId,
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline_rounded),
-                        tooltip: l10n.assistantDeleteChat,
-                        onPressed: () async {
-                          if (await _confirmDelete(l10n)) await ctrl.delete(c.id);
+                      trailing: PopupMenuButton<String>(
+                        itemBuilder: (_) => [
+                          PopupMenuItem(
+                              value: 'rename',
+                              child: Text(l10n.assistantRename)),
+                          PopupMenuItem(
+                              value: 'delete',
+                              child: Text(l10n.assistantDeleteChat)),
+                        ],
+                        onSelected: (v) async {
+                          if (v == 'rename') {
+                            await _rename(l10n, ctrl, c.id, c.title);
+                          } else if (v == 'delete' && await _confirmDelete(l10n)) {
+                            await ctrl.delete(c.id);
+                          }
                         },
                       ),
                       onTap: () {
@@ -348,11 +391,17 @@ class _SuggestionsSheet extends StatelessWidget {
 /// One chat bubble. Assistant replies show a "via …" hint plus copy and (on the
 /// latest reply) regenerate actions.
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message, this.onCopy, this.onRegenerate});
+  const _Bubble({
+    required this.message,
+    this.onCopy,
+    this.onRegenerate,
+    this.onFeedback,
+  });
 
   final ChatMessage message;
   final VoidCallback? onCopy;
   final VoidCallback? onRegenerate;
+  final ValueChanged<int>? onFeedback;
 
   static const _viaLabel = {
     'groq': 'Groq',
@@ -425,6 +474,34 @@ class _Bubble extends StatelessWidget {
                     color: scheme.onSurfaceVariant,
                     onPressed: onCopy,
                   ),
+                if (onFeedback != null) ...[
+                  IconButton(
+                    icon: Icon(
+                        message.feedback == 1
+                            ? Icons.thumb_up_rounded
+                            : Icons.thumb_up_outlined,
+                        size: 16),
+                    tooltip: l10n.assistantLike,
+                    visualDensity: VisualDensity.compact,
+                    color: message.feedback == 1
+                        ? scheme.primary
+                        : scheme.onSurfaceVariant,
+                    onPressed: () => onFeedback!(1),
+                  ),
+                  IconButton(
+                    icon: Icon(
+                        message.feedback == -1
+                            ? Icons.thumb_down_rounded
+                            : Icons.thumb_down_outlined,
+                        size: 16),
+                    tooltip: l10n.assistantDislike,
+                    visualDensity: VisualDensity.compact,
+                    color: message.feedback == -1
+                        ? scheme.error
+                        : scheme.onSurfaceVariant,
+                    onPressed: () => onFeedback!(-1),
+                  ),
+                ],
                 if (onRegenerate != null)
                   IconButton(
                     icon: const Icon(Icons.refresh_rounded, size: 16),

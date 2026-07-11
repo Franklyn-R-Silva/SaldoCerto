@@ -4850,6 +4850,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Pesquisar conversas'**
   String get assistantSearch;
+
+  /// No description provided for @assistantLike.
+  ///
+  /// In pt, this message translates to:
+  /// **'Útil'**
+  String get assistantLike;
+
+  /// No description provided for @assistantDislike.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não útil'**
+  String get assistantDislike;
+
+  /// No description provided for @assistantRename.
+  ///
+  /// In pt, this message translates to:
+  /// **'Renomear'**
+  String get assistantRename;
+
+  /// No description provided for @assistantRenameHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome da conversa'**
+  String get assistantRenameHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

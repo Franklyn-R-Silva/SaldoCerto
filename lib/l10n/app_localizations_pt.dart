@@ -2660,4 +2660,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get assistantSearch => 'Pesquisar conversas';
+
+  @override
+  String get assistantLike => 'Útil';
+
+  @override
+  String get assistantDislike => 'Não útil';
+
+  @override
+  String get assistantRename => 'Renomear';
+
+  @override
+  String get assistantRenameHint => 'Nome da conversa';
 }

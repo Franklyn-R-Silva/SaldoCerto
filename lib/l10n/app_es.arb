@@ -823,5 +823,9 @@
   "assistantCopy": "Copiar respuesta",
   "assistantCopied": "Copiado",
   "assistantRegenerate": "Rehacer",
-  "assistantSearch": "Buscar conversaciones"
+  "assistantSearch": "Buscar conversaciones",
+  "assistantLike": "Útil",
+  "assistantDislike": "No útil",
+  "assistantRename": "Renombrar",
+  "assistantRenameHint": "Nombre de la conversación"
 }

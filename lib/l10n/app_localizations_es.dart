@@ -2661,4 +2661,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get assistantSearch => 'Buscar conversaciones';
+
+  @override
+  String get assistantLike => 'Útil';
+
+  @override
+  String get assistantDislike => 'No útil';
+
+  @override
+  String get assistantRename => 'Renombrar';
+
+  @override
+  String get assistantRenameHint => 'Nombre de la conversación';
 }

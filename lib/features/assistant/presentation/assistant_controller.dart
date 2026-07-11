@@ -136,6 +136,36 @@ class AssistantController extends Notifier<AssistantState> {
     await _persist();
   }
 
+  /// Rename a conversation in the history.
+  Future<void> rename(String id, String title) async {
+    final t = title.trim();
+    if (t.isEmpty) return;
+    state = state.copyWith(
+      conversations: state.conversations
+          .map((c) => c.id == id ? c.copyWith(title: t) : c)
+          .toList(),
+    );
+    await _persist();
+  }
+
+  /// Rate the assistant message at [index] of the open conversation: `1` 👍,
+  /// `-1` 👎; tapping the active rating again clears it. Kept in place (no
+  /// reorder), unlike a new message.
+  Future<void> setFeedback(int index, int value) async {
+    final id = state.currentId;
+    if (id == null) return;
+    final convs = [...state.conversations];
+    final ci = convs.indexWhere((c) => c.id == id);
+    if (ci < 0) return;
+    final msgs = [...convs[ci].messages];
+    if (index < 0 || index >= msgs.length) return;
+    final newVal = msgs[index].feedback == value ? 0 : value;
+    msgs[index] = msgs[index].copyWith(feedback: newVal);
+    convs[ci] = convs[ci].copyWith(messages: msgs);
+    state = state.copyWith(conversations: convs);
+    await _persist();
+  }
+
   /// Calls the assistant for [q] and appends its reply to the open conversation.
   Future<void> _ask(String q) async {
     state = state.copyWith(sending: true);
