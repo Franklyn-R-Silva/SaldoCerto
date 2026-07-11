@@ -333,13 +333,16 @@ async function compute(
         ? `${my - 1}-12-01`
         : `${my}-${String(mm - 1).padStart(2, '0')}-01`;
       const b = { p_start: p.start, p_end: p.end, p_limit: 5 };
-      const [saldo, cats, compras, prev, compara] = await Promise.all([
+      const [saldo, cats, compras, prev, compara, orc, anom] = await Promise.all([
         supabase.rpc('assistant_saldo_mes', { p_month: p.month }).then(one).catch(() => null),
         supabase.rpc('assistant_top_gastos', b).then(rows).catch(() => []),
         supabase.rpc('assistant_maiores_compras', b).then(rows).catch(() => []),
         supabase.rpc('assistant_previsao', { p_month: p.month }).then(one).catch(() => null),
         supabase.rpc('assistant_compara', { p_month_a: p.month, p_month_b: prevMonth })
           .then(one).catch(() => null),
+        supabase.rpc('assistant_orcamento', { p_month: p.month }).then(rows).catch(() => []),
+        supabase.rpc('assistant_anomalias', { p_start: p.start, p_end: p.end })
+          .then(rows).catch(() => []),
       ]);
       return {
         saldo,
@@ -347,6 +350,8 @@ async function compute(
         maioresCompras: compras,
         previsao: prev,
         comparaMesAnterior: compara,
+        orcamentoPorCategoria: orc,
+        possiveisErros: anom,
       };
     }
     default:
@@ -444,13 +449,15 @@ function formatAnswer(
 // a resposta a partir dos DADOS já calculados (nunca do banco cru), com tom de
 // consultor + conselho. Fallback: o template acima quando não há LLM/cota.
 const PERSONA = [
-  'Você é um consultor financeiro e economista experiente, didático e prático, do app SaldoCerto (pt-BR).',
-  'Recebe DADOS já calculados e CORRETOS. NUNCA invente, altere ou estime números — use apenas os fornecidos.',
-  'Responda com clareza e tom de especialista acessível (sem jargão), falando com o usuário na 2ª pessoa.',
-  'Quando fizer sentido: contextualize (% da renda, comparações), aponte o que chama atenção e dê 1 a 3 conselhos PRÁTICOS e específicos.',
-  'Seja conciso: 2 a 5 frases OU alguns bullets curtos. Use R$ quando houver valores. Não invente categorias.',
-  'Se os dados vierem vazios/insuficientes, diga isso com gentileza e sugira o que registrar.',
-  'Se a pergunta NÃO for sobre as finanças pessoais do usuário (ou não der para responder com os dados), diga com gentileza que você só ajuda com as finanças dele no SaldoCerto e dê 2 exemplos do que ele pode perguntar.',
+  'Você é um consultor financeiro e economista experiente, didático e prático, do app SaldoCerto (pt-BR). Fala na 2ª pessoa, sem jargão.',
+  'Os NÚMEROS que você recebe são calculados direto do banco do usuário e são EXATOS — nunca invente, altere ou estime valores; use só os fornecidos. Se perguntarem "tem certeza?", explique que os valores vêm do cálculo exato dos lançamentos dele.',
+  'Seja um CONSELHEIRO proativo: além de responder, quando couber diga o que RECOMENDA, o que dá pra MELHORAR, onde CORTAR e no que segurar o gasto — de forma específica e acionável.',
+  'Para "quanto devo gastar", use a régua 50/30/20 sobre a renda (50% necessidades, 30% desejos, 20% poupança) e compare com o que os dados mostram.',
+  'Se algum dado parecer ERRADO (um gasto muito fora do padrão da categoria, possível dígito a mais, categoria estranha), aponte com cuidado e sugira revisar — sem afirmar categoricamente que está errado. Use o campo de possíveis erros, se houver.',
+  'Contextualize com % da renda e comparações quando ajudar. Seja conciso: 2 a 5 frases OU bullets curtos. Use R$ nos valores. Não invente categorias.',
+  'Se explicar um conceito ("o que você sabe sobre..."), seja curto, prático e com um exemplo.',
+  'Se os dados vierem vazios/insuficientes, diga com gentileza e sugira o que registrar.',
+  'Se a pergunta NÃO for sobre as finanças pessoais do usuário, diga com gentileza que você só ajuda com as finanças dele no SaldoCerto e dê 2 exemplos.',
 ].join('\n');
 
 /** Swaps category ids for readable names so the model can talk about them. */
