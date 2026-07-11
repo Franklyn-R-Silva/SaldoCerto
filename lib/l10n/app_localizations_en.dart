@@ -2678,6 +2678,39 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get assistantSuggestLeftover => 'How much is left for the rest of the month?';
+
+  @override
+  String get assistantSuggestBiggest => 'What was my biggest expense this month?';
+
+  @override
+  String get assistantSuggestForecastMonth => 'What\'s the forecast for the end of the month?';
+
+  @override
+  String get assistantSuggestDiff => 'What\'s the difference between this month and last?';
+
+  @override
+  String get assistantSuggestRemaining => 'How much do I still have to spend?';
+
+  @override
+  String get assistantSuggestTop5 => 'Show my 5 biggest expenses';
+
+  @override
+  String get assistantSuggestPace => 'At this pace, how will I close the month?';
+
+  @override
+  String get assistantSuggestCompareSpend => 'Compare my spending with last month';
+
+  @override
+  String get assistantSuggestBalanceLeft => 'How much is left this month?';
+
+  @override
+  String get assistantSuggestTopCategories => 'Which categories had the biggest spending?';
+
+  @override
+  String get assistantSuggestNegative => 'Will I end the month in the red?';
+
+  @override
   String get reportProblem => 'Report a problem';
 
   @override

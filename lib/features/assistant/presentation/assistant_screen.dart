@@ -85,13 +85,33 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     final topNames = ranked.take(4).map((e) => nameById[e.key]!).toList();
     final names =
         topNames.isNotEmpty ? topNames : [for (final c in cats.take(4)) c.name];
+    // 15 perguntas fixas + as dinâmicas por categoria (gasto e lista). Todas as
+    // fixas estão fraseadas com as palavras que o roteador da Edge Function
+    // reconhece (saldo/sobrou/maior/previsão/compara…), então caem no intent
+    // certo pelo fast-path por keyword — 0 token. Intercaladas por tema para não
+    // parecerem repetitivas, com as personalizadas por categoria mais no topo.
     return [
       l10n.assistantSuggestBalance,
       l10n.assistantSuggestTop,
+      if (names.isNotEmpty) l10n.assistantSuggestCategory(names[0]),
       l10n.assistantSuggestForecast,
       l10n.assistantSuggestCompare,
-      for (final n in names) l10n.assistantSuggestCategory(n),
-      if (names.isNotEmpty) l10n.assistantSuggestListCategory(names.first),
+      if (names.length > 1) l10n.assistantSuggestCategory(names[1]),
+      l10n.assistantSuggestLeftover,
+      l10n.assistantSuggestBiggest,
+      if (names.isNotEmpty) l10n.assistantSuggestListCategory(names[0]),
+      l10n.assistantSuggestForecastMonth,
+      l10n.assistantSuggestDiff,
+      if (names.length > 2) l10n.assistantSuggestCategory(names[2]),
+      l10n.assistantSuggestRemaining,
+      l10n.assistantSuggestTop5,
+      if (names.length > 1) l10n.assistantSuggestListCategory(names[1]),
+      l10n.assistantSuggestPace,
+      l10n.assistantSuggestCompareSpend,
+      if (names.length > 3) l10n.assistantSuggestCategory(names[3]),
+      l10n.assistantSuggestBalanceLeft,
+      l10n.assistantSuggestTopCategories,
+      l10n.assistantSuggestNegative,
     ];
   }
 

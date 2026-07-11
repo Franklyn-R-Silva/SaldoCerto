@@ -4887,6 +4887,72 @@ abstract class AppLocalizations {
   /// **'Liste minhas compras de {category}'**
   String assistantSuggestListCategory(String category);
 
+  /// No description provided for @assistantSuggestLeftover.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto sobrou para o resto do mês?'**
+  String get assistantSuggestLeftover;
+
+  /// No description provided for @assistantSuggestBiggest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual foi minha maior despesa este mês?'**
+  String get assistantSuggestBiggest;
+
+  /// No description provided for @assistantSuggestForecastMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual a previsão para o fim do mês?'**
+  String get assistantSuggestForecastMonth;
+
+  /// No description provided for @assistantSuggestDiff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual a diferença entre este mês e o passado?'**
+  String get assistantSuggestDiff;
+
+  /// No description provided for @assistantSuggestRemaining.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto ainda me resta para gastar?'**
+  String get assistantSuggestRemaining;
+
+  /// No description provided for @assistantSuggestTop5.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostre meus 5 maiores gastos'**
+  String get assistantSuggestTop5;
+
+  /// No description provided for @assistantSuggestPace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como fecho o mês se continuar neste ritmo?'**
+  String get assistantSuggestPace;
+
+  /// No description provided for @assistantSuggestCompareSpend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compare meus gastos com os do mês passado'**
+  String get assistantSuggestCompareSpend;
+
+  /// No description provided for @assistantSuggestBalanceLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto me sobra este mês?'**
+  String get assistantSuggestBalanceLeft;
+
+  /// No description provided for @assistantSuggestTopCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quais categorias tiveram os maiores gastos?'**
+  String get assistantSuggestTopCategories;
+
+  /// No description provided for @assistantSuggestNegative.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vou terminar o mês no vermelho?'**
+  String get assistantSuggestNegative;
+
   /// No description provided for @reportProblem.
   ///
   /// In pt, this message translates to:

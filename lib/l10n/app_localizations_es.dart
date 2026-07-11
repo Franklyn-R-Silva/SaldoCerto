@@ -2683,6 +2683,39 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get assistantSuggestLeftover => '¿Cuánto sobró para el resto del mes?';
+
+  @override
+  String get assistantSuggestBiggest => '¿Cuál fue mi mayor gasto este mes?';
+
+  @override
+  String get assistantSuggestForecastMonth => '¿Cuál es la previsión para el fin de mes?';
+
+  @override
+  String get assistantSuggestDiff => '¿Cuál es la diferencia entre este mes y el anterior?';
+
+  @override
+  String get assistantSuggestRemaining => '¿Cuánto me queda para gastar?';
+
+  @override
+  String get assistantSuggestTop5 => 'Muéstrame mis 5 mayores gastos';
+
+  @override
+  String get assistantSuggestPace => 'A este ritmo, ¿cómo cierro el mes?';
+
+  @override
+  String get assistantSuggestCompareSpend => 'Compara mis gastos con el mes pasado';
+
+  @override
+  String get assistantSuggestBalanceLeft => '¿Cuánto me queda este mes?';
+
+  @override
+  String get assistantSuggestTopCategories => '¿Qué categorías tuvieron los mayores gastos?';
+
+  @override
+  String get assistantSuggestNegative => '¿Terminaré el mes en rojo?';
+
+  @override
   String get reportProblem => 'Reportar un problema';
 
   @override
