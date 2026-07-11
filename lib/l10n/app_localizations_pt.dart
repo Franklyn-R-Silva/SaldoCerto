@@ -15,6 +15,34 @@ class AppLocalizationsPt extends AppLocalizations {
   String get commonGotIt => 'Entendi';
 
   @override
+  String get dashboardForecastTitle => 'Projeção do mês';
+
+  @override
+  String get dashboardForecastLeftoverLabel => 'Sobra prevista no fim do mês, neste ritmo';
+
+  @override
+  String get dashboardForecastShortfallLabel => 'Falta prevista no fim do mês, neste ritmo';
+
+  @override
+  String dashboardForecastFooter(int days, String spend) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Faltam $days dias',
+      one: 'Falta 1 dia',
+      zero: 'Último dia do mês',
+    );
+    return '$_temp0 · gasto previsto $spend';
+  }
+
+  @override
+  String get infoForecastTitle => 'Como é feita a projeção?';
+
+  @override
+  String get infoForecastBody =>
+      'Pegamos o seu gasto variável até hoje, mantemos o mesmo ritmo até o fim do mês e somamos as contas fixas. É uma estimativa: segurando os gastos, sobra mais.';
+
+  @override
   String get infoHintLabel => 'Ajuda';
 
   @override
