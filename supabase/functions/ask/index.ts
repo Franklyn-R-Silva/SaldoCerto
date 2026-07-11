@@ -62,6 +62,16 @@ const monthName = (s: string) =>
   new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
     .format(new Date(`${s}T00:00:00`));
 
+type Turn = { role: string; content: string };
+
+/** Recent turns as plain text, to give the model conversation context. */
+function historyText(history: Turn[]): string {
+  if (!history.length) return '';
+  const lines = history.map((h) =>
+    `${h.role === 'assistant' ? 'Assistente' : 'Usuário'}: ${h.content}`);
+  return `Conversa recente:\n${lines.join('\n')}`;
+}
+
 async function fetchJson(url: string, init: RequestInit, ms = 12_000): Promise<any> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms);
@@ -243,17 +253,23 @@ async function route(
   question: string,
   today: string,
   categories: { id: string; name: string }[],
+  history: Turn[] = [],
 ): Promise<{ intent: Intent; params: Record<string, any>; via: string }> {
   // Fast-path: palavra-chave PRIMEIRO → 0 token nas perguntas comuns.
   const kw = keywordRoute(question, today, categories);
   if (kw.intent !== 'FALLBACK') return { ...kw, via: 'keyword' };
 
   // Só as perguntas ambíguas/novas gastam token, na cascata de LLMs grátis.
+  // O contexto recente resolve follow-ups ("e no mês passado?", "e transporte?").
   const system = routerSystem(today, categories);
+  const ctx = historyText(history);
+  const userMsg = ctx
+    ? `${ctx}\n\nPergunta ATUAL (classifique ESTA, usando o contexto acima): "${question}"`
+    : question;
   for (const p of PROVIDERS) {
     if (!Deno.env.get(p.keyEnv)) continue;
     try {
-      const parsed = parseIntent(await callChat(p, system, question));
+      const parsed = parseIntent(await callChat(p, system, userMsg));
       if (parsed) return { ...parsed, via: p.name };
     } catch (e) {
       console.error(`router ${p.name} falhou:`, String((e as any)?.message ?? e));
@@ -458,8 +474,10 @@ async function personaAnswer(
   question: string,
   intent: Intent,
   data: any,
+  history: Turn[] = [],
 ): Promise<string | null> {
-  const user = `Pergunta do usuário: "${question}"\n` +
+  const ctx = historyText(history);
+  const user = `${ctx ? ctx + '\n\n' : ''}Pergunta do usuário: "${question}"\n` +
     `Intenção detectada: ${intent}\n` +
     `Dados (já calculados, corretos): ${JSON.stringify(data)}`;
   for (const p of PROVIDERS) {
@@ -486,17 +504,28 @@ Deno.serve(async (req) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return json({ error: 'unauthorized' }, 401);
 
-    const { question } = await req.json();
+    const body = await req.json();
+    const question = body?.question;
     if (!question || typeof question !== 'string') {
       return json({ error: 'bad_request' }, 400);
     }
+    // Histórico recente (opcional) para resolver perguntas de acompanhamento.
+    const history: Turn[] = Array.isArray(body?.history)
+      ? body.history
+          .filter((h: any) => h && typeof h.content === 'string' && h.content.trim())
+          .slice(-6)
+          .map((h: any) => ({
+            role: h.role === 'assistant' ? 'assistant' : 'user',
+            content: String(h.content).slice(0, 400),
+          }))
+      : [];
 
     const { data: cats } = await supabase.from('categories').select('id, name');
     const catList = (cats ?? []) as { id: string; name: string }[];
     const catName = new Map(catList.map((c) => [c.id, c.name]));
     const today = new Date().toISOString().slice(0, 10);
 
-    const routed = await route(question, today, catList);
+    const routed = await route(question, today, catList, history);
     const { params, via } = routed;
     // Robustez: qualquer pergunta não classificada vira CONSELHO — o especialista
     // responde fundamentado nos números reais (e recusa educadamente o que estiver
@@ -513,7 +542,7 @@ Deno.serve(async (req) => {
     const result = await compute(supabase, intent, params);
     // Expert-tone answer over the EXACT data; fall back to the code template.
     const answer =
-      (await personaAnswer(question, intent, withNames(result, catName))) ??
+      (await personaAnswer(question, intent, withNames(result, catName), history)) ??
       formatAnswer(intent, params, result, catName);
     return json({ intent, via, data: result, answer });
   } catch (e) {

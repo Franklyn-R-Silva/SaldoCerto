@@ -230,7 +230,23 @@ class AssistantController extends Notifier<AssistantState> {
   Future<void> _ask(String q) async {
     state = state.copyWith(sending: true);
     try {
-      final reply = await ref.read(assistantRepositoryProvider).ask(q);
+      // Recent turns (minus the just-added question) give the assistant context
+      // so follow-ups like "e no mês passado?" resolve.
+      final prior = state.messages.length > 1
+          ? state.messages.sublist(0, state.messages.length - 1)
+          : const <ChatMessage>[];
+      final history = [
+        for (final m in prior)
+          if (m.text.trim().isNotEmpty && !m.isError)
+            {
+              'role': m.role == ChatRole.user ? 'user' : 'assistant',
+              'content': m.text,
+            },
+      ];
+      final trimmed =
+          history.length > 6 ? history.sublist(history.length - 6) : history;
+      final reply =
+          await ref.read(assistantRepositoryProvider).ask(q, history: trimmed);
       final answer = reply.answer.trim();
       _setCurrentMessages([
         ...state.messages,
