@@ -50,6 +50,38 @@ class _DataManagementSettingsScreenState
     }
   }
 
+  Future<void> _exportCsv() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    try {
+      final svc = ref.read(backupServiceProvider);
+      if (await svc.rowCount() == 0) {
+        if (mounted) showErrorSnackBar(context, l10n.dataExportEmpty);
+        return;
+      }
+      await svc.exportTransactionsCsvAndShare(
+        header: [
+          l10n.dataCsvDate,
+          l10n.dataCsvDescription,
+          l10n.dataCsvCategory,
+          l10n.dataCsvAccount,
+          l10n.dataCsvType,
+          l10n.dataCsvAmount,
+          l10n.dataCsvTags,
+        ],
+        typeLabels: {
+          'income': l10n.dataCsvTypeIncome,
+          'expense': l10n.dataCsvTypeExpense,
+        },
+        shareText: l10n.dataExportCsvShareText,
+      );
+    } catch (e) {
+      if (mounted) showErrorSnackBar(context, localizeError(context, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _import() async {
     final l10n = AppLocalizations.of(context);
     final content = await _pasteBackup(context);
@@ -86,6 +118,13 @@ class _DataManagementSettingsScreenState
           title: l10n.dataExportTitle,
           subtitle: l10n.dataExportDesc,
           onTap: _busy ? null : _export,
+        ),
+        const SizedBox(height: 8),
+        SettingsTile(
+          icon: Icons.table_view_rounded,
+          title: l10n.dataExportCsvTitle,
+          subtitle: l10n.dataExportCsvDesc,
+          onTap: _busy ? null : _exportCsv,
         ),
         const SizedBox(height: 8),
         SettingsTile(

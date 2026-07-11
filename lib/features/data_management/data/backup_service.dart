@@ -124,6 +124,74 @@ class BackupService {
     }
     return total;
   }
+
+  // --- CSV de transações -----------------------------------------------------
+
+  String _csvField(String v) =>
+      (v.contains(';') || v.contains('"') || v.contains('\n') || v.contains('\r'))
+          ? '"${v.replaceAll('"', '""')}"'
+          : v;
+
+  String _csvLine(List<String> fields) => fields.map(_csvField).join(';');
+
+  String _amount(dynamic v) {
+    final d = v is num ? v.toDouble() : (double.tryParse('$v') ?? 0);
+    // pt-BR decimal (comma) so Excel/Sheets read it as a number.
+    return d.toStringAsFixed(2).replaceAll('.', ',');
+  }
+
+  String _tags(dynamic v) => v is List ? v.join(' | ') : (v?.toString() ?? '');
+
+  /// Exports the account's transactions as a spreadsheet-friendly CSV (`;`
+  /// separator, comma decimals, UTF-8 BOM) and opens the system share sheet.
+  /// [header] and [typeLabels] come localized from the UI.
+  Future<void> exportTransactionsCsvAndShare({
+    required List<String> header,
+    required Map<String, String> typeLabels,
+    required String shareText,
+  }) async {
+    final data = await _collect();
+    final txs = List<Map<String, dynamic>>.from(data['transactions'] ?? const []);
+    final catName = {
+      for (final c in (data['categories'] ?? const []))
+        c['id'] as String: (c['name'] ?? '').toString(),
+    };
+    final accName = {
+      for (final a in (data['accounts'] ?? const []))
+        a['id'] as String: (a['name'] ?? '').toString(),
+    };
+    txs.sort((a, b) => '${a['occurred_on']}'.compareTo('${b['occurred_on']}'));
+
+    final lines = <String>[_csvLine(header)];
+    for (final t in txs) {
+      lines.add(_csvLine([
+        '${t['occurred_on'] ?? ''}',
+        '${t['description'] ?? ''}',
+        catName[t['category_id']] ?? '',
+        accName[t['account_id']] ?? '',
+        typeLabels['${t['type']}'] ?? '${t['type'] ?? ''}',
+        _amount(t['amount']),
+        _tags(t['tags']),
+      ]));
+    }
+    // UTF-8 BOM (﻿) so Excel opens accents correctly.
+    final csv = '﻿${lines.join('\r\n')}';
+
+    final stamp =
+        DateTime.now().toIso8601String().replaceAll(RegExp(r'[:.]'), '-');
+    final fileName = 'saldocerto_transacoes_$stamp.csv';
+    final XFile file;
+    if (kIsWeb) {
+      file = XFile.fromData(Uint8List.fromList(utf8.encode(csv)),
+          name: fileName, mimeType: 'text/csv');
+    } else {
+      final dir = await getTemporaryDirectory();
+      final path = '${dir.path}/$fileName';
+      await File(path).writeAsString(csv);
+      file = XFile(path, mimeType: 'text/csv', name: fileName);
+    }
+    await SharePlus.instance.share(ShareParams(files: [file], text: shareText));
+  }
 }
 
 final backupServiceProvider = Provider<BackupService>((ref) {
