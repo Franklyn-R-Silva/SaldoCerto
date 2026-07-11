@@ -8,6 +8,15 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.38.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.37.0...v1.38.0) (2026-07-11)
+
+
+### Features
+
+* IA de dúvidas sugere e abre a tela citada ([#99](https://github.com/Franklyn-R-Silva/SaldoCerto/issues/99)) ([fd60885](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/fd608852ce190419b906a5a9c51293069dfa64b2))
+* tela de tendência de gastos por categoria (gráfico de 6 meses) ([#98](https://github.com/Franklyn-R-Silva/SaldoCerto/issues/98)) ([948e934](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/948e934ad38d1cac148ee113648b7693ac50e49b))
+* widget de saldo na tela inicial do Android ([#101](https://github.com/Franklyn-R-Silva/SaldoCerto/issues/101)) ([738758b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/738758b01623928049f5be87efee837efbb799e5))
+
 ## [1.37.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.36.0...v1.37.0) (2026-07-11)
 
 
