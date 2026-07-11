@@ -11,6 +11,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 // Project imports:
 import '../../../app/theme/app_theme.dart';
 import '../../../core/analytics/analytics_service.dart';
+import '../../../core/widgets/app_bottom_sheet.dart';
 import 'tutorial_provider.dart';
 
 /// Content of a single per-page tutorial sheet: a hero icon, a title, and a
@@ -142,10 +143,8 @@ class _PageTutorialState extends ConsumerState<PageTutorial> {
 /// Shows a page tutorial as a modal bottom sheet. Also used by the Help screen
 /// to preview a page tutorial on demand.
 Future<void> showPageTutorialSheet(BuildContext context, PageTutorialContent content) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
+  return showAppSheet<void>(
+    context,
     builder: (ctx) {
       final l10n = AppLocalizations.of(ctx);
       final theme = Theme.of(ctx);

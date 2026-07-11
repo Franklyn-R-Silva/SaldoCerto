@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 // Project imports:
 import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../app/theme/app_theme.dart';
+import 'app_bottom_sheet.dart';
 
 /// A small tappable "(i)" that opens a plain-language explanation of a concept.
 ///
@@ -56,14 +57,8 @@ Future<void> showInfoSheet(
   required String title,
   required String message,
 }) {
-  return showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
+  return showAppSheet<void>(
+    context,
     builder: (ctx) {
       final theme = Theme.of(ctx);
       final l10n = AppLocalizations.of(ctx);

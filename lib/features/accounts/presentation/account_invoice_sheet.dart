@@ -10,6 +10,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/privacy/privacy_provider.dart';
+import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/animations/animated_number.dart';
 import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
@@ -23,14 +24,9 @@ import 'accounts_providers.dart';
 /// total, closing/due dates, best purchase day, the cycle's transactions and a
 /// "pay invoice" action.
 Future<void> showInvoiceSheet(BuildContext context, Account card) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
+  return showAppSheet<void>(
+    context,
+    snapSizes: const [0.85],
     builder: (_) => _InvoiceSheet(card: card),
   );
 }
