@@ -23,13 +23,16 @@ type Intent =
   | 'COMPARA_MESES'
   | 'LISTA_TRANSACOES'
   | 'MAIORES_COMPRAS'
+  | 'POUPANCA'
+  | 'CONTAS'
+  | 'METAS'
   | 'CONSELHO'
   | 'FALLBACK';
 
 const INTENTS = new Set<Intent>([
   'SALDO_MES', 'GASTO_POR_CATEGORIA', 'GASTO_POR_TAG', 'TOP_GASTOS',
   'PREVISAO_FIM_MES', 'COMPARA_MESES', 'LISTA_TRANSACOES', 'MAIORES_COMPRAS',
-  'CONSELHO', 'FALLBACK',
+  'POUPANCA', 'CONTAS', 'METAS', 'CONSELHO', 'FALLBACK',
 ]);
 
 const PROVIDERS = [
@@ -113,6 +116,9 @@ function routerSystem(today: string, categories: { id: string; name: string }[])
     '- PREVISAO_FIM_MES: { "month": "YYYY-MM-01" }',
     '- COMPARA_MESES: { "month_a": "YYYY-MM-01", "month_b": "YYYY-MM-01" }',
     '- LISTA_TRANSACOES: { "category_id": <uuid>, "start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "limit": <int> }',
+    '- POUPANCA: { "month": "YYYY-MM-01" }  (quanto guardou/poupou no mês)',
+    '- CONTAS: {}  (saldo das contas/carteiras, exceto cartão)',
+    '- METAS: {}  (progresso das metas de poupança / reserva de emergência)',
     '- CONSELHO: {}  (perguntas AMPLAS de análise/conselho: "como economizar", "onde cortar", "como estão minhas finanças", "estou indo bem?", "dicas")',
     '- FALLBACK: {}  (quando não entender ou faltar parâmetro)',
     '"end" é EXCLUSIVO. Categorias (id → nome):',
@@ -240,8 +246,17 @@ function keywordRoute(
   if (cat && /(gast|gastei|gasto|paguei|despes)/.test(q)) {
     return { intent: 'GASTO_POR_CATEGORIA', params: { category_id: cat.id, start, end } };
   }
+  if (/(quanto (eu )?(guardei|poupei|juntei)|poupan[çc]a|quanto (fui )?guardando)/.test(q)) {
+    return { intent: 'POUPANCA', params: { month } };
+  }
+  if (/((saldo|quanto (eu )?(tenho|tem|h[áa])).*(conta|carteira|banco))|nas? minhas? contas?|quanto tem (na|nas) contas?|saldo (das|nas) contas?/.test(q)) {
+    return { intent: 'CONTAS', params: {} };
+  }
   if (/(saldo|sobrou|sobra|quanto tenho|quanto me resta)/.test(q)) {
     return { intent: 'SALDO_MES', params: { month } };
+  }
+  if (/(minhas? metas?|progresso (da|das) metas?|quanto falta (pra|para) (a )?meta|reserva de emerg[êe]ncia|objetivo de poupan)/.test(q)) {
+    return { intent: 'METAS', params: {} };
   }
   if (/(conselho|dica|como (posso )?(economizar|melhorar|cortar|poupar|guardar|organizar)|onde (posso )?(cortar|economizar)|sa[úu]de financeira|o que (voc[êe] )?acha|an[áa]lise|analis|recomend|estou indo bem|como est[ãa]o? (minhas|meus)|d[áa] pra (economizar|melhorar))/.test(q)) {
     return { intent: 'CONSELHO', params: { month, start, end } };
@@ -324,6 +339,18 @@ async function compute(
     case 'LISTA_TRANSACOES':
       return rows(await supabase.rpc('assistant_lista_categoria',
         { p_category_id: p.category_id, p_start: p.start, p_end: p.end, p_limit: p.limit ?? 10 }));
+    case 'POUPANCA': {
+      try { return one(await supabase.rpc('assistant_poupanca', { p_month: p.month })); }
+      catch (_e) { return null; }
+    }
+    case 'CONTAS': {
+      try { return rows(await supabase.rpc('assistant_contas')); }
+      catch (_e) { return []; }
+    }
+    case 'METAS': {
+      try { return rows(await supabase.rpc('assistant_metas')); }
+      catch (_e) { return []; }
+    }
     case 'CONSELHO': {
       // Retrato AMPLO do mês para o especialista aconselhar sobre números reais.
       // Cada consulta é isolada: uma falha (ex.: RPC ainda não aplicado) não
@@ -343,6 +370,9 @@ async function compute(
         supabase.rpc('assistant_orcamento', { p_month: p.month }).then(rows).catch(() => []),
         supabase.rpc('assistant_anomalias', { p_start: p.start, p_end: p.end })
           .then(rows).catch(() => []),
+        supabase.rpc('assistant_poupanca', { p_month: p.month }).then(one).catch(() => null),
+        supabase.rpc('assistant_contas').then(rows).catch(() => []),
+        supabase.rpc('assistant_metas').then(rows).catch(() => []),
       ]);
       return {
         saldo,
@@ -424,6 +454,27 @@ function formatAnswer(
       if (!list.length) return `Não achei transações de ${nome} nesse período.`;
       const linhas = list.map((r) => `• ${r.description || 'Sem descrição'}: ${money(r.amount)}`);
       return `Transações de ${nome}:\n${linhas.join('\n')}`;
+    }
+    case 'POUPANCA': {
+      if (result == null) return 'Ainda não consigo calcular sua poupança agora.';
+      const v = Number(result.poupado ?? 0);
+      if (v > 0) return `Você guardou ${money(v)} este mês (transferências para a poupança).`;
+      if (v < 0) return `Este mês você retirou ${money(-v)} da poupança.`;
+      return 'Você não movimentou a poupança este mês.';
+    }
+    case 'CONTAS': {
+      const list = (result ?? []) as any[];
+      if (!list.length) return 'Não encontrei contas (carteiras) cadastradas.';
+      const total = list.reduce((s, r) => s + Number(r.saldo ?? 0), 0);
+      const linhas = list.map((r) => `• ${r.conta}: ${money(r.saldo)}`);
+      return `Saldo das suas contas (total ${money(total)}):\n${linhas.join('\n')}`;
+    }
+    case 'METAS': {
+      const list = (result ?? []) as any[];
+      if (!list.length) return 'Você ainda não tem metas cadastradas. Crie em Menu ☰ → Metas.';
+      const linhas = list.map((r) =>
+        `• ${r.meta}: ${money(r.guardado)} de ${money(r.alvo)} (${Number(r.progresso ?? 0)}%)`);
+      return `Suas metas:\n${linhas.join('\n')}`;
     }
     case 'CONSELHO': {
       const s = result?.saldo;
