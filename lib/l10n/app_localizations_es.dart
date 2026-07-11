@@ -2104,6 +2104,42 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tagReportEmpty => 'No hay movimientos con etiqueta este mes.';
 
   @override
+  String get categoryTrendTitle => 'Tendencia por categoría';
+
+  @override
+  String get categoryTrendNoCategories => 'Crea categorías para seguir la tendencia de gastos.';
+
+  @override
+  String get categoryTrendPickHint => 'Categoría';
+
+  @override
+  String get categoryTrendLast6 => 'Últimos 6 meses';
+
+  @override
+  String get categoryTrendEmpty => 'Sin gastos en esta categoría en los últimos 6 meses.';
+
+  @override
+  String get categoryTrendMonthlyAverage => 'Promedio mensual';
+
+  @override
+  String get categoryTrendTotal6 => 'Total (6 meses)';
+
+  @override
+  String get categoryTrendVsAverage => 'Tendencia';
+
+  @override
+  String categoryTrendSemantics(String summary) {
+    return 'Tendencia de gastos: $summary';
+  }
+
+  @override
+  String get infoCategoryTrendTitle => 'Tendencia por categoría';
+
+  @override
+  String get infoCategoryTrendBody =>
+      'Muestra cuánto gastaste en esta categoría en cada uno de los últimos 6 meses, incluidas las cuentas fijas activas. Úsalo para ver si un gasto sube o baja con el tiempo.';
+
+  @override
   String get annualRecapTitle => 'Tu año en números';
 
   @override

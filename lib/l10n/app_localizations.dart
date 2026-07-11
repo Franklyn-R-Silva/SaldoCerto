@@ -3819,6 +3819,72 @@ abstract class AppLocalizations {
   /// **'Nenhum lançamento com etiqueta neste mês.'**
   String get tagReportEmpty;
 
+  /// No description provided for @categoryTrendTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tendência por categoria'**
+  String get categoryTrendTitle;
+
+  /// No description provided for @categoryTrendNoCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crie categorias para acompanhar a tendência de gastos.'**
+  String get categoryTrendNoCategories;
+
+  /// No description provided for @categoryTrendPickHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categoria'**
+  String get categoryTrendPickHint;
+
+  /// No description provided for @categoryTrendLast6.
+  ///
+  /// In pt, this message translates to:
+  /// **'Últimos 6 meses'**
+  String get categoryTrendLast6;
+
+  /// No description provided for @categoryTrendEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem gastos nesta categoria nos últimos 6 meses.'**
+  String get categoryTrendEmpty;
+
+  /// No description provided for @categoryTrendMonthlyAverage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Média mensal'**
+  String get categoryTrendMonthlyAverage;
+
+  /// No description provided for @categoryTrendTotal6.
+  ///
+  /// In pt, this message translates to:
+  /// **'Total (6 meses)'**
+  String get categoryTrendTotal6;
+
+  /// No description provided for @categoryTrendVsAverage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tendência'**
+  String get categoryTrendVsAverage;
+
+  /// No description provided for @categoryTrendSemantics.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tendência de gastos: {summary}'**
+  String categoryTrendSemantics(String summary);
+
+  /// No description provided for @infoCategoryTrendTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tendência por categoria'**
+  String get infoCategoryTrendTitle;
+
+  /// No description provided for @infoCategoryTrendBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostra quanto você gastou nesta categoria em cada um dos últimos 6 meses, incluindo contas fixas ativas. Use para ver se um gasto está subindo ou caindo ao longo do tempo.'**
+  String get infoCategoryTrendBody;
+
   /// No description provided for @annualRecapTitle.
   ///
   /// In pt, this message translates to:
