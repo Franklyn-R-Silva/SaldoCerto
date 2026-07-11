@@ -95,11 +95,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The sum of all the limits you set across categories. Below your income means money still to allocate; above it means your budgets exceed what you earn.';
 
   @override
-  String get infoFixedBillsTitle => 'Fixed bills × Expenses';
+  String get infoRecurringFixedTitle => 'What are fixed bills?';
 
   @override
-  String get infoFixedBillsBody =>
-      'Fixed bills are expenses that repeat every month (rent, subscriptions). Expenses are the day-to-day purchases you log one by one. Both, added together, come out of your income to form the month\'s balance.';
+  String get infoRecurringFixedBody =>
+      'Expenses that repeat every month with a known amount (rent, internet, gym). Logging them as recurring keeps them in your balance without re-entering each time.';
 
   @override
   String get infoRecurringIncomeTitle => 'Recurring income';
@@ -170,6 +170,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get infoInvoiceBody =>
       'On a credit card the money doesn\'t leave right away: the purchase goes on the open invoice. If you buy after the closing day, it lands on next month\'s invoice — so the amount counts in the month the invoice closes, not on the purchase day.';
+
+  @override
+  String get infoFixedBillsTitle => 'Fixed bills × Expenses';
+
+  @override
+  String get infoFixedBillsBody =>
+      'Fixed bills are expenses that repeat every month (rent, subscriptions). Expenses are the day-to-day purchases you log one by one. Both, added together, come out of your income to form the month\'s balance.';
 
   @override
   String get infoSavingsRateTitle => 'What is the savings rate?';

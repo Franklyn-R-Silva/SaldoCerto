@@ -135,8 +135,8 @@ class _TotalHeader extends ConsumerWidget {
                               )),
                           const SizedBox(width: 4),
                           InfoHint(
-                            title: l10n.infoFixedBillsTitle,
-                            message: l10n.infoFixedBillsBody,
+                            title: l10n.infoRecurringFixedTitle,
+                            message: l10n.infoRecurringFixedBody,
                             size: 15,
                           ),
                         ],

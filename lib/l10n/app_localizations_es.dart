@@ -95,11 +95,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'La suma de todos los límites que definiste en las categorías. Por debajo de tus ingresos queda dinero por asignar; por encima, tus presupuestos superan lo que ganas.';
 
   @override
-  String get infoFixedBillsTitle => 'Cuentas fijas × Gastos';
+  String get infoRecurringFixedTitle => '¿Qué son las cuentas fijas?';
 
   @override
-  String get infoFixedBillsBody =>
-      'Las cuentas fijas son gastos que se repiten cada mes (alquiler, suscripciones). Los gastos son las compras del día a día que registras una a una. Ambos, sumados, salen de tus ingresos para formar el saldo del mes.';
+  String get infoRecurringFixedBody =>
+      'Gastos que se repiten cada mes con un valor conocido (alquiler, internet, gimnasio). Registrarlos como recurrentes los incluye en tu saldo sin volver a cargarlos.';
 
   @override
   String get infoRecurringIncomeTitle => 'Ingreso recurrente';
@@ -170,6 +170,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get infoInvoiceBody =>
       'En la tarjeta de crédito el dinero no sale enseguida: la compra entra en la factura abierta. Si compras después del día de cierre, cae en la factura del mes siguiente — por eso el monto cuenta en el mes en que cierra la factura, no el día de la compra.';
+
+  @override
+  String get infoFixedBillsTitle => 'Cuentas fijas × Gastos';
+
+  @override
+  String get infoFixedBillsBody =>
+      'Las cuentas fijas son gastos que se repiten cada mes (alquiler, suscripciones). Los gastos son las compras del día a día que registras una a una. Ambos, sumados, salen de tus ingresos para formar el saldo del mes.';
 
   @override
   String get infoSavingsRateTitle => '¿Qué es la tasa de ahorro?';

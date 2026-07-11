@@ -231,17 +231,17 @@ abstract class AppLocalizations {
   /// **'Soma de todos os limites que você definiu para as categorias. Se for menor que sua renda, sobra dinheiro a distribuir; se for maior, seus orçamentos passam do que você ganha.'**
   String get infoTotalBudgetedBody;
 
-  /// No description provided for @infoFixedBillsTitle.
+  /// No description provided for @infoRecurringFixedTitle.
   ///
   /// In pt, this message translates to:
-  /// **'Contas fixas × Gastos'**
-  String get infoFixedBillsTitle;
+  /// **'O que são contas fixas?'**
+  String get infoRecurringFixedTitle;
 
-  /// No description provided for @infoFixedBillsBody.
+  /// No description provided for @infoRecurringFixedBody.
   ///
   /// In pt, this message translates to:
-  /// **'Contas fixas são despesas que se repetem todo mês (aluguel, assinaturas). Gastos são as compras do dia a dia que você registra uma a uma. As duas, somadas, saem da sua renda para formar o saldo do mês.'**
-  String get infoFixedBillsBody;
+  /// **'Despesas que se repetem todo mês com valor conhecido (aluguel, internet, academia). Registrar como recorrentes garante que entrem no cálculo do saldo sem você precisar lançar toda vez.'**
+  String get infoRecurringFixedBody;
 
   /// No description provided for @infoRecurringIncomeTitle.
   ///
@@ -362,6 +362,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'No cartão de crédito o gasto não sai na hora: ele entra na fatura que está aberta. Se você compra depois do dia de fechamento, cai na fatura do mês seguinte — por isso o valor conta no mês em que a fatura fecha, não no dia da compra.'**
   String get infoInvoiceBody;
+
+  /// No description provided for @infoFixedBillsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas fixas × Gastos'**
+  String get infoFixedBillsTitle;
+
+  /// No description provided for @infoFixedBillsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas fixas são despesas que se repetem todo mês (aluguel, assinaturas). Gastos são as compras do dia a dia que você registra uma a uma. As duas, somadas, saem da sua renda para formar o saldo do mês.'**
+  String get infoFixedBillsBody;
 
   /// No description provided for @infoSavingsRateTitle.
   ///
