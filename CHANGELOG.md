@@ -8,6 +8,18 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.32.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.31.0...v1.32.0) (2026-07-10)
+
+
+### Features
+
+* prepara transactions p/ ingestão automática (source/external_id/synced_at) ([94ae347](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/94ae3479ad0e68d63e9f32f621e6d702c42b2fb4))
+
+
+### Bug Fixes
+
+* escopa prefs de notificação e privacidade por conta ([03c7945](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/03c79451ee8fbefd3c4eef65d7693f6ffe7e0530))
+
 ## [1.31.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.30.1...v1.31.0) (2026-07-10)
 
 
