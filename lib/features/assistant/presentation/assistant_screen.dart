@@ -393,29 +393,44 @@ class _SuggestionsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(l10n.assistantSuggestions,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w800)),
+      child: ConstrainedBox(
+        // Bound the height so the (now 15+) suggestions scroll instead of
+        // overflowing the sheet.
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.6,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(l10n.assistantSuggestions,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800)),
+              ),
             ),
-          ),
-          for (final s in suggestions)
-            ListTile(
-              leading: const Icon(Icons.lightbulb_outline_rounded),
-              title: Text(s),
-              onTap: () => onPick(s),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                children: [
+                  for (final s in suggestions)
+                    ListTile(
+                      leading: const Icon(Icons.lightbulb_outline_rounded),
+                      title: Text(s),
+                      onTap: () => onPick(s),
+                    ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+              ),
             ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
+          ],
+        ),
       ),
     );
   }

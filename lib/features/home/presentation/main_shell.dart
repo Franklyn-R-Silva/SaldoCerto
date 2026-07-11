@@ -194,9 +194,46 @@ class _MainShellState extends ConsumerState<MainShell>
       });
     }
 
-    // After the first frame, offer to report a crash from the previous session.
+    // After the first frame: offer to report a previous crash, and wire the
+    // provider side-effect listeners. Subscribing to a provider flushes the
+    // graph; doing that during build can let the auth-scoped chain settle
+    // mid-build → "setState during build". Post-frame + listenManual avoids it.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_maybeOfferCrashReport());
+      if (!mounted) return;
+      unawaited(_maybeOfferCrashReport());
+      if (!kIsWeb) {
+        // Keep the launcher shortcuts in sync with the favorites list.
+        ref.listenManual<List<TxTemplate>>(
+            txTemplatesProvider, (_, next) => _updateShortcuts(next));
+      }
+      ref.listenManual(recurringControllerProvider, (_, next) {
+        if (next.hasValue) {
+          ref
+              .read(notificationPreferencesProvider.notifier)
+              .rescheduleIfEnabled();
+        }
+      });
+      // Fire an immediate alert when a category newly crosses over its budget
+      // (only for the current month, and only on the under→over transition).
+      ref.listenManual(categorySpendProvider, (prev, next) {
+        final prefs = ref.read(notificationPreferencesProvider);
+        if (!prefs.enabled || !prefs.budgetAlertsEnabled) return;
+        if (prev == null || !ref.read(isCurrentMonthProvider)) return;
+        final wasOver = {
+          for (final c in prev)
+            if (c.overBudget) c.category.id,
+        };
+        for (final c in next) {
+          if (c.overBudget && !wasOver.contains(c.category.id)) {
+            unawaited(NotificationService.instance.showBudgetAlert(
+              l10n: AppLocalizations.of(context),
+              categoryName: c.category.name,
+              spent: c.spent,
+              limit: c.limit,
+            ));
+          }
+        }
+      });
     });
   }
 
@@ -578,12 +615,6 @@ class _MainShellState extends ConsumerState<MainShell>
     // re-armed from Help ("replay tutorial"). Uses watch + a reset guard so it
     // fires on the initial armed state (set during onboarding, before this
     // shell mounts) and on replay, but never twice for the same arming.
-    // Keep the launcher shortcuts in sync with the favorites list.
-    if (!kIsWeb) {
-      ref.listen<List<TxTemplate>>(
-          txTemplatesProvider, (_, next) => _updateShortcuts(next));
-    }
-
     final tutorial = ref.watch(tutorialControllerProvider);
     final walkthroughActive = ref.watch(tutorialActiveProvider);
     if (tutorial.shouldAutoShow(TourIds.shell) && !walkthroughActive) {
@@ -609,34 +640,6 @@ class _MainShellState extends ConsumerState<MainShell>
         if (mounted) _maybePromptBudgetMethod();
       });
     }
-
-    ref.listen(recurringControllerProvider, (_, next) {
-      if (next.hasValue) {
-        ref.read(notificationPreferencesProvider.notifier).rescheduleIfEnabled();
-      }
-    });
-
-    // Fire an immediate alert when a category newly crosses over its budget
-    // (only for the current month, and only on the under→over transition).
-    ref.listen(categorySpendProvider, (prev, next) {
-      final prefs = ref.read(notificationPreferencesProvider);
-      if (!prefs.enabled || !prefs.budgetAlertsEnabled) return;
-      if (prev == null || !ref.read(isCurrentMonthProvider)) return;
-      final wasOver = {
-        for (final c in prev)
-          if (c.overBudget) c.category.id,
-      };
-      for (final c in next) {
-        if (c.overBudget && !wasOver.contains(c.category.id)) {
-          unawaited(NotificationService.instance.showBudgetAlert(
-            l10n: AppLocalizations.of(context),
-            categoryName: c.category.name,
-            spent: c.spent,
-            limit: c.limit,
-          ));
-        }
-      }
-    });
 
     // Keep the plan → profiles.plan mirror alive while signed in.
     ref.watch(planMirrorProvider);
