@@ -10,6 +10,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../home/presentation/page_tutorial.dart';
 import '../../home/presentation/tutorial_provider.dart';
 import '../data/help_ai_repository.dart';
+import 'help_navigation.dart';
 
 /// A frequently-asked question with its answer.
 typedef _Faq = ({String question, String answer});
@@ -207,6 +208,7 @@ class _HelpAiCard extends ConsumerStatefulWidget {
 class _HelpAiCardState extends ConsumerState<_HelpAiCard> {
   final _controller = TextEditingController();
   String? _answer;
+  String? _screen;
   bool _busy = false;
   bool _error = false;
 
@@ -224,10 +226,16 @@ class _HelpAiCardState extends ConsumerState<_HelpAiCard> {
       _busy = true;
       _error = false;
       _answer = null;
+      _screen = null;
     });
     try {
-      final a = await ref.read(helpAiRepositoryProvider).ask(q);
-      if (mounted) setState(() => _answer = a);
+      final res = await ref.read(helpAiRepositoryProvider).ask(q);
+      if (mounted) {
+        setState(() {
+          _answer = res.answer;
+          _screen = res.screen;
+        });
+      }
     } catch (_) {
       if (mounted) setState(() => _error = true);
     } finally {
@@ -293,6 +301,22 @@ class _HelpAiCardState extends ConsumerState<_HelpAiCard> {
             SelectableText(_answer!,
                 style: theme.textTheme.bodyMedium?.copyWith(height: 1.4)),
           ],
+          if (_screen != null)
+            Builder(builder: (context) {
+              final dest = helpDestinationFor(_screen!, l10n);
+              if (dest == null) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.tonalIcon(
+                    onPressed: () => dest.open(context),
+                    icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                    label: Text(dest.label),
+                  ),
+                ),
+              );
+            }),
           if (_error) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(l10n.helpAiError,

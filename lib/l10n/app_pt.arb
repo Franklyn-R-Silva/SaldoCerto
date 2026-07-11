@@ -159,6 +159,8 @@
   "helpAiSubtitle": "Pergunte como usar o app: onde fica algo, como fazer, o que é cada parte.",
   "helpAiHint": "Ex.: como exporto meus dados?",
   "helpAiError": "Não consegui responder agora. Tente de novo ou veja os guias abaixo.",
+  "helpOpenScreen": "Abrir {screen}",
+  "@helpOpenScreen": { "placeholders": { "screen": { "type": "String" } } },
   "helpSearchHint": "Buscar dúvidas e funções",
   "helpFaqSection": "Perguntas frequentes",
   "helpGuideSection": "Guia de funções",

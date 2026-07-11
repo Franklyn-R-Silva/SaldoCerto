@@ -1011,6 +1011,12 @@ abstract class AppLocalizations {
   /// **'Não consegui responder agora. Tente de novo ou veja os guias abaixo.'**
   String get helpAiError;
 
+  /// No description provided for @helpOpenScreen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir {screen}'**
+  String helpOpenScreen(String screen);
+
   /// No description provided for @helpSearchHint.
   ///
   /// In pt, this message translates to:

@@ -155,6 +155,8 @@
   "helpAiSubtitle": "Ask how to use the app: where things are, how to do something, what each part is.",
   "helpAiHint": "e.g. how do I export my data?",
   "helpAiError": "Couldn't answer right now. Try again or check the guides below.",
+  "helpOpenScreen": "Open {screen}",
+  "@helpOpenScreen": { "placeholders": { "screen": { "type": "String" } } },
   "helpSearchHint": "Search help and features",
   "helpFaqSection": "Frequently asked questions",
   "helpGuideSection": "Feature guide",

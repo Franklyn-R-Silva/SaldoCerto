@@ -56,7 +56,25 @@ const KB = [
   '- Notificações: Ajustes → Notificações (lembrete de contas, resumo diário, alerta de orçamento estourado, lembrete de fatura do cartão).',
   '- Idioma e tema: Ajustes → Aparência / Idioma.',
   '- Reportar bug: Menu ☰ → Reportar um problema (abre um e-mail).',
+  '',
+  'TELAS (navegação assistida): se a resposta indicar UMA tela específica do app aonde o usuário deve ir, TERMINE a resposta com uma linha isolada, no formato exato "SCREEN: <id>", usando UM destes ids: dashboard, transactions, budget, recurring, wallets, goals, reports, calendar, insights, assistant, plans, settings, help. No máximo uma linha SCREEN, sempre por último. Se nenhuma tela específica se aplica, NÃO inclua a linha. Nunca invente ids fora dessa lista.',
 ].join('\n');
+
+/// Screen ids the app knows how to open (must match `help_navigation.dart`).
+const SCREENS = new Set([
+  'dashboard', 'transactions', 'budget', 'recurring', 'wallets', 'goals',
+  'reports', 'calendar', 'insights', 'assistant', 'plans', 'settings', 'help',
+]);
+
+/// Pulls a trailing `SCREEN: <id>` marker off the model's answer, validating it
+/// against the allowlist. Returns the cleaned answer + the screen id (or null).
+function extractScreen(text: string): { answer: string; screen: string | null } {
+  const m = text.match(/^[ \t]*SCREEN:[ \t]*([a-z_]+)[ \t]*$/im);
+  if (!m) return { answer: text, screen: null };
+  const id = m[1].toLowerCase();
+  const answer = text.replace(m[0], '').trim();
+  return { answer, screen: SCREENS.has(id) ? id : null };
+}
 
 async function callChat(
   p: typeof PROVIDERS[number],
@@ -103,8 +121,9 @@ Deno.serve(async (req) => {
     for (const p of PROVIDERS) {
       if (!Deno.env.get(p.keyEnv)) continue;
       try {
-        const answer = (await callChat(p, question)).trim();
-        if (answer) return json({ answer, via: p.name });
+        const raw = (await callChat(p, question)).trim();
+        const { answer, screen } = extractScreen(raw);
+        if (answer) return json({ answer, screen, via: p.name });
       } catch (e) {
         console.error(`help ${p.name} falhou:`, String((e as any)?.message ?? e));
       }
@@ -112,6 +131,7 @@ Deno.serve(async (req) => {
     return json({
       answer:
         'Não consegui responder agora. Tente reformular, ou veja as perguntas frequentes e os guias abaixo.',
+      screen: null,
       via: 'none',
     });
   } catch (e) {

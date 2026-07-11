@@ -6,6 +6,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/supabase/supabase_providers.dart';
 
+/// The AI's reply: the textual [answer] plus an optional [screen] id the app
+/// knows how to open (see `help_navigation.dart`). [screen] is null when the
+/// answer doesn't point at a specific screen.
+typedef HelpAnswer = ({String answer, String? screen});
+
 /// Calls the `help` Edge Function — an AI that answers HOW-TO questions about the
 /// app (navigation, features, "where is X"). It uses no personal data, only the
 /// app's knowledge base, and replies in the user's language.
@@ -14,12 +19,16 @@ class HelpAiRepository {
 
   final SupabaseClient _client;
 
-  Future<String> ask(String question) async {
+  Future<HelpAnswer> ask(String question) async {
     try {
       final res = await _client.functions
           .invoke('help', body: {'question': question});
       final data = (res.data as Map?)?.cast<String, dynamic>() ?? const {};
-      return (data['answer'] as String?)?.trim() ?? '';
+      final screen = (data['screen'] as String?)?.trim();
+      return (
+        answer: (data['answer'] as String?)?.trim() ?? '',
+        screen: (screen == null || screen.isEmpty) ? null : screen,
+      );
     } catch (e, s) {
       throw mapError(e, s);
     }

@@ -510,6 +510,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get helpAiError => 'Não consegui responder agora. Tente de novo ou veja os guias abaixo.';
 
   @override
+  String helpOpenScreen(String screen) {
+    return 'Abrir $screen';
+  }
+
+  @override
   String get helpSearchHint => 'Buscar dúvidas e funções';
 
   @override
