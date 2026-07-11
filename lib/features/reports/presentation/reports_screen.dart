@@ -16,6 +16,7 @@ import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/info_hint.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../../transactions/domain/transaction.dart';
@@ -103,6 +104,12 @@ class ReportsScreen extends ConsumerWidget {
                             fontWeight: FontWeight.w700,
                           ),
                     ),
+                    const SizedBox(width: 6),
+                    InfoHint(
+                      title: l10n.infoTrendTitle,
+                      message: l10n.infoTrendBody,
+                      size: 16,
+                    ),
                   ],
                 ),
               ),
@@ -144,11 +151,22 @@ class ReportsScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.xl),
               StaggeredItem(
                 index: 3,
-                child: Text(
-                  l10n.reportsMonthlyHistory,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.reportsMonthlyHistory,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                    const SizedBox(width: 4),
+                    InfoHint(
+                      title: l10n.infoMonthlyHistoryTitle,
+                      message: l10n.infoMonthlyHistoryBody,
+                      size: 15,
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),

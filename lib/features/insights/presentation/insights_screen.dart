@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
+import '../../../core/widgets/info_hint.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../home/presentation/screen_tutorial.dart';
@@ -124,17 +125,27 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> with ScreenTuto
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                tutorialTarget(
-                  tutorialSteps(l10n)[1],
-                  tutorialScope,
-                  Text(
-                    l10n.insightsSectionAnalysesAlerts,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.0,
+                Row(
+                  children: [
+                    tutorialTarget(
+                      tutorialSteps(l10n)[1],
+                      tutorialScope,
+                      Text(
+                        l10n.insightsSectionAnalysesAlerts,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 4),
+                    InfoHint(
+                      title: l10n.infoInsightsTitle,
+                      message: l10n.infoInsightsBody,
+                      size: 14,
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 for (var i = 0; i < insights.length; i++)
