@@ -127,6 +127,45 @@ final remainingProvider = Provider<double>((ref) {
       ref.watch(totalSpentProvider);
 });
 
+/// End-of-month projection at the current spending pace.
+class MonthForecast {
+  const MonthForecast({
+    required this.projectedBalance,
+    required this.projectedSpend,
+    required this.daysLeft,
+  });
+
+  /// Projected leftover at month end (income − projected total expenses).
+  final double projectedBalance;
+
+  /// Projected total expenses by month end (fixed bills + extrapolated variable).
+  final double projectedSpend;
+  final int daysLeft;
+
+  bool get negative => projectedBalance < 0;
+}
+
+/// Projects how the CURRENT month will end: it extrapolates the month-to-date
+/// VARIABLE spending at the same daily pace to the last day, adds the fixed bills
+/// (which fall due in full regardless of pace) and subtracts from income. Null
+/// when not viewing the current month or when there is no income to project.
+final monthForecastProvider = Provider<MonthForecast?>((ref) {
+  if (!ref.watch(isCurrentMonthProvider)) return null;
+  final income = ref.watch(totalIncomeProvider);
+  if (income <= 0) return null;
+  final now = DateTime.now();
+  final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+  final daysElapsed = now.day; // always >= 1
+  final projectedVariable =
+      ref.watch(totalSpentProvider) / daysElapsed * daysInMonth;
+  final projectedSpend = ref.watch(fixedBillsProvider) + projectedVariable;
+  return MonthForecast(
+    projectedBalance: income - projectedSpend,
+    projectedSpend: projectedSpend,
+    daysLeft: daysInMonth - daysElapsed,
+  );
+});
+
 /// Sum of all category monthly limits (how much of the salary is allocated).
 final totalBudgetedProvider = Provider<double>((ref) {
   final cats = ref.watch(categoriesControllerProvider).asData?.value ?? [];

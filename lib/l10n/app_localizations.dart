@@ -105,6 +105,42 @@ abstract class AppLocalizations {
   /// **'Entendi'**
   String get commonGotIt;
 
+  /// No description provided for @dashboardForecastTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeção do mês'**
+  String get dashboardForecastTitle;
+
+  /// No description provided for @dashboardForecastLeftoverLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sobra prevista no fim do mês, neste ritmo'**
+  String get dashboardForecastLeftoverLabel;
+
+  /// No description provided for @dashboardForecastShortfallLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falta prevista no fim do mês, neste ritmo'**
+  String get dashboardForecastShortfallLabel;
+
+  /// No description provided for @dashboardForecastFooter.
+  ///
+  /// In pt, this message translates to:
+  /// **'{days, plural, =0{Último dia do mês} =1{Falta 1 dia} other{Faltam {days} dias}} · gasto previsto {spend}'**
+  String dashboardForecastFooter(int days, String spend);
+
+  /// No description provided for @infoForecastTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como é feita a projeção?'**
+  String get infoForecastTitle;
+
+  /// No description provided for @infoForecastBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pegamos o seu gasto variável até hoje, mantemos o mesmo ritmo até o fim do mês e somamos as contas fixas. É uma estimativa: segurando os gastos, sobra mais.'**
+  String get infoForecastBody;
+
   /// No description provided for @infoHintLabel.
   ///
   /// In pt, this message translates to:
