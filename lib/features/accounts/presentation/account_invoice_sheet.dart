@@ -156,6 +156,15 @@ class _InvoiceSheet extends ConsumerWidget {
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
                   children: [
+                    if (cardStatusNow(card, DateTime.now()) case final s?)
+                      _InfoChip(
+                        icon: s.status == CardStatus.open
+                            ? Icons.lock_open_outlined
+                            : Icons.lock_outline,
+                        label: s.status == CardStatus.open
+                            ? l10n.accountsCardOpen
+                            : l10n.accountsCardClosed,
+                      ),
                     _InfoChip(
                         icon: Icons.lock_clock_outlined,
                         label: l10n.cardInvoiceClosingOn(

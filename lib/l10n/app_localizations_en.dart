@@ -1760,6 +1760,49 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get accountsCardCycleHelp => 'The invoice opens the day after closing and is due on the due day.';
+
+  @override
+  String get accountsCardOpen => 'Open';
+
+  @override
+  String get accountsCardClosed => 'Closed';
+
+  @override
+  String accountsCardClosesIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Closes in $days days',
+      one: 'Closes tomorrow',
+      zero: 'Closes today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsCardDueIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Due in $days days',
+      one: 'Due tomorrow',
+      zero: 'Due today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsCardClosingDay(int day) {
+    return 'closes on day $day';
+  }
+
+  @override
+  String accountsCardDueDay(int day) {
+    return 'due on day $day';
+  }
+
+  @override
   String get accountsColorLabel => 'Identifying color';
 
   @override
