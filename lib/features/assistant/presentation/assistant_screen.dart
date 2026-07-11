@@ -125,7 +125,9 @@ class _Bubble extends StatelessWidget {
             bottomRight: Radius.circular(isUser ? 4 : 16),
           ),
         ),
-        child: Text(text, style: TextStyle(color: fg, height: 1.3)),
+        // Selecionável para o usuário poder copiar a resposta (segure para
+        // selecionar / copiar).
+        child: SelectableText(text, style: TextStyle(color: fg, height: 1.3)),
       ),
     );
   }
