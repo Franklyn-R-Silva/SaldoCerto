@@ -42,6 +42,7 @@ import '../../transactions/presentation/transactions_screen.dart';
 import '../../transactions/presentation/tx_templates_provider.dart';
 import '../../settings/presentation/plans_screen.dart';
 import '../../budget/presentation/categories_controller.dart';
+import '../../widget/saldo_home_widget.dart';
 import 'biometric_prompt_provider.dart';
 import 'budget_method_prompt_provider.dart';
 import 'first_transaction_provider.dart';
@@ -99,6 +100,7 @@ class _MainShellState extends ConsumerState<MainShell>
   /// Guards the one-time 50/30/20 invite for existing users (who never see the
   /// first-run tour, so the post-onboarding nudge chain wouldn't reach them).
   bool _budgetPromptHandled = false;
+  bool _saldoWidgetSeeded = false;
 
   // Showcase (first-run tutorial) targets. The AppBar, nav bar and FAB targets
   // are all mounted while the Dashboard tab is selected, which is where the
@@ -651,6 +653,31 @@ class _MainShellState extends ConsumerState<MainShell>
       l10n.homeTabBudget,
       l10n.homeTabBills,
     ];
+
+    // Mirror the current month's balance to the Android home-screen widget
+    // whenever it (or the selected month) changes. No-op off Android; the label
+    // is localized here where l10n is available.
+    void pushSaldoWidget(double remaining, DateTime month) {
+      unawaited(SaldoHomeWidget.push(
+        remaining: remaining,
+        month: month,
+        saldoLabel: l10n.dashboardBalanceTitle,
+      ));
+    }
+
+    ref.listen(remainingProvider, (_, next) {
+      pushSaldoWidget(next, ref.read(selectedMonthProvider));
+    });
+    ref.listen(selectedMonthProvider, (_, next) {
+      pushSaldoWidget(ref.read(remainingProvider), next);
+    });
+    // Seed once on the first build so an already-placed widget refreshes as soon
+    // as the app opens, even if the balance doesn't change afterwards.
+    if (!_saldoWidgetSeeded) {
+      _saldoWidgetSeeded = true;
+      pushSaldoWidget(
+          ref.read(remainingProvider), ref.read(selectedMonthProvider));
+    }
 
     // During the tour the body walks the tabs while the AppBar/nav/FAB stay on
     // the Dashboard; `displayIndex` is what the body currently shows.

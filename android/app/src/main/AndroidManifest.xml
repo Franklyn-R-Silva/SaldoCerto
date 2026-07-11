@@ -51,6 +51,18 @@
                       android:host="login-callback"/>
             </intent-filter>
         </activity>
+        <!-- Home-screen balance widget (home_widget plugin). Data is pushed from
+             Dart (SaldoHomeWidget); Android never polls it. -->
+        <receiver
+            android:name=".SaldoWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/saldo_widget_info" />
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

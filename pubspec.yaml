@@ -48,6 +48,7 @@ dependencies:
   google_fonts: ^8.1.0
   google_mobile_ads: ^9.0.0
   google_sign_in: ^7.2.0
+  home_widget: ^0.9.3
   import_sorter:
     git:
       url: https://github.com/Franklyn-R-Silva/import_sorter.git

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SaldoCerto home-screen widget: current month's balance ("saldo"). Values are
+     written from Dart (SaldoHomeWidget) and read by SaldoWidgetProvider.kt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/saldo_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/saldo_widget_bg"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/saldo_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Saldo do mês"
+        android:textColor="#CCFFFFFF"
+        android:textSize="13sp"
+        android:letterSpacing="0.02"
+        android:maxLines="1" />
+
+    <TextView
+        android:id="@+id/saldo_value"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="—"
+        android:textColor="#FFFFFFFF"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:maxLines="1" />
+
+    <TextView
+        android:id="@+id/saldo_month"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text=""
+        android:textColor="#B3FFFFFF"
+        android:textSize="12sp"
+        android:maxLines="1" />
+</LinearLayout>
