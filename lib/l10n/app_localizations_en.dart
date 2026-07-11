@@ -1763,11 +1763,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountsCardCycleHelp => 'The invoice opens the day after closing and is due on the due day.';
 
   @override
-  String accountsCardCycleSummary(int open, int close, int due) {
-    return 'Opens day $open · closes day $close · due day $due';
-  }
-
-  @override
   String get accountsCardOpen => 'Open';
 
   @override

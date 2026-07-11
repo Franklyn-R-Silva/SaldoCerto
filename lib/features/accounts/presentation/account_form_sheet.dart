@@ -171,8 +171,6 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
     final l10n = AppLocalizations.of(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final isCard = _type == AccountType.creditCard;
-    // The invoice opens the day after closing; wrap 31 → day 1 of next month.
-    final openingDay = _closingDay >= 31 ? 1 : _closingDay + 1;
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -275,39 +273,20 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
               const SizedBox(height: 8),
               StaggeredItem(
                 index: 5,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Text(
-                      l10n.accountsCardCycleSummary(
-                          openingDay, _closingDay, _dueDay),
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 3),
-                    Row(
-                      children: [
-                        Icon(Icons.info_outline_rounded,
-                            size: 15,
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            l10n.accountsCardCycleHelp,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
-                                ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                ),
-                          ),
-                        ),
-                      ],
+                    Icon(Icons.info_outline_rounded,
+                        size: 15,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        l10n.accountsCardCycleHelp,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color:
+                                  Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                      ),
                     ),
                   ],
                 ),

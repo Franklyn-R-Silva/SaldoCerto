@@ -543,7 +543,6 @@
   "accountsDueDayLabel": "Día de vencimiento",
   "accountsDayOption": "Día {day}",
   "accountsCardCycleHelp": "La factura abre el día siguiente al cierre y vence en el día de vencimiento.",
-  "accountsCardCycleSummary": "Abre el día {open} · cierra el día {close} · vence el día {due}",
   "accountsCardOpen": "Abierta",
   "accountsCardClosed": "Cerrada",
   "accountsCardClosesIn": "{days, plural, =0{Cierra hoy} =1{Cierra mañana} other{Cierra en {days} días}}",

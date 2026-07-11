@@ -593,8 +593,6 @@
   "accountsDayOption": "Dia {day}",
   "@accountsDayOption": { "placeholders": { "day": { "type": "int" } } },
   "accountsCardCycleHelp": "A fatura abre no dia seguinte ao fechamento e vence no dia de vencimento.",
-  "accountsCardCycleSummary": "Abre dia {open} · fecha dia {close} · vence dia {due}",
-  "@accountsCardCycleSummary": { "placeholders": { "open": { "type": "int" }, "close": { "type": "int" }, "due": { "type": "int" } } },
   "accountsCardOpen": "Aberta",
   "accountsCardClosed": "Fechada",
   "accountsCardClosesIn": "{days, plural, =0{Fecha hoje} =1{Fecha amanhã} other{Fecha em {days} dias}}",

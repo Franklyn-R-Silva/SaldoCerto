@@ -3261,12 +3261,6 @@ abstract class AppLocalizations {
   /// **'A fatura abre no dia seguinte ao fechamento e vence no dia de vencimento.'**
   String get accountsCardCycleHelp;
 
-  /// No description provided for @accountsCardCycleSummary.
-  ///
-  /// In pt, this message translates to:
-  /// **'Abre dia {open} · fecha dia {close} · vence dia {due}'**
-  String accountsCardCycleSummary(int open, int close, int due);
-
   /// No description provided for @accountsCardOpen.
   ///
   /// In pt, this message translates to:

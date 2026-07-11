@@ -1759,11 +1759,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get accountsCardCycleHelp => 'A fatura abre no dia seguinte ao fechamento e vence no dia de vencimento.';
 
   @override
-  String accountsCardCycleSummary(int open, int close, int due) {
-    return 'Abre dia $open · fecha dia $close · vence dia $due';
-  }
-
-  @override
   String get accountsCardOpen => 'Aberta';
 
   @override
