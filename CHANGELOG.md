@@ -8,6 +8,14 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.33.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.32.0...v1.33.0) (2026-07-11)
+
+
+### Features
+
+* assistente — 15+ sugestões na lâmpada (0 token via keyword) ([f829913](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f8299136c2921fbd57022e6c65e9da191730baa3))
+* robustez (Fase 1) + assistente de IA MSLR (Fase 2) + nova home/UX ([e1f0248](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e1f02483fb633c62b6425053f1d40c073c8ce5af))
+
 ## [1.32.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.31.0...v1.32.0) (2026-07-10)
 
 
