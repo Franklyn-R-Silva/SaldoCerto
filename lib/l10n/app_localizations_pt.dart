@@ -95,11 +95,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Soma de todos os limites que você definiu para as categorias. Se for menor que sua renda, sobra dinheiro a distribuir; se for maior, seus orçamentos passam do que você ganha.';
 
   @override
-  String get infoFixedBillsTitle => 'Contas fixas × Gastos';
+  String get infoRecurringFixedTitle => 'O que são contas fixas?';
 
   @override
-  String get infoFixedBillsBody =>
-      'Contas fixas são despesas que se repetem todo mês (aluguel, assinaturas). Gastos são as compras do dia a dia que você registra uma a uma. As duas, somadas, saem da sua renda para formar o saldo do mês.';
+  String get infoRecurringFixedBody =>
+      'Despesas que se repetem todo mês com valor conhecido (aluguel, internet, academia). Registrar como recorrentes garante que entrem no cálculo do saldo sem você precisar lançar toda vez.';
 
   @override
   String get infoRecurringIncomeTitle => 'Renda recorrente';
@@ -170,6 +170,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get infoInvoiceBody =>
       'No cartão de crédito o gasto não sai na hora: ele entra na fatura que está aberta. Se você compra depois do dia de fechamento, cai na fatura do mês seguinte — por isso o valor conta no mês em que a fatura fecha, não no dia da compra.';
+
+  @override
+  String get infoFixedBillsTitle => 'Contas fixas × Gastos';
+
+  @override
+  String get infoFixedBillsBody =>
+      'Contas fixas são despesas que se repetem todo mês (aluguel, assinaturas). Gastos são as compras do dia a dia que você registra uma a uma. As duas, somadas, saem da sua renda para formar o saldo do mês.';
 
   @override
   String get infoSavingsRateTitle => 'O que é a taxa de poupança?';
