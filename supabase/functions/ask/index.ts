@@ -155,6 +155,51 @@ function parseIntent(raw: string): { intent: Intent; params: Record<string, any>
   }
 }
 
+/**
+ * Detecta o PERÍODO citado na pergunta (mês passado, este/ano passado, últimos N
+ * meses, um mês por nome) e devolve { month, start, end } — `end` exclusivo. Sem
+ * período explícito, usa o mês atual.
+ */
+function parsePeriod(q: string, today: string): { month: string; start: string; end: string } {
+  const cur = monthBounds(today);
+  const [y, m] = today.split('-').map(Number);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const firstOf = (yy: number, mm: number) => `${yy}-${pad(mm)}-01`;
+
+  if (/m[êe]s passado|m[êe]s anterior/.test(q)) {
+    const py = m === 1 ? y - 1 : y;
+    const pm = m === 1 ? 12 : m - 1;
+    return { month: firstOf(py, pm), start: firstOf(py, pm), end: firstOf(y, m) };
+  }
+  if (/ano passado|ano anterior/.test(q)) {
+    return { month: firstOf(y - 1, 1), start: firstOf(y - 1, 1), end: firstOf(y, 1) };
+  }
+  if (/(este|esse|neste|nesse) ano|\bno ano\b|\bdo ano\b/.test(q)) {
+    return { month: firstOf(y, 1), start: firstOf(y, 1), end: firstOf(y + 1, 1) };
+  }
+  const un = q.match(/[úu]ltimos?\s+(\d{1,2})\s+m[êe]s/);
+  if (un) {
+    const n = Math.min(24, Math.max(1, Number(un[1])));
+    let sy = y;
+    let sm = m - n;
+    while (sm <= 0) { sm += 12; sy -= 1; }
+    return { month: cur.month, start: firstOf(sy, sm), end: cur.end };
+  }
+  const names = ['janeiro', 'fevereiro', 'mar[çc]o', 'abril', 'maio', 'junho',
+    'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  for (let i = 0; i < 12; i++) {
+    if (new RegExp(`\\b${names[i]}\\b`).test(q)) {
+      const yr = q.match(/\b(20\d{2})\b/);
+      const yy = yr ? Number(yr[1]) : y;
+      const mm = i + 1;
+      const ny = mm === 12 ? yy + 1 : yy;
+      const nmm = mm === 12 ? 1 : mm + 1;
+      return { month: firstOf(yy, mm), start: firstOf(yy, mm), end: firstOf(ny, nmm) };
+    }
+  }
+  return cur;
+}
+
 /** Roteador por palavra-chave (SEM LLM) — fast-path e rede de segurança. */
 function keywordRoute(
   question: string,
@@ -162,11 +207,12 @@ function keywordRoute(
   categories: { id: string; name: string }[],
 ): { intent: Intent; params: Record<string, any> } {
   const q = question.toLowerCase();
-  const { month, start, end } = monthBounds(today);
+  const cur = monthBounds(today);
+  const { month, start, end } = parsePeriod(q, today);
   const cat = categories.find((c) => c.name && q.includes(c.name.toLowerCase()));
 
   if (/(compar|versus|\bvs\b|diferen[çc]a entre|em rela[çc])/.test(q)) {
-    return { intent: 'COMPARA_MESES', params: { month_a: month, month_b: prevMonthStart(today) } };
+    return { intent: 'COMPARA_MESES', params: { month_a: cur.month, month_b: prevMonthStart(today) } };
   }
   if (cat && /(list|mostrar|quais.*(compra|transa|gast)|extrato)/.test(q)) {
     return { intent: 'LISTA_TRANSACOES', params: { category_id: cat.id, start, end, limit: 10 } };
@@ -263,13 +309,29 @@ async function compute(
       return rows(await supabase.rpc('assistant_lista_categoria',
         { p_category_id: p.category_id, p_start: p.start, p_end: p.end, p_limit: p.limit ?? 10 }));
     case 'CONSELHO': {
-      // A snapshot of the month so the expert can advise on real numbers.
-      const [saldo, top, prev] = await Promise.all([
-        supabase.rpc('assistant_saldo_mes', { p_month: p.month }),
-        supabase.rpc('assistant_top_gastos', { p_start: p.start, p_end: p.end, p_limit: 5 }),
-        supabase.rpc('assistant_previsao', { p_month: p.month }),
+      // Retrato AMPLO do mês para o especialista aconselhar sobre números reais.
+      // Cada consulta é isolada: uma falha (ex.: RPC ainda não aplicado) não
+      // derruba o retrato inteiro.
+      const [my, mm] = String(p.month).split('-').map(Number);
+      const prevMonth = mm === 1
+        ? `${my - 1}-12-01`
+        : `${my}-${String(mm - 1).padStart(2, '0')}-01`;
+      const b = { p_start: p.start, p_end: p.end, p_limit: 5 };
+      const [saldo, cats, compras, prev, compara] = await Promise.all([
+        supabase.rpc('assistant_saldo_mes', { p_month: p.month }).then(one).catch(() => null),
+        supabase.rpc('assistant_top_gastos', b).then(rows).catch(() => []),
+        supabase.rpc('assistant_maiores_compras', b).then(rows).catch(() => []),
+        supabase.rpc('assistant_previsao', { p_month: p.month }).then(one).catch(() => null),
+        supabase.rpc('assistant_compara', { p_month_a: p.month, p_month_b: prevMonth })
+          .then(one).catch(() => null),
       ]);
-      return { saldo: one(saldo), top: rows(top), previsao: one(prev) };
+      return {
+        saldo,
+        topCategorias: cats,
+        maioresCompras: compras,
+        previsao: prev,
+        comparaMesAnterior: compara,
+      };
     }
     default:
       return null;
@@ -347,10 +409,13 @@ function formatAnswer(
       if (!s) {
         return 'Posso analisar seus números — tente "como estão meus gastos este mês?" ou "onde dá pra economizar?".';
       }
-      const top = (result?.top ?? []) as any[];
-      const maior = top.length
-        ? ` Seu maior gasto foi ${catName.get(top[0].category_id) ?? 'Sem categoria'} (${money(top[0].total)}).`
-        : '';
+      const compras = (result?.maioresCompras ?? []) as any[];
+      const cats = (result?.topCategorias ?? []) as any[];
+      const maior = compras.length && compras[0].description
+        ? ` Sua maior compra foi ${compras[0].description} (${money(compras[0].amount)}).`
+        : cats.length
+          ? ` Seu maior gasto foi ${catName.get(cats[0].category_id) ?? 'Sem categoria'} (${money(cats[0].total)}).`
+          : '';
       return `Neste mês: saldo ${money(s.saldo)} (salário ${money(s.salario)}, despesas ${money(s.despesas)}).${maior} ` +
         'Veja os maiores gastos e a projeção do mês para decidir onde ajustar.';
     }
@@ -369,15 +434,22 @@ const PERSONA = [
   'Quando fizer sentido: contextualize (% da renda, comparações), aponte o que chama atenção e dê 1 a 3 conselhos PRÁTICOS e específicos.',
   'Seja conciso: 2 a 5 frases OU alguns bullets curtos. Use R$ quando houver valores. Não invente categorias.',
   'Se os dados vierem vazios/insuficientes, diga isso com gentileza e sugira o que registrar.',
+  'Se a pergunta NÃO for sobre as finanças pessoais do usuário (ou não der para responder com os dados), diga com gentileza que você só ajuda com as finanças dele no SaldoCerto e dê 2 exemplos do que ele pode perguntar.',
 ].join('\n');
 
 /** Swaps category ids for readable names so the model can talk about them. */
 function withNames(data: any, catName: Map<string, string>): any {
   const nm = (id: string) => catName.get(id) ?? 'Sem categoria';
-  const mapTop = (arr: any[]) =>
-    arr.map((r) => (r && r.category_id ? { ...r, categoria: nm(r.category_id) } : r));
-  if (Array.isArray(data)) return mapTop(data);
-  if (data && Array.isArray(data.top)) return { ...data, top: mapTop(data.top) };
+  const mapArr = (arr: any) =>
+    Array.isArray(arr)
+      ? arr.map((r) => (r && r.category_id ? { ...r, categoria: nm(r.category_id) } : r))
+      : arr;
+  if (Array.isArray(data)) return mapArr(data);
+  if (data && typeof data === 'object') {
+    const out: Record<string, any> = { ...data };
+    for (const k of Object.keys(out)) out[k] = mapArr(out[k]);
+    return out;
+  }
   return data;
 }
 
@@ -424,11 +496,14 @@ Deno.serve(async (req) => {
     const catName = new Map(catList.map((c) => [c.id, c.name]));
     const today = new Date().toISOString().slice(0, 10);
 
-    const { intent, params, via } = await route(question, today, catList);
-    if (intent === 'FALLBACK') {
-      return json({ intent, via, answer: formatAnswer('FALLBACK', {}, null, catName) });
-    }
-    // CONSELHO from the LLM router may omit the period — default to this month.
+    const routed = await route(question, today, catList);
+    const { params, via } = routed;
+    // Robustez: qualquer pergunta não classificada vira CONSELHO — o especialista
+    // responde fundamentado nos números reais (e recusa educadamente o que estiver
+    // fora das finanças), em vez de um "não entendi".
+    const intent: Intent =
+        routed.intent === 'FALLBACK' ? 'CONSELHO' : routed.intent;
+    // CONSELHO (inclui o fallback) pode não ter período — usa o mês atual.
     if (intent === 'CONSELHO') {
       const b = monthBounds(today);
       params.month ??= b.month;
