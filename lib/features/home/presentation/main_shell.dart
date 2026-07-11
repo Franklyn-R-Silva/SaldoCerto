@@ -278,14 +278,9 @@ class _MainShellState extends ConsumerState<MainShell>
   }
 
   /// The convex bottom bar: 4 tabs + a center "Lançar" button (replaces the FAB).
-  /// Each icon carries its showcase key so the first-run tour still resolves; the
-  /// "Contas" tab shows a badge with the count of bills due this month.
+  /// Each icon carries its showcase key so the first-run tour still resolves.
   Widget _buildBar(AppLocalizations l10n) {
     final scheme = Theme.of(context).colorScheme;
-    final bills = ref.watch(recurringControllerProvider).asData?.value ?? const [];
-    final now = DateTime.now();
-    final month = DateTime(now.year, now.month, 1);
-    final due = bills.where((b) => b.isExpense && b.isActiveInMonth(month)).length;
 
     Widget tabIcon(GlobalKey key, IconData data, String title, String desc) =>
         Showcase(key: key, title: title, description: desc, child: Icon(data));
@@ -322,28 +317,16 @@ class _MainShellState extends ConsumerState<MainShell>
     final width = MediaQuery.of(context).size.width;
     final fontSize = width < 360 ? 10.0 : 11.0;
 
-    final bar = due > 0
-        ? ConvexAppBar.badge(
-            {4: '$due'},
-            items: items,
-            controller: _barController,
-            style: TabStyle.flip,
-            height: 58,
-            backgroundColor: scheme.surface,
-            color: scheme.onSurfaceVariant,
-            activeColor: scheme.primary,
-            onTap: _onBarTap,
-          )
-        : ConvexAppBar(
-            items: items,
-            controller: _barController,
-            style: TabStyle.flip,
-            height: 58,
-            backgroundColor: scheme.surface,
-            color: scheme.onSurfaceVariant,
-            activeColor: scheme.primary,
-            onTap: _onBarTap,
-          );
+    final bar = ConvexAppBar(
+      items: items,
+      controller: _barController,
+      style: TabStyle.reactCircle,
+      height: 58,
+      backgroundColor: scheme.surface,
+      color: scheme.onSurfaceVariant,
+      activeColor: scheme.primaryContainer,
+      onTap: _onBarTap,
+    );
     return StyleProvider(style: _ConvexBarStyle(fontSize), child: bar);
   }
 
@@ -749,22 +732,28 @@ class _MainShellState extends ConsumerState<MainShell>
   }
 }
 
-/// Responsive sizing for the convex bar so the active-tab label fits on one line
-/// across screen sizes (the flip style clips long titles like "Lançamentos" with
-/// the default hook). Enough [activeIconMargin] to hold the flipped title line.
+/// Keeps the package's *default* reactCircle geometry (so the active icon rides
+/// up into the circle and the convex bump keeps its proper shape) while only
+/// shrinking the tab labels so long titles like "Lançamentos" fit one line — in
+/// reactCircle every tab shows its label, not just the active one. These three
+/// sizes mirror the package's `InternalStyle`
+/// (`iconSize=null`, `activeIconSize=ACTION_INNER_BUTTON_SIZE=40`,
+/// `activeIconMargin=(ACTION_LAYOUT_SIZE-ACTION_INNER_BUTTON_SIZE)/4=5`); diverging
+/// from them distorts `layoutSize = activeIconMargin*4 + activeIconSize` and the
+/// convex curve. Only [textStyle] is customized.
 class _ConvexBarStyle extends StyleHook {
   _ConvexBarStyle(this.fontSize);
 
   final double fontSize;
 
   @override
-  double? get iconSize => 22;
+  double? get iconSize => null; // fallback to IconTheme (~24), like the default
 
   @override
-  double get activeIconSize => 22;
+  double get activeIconSize => 40; // ACTION_INNER_BUTTON_SIZE
 
   @override
-  double get activeIconMargin => 22;
+  double get activeIconMargin => 5; // (ACTION_LAYOUT_SIZE - ACTION_INNER_BUTTON_SIZE) / 4
 
   @override
   TextStyle textStyle(Color color, String? fontFamily) => TextStyle(
