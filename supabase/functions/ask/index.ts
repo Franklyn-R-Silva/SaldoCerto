@@ -5,14 +5,12 @@
 //   [2] CÁLCULO   → RPCs `assistant_*` sob RLS fazem a conta exata.
 //   [3] RESPOSTA  → monta o texto pt-BR EM CÓDIGO (template, sem LLM).
 //
-// O roteador é uma CASCATA de provedores GRÁTIS — cai pro próximo quando um
-// estoura a cota (429) ou falha, e no fim tem um roteador por palavra-chave em
-// código puro (sem LLM). Assim NUNCA é cobrado e NUNCA falha 100%:
-//   Groq → OpenRouter (openrouter/free) → keyword.
-// A resposta é por template (não usa LLM), então nenhum número sai para uma IA.
-//
-// Secrets: GROQ_API_KEY (obrigatório p/ o 1º degrau), OPENROUTER_API_KEY (opcional).
-// Deploy: supabase functions deploy ask ; depende das migrations 0022/0023.
+// OTIMIZAÇÃO DE TOKEN: o roteador tenta PRIMEIRO um match por palavra-chave (0
+// token). Só cai na cascata de LLMs grátis (Groq → OpenRouter) quando a pergunta
+// é ambígua/nova; e há um FALLBACK final por palavra-chave. Assim as perguntas
+// comuns ("qual meu saldo", "quanto gastei com mercado") não gastam token nenhum,
+// e a resposta (template) também não usa LLM. Secrets: GROQ_API_KEY (+ OPENROUTER
+// opcional). Depende das migrations 0022/0023/0024.
 
 import { createClient, SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 
@@ -22,15 +20,15 @@ type Intent =
   | 'GASTO_POR_TAG'
   | 'TOP_GASTOS'
   | 'PREVISAO_FIM_MES'
+  | 'COMPARA_MESES'
+  | 'LISTA_TRANSACOES'
   | 'FALLBACK';
 
 const INTENTS = new Set<Intent>([
-  'SALDO_MES', 'GASTO_POR_CATEGORIA', 'GASTO_POR_TAG',
-  'TOP_GASTOS', 'PREVISAO_FIM_MES', 'FALLBACK',
+  'SALDO_MES', 'GASTO_POR_CATEGORIA', 'GASTO_POR_TAG', 'TOP_GASTOS',
+  'PREVISAO_FIM_MES', 'COMPARA_MESES', 'LISTA_TRANSACOES', 'FALLBACK',
 ]);
 
-// Cascata de provedores grátis (OpenAI-compatible). Tentados nesta ordem; um
-// sem secret é pulado. Ordem: mais rápido/generoso primeiro.
 const PROVIDERS = [
   {
     name: 'groq',
@@ -44,7 +42,7 @@ const PROVIDERS = [
     url: 'https://openrouter.ai/api/v1/chat/completions',
     keyEnv: 'OPENROUTER_API_KEY',
     model: Deno.env.get('OPENROUTER_MODEL') ?? 'openrouter/free',
-    jsonMode: false, // modelos :free variados podem não suportar json_object.
+    jsonMode: false,
   },
 ];
 
@@ -57,6 +55,9 @@ function json(body: unknown, status = 200): Response {
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const money = (v: unknown) => brl.format(Number(v ?? 0));
+const monthName = (s: string) =>
+  new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
+    .format(new Date(`${s}T00:00:00`));
 
 async function fetchJson(url: string, init: RequestInit, ms = 12_000): Promise<any> {
   const ctrl = new AbortController();
@@ -70,7 +71,21 @@ async function fetchJson(url: string, init: RequestInit, ms = 12_000): Promise<a
   }
 }
 
-// [1] Roteador — cascata de LLMs grátis + fallback por palavra-chave ---------
+// --- Datas -----------------------------------------------------------------
+function monthBounds(today: string): { month: string; start: string; end: string } {
+  const [y, m] = today.split('-').map(Number);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const ny = m === 12 ? y + 1 : y;
+  const nm = m === 12 ? 1 : m + 1;
+  return { month: `${y}-${pad(m)}-01`, start: `${y}-${pad(m)}-01`, end: `${ny}-${pad(nm)}-01` };
+}
+function prevMonthStart(today: string): string {
+  const [y, m] = today.split('-').map(Number);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return m === 1 ? `${y - 1}-12-01` : `${y}-${pad(m - 1)}-01`;
+}
+
+// [1] Roteador --------------------------------------------------------------
 function routerSystem(today: string, categories: { id: string; name: string }[]): string {
   return [
     'Você é um roteador de intenções de um app de finanças pessoais (pt-BR).',
@@ -82,6 +97,8 @@ function routerSystem(today: string, categories: { id: string; name: string }[])
     '- GASTO_POR_TAG: { "tag": <string>, "start": "YYYY-MM-DD", "end": "YYYY-MM-DD" }',
     '- TOP_GASTOS: { "start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "limit": <int> }',
     '- PREVISAO_FIM_MES: { "month": "YYYY-MM-01" }',
+    '- COMPARA_MESES: { "month_a": "YYYY-MM-01", "month_b": "YYYY-MM-01" }',
+    '- LISTA_TRANSACOES: { "category_id": <uuid>, "start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "limit": <int> }',
     '- FALLBACK: {}  (quando não entender ou faltar parâmetro)',
     '"end" é EXCLUSIVO. Categorias (id → nome):',
     ...categories.map((c) => `  ${c.id} → ${c.name}`),
@@ -110,7 +127,6 @@ async function callChat(
     headers: {
       Authorization: `Bearer ${key}`,
       'Content-Type': 'application/json',
-      // Cabeçalhos recomendados pelo OpenRouter (ignorados pelos outros).
       'HTTP-Referer': 'https://saldocerto.devfrs.com',
       'X-Title': 'SaldoCerto',
     },
@@ -119,10 +135,9 @@ async function callChat(
   return data?.choices?.[0]?.message?.content ?? '';
 }
 
-/** Extrai {intent, params} de um texto que deveria ser JSON (tolerante a lixo). */
 function parseIntent(raw: string): { intent: Intent; params: Record<string, any> } | null {
   try {
-    const m = raw.match(/\{[\s\S]*\}/); // pega o primeiro bloco {...}
+    const m = raw.match(/\{[\s\S]*\}/);
     const p = JSON.parse(m ? m[0] : raw);
     if (!p || !INTENTS.has(p.intent)) return null;
     return { intent: p.intent as Intent, params: p.params ?? {} };
@@ -131,15 +146,7 @@ function parseIntent(raw: string): { intent: Intent; params: Record<string, any>
   }
 }
 
-function monthBounds(today: string): { month: string; start: string; end: string } {
-  const [y, m] = today.split('-').map(Number);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const ny = m === 12 ? y + 1 : y;
-  const nm = m === 12 ? 1 : m + 1;
-  return { month: `${y}-${pad(m)}-01`, start: `${y}-${pad(m)}-01`, end: `${ny}-${pad(nm)}-01` };
-}
-
-/** Roteador por palavra-chave (SEM LLM) — a rede de segurança que nunca cobra. */
+/** Roteador por palavra-chave (SEM LLM) — fast-path e rede de segurança. */
 function keywordRoute(
   question: string,
   today: string,
@@ -147,14 +154,20 @@ function keywordRoute(
 ): { intent: Intent; params: Record<string, any> } {
   const q = question.toLowerCase();
   const { month, start, end } = monthBounds(today);
+  const cat = categories.find((c) => c.name && q.includes(c.name.toLowerCase()));
+
+  if (/(compar|versus|\bvs\b|diferen[çc]a entre|em rela[çc])/.test(q)) {
+    return { intent: 'COMPARA_MESES', params: { month_a: month, month_b: prevMonthStart(today) } };
+  }
+  if (cat && /(list|mostrar|quais.*(compra|transa|gast)|extrato)/.test(q)) {
+    return { intent: 'LISTA_TRANSACOES', params: { category_id: cat.id, start, end, limit: 10 } };
+  }
   if (/(previs|ritmo|fecho|vermelho|fim do m[êe]s)/.test(q)) {
     return { intent: 'PREVISAO_FIM_MES', params: { month } };
   }
   if (/(top|maior|maiores)/.test(q)) {
     return { intent: 'TOP_GASTOS', params: { start, end, limit: 5 } };
   }
-  // Categoria citada pelo nome?
-  const cat = categories.find((c) => c.name && q.includes(c.name.toLowerCase()));
   if (cat && /(gast|gastei|gasto|paguei|despes)/.test(q)) {
     return { intent: 'GASTO_POR_CATEGORIA', params: { category_id: cat.id, start, end } };
   }
@@ -169,9 +182,14 @@ async function route(
   today: string,
   categories: { id: string; name: string }[],
 ): Promise<{ intent: Intent; params: Record<string, any>; via: string }> {
+  // Fast-path: palavra-chave PRIMEIRO → 0 token nas perguntas comuns.
+  const kw = keywordRoute(question, today, categories);
+  if (kw.intent !== 'FALLBACK') return { ...kw, via: 'keyword' };
+
+  // Só as perguntas ambíguas/novas gastam token, na cascata de LLMs grátis.
   const system = routerSystem(today, categories);
   for (const p of PROVIDERS) {
-    if (!Deno.env.get(p.keyEnv)) continue; // provedor sem chave → pula
+    if (!Deno.env.get(p.keyEnv)) continue;
     try {
       const parsed = parseIntent(await callChat(p, system, question));
       if (parsed) return { ...parsed, via: p.name };
@@ -179,8 +197,7 @@ async function route(
       console.error(`router ${p.name} falhou:`, String((e as any)?.message ?? e));
     }
   }
-  // Todos os provedores grátis indisponíveis → cai no keyword (custo R$ 0).
-  return { ...keywordRoute(question, today, categories), via: 'keyword' };
+  return { intent: 'FALLBACK', params: {}, via: 'keyword' };
 }
 
 // [2] Cálculo (RPCs sob RLS) -------------------------------------------------
@@ -211,6 +228,12 @@ async function compute(
         { p_start: p.start, p_end: p.end, p_limit: p.limit ?? 5 }));
     case 'PREVISAO_FIM_MES':
       return one(await supabase.rpc('assistant_previsao', { p_month: p.month }));
+    case 'COMPARA_MESES':
+      return one(await supabase.rpc('assistant_compara',
+        { p_month_a: p.month_a, p_month_b: p.month_b }));
+    case 'LISTA_TRANSACOES':
+      return rows(await supabase.rpc('assistant_lista_categoria',
+        { p_category_id: p.category_id, p_start: p.start, p_end: p.end, p_limit: p.limit ?? 10 }));
     default:
       return null;
   }
@@ -256,6 +279,24 @@ function formatAnswer(
         `você deve fechar o mês por volta de ${money(result.projecao)}. ` +
         (estouro ? `⚠️ Isso ultrapassa seu salário de ${money(result.salario)}.`
                  : `Está dentro do seu salário de ${money(result.salario)}. 👍`);
+    }
+    case 'COMPARA_MESES': {
+      if (!result) return 'Não encontrei dados para comparar.';
+      const diff = Number(result.diferenca ?? 0);
+      const trend = diff > 0
+        ? `${money(Math.abs(diff))} a mais no primeiro`
+        : diff < 0
+          ? `${money(Math.abs(diff))} a menos no primeiro`
+          : 'o mesmo valor';
+      return `Em ${monthName(params.month_a)} você gastou ${money(result.despesas_a)}; ` +
+        `em ${monthName(params.month_b)}, ${money(result.despesas_b)}. Você gastou ${trend}.`;
+    }
+    case 'LISTA_TRANSACOES': {
+      const list = (result ?? []) as any[];
+      const nome = catName.get(params.category_id) ?? 'a categoria';
+      if (!list.length) return `Não achei transações de ${nome} nesse período.`;
+      const linhas = list.map((r) => `• ${r.description || 'Sem descrição'}: ${money(r.amount)}`);
+      return `Transações de ${nome}:\n${linhas.join('\n')}`;
     }
     default:
       return 'Não entendi. Tente algo como "quanto gastei com mercado esse mês?".';

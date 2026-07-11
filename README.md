@@ -141,6 +141,7 @@ conteúdo de cada arquivo em `supabase/migrations/`:
 | `0021_transaction_source.sql` | `source`/`external_id`/`synced_at` em `transactions` — preparação p/ ingestão automática (import/notificação/Open Finance) + dedup |
 | `0022_pgvector.sql` | Extensão `vector` + coluna `embedding` + índice HNSW + `match_transactions` (busca semântica sob RLS) — base do assistente de IA |
 | `0023_assistant_rpcs.sql` | RPCs `assistant_*` (saldo, gasto por categoria/tag, top, previsão), `security invoker` — cálculo determinístico do assistente |
+| `0024_assistant_more_intents.sql` | RPCs `assistant_compara` (comparar 2 meses) e `assistant_lista_categoria` (listar transações) — intents extras do assistente |
 
 > Rode **todas, em ordem**, antes de usar o app. Não há `supabase db push` — a
 > aplicação é manual pelo SQL Editor.
@@ -300,6 +301,8 @@ porque não faz conta**:
 O roteador é uma **cascata de LLMs gratuitas** com fallback: cai para a próxima
 quando uma estoura a cota e termina num roteador **por palavra-chave** (sem LLM).
 Assim **nunca é cobrado e nunca falha 100%** — `Groq → OpenRouter → palavra-chave`.
+Para **economizar token**, o roteador tenta o match por palavra-chave **primeiro**
+(0 token nas perguntas comuns) e só chama a LLM nas ambíguas/novas.
 O app mostra qual respondeu (*"via …"*) e guarda um **histórico de conversas** por
 conta (no dispositivo, apagável). Código em `lib/features/assistant/`; orquestração
 na edge function `supabase/functions/ask/`.
