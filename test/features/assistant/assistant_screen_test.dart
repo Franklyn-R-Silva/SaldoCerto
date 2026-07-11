@@ -10,8 +10,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/assistant/data/assistant_conversation_repository.dart';
 import 'package:saldocerto/features/assistant/data/assistant_repository.dart';
 import 'package:saldocerto/features/assistant/domain/chat_message.dart';
+import 'package:saldocerto/features/assistant/domain/conversation.dart';
 import 'package:saldocerto/features/assistant/presentation/assistant_screen.dart';
 import 'package:saldocerto/features/budget/domain/category.dart';
 import 'package:saldocerto/features/budget/presentation/categories_controller.dart';
@@ -26,6 +28,15 @@ class _FakeCategories extends CategoriesController {
   Future<List<Category>> build() async => const [];
 }
 
+class _FakeConvRepo implements AssistantConversationRepository {
+  @override
+  Future<List<Conversation>> fetchAll() async => const [];
+  @override
+  Future<void> upsert(Conversation c) async {}
+  @override
+  Future<void> delete(String id) async {}
+}
+
 Future<void> _pump(WidgetTester tester, AssistantRepository repo) {
   return tester.pumpWidget(
     ProviderScope(
@@ -34,6 +45,7 @@ Future<void> _pump(WidgetTester tester, AssistantRepository repo) {
         assistantRepositoryProvider.overrideWithValue(repo),
         categoriesControllerProvider.overrideWith(_FakeCategories.new),
         spentByCategoryProvider.overrideWithValue(const <String?, double>{}),
+        assistantConversationRepositoryProvider.overrideWithValue(_FakeConvRepo()),
       ],
       child: const MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,

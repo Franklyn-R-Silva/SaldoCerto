@@ -10,6 +10,7 @@ import 'package:uuid/uuid.dart';
 // Project imports:
 import '../../../core/session/user_scoped_prefs.dart';
 import '../../../core/supabase/supabase_providers.dart';
+import '../data/assistant_conversation_repository.dart';
 import '../data/assistant_repository.dart';
 import '../domain/chat_message.dart';
 import '../domain/conversation.dart';
@@ -71,8 +72,15 @@ class AssistantController extends Notifier<AssistantState> {
     // to another on a shared device (see CLAUDE.md § "Account isolation").
     _key = userScopedKey(_base, ref.watch(authUserIdProvider));
     if (_key == null) return const AssistantState();
-    _load();
+    _init();
     return const AssistantState();
+  }
+
+  /// Load the local cache first (instant, offline), then merge in the
+  /// cross-device history from Supabase (best-effort).
+  Future<void> _init() async {
+    await _load();
+    await _pull();
   }
 
   Future<void> _load() async {
@@ -97,6 +105,55 @@ class AssistantController extends Notifier<AssistantState> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
         key, jsonEncode(state.conversations.map((c) => c.toJson()).toList()));
+  }
+
+  AssistantConversationRepository get _remote =>
+      ref.read(assistantConversationRepositoryProvider);
+
+  /// Merge the cross-device history from Supabase into local state
+  /// (last-write-wins per conversation by `updatedAt`). Best-effort: offline or
+  /// unconfigured just keeps the local store.
+  Future<void> _pull() async {
+    final key = _key;
+    if (key == null) return;
+    try {
+      final remote = await _remote.fetchAll();
+      if (_key != key || remote.isEmpty) return;
+      final byId = {for (final c in state.conversations) c.id: c};
+      for (final d in remote) {
+        final local = byId[d.id];
+        if (local == null || d.updatedAt.isAfter(local.updatedAt)) byId[d.id] = d;
+      }
+      final merged = byId.values.toList()
+        ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+      state = state.copyWith(conversations: merged);
+      await _persist();
+    } catch (_) {
+      // Best-effort — the local store already covers offline.
+    }
+  }
+
+  Future<void> _safePush(Conversation c) async {
+    try {
+      await _remote.upsert(c);
+    } catch (_) {}
+  }
+
+  Future<void> _safeDelete(String id) async {
+    try {
+      await _remote.delete(id);
+    } catch (_) {}
+  }
+
+  /// Best-effort upsert of the conversation [id] to Supabase (cross-device).
+  void _pushById(String? id) {
+    if (id == null || _key == null) return;
+    for (final c in state.conversations) {
+      if (c.id == id) {
+        unawaited(_safePush(c));
+        return;
+      }
+    }
   }
 
   String _titleFrom(String q) => q.length <= 40 ? q : '${q.substring(0, 40)}…';
@@ -134,6 +191,7 @@ class AssistantController extends Notifier<AssistantState> {
       sending: state.sending,
     );
     await _persist();
+    unawaited(_safeDelete(id));
   }
 
   /// Rename a conversation in the history.
@@ -146,6 +204,7 @@ class AssistantController extends Notifier<AssistantState> {
           .toList(),
     );
     await _persist();
+    _pushById(id);
   }
 
   /// Rate the assistant message at [index] of the open conversation: `1` 👍,
@@ -164,6 +223,7 @@ class AssistantController extends Notifier<AssistantState> {
     convs[ci] = convs[ci].copyWith(messages: msgs);
     state = state.copyWith(conversations: convs);
     await _persist();
+    _pushById(id);
   }
 
   /// Calls the assistant for [q] and appends its reply to the open conversation.
@@ -189,6 +249,7 @@ class AssistantController extends Notifier<AssistantState> {
     }
     state = state.copyWith(sending: false);
     await _persist();
+    _pushById(state.currentId);
   }
 
   /// Sends [question], appending it and the reply to the open conversation

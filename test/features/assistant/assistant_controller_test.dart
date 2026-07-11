@@ -6,11 +6,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/assistant/data/assistant_conversation_repository.dart';
 import 'package:saldocerto/features/assistant/data/assistant_repository.dart';
 import 'package:saldocerto/features/assistant/domain/chat_message.dart';
+import 'package:saldocerto/features/assistant/domain/conversation.dart';
 import 'package:saldocerto/features/assistant/presentation/assistant_controller.dart';
 
 class _MockRepo extends Mock implements AssistantRepository {}
+
+/// No cross-device sync in unit tests (keeps them offline/deterministic).
+class _FakeConvRepo implements AssistantConversationRepository {
+  @override
+  Future<List<Conversation>> fetchAll() async => const [];
+  @override
+  Future<void> upsert(Conversation c) async {}
+  @override
+  Future<void> delete(String id) async {}
+}
 
 /// A controllable stand-in for the signed-in user id (to simulate log out/in).
 class _UserId extends Notifier<String?> {
@@ -28,6 +40,7 @@ ProviderContainer _container(_MockRepo repo) {
   final c = ProviderContainer(overrides: [
     authUserIdProvider.overrideWith((ref) => ref.watch(_userIdProvider)),
     assistantRepositoryProvider.overrideWithValue(repo),
+    assistantConversationRepositoryProvider.overrideWithValue(_FakeConvRepo()),
   ]);
   addTearDown(c.dispose);
   c.listen(assistantControllerProvider, (_, _) {});
