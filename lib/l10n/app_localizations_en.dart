@@ -489,6 +489,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpSubtitle => 'Get answers and learn how to use every feature of SaldoCerto.';
 
   @override
+  String get helpAiTitle => 'Ask the AI';
+
+  @override
+  String get helpAiSubtitle => 'Ask how to use the app: where things are, how to do something, what each part is.';
+
+  @override
+  String get helpAiHint => 'e.g. how do I export my data?';
+
+  @override
+  String get helpAiError => 'Couldn\'t answer right now. Try again or check the guides below.';
+
+  @override
   String get helpSearchHint => 'Search help and features';
 
   @override

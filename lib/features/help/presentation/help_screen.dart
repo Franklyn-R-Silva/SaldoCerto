@@ -9,6 +9,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../home/presentation/page_tutorial.dart';
 import '../../home/presentation/tutorial_provider.dart';
+import '../data/help_ai_repository.dart';
 
 /// A frequently-asked question with its answer.
 typedef _Faq = ({String question, String answer});
@@ -154,6 +155,8 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                           l10n.helpSubtitle,
                           style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
                         ),
+                        const SizedBox(height: AppSpacing.md),
+                        const _HelpAiCard(),
                         const SizedBox(height: AppSpacing.lg),
                       ],
                       if (visibleFaqs.isNotEmpty) ...[
@@ -192,6 +195,116 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
 /// A tappable row that previews one page's tutorial on demand, plus a "watch
 /// again" action that re-arms it so its in-context version fires on the next
 /// visit to that screen.
+/// "Ask the AI about the app": a text field + send, answering how-to questions
+/// via the `help` Edge Function (no personal data). Self-contained state.
+class _HelpAiCard extends ConsumerStatefulWidget {
+  const _HelpAiCard();
+
+  @override
+  ConsumerState<_HelpAiCard> createState() => _HelpAiCardState();
+}
+
+class _HelpAiCardState extends ConsumerState<_HelpAiCard> {
+  final _controller = TextEditingController();
+  String? _answer;
+  bool _busy = false;
+  bool _error = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _ask() async {
+    final q = _controller.text.trim();
+    if (q.isEmpty || _busy) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _error = false;
+      _answer = null;
+    });
+    try {
+      final a = await ref.read(helpAiRepositoryProvider).ask(q);
+      if (mounted) setState(() => _answer = a);
+    } catch (_) {
+      if (mounted) setState(() => _error = true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.smart_toy_rounded, size: 20, color: scheme.primary),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(l10n.helpAiTitle,
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w800)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(l10n.helpAiSubtitle,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: scheme.onSurfaceVariant)),
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            controller: _controller,
+            textInputAction: TextInputAction.send,
+            onSubmitted: (_) => _ask(),
+            decoration: InputDecoration(
+              hintText: l10n.helpAiHint,
+              filled: true,
+              fillColor: scheme.surface,
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none),
+              suffixIcon: _busy
+                  ? const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2)),
+                    )
+                  : IconButton(
+                      icon: const Icon(Icons.send_rounded), onPressed: _ask),
+            ),
+          ),
+          if (_answer != null && _answer!.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            SelectableText(_answer!,
+                style: theme.textTheme.bodyMedium?.copyWith(height: 1.4)),
+          ],
+          if (_error) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(l10n.helpAiError,
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: AppColors.expense)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _PageTutorialTile extends ConsumerWidget {
   const _PageTutorialTile({required this.id});
 

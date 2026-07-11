@@ -491,6 +491,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get helpSubtitle => 'Tire suas dúvidas e aprenda a usar cada recurso do SaldoCerto.';
 
   @override
+  String get helpAiTitle => 'Tire dúvidas com a IA';
+
+  @override
+  String get helpAiSubtitle => 'Pergunte como usar o app: onde fica algo, como fazer, o que é cada parte.';
+
+  @override
+  String get helpAiHint => 'Ex.: como exporto meus dados?';
+
+  @override
+  String get helpAiError => 'Não consegui responder agora. Tente de novo ou veja os guias abaixo.';
+
+  @override
   String get helpSearchHint => 'Buscar dúvidas e funções';
 
   @override

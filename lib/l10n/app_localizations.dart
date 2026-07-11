@@ -975,6 +975,30 @@ abstract class AppLocalizations {
   /// **'Tire suas dúvidas e aprenda a usar cada recurso do SaldoCerto.'**
   String get helpSubtitle;
 
+  /// No description provided for @helpAiTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tire dúvidas com a IA'**
+  String get helpAiTitle;
+
+  /// No description provided for @helpAiSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pergunte como usar o app: onde fica algo, como fazer, o que é cada parte.'**
+  String get helpAiSubtitle;
+
+  /// No description provided for @helpAiHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: como exporto meus dados?'**
+  String get helpAiHint;
+
+  /// No description provided for @helpAiError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não consegui responder agora. Tente de novo ou veja os guias abaixo.'**
+  String get helpAiError;
+
   /// No description provided for @helpSearchHint.
   ///
   /// In pt, this message translates to:
