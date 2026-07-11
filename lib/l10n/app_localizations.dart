@@ -3255,6 +3255,48 @@ abstract class AppLocalizations {
   /// **'Dia {day}'**
   String accountsDayOption(int day);
 
+  /// No description provided for @accountsCardCycleHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'A fatura abre no dia seguinte ao fechamento e vence no dia de vencimento.'**
+  String get accountsCardCycleHelp;
+
+  /// No description provided for @accountsCardOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aberta'**
+  String get accountsCardOpen;
+
+  /// No description provided for @accountsCardClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechada'**
+  String get accountsCardClosed;
+
+  /// No description provided for @accountsCardClosesIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'{days, plural, =0{Fecha hoje} =1{Fecha amanhã} other{Fecha em {days} dias}}'**
+  String accountsCardClosesIn(int days);
+
+  /// No description provided for @accountsCardDueIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'{days, plural, =0{Vence hoje} =1{Vence amanhã} other{Vence em {days} dias}}'**
+  String accountsCardDueIn(int days);
+
+  /// No description provided for @accountsCardClosingDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'fecha dia {day}'**
+  String accountsCardClosingDay(int day);
+
+  /// No description provided for @accountsCardDueDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'vence dia {day}'**
+  String accountsCardDueDay(int day);
+
   /// No description provided for @accountsColorLabel.
   ///
   /// In pt, this message translates to:

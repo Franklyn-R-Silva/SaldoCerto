@@ -270,6 +270,27 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                   ],
                 ),
               ),
+              const SizedBox(height: 8),
+              StaggeredItem(
+                index: 5,
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline_rounded,
+                        size: 15,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        l10n.accountsCardCycleHelp,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color:
+                                  Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ] else ...[
               const SizedBox(height: AppSpacing.md),
               StaggeredItem(
