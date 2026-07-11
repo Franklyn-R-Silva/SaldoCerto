@@ -11,6 +11,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../budget/presentation/categories_controller.dart';
+import '../../dashboard/presentation/dashboard_providers.dart';
 import '../domain/chat_message.dart';
 import 'assistant_controller.dart';
 
@@ -69,15 +70,25 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     });
   }
 
-  /// Suggested questions built from the user's own categories + core intents.
+  /// Suggested questions: core intents + the categories the user spent the MOST
+  /// on this month (falls back to category order when there's no spend yet).
   List<String> _suggestions() {
     final l10n = AppLocalizations.of(context);
     final cats = ref.read(categoriesControllerProvider).asData?.value ?? const [];
+    final spent = ref.read(spentByCategoryProvider);
+    final nameById = {for (final c in cats) c.id: c.name};
+    final ranked = spent.entries
+        .where((e) => e.value > 0 && nameById[e.key] != null)
+        .toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final topNames = ranked.take(4).map((e) => nameById[e.key]!).toList();
+    final names =
+        topNames.isNotEmpty ? topNames : [for (final c in cats.take(4)) c.name];
     return [
       l10n.assistantSuggestBalance,
       l10n.assistantSuggestTop,
       l10n.assistantSuggestForecast,
-      for (final c in cats.take(4)) l10n.assistantSuggestCategory(c.name),
+      for (final n in names) l10n.assistantSuggestCategory(n),
     ];
   }
 

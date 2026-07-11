@@ -15,6 +15,7 @@ import 'package:saldocerto/features/assistant/domain/chat_message.dart';
 import 'package:saldocerto/features/assistant/presentation/assistant_screen.dart';
 import 'package:saldocerto/features/budget/domain/category.dart';
 import 'package:saldocerto/features/budget/presentation/categories_controller.dart';
+import 'package:saldocerto/features/dashboard/presentation/dashboard_providers.dart';
 
 class _MockRepo extends Mock implements AssistantRepository {}
 
@@ -32,6 +33,7 @@ Future<void> _pump(WidgetTester tester, AssistantRepository repo) {
         authUserIdProvider.overrideWithValue('user-1'),
         assistantRepositoryProvider.overrideWithValue(repo),
         categoriesControllerProvider.overrideWith(_FakeCategories.new),
+        spentByCategoryProvider.overrideWithValue(const <String?, double>{}),
       ],
       child: const MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
