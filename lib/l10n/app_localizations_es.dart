@@ -2681,4 +2681,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String assistantSuggestListCategory(String category) {
     return 'Lista mis compras de $category';
   }
+
+  @override
+  String get reportProblem => 'Reportar un problema';
+
+  @override
+  String get reportSend => 'Reportar';
+
+  @override
+  String get reportCrashPrompt => 'La app se cerró inesperadamente la última vez.';
+
+  @override
+  String get reportThanks => 'Abriendo el correo para enviar el reporte…';
 }

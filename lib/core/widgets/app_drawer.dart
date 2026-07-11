@@ -23,6 +23,7 @@ import '../../features/reports/presentation/reports_screen.dart';
 import '../../features/settings/presentation/plans_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../supabase/supabase_providers.dart';
+import '../support/bug_report.dart';
 import '../version/app_version.dart';
 import 'animations/animated_press_card.dart';
 import 'animations/staggered_item.dart';
@@ -245,6 +246,17 @@ class AppDrawer extends ConsumerWidget {
                     icon: Icons.info_outline_rounded,
                     label: l10n.drawerAbout,
                     onTap: () => _open(context, const AboutScreen()),
+                  ),
+                ),
+                StaggeredItem(
+                  index: 13,
+                  child: _DrawerItem(
+                    icon: Icons.bug_report_outlined,
+                    label: l10n.reportProblem,
+                    onTap: () async {
+                      Navigator.pop(context);
+                      await reportBug();
+                    },
                   ),
                 ),
               ],

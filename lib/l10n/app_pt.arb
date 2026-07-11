@@ -901,5 +901,9 @@
   "assistantRenameHint": "Nome da conversa",
   "assistantSuggestCompare": "Como este mês se compara ao anterior?",
   "assistantSuggestListCategory": "Liste minhas compras de {category}",
-  "@assistantSuggestListCategory": { "placeholders": { "category": { "type": "String" } } }
+  "@assistantSuggestListCategory": { "placeholders": { "category": { "type": "String" } } },
+  "reportProblem": "Reportar um problema",
+  "reportSend": "Reportar",
+  "reportCrashPrompt": "O app fechou inesperadamente na última vez.",
+  "reportThanks": "Abrindo o e-mail para o report…"
 }

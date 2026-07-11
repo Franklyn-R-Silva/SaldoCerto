@@ -4886,6 +4886,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Liste minhas compras de {category}'**
   String assistantSuggestListCategory(String category);
+
+  /// No description provided for @reportProblem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reportar um problema'**
+  String get reportProblem;
+
+  /// No description provided for @reportSend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reportar'**
+  String get reportSend;
+
+  /// No description provided for @reportCrashPrompt.
+  ///
+  /// In pt, this message translates to:
+  /// **'O app fechou inesperadamente na última vez.'**
+  String get reportCrashPrompt;
+
+  /// No description provided for @reportThanks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrindo o e-mail para o report…'**
+  String get reportThanks;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

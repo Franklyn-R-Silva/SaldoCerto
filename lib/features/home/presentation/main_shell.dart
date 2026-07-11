@@ -20,6 +20,7 @@ import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/privacy/privacy_provider.dart';
 import '../../../core/purchases/premium_controller.dart';
 import '../../../core/security/app_lock_provider.dart';
+import '../../../core/support/bug_report.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -190,6 +191,26 @@ class _MainShellState extends ConsumerState<MainShell>
         if (mounted) _updateShortcuts(ref.read(txTemplatesProvider));
       });
     }
+
+    // After the first frame, offer to report a crash from the previous session.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_maybeOfferCrashReport());
+    });
+  }
+
+  /// If the last session ended in a crash, offers to email a report about it.
+  Future<void> _maybeOfferCrashReport() async {
+    final crash = await takeLastCrash();
+    if (crash == null || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(l10n.reportCrashPrompt),
+      duration: const Duration(seconds: 8),
+      action: SnackBarAction(
+        label: l10n.reportSend,
+        onPressed: () => unawaited(reportBug(crashDetails: crash)),
+      ),
+    ));
   }
 
   /// Rebuilds the launcher shortcuts: the base "New transaction" plus the top

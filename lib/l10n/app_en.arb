@@ -829,5 +829,9 @@
   "assistantRename": "Rename",
   "assistantRenameHint": "Conversation name",
   "assistantSuggestCompare": "How does this month compare to last?",
-  "assistantSuggestListCategory": "List my {category} purchases"
+  "assistantSuggestListCategory": "List my {category} purchases",
+  "reportProblem": "Report a problem",
+  "reportSend": "Report",
+  "reportCrashPrompt": "The app closed unexpectedly last time.",
+  "reportThanks": "Opening email to send the report…"
 }
