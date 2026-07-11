@@ -10,6 +10,7 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/widgets/animations/animated_number.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
+import '../../../../core/widgets/info_hint.dart';
 import '../dashboard_providers.dart';
 import '../dashboard_view_prefs.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
@@ -85,6 +86,11 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                  ),
+                  InfoHint(
+                    title: l10n.infoSpendingByCategoryTitle,
+                    message: l10n.infoSpendingByCategoryBody,
+                    size: 16,
                   ),
                   if (slices.isNotEmpty)
                     IconButton(

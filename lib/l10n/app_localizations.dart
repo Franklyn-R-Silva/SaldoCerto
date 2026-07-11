@@ -111,6 +111,78 @@ abstract class AppLocalizations {
   /// **'Ajuda'**
   String get infoHintLabel;
 
+  /// No description provided for @infoSpentTodayTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gasto de hoje'**
+  String get infoSpentTodayTitle;
+
+  /// No description provided for @infoSpentTodayBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Soma só das despesas lançadas hoje. Serve para acompanhar o dia e não estourar o orçamento antes do fim do mês.'**
+  String get infoSpentTodayBody;
+
+  /// No description provided for @infoSpentWeekTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gasto da semana'**
+  String get infoSpentWeekTitle;
+
+  /// No description provided for @infoSpentWeekBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Soma das despesas dos últimos dias desta semana. Útil para perceber semanas mais pesadas e ajustar o resto do mês.'**
+  String get infoSpentWeekBody;
+
+  /// No description provided for @infoBudgetsByCategoryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é orçamento por categoria?'**
+  String get infoBudgetsByCategoryTitle;
+
+  /// No description provided for @infoBudgetsByCategoryBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'É o limite de gasto que você define por categoria (Alimentação, Transporte…). A barra mostra quanto já usou. Ao passar de 100% aparece um aviso — mas você ainda pode gastar se precisar.'**
+  String get infoBudgetsByCategoryBody;
+
+  /// No description provided for @infoSpendingByCategoryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesas por categoria'**
+  String get infoSpendingByCategoryTitle;
+
+  /// No description provided for @infoSpendingByCategoryBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'O gráfico mostra para onde foi seu dinheiro no mês: qual categoria pesou mais. Serve para enxergar rápido onde dá para cortar.'**
+  String get infoSpendingByCategoryBody;
+
+  /// No description provided for @infoTrendTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tendência dos últimos meses'**
+  String get infoTrendTitle;
+
+  /// No description provided for @infoTrendBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entradas e saídas dos últimos meses lado a lado. Ajuda a ver se você está economizando, gastando mais ou estável ao longo do tempo.'**
+  String get infoTrendBody;
+
+  /// No description provided for @infoCreditCardsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fatura x limite do cartão'**
+  String get infoCreditCardsTitle;
+
+  /// No description provided for @infoCreditCardsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fatura é o quanto você já gastou no ciclo atual. Limite é o teto que o banco libera. A fatura pode estar baixa e ainda sobrar limite — são coisas diferentes.'**
+  String get infoCreditCardsBody;
+
   /// No description provided for @infoBalanceTitle.
   ///
   /// In pt, this message translates to:

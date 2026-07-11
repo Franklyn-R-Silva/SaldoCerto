@@ -18,6 +18,48 @@ class AppLocalizationsEs extends AppLocalizations {
   String get infoHintLabel => 'Ayuda';
 
   @override
+  String get infoSpentTodayTitle => 'Gasto de hoy';
+
+  @override
+  String get infoSpentTodayBody =>
+      'Solo los gastos registrados hoy. Ayuda a seguir el día y no reventar el presupuesto antes de fin de mes.';
+
+  @override
+  String get infoSpentWeekTitle => 'Gasto de la semana';
+
+  @override
+  String get infoSpentWeekBody =>
+      'Los gastos de los últimos días de esta semana. Útil para notar semanas más pesadas y ajustar el resto del mes.';
+
+  @override
+  String get infoBudgetsByCategoryTitle => '¿Qué es el presupuesto por categoría?';
+
+  @override
+  String get infoBudgetsByCategoryBody =>
+      'El límite de gasto mensual que defines por categoría (Comida, Transporte…). La barra muestra cuánto usaste. Al pasar del 100% aparece un aviso, pero aún puedes gastar si lo necesitas.';
+
+  @override
+  String get infoSpendingByCategoryTitle => 'Gastos por categoría';
+
+  @override
+  String get infoSpendingByCategoryBody =>
+      'El gráfico muestra a dónde fue tu dinero este mes: qué categoría pesó más. Una forma rápida de ver dónde recortar.';
+
+  @override
+  String get infoTrendTitle => 'Tendencia de los últimos meses';
+
+  @override
+  String get infoTrendBody =>
+      'Ingresos y gastos de los últimos meses lado a lado. Ayuda a ver si estás ahorrando, gastando más o estable en el tiempo.';
+
+  @override
+  String get infoCreditCardsTitle => 'Factura vs. límite de la tarjeta';
+
+  @override
+  String get infoCreditCardsBody =>
+      'La factura es lo que ya gastaste en el ciclo actual. El límite es el tope que el banco permite. La factura puede estar baja y aún quedar límite: son cosas distintas.';
+
+  @override
   String get infoBalanceTitle => '¿Qué es el saldo?';
 
   @override

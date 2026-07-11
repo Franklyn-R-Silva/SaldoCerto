@@ -18,6 +18,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get infoHintLabel => 'Help';
 
   @override
+  String get infoSpentTodayTitle => 'Spent today';
+
+  @override
+  String get infoSpentTodayBody =>
+      'Only the expenses logged today. Helps you track the day and avoid blowing the budget before month-end.';
+
+  @override
+  String get infoSpentWeekTitle => 'Spent this week';
+
+  @override
+  String get infoSpentWeekBody =>
+      'The expenses from the recent days of this week. Useful to spot heavier weeks and adjust the rest of the month.';
+
+  @override
+  String get infoBudgetsByCategoryTitle => 'What is a category budget?';
+
+  @override
+  String get infoBudgetsByCategoryBody =>
+      'The monthly spending limit you set per category (Food, Transport…). The bar shows how much you\'ve used. Past 100% you get a warning — but you can still spend if needed.';
+
+  @override
+  String get infoSpendingByCategoryTitle => 'Spending by category';
+
+  @override
+  String get infoSpendingByCategoryBody =>
+      'The chart shows where your money went this month — which category weighed most. A quick way to see where to cut.';
+
+  @override
+  String get infoTrendTitle => 'Recent-months trend';
+
+  @override
+  String get infoTrendBody =>
+      'Income and expenses of the last months side by side. Helps you see whether you\'re saving, spending more, or steady over time.';
+
+  @override
+  String get infoCreditCardsTitle => 'Invoice vs. card limit';
+
+  @override
+  String get infoCreditCardsBody =>
+      'The invoice is what you\'ve spent in the current cycle. The limit is the ceiling your bank allows. A low invoice can still leave limit available — they\'re different.';
+
+  @override
   String get infoBalanceTitle => 'What is the balance?';
 
   @override

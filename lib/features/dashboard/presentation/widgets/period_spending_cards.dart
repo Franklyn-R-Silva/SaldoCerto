@@ -10,6 +10,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/privacy/privacy_provider.dart';
 import '../../../../core/widgets/animations/animated_number.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
+import '../../../../core/widgets/info_hint.dart';
 import '../dashboard_providers.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
@@ -30,6 +31,8 @@ class PeriodSpendingCards extends ConsumerWidget {
             label: l10n.dashboardSpentToday,
             value: today,
             icon: Icons.today_rounded,
+            infoTitle: l10n.infoSpentTodayTitle,
+            infoMessage: l10n.infoSpentTodayBody,
           ),
         ),
         const SizedBox(width: AppSpacing.md),
@@ -38,6 +41,8 @@ class PeriodSpendingCards extends ConsumerWidget {
             label: l10n.dashboardThisWeek,
             value: week,
             icon: Icons.date_range_rounded,
+            infoTitle: l10n.infoSpentWeekTitle,
+            infoMessage: l10n.infoSpentWeekBody,
           ),
         ),
       ],
@@ -50,11 +55,15 @@ class _PeriodCard extends ConsumerWidget {
     required this.label,
     required this.value,
     required this.icon,
+    required this.infoTitle,
+    required this.infoMessage,
   });
 
   final String label;
   final double value;
   final IconData icon;
+  final String infoTitle;
+  final String infoMessage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -91,6 +100,7 @@ class _PeriodCard extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  InfoHint(title: infoTitle, message: infoMessage, size: 14),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
