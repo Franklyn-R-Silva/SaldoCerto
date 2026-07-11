@@ -8,6 +8,14 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.34.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.34.0...v1.34.1) (2026-07-11)
+
+
+### Bug Fixes
+
+* overflow das sugestões + setState-durante-build no MainShell ([4ddbf5f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/4ddbf5fe9ef2c7a1a0c92f2bcd2601b00becb8f9))
+* overflow das sugestões do assistente + setState-durante-build no MainShell ([3192341](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/3192341ad781fb57a762558531822e6203266875))
+
 ## [1.34.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.33.0...v1.34.0) (2026-07-11)
 
 
