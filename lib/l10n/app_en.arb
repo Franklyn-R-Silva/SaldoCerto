@@ -809,5 +809,10 @@
   "assistantEmptyBody": "Ask about your spending and balance. For example:",
   "assistantExample1": "How much did I spend on groceries this month?",
   "assistantExample2": "What's my balance?",
-  "assistantExample3": "At this rate, will I end the month in the red?"
+  "assistantExample3": "At this rate, will I end the month in the red?",
+  "assistantHistory": "History",
+  "assistantNewChat": "New chat",
+  "assistantHistoryEmpty": "No saved conversations yet.",
+  "assistantDeleteChat": "Delete conversation",
+  "assistantDeleteChatConfirm": "Delete this conversation? This can't be undone."
 }

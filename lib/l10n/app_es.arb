@@ -809,5 +809,10 @@
   "assistantEmptyBody": "Pregunta sobre tus gastos y saldo. Por ejemplo:",
   "assistantExample1": "¿Cuánto gasté en el supermercado este mes?",
   "assistantExample2": "¿Cuál es mi saldo?",
-  "assistantExample3": "¿A este ritmo, cerraré el mes en rojo?"
+  "assistantExample3": "¿A este ritmo, cerraré el mes en rojo?",
+  "assistantHistory": "Historial",
+  "assistantNewChat": "Nueva conversación",
+  "assistantHistoryEmpty": "Aún no hay conversaciones guardadas.",
+  "assistantDeleteChat": "Borrar conversación",
+  "assistantDeleteChatConfirm": "¿Borrar esta conversación? No se puede deshacer."
 }

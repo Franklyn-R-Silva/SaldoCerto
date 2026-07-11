@@ -2612,4 +2612,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantExample3 => 'At this rate, will I end the month in the red?';
+
+  @override
+  String get assistantHistory => 'History';
+
+  @override
+  String get assistantNewChat => 'New chat';
+
+  @override
+  String get assistantHistoryEmpty => 'No saved conversations yet.';
+
+  @override
+  String get assistantDeleteChat => 'Delete conversation';
+
+  @override
+  String get assistantDeleteChatConfirm => 'Delete this conversation? This can\'t be undone.';
 }

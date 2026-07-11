@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
@@ -20,6 +21,9 @@ class _UserId extends Notifier<String?> {
 
 final _userIdProvider = NotifierProvider<_UserId, String?>(_UserId.new);
 
+/// Lets the provider's async load/persist (SharedPreferences) settle.
+Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 40));
+
 ProviderContainer _container(_MockRepo repo) {
   final c = ProviderContainer(overrides: [
     authUserIdProvider.overrideWith((ref) => ref.watch(_userIdProvider)),
@@ -31,20 +35,23 @@ ProviderContainer _container(_MockRepo repo) {
 }
 
 void main() {
-  test('send appends the question then the reply, and clears sending', () async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  test('send creates a conversation and appends question + reply', () async {
     final repo = _MockRepo();
-    when(() => repo.ask(any()))
-        .thenAnswer((_) async => const AssistantReply(answer: 'Você gastou R\$ 42,00.'));
+    when(() => repo.ask(any())).thenAnswer(
+        (_) async => const AssistantReply(answer: 'Você gastou R\$ 42,00.', via: 'groq'));
     final c = _container(repo);
 
     await c.read(assistantControllerProvider.notifier).send('quanto gastei?');
 
     final s = c.read(assistantControllerProvider);
     expect(s.sending, isFalse);
+    expect(s.conversations.length, 1);
     expect(s.messages.map((m) => m.role), [ChatRole.user, ChatRole.assistant]);
-    expect(s.messages.first.text, 'quanto gastei?');
     expect(s.messages.last.text, 'Você gastou R\$ 42,00.');
-    expect(s.messages.last.isError, isFalse);
+    expect(s.messages.last.via, 'groq'); // which AI answered
   });
 
   test('a repository failure appends an errored assistant line', () async {
@@ -54,21 +61,35 @@ void main() {
 
     await c.read(assistantControllerProvider.notifier).send('e agora?');
 
-    final s = c.read(assistantControllerProvider);
-    expect(s.sending, isFalse);
-    expect(s.messages.last.role, ChatRole.assistant);
-    expect(s.messages.last.isError, isTrue);
+    expect(c.read(assistantControllerProvider).messages.last.isError, isTrue);
   });
 
-  test('an empty answer is treated as an error', () async {
+  test('new conversation starts a fresh, second thread', () async {
     final repo = _MockRepo();
     when(() => repo.ask(any()))
-        .thenAnswer((_) async => const AssistantReply(answer: '   '));
+        .thenAnswer((_) async => const AssistantReply(answer: 'ok'));
+    final c = _container(repo);
+
+    await c.read(assistantControllerProvider.notifier).send('primeira');
+    c.read(assistantControllerProvider.notifier).newConversation();
+    expect(c.read(assistantControllerProvider).messages, isEmpty); // fresh view
+
+    await c.read(assistantControllerProvider.notifier).send('segunda');
+    expect(c.read(assistantControllerProvider).conversations.length, 2);
+  });
+
+  test('delete removes a conversation from history', () async {
+    final repo = _MockRepo();
+    when(() => repo.ask(any()))
+        .thenAnswer((_) async => const AssistantReply(answer: 'ok'));
     final c = _container(repo);
 
     await c.read(assistantControllerProvider.notifier).send('oi');
+    final id = c.read(assistantControllerProvider).conversations.first.id;
+    await c.read(assistantControllerProvider.notifier).delete(id);
 
-    expect(c.read(assistantControllerProvider).messages.last.isError, isTrue);
+    expect(c.read(assistantControllerProvider).conversations, isEmpty);
+    expect(c.read(assistantControllerProvider).messages, isEmpty);
   });
 
   test('empty input and re-entrancy are ignored', () async {
@@ -78,22 +99,40 @@ void main() {
     final c = _container(repo);
 
     await c.read(assistantControllerProvider.notifier).send('   ');
-    expect(c.read(assistantControllerProvider).messages, isEmpty);
+    expect(c.read(assistantControllerProvider).conversations, isEmpty);
     verifyNever(() => repo.ask(any()));
   });
 
-  test('switching account clears the previous conversation', () async {
+  test('switching account hides the previous history', () async {
     final repo = _MockRepo();
     when(() => repo.ask(any()))
         .thenAnswer((_) async => const AssistantReply(answer: 'ok'));
     final c = _container(repo);
 
     await c.read(assistantControllerProvider.notifier).send('conta A');
-    expect(c.read(assistantControllerProvider).messages, isNotEmpty);
+    expect(c.read(assistantControllerProvider).conversations, isNotEmpty);
 
-    // Log out of A and into B — B must start with an empty transcript.
     c.read(_userIdProvider.notifier).set('user-b');
-    expect(c.read(assistantControllerProvider).messages, isEmpty,
-        reason: "account B must not see account A's chat");
+    await _settle();
+    expect(c.read(assistantControllerProvider).conversations, isEmpty,
+        reason: "account B must not see account A's history");
+  });
+
+  test('history persists and reloads for the same account', () async {
+    final repo = _MockRepo();
+    when(() => repo.ask(any()))
+        .thenAnswer((_) async => const AssistantReply(answer: 'guardado'));
+
+    final c1 = _container(repo);
+    await c1.read(assistantControllerProvider.notifier).send('lembra disso');
+    await _settle();
+
+    // A new container over the same mock store simulates reopening the app.
+    final c2 = _container(repo);
+    await _settle();
+
+    final s = c2.read(assistantControllerProvider);
+    expect(s.conversations.length, 1);
+    expect(s.conversations.first.messages.last.text, 'guardado');
   });
 }

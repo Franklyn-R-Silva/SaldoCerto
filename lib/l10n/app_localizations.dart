@@ -4766,6 +4766,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Neste ritmo, fecho o mês no vermelho?'**
   String get assistantExample3;
+
+  /// No description provided for @assistantHistory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Histórico'**
+  String get assistantHistory;
+
+  /// No description provided for @assistantNewChat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova conversa'**
+  String get assistantNewChat;
+
+  /// No description provided for @assistantHistoryEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma conversa salva ainda.'**
+  String get assistantHistoryEmpty;
+
+  /// No description provided for @assistantDeleteChat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar conversa'**
+  String get assistantDeleteChat;
+
+  /// No description provided for @assistantDeleteChatConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar esta conversa? Esta ação não pode ser desfeita.'**
+  String get assistantDeleteChatConfirm;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

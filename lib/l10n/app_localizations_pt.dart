@@ -2616,4 +2616,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get assistantExample3 => 'Neste ritmo, fecho o mês no vermelho?';
+
+  @override
+  String get assistantHistory => 'Histórico';
+
+  @override
+  String get assistantNewChat => 'Nova conversa';
+
+  @override
+  String get assistantHistoryEmpty => 'Nenhuma conversa salva ainda.';
+
+  @override
+  String get assistantDeleteChat => 'Apagar conversa';
+
+  @override
+  String get assistantDeleteChatConfirm => 'Apagar esta conversa? Esta ação não pode ser desfeita.';
 }

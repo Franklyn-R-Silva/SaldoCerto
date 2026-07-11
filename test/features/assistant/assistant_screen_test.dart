@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
@@ -33,6 +34,8 @@ Future<void> _pump(WidgetTester tester, AssistantRepository repo) {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('empty state offers example questions', (tester) async {
     await _pump(tester, _MockRepo());
     await tester.pumpAndSettle();

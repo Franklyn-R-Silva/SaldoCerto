@@ -2617,4 +2617,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get assistantExample3 => '¿A este ritmo, cerraré el mes en rojo?';
+
+  @override
+  String get assistantHistory => 'Historial';
+
+  @override
+  String get assistantNewChat => 'Nueva conversación';
+
+  @override
+  String get assistantHistoryEmpty => 'Aún no hay conversaciones guardadas.';
+
+  @override
+  String get assistantDeleteChat => 'Borrar conversación';
+
+  @override
+  String get assistantDeleteChatConfirm => '¿Borrar esta conversación? No se puede deshacer.';
 }
