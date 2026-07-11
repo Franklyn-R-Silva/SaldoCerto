@@ -50,8 +50,9 @@ import 'plans_intro_provider.dart';
 import 'screen_tutorial.dart';
 import 'tutorial_provider.dart';
 
-/// The signed-in app shell: one Scaffold owning the drawer, app bar, bottom nav
-/// and FAB, with the four tab bodies swapped in an AnimatedSwitcher.
+/// The signed-in app shell: one Scaffold owning the drawer, app bar and the
+/// convex bottom bar (4 tabs + a center "Lançar" action), with the four tab
+/// bodies swapped in an AnimatedSwitcher.
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
@@ -81,9 +82,10 @@ class _MainShellState extends ConsumerState<MainShell>
   final QuickActions _quickActions = const QuickActions();
 
   /// While the tour runs, the body shows this screen (so the tour can "walk"
-  /// through the four tabs) while the NavigationBar selection, AppBar and FAB
-  /// stay anchored to the Dashboard — that keeps every showcase target mounted
-  /// throughout, so no target unmounts mid-step. `null` means no tour running.
+  /// through the four tabs). The convex bar is always mounted (so all of its
+  /// tab-icon showcase targets, including the center "Lançar", stay resolvable),
+  /// and the AppBar selection stays anchored to the Dashboard — so no target
+  /// unmounts mid-step. `null` means no tour running.
   int? _tourBodyIndex;
 
   /// Guards the welcome walkthrough so it is scheduled once per "armed" state.
