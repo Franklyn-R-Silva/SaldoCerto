@@ -1745,10 +1745,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get accountsTotalBalance => 'Saldo total';
 
   @override
+  String get accountsOpeningDayLabel => 'Dia Abertura';
+
+  @override
   String get accountsClosingDayLabel => 'Dia Fechamento';
 
   @override
   String get accountsDueDayLabel => 'Dia Vencimento';
+
+  @override
+  String accountsCardCycleSummary(int open, int close, int due) {
+    return 'Abre dia $open · fecha dia $close · vence dia $due';
+  }
 
   @override
   String accountsDayOption(int day) {

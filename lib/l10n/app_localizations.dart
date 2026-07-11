@@ -3237,6 +3237,12 @@ abstract class AppLocalizations {
   /// **'Saldo total'**
   String get accountsTotalBalance;
 
+  /// No description provided for @accountsOpeningDayLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia Abertura'**
+  String get accountsOpeningDayLabel;
+
   /// No description provided for @accountsClosingDayLabel.
   ///
   /// In pt, this message translates to:
@@ -3248,6 +3254,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Dia Vencimento'**
   String get accountsDueDayLabel;
+
+  /// No description provided for @accountsCardCycleSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abre dia {open} · fecha dia {close} · vence dia {due}'**
+  String accountsCardCycleSummary(int open, int close, int due);
 
   /// No description provided for @accountsDayOption.
   ///

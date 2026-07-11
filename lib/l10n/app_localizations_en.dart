@@ -1749,10 +1749,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountsTotalBalance => 'Total balance';
 
   @override
+  String get accountsOpeningDayLabel => 'Opening Day';
+
+  @override
   String get accountsClosingDayLabel => 'Closing Day';
 
   @override
   String get accountsDueDayLabel => 'Due Day';
+
+  @override
+  String accountsCardCycleSummary(int open, int close, int due) {
+    return 'Opens day $open · closes day $close · due day $due';
+  }
 
   @override
   String accountsDayOption(int day) {
