@@ -98,8 +98,19 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
   late int _color;
   String? _iconKey; // null → use the type's default icon
   int _closingDay = 1;
+  // The invoice opening day. Always the day after closing (the billing period is
+  // continuous — no calendar gap, so every purchase lands on exactly one
+  // invoice). Editable in the form but kept consecutive with [_closingDay]; only
+  // [_closingDay] is persisted (opening is derived), so no schema change.
+  int _openingDay = 2;
   int _dueDay = 10;
   bool _saving = false;
+
+  /// Wrap-around neighbours so opening/closing stay consecutive across month ends
+  /// (day 1's predecessor is 31; day 31's successor is 1). The runtime cycle math
+  /// clamps 31 to the real month length.
+  int _dayAfter(int d) => d >= 31 ? 1 : d + 1;
+  int _dayBefore(int d) => d <= 1 ? 31 : d - 1;
 
   bool get _isEdit => widget.existing != null;
 
@@ -124,6 +135,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
         ? e.iconKey
         : null;
     _closingDay = e?.closingDay ?? 1;
+    _openingDay = _dayAfter(_closingDay);
     _dueDay = e?.dueDay ?? 10;
   }
 
@@ -241,6 +253,28 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                   children: [
                     Expanded(
                       child: DropdownButtonFormField<int>(
+                        key: ValueKey('opening_$_openingDay'),
+                        initialValue: _openingDay,
+                        decoration: InputDecoration(
+                            labelText: l10n.accountsOpeningDayLabel),
+                        items: [
+                          for (var d = 1; d <= 31; d++)
+                            DropdownMenuItem(
+                                value: d, child: Text(l10n.accountsDayOption(d))),
+                        ],
+                        // Opening and closing are consecutive — the billing
+                        // period is continuous, with no un-billed day — so
+                        // choosing the opening sets closing to the day before.
+                        onChanged: (v) => setState(() {
+                          _openingDay = v ?? _openingDay;
+                          _closingDay = _dayBefore(_openingDay);
+                        }),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: DropdownButtonFormField<int>(
+                        key: ValueKey('closing_$_closingDay'),
                         initialValue: _closingDay,
                         decoration: InputDecoration(
                             labelText: l10n.accountsClosingDayLabel),
@@ -249,44 +283,66 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                             DropdownMenuItem(
                                 value: d, child: Text(l10n.accountsDayOption(d))),
                         ],
-                        onChanged: (v) =>
-                            setState(() => _closingDay = v ?? _closingDay),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: DropdownButtonFormField<int>(
-                        initialValue: _dueDay,
-                        decoration: InputDecoration(
-                            labelText: l10n.accountsDueDayLabel),
-                        items: [
-                          for (var d = 1; d <= 31; d++)
-                            DropdownMenuItem(
-                                value: d, child: Text(l10n.accountsDayOption(d))),
-                        ],
-                        onChanged: (v) => setState(() => _dueDay = v ?? _dueDay),
+                        onChanged: (v) => setState(() {
+                          _closingDay = v ?? _closingDay;
+                          _openingDay = _dayAfter(_closingDay);
+                        }),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.md),
               StaggeredItem(
                 index: 5,
-                child: Row(
+                child: DropdownButtonFormField<int>(
+                  initialValue: _dueDay,
+                  decoration:
+                      InputDecoration(labelText: l10n.accountsDueDayLabel),
+                  items: [
+                    for (var d = 1; d <= 31; d++)
+                      DropdownMenuItem(
+                          value: d, child: Text(l10n.accountsDayOption(d))),
+                  ],
+                  onChanged: (v) => setState(() => _dueDay = v ?? _dueDay),
+                ),
+              ),
+              const SizedBox(height: 8),
+              StaggeredItem(
+                index: 6,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline_rounded,
-                        size: 15,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        l10n.accountsCardCycleHelp,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color:
-                                  Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
-                      ),
+                    Text(
+                      l10n.accountsCardCycleSummary(
+                          _openingDay, _closingDay, _dueDay),
+                      style: Theme.of(context)
+                          .textTheme
+                          .labelMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        Icon(Icons.info_outline_rounded,
+                            size: 15,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            l10n.accountsCardCycleHelp,
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
