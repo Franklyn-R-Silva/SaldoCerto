@@ -4083,6 +4083,18 @@ abstract class AppLocalizations {
   /// **'Você já comprometeu {percent}% da renda com {bucket} — a meta do método 50/30/20 é {target}%.'**
   String insightBucketOverTargetDesc(String bucket, int percent, int target);
 
+  /// No description provided for @insightAtypicalExpenseTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gasto fora do padrão em {category}'**
+  String insightAtypicalExpenseTitle(String category);
+
+  /// No description provided for @insightAtypicalExpenseDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'{item} de {amount} foi cerca de {times}× a média de {average} desta categoria neste mês. Vale conferir se está tudo certo.'**
+  String insightAtypicalExpenseDesc(String item, String amount, int times, String average);
+
   /// No description provided for @insightAllGoodTitle.
   ///
   /// In pt, this message translates to:

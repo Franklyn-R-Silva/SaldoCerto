@@ -2276,6 +2276,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String insightAtypicalExpenseTitle(String category) {
+    return 'Gasto fuera de lo habitual en $category';
+  }
+
+  @override
+  String insightAtypicalExpenseDesc(String item, String amount, int times, String average) {
+    return '$item de $amount fue cerca de $times× el promedio de $average de esta categoría este mes. Conviene revisarlo.';
+  }
+
+  @override
   String get insightAllGoodTitle => '¡Todo bajo control!';
 
   @override

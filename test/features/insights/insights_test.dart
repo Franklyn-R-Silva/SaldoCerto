@@ -279,6 +279,50 @@ void main() {
     });
   });
 
+  group('buildInsights — atypical expense', () {
+    test('a purchase ≥3× the category average is flagged', () {
+      final insights = _run(
+        categories: [_cat('c1', 0)], // no limit → no limit insight
+        txs: [
+          _tx(categoryId: 'c1', amount: 10),
+          _tx(categoryId: 'c1', amount: 20),
+          _tx(categoryId: 'c1', amount: 30),
+          _tx(categoryId: 'c1', amount: 200), // avg 65 → 3.08×
+        ],
+      );
+      final a =
+          insights.singleWhere((i) => i.type == InsightType.atypicalExpense);
+      expect(a.severity, InsightSeverity.warning);
+      expect(a.count, 3); // rounded multiple
+    });
+
+    test('needs at least 3 expenses in the category', () {
+      final insights = _run(
+        categories: [_cat('c1', 0)],
+        txs: [
+          _tx(categoryId: 'c1', amount: 10),
+          _tx(categoryId: 'c1', amount: 200), // only 2 txs → not enough
+        ],
+      );
+      expect(
+          insights.any((i) => i.type == InsightType.atypicalExpense), isFalse);
+    });
+
+    test('a purchase under 3× the average is not flagged', () {
+      final insights = _run(
+        categories: [_cat('c1', 0)],
+        txs: [
+          _tx(categoryId: 'c1', amount: 40),
+          _tx(categoryId: 'c1', amount: 50),
+          _tx(categoryId: 'c1', amount: 60),
+          _tx(categoryId: 'c1', amount: 90), // avg 60 → 1.5×
+        ],
+      );
+      expect(
+          insights.any((i) => i.type == InsightType.atypicalExpense), isFalse);
+    });
+  });
+
   test('no signals at all falls back to the allGood tip', () {
     expect(_run().single.type, InsightType.allGood);
   });

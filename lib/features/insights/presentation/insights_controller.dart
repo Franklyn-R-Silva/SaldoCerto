@@ -30,6 +30,7 @@ enum InsightType {
   bucketOverTarget,
   healthySavings,
   duplicateIncome,
+  atypicalExpense,
   allGood,
 }
 
@@ -40,6 +41,7 @@ class InsightCardData {
     required this.severity,
     required this.icon,
     this.categoryName,
+    this.itemLabel,
     this.amount,
     this.amount2,
     this.percent,
@@ -54,6 +56,10 @@ class InsightCardData {
 
   // Params for the localized message (money is pre-formatted, locale-agnostic).
   final String? categoryName;
+
+  /// Free-text label of a specific transaction (e.g. the purchase description),
+  /// used by [InsightType.atypicalExpense]. Kept separate from [categoryName].
+  final String? itemLabel;
   final String? amount;
   final String? amount2;
   final int? percent;
@@ -81,6 +87,8 @@ class InsightCardData {
         return l10n.insightHealthySavingsTitle;
       case InsightType.duplicateIncome:
         return l10n.insightDuplicateIncomeTitle;
+      case InsightType.atypicalExpense:
+        return l10n.insightAtypicalExpenseTitle(categoryName ?? '');
       case InsightType.allGood:
         return l10n.insightAllGoodTitle;
     }
@@ -105,6 +113,9 @@ class InsightCardData {
         return l10n.insightHealthySavingsDesc(percent ?? 0);
       case InsightType.duplicateIncome:
         return l10n.insightDuplicateIncomeDesc(amount ?? '');
+      case InsightType.atypicalExpense:
+        return l10n.insightAtypicalExpenseDesc(
+            itemLabel ?? '', amount ?? '', count ?? 0, amount2 ?? '');
       case InsightType.allGood:
         return l10n.insightAllGoodDesc;
     }
@@ -346,6 +357,58 @@ List<InsightCardData> buildInsights({
         ));
         break; // one nudge is enough
       }
+    }
+  }
+
+  // 6. Atypical expense: a single purchase that is >= 3x the category's average
+  // for the month. Same rule the assistant exposes via assistant_anomalias, now
+  // surfaced as an on-screen card. Needs at least 3 variable expenses in the
+  // category for the average to mean anything, and we show only the single most
+  // extreme outlier (highest multiple) so the screen doesn't stack cards.
+  {
+    final catName = {for (final c in categories) c.id: c.name};
+    final spentByCat = <String, List<Tx>>{};
+    for (final t in txs) {
+      if (t.type != TxType.expense || t.isTransfer) continue;
+      final cid = t.categoryId;
+      if (cid == null) continue;
+      (spentByCat[cid] ??= <Tx>[]).add(t);
+    }
+
+    Tx? worstTx;
+    var worstAvg = 0.0;
+    var worstRatio = 0.0;
+    for (final entry in spentByCat.entries) {
+      final list = entry.value;
+      if (list.length < 3) continue;
+      final total = list.fold<double>(0, (sum, t) => sum + t.amount);
+      final avg = total / list.length;
+      if (avg <= 0) continue;
+      for (final t in list) {
+        final ratio = t.amount / avg;
+        if (ratio >= 3.0 && ratio > worstRatio) {
+          worstRatio = ratio;
+          worstAvg = avg;
+          worstTx = t;
+        }
+      }
+    }
+
+    if (worstTx != null) {
+      final label = worstTx.description.trim().isEmpty
+          ? (catName[worstTx.categoryId] ?? '')
+          : worstTx.description.trim();
+      insights.add(InsightCardData(
+        id: 'atypical_expense_${worstTx.id}',
+        type: InsightType.atypicalExpense,
+        severity: InsightSeverity.warning,
+        icon: Icons.query_stats_rounded,
+        categoryName: catName[worstTx.categoryId] ?? '',
+        itemLabel: label,
+        amount: Formatters.money(worstTx.amount),
+        amount2: Formatters.money(worstAvg),
+        count: worstRatio.round(),
+      ));
     }
   }
 
