@@ -4041,6 +4041,66 @@ abstract class AppLocalizations {
   /// **'Que tal separar 1 minuto para registrar seus gastos de hoje?'**
   String get notifDailyBody;
 
+  /// No description provided for @notifCardChannelName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faturas de cartão'**
+  String get notifCardChannelName;
+
+  /// No description provided for @notifCardChannelDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembretes de fechamento e vencimento das faturas'**
+  String get notifCardChannelDesc;
+
+  /// No description provided for @notifCardClosingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fatura fechando: {name}'**
+  String notifCardClosingTitle(String name);
+
+  /// No description provided for @notifCardDueTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fatura vencendo: {name}'**
+  String notifCardDueTitle(String name);
+
+  /// No description provided for @notifCardClosesToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fecha hoje (dia {day})'**
+  String notifCardClosesToday(int day);
+
+  /// No description provided for @notifCardClosesInDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'{days, plural, =1{Fecha em 1 dia (dia {day})} other{Fecha em {days} dias (dia {day})}}'**
+  String notifCardClosesInDays(int days, int day);
+
+  /// No description provided for @notifCardDueToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vence hoje (dia {day})'**
+  String notifCardDueToday(int day);
+
+  /// No description provided for @notifCardDueInDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'{days, plural, =1{Vence em 1 dia (dia {day})} other{Vence em {days} dias (dia {day})}}'**
+  String notifCardDueInDays(int days, int day);
+
+  /// No description provided for @settingsCardReminder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrete de fatura do cartão'**
+  String get settingsCardReminder;
+
+  /// No description provided for @settingsCardReminderDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisa antes da fatura fechar e vencer (usa o horário dos lembretes)'**
+  String get settingsCardReminderDesc;
+
   /// No description provided for @exportColDate.
   ///
   /// In pt, this message translates to:

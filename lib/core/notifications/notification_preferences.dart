@@ -12,6 +12,7 @@ class NotificationPreferences {
     this.dailySummaryHour = 20,
     this.dailySummaryMinute = 0,
     this.budgetAlertsEnabled = false,
+    this.cardInvoiceRemindersEnabled = false,
   });
 
   final bool enabled;
@@ -24,6 +25,9 @@ class NotificationPreferences {
 
   /// Fire an immediate alert when a category's spending passes its limit.
   final bool budgetAlertsEnabled;
+
+  /// Remind before each credit card's invoice closes and falls due.
+  final bool cardInvoiceRemindersEnabled;
 
   TimeOfDay get reminderTime =>
       TimeOfDay(hour: reminderHour, minute: reminderMinute);
@@ -40,6 +44,7 @@ class NotificationPreferences {
     int? dailySummaryHour,
     int? dailySummaryMinute,
     bool? budgetAlertsEnabled,
+    bool? cardInvoiceRemindersEnabled,
   }) {
     return NotificationPreferences(
       enabled: enabled ?? this.enabled,
@@ -50,6 +55,8 @@ class NotificationPreferences {
       dailySummaryHour: dailySummaryHour ?? this.dailySummaryHour,
       dailySummaryMinute: dailySummaryMinute ?? this.dailySummaryMinute,
       budgetAlertsEnabled: budgetAlertsEnabled ?? this.budgetAlertsEnabled,
+      cardInvoiceRemindersEnabled:
+          cardInvoiceRemindersEnabled ?? this.cardInvoiceRemindersEnabled,
     );
   }
 
@@ -63,6 +70,7 @@ class NotificationPreferences {
       'dailySummaryHour': dailySummaryHour,
       'dailySummaryMinute': dailySummaryMinute,
       'budgetAlertsEnabled': budgetAlertsEnabled,
+      'cardInvoiceRemindersEnabled': cardInvoiceRemindersEnabled,
     };
   }
 
@@ -76,6 +84,8 @@ class NotificationPreferences {
       dailySummaryHour: (map['dailySummaryHour'] as int?) ?? 20,
       dailySummaryMinute: (map['dailySummaryMinute'] as int?) ?? 0,
       budgetAlertsEnabled: (map['budgetAlertsEnabled'] as bool?) ?? false,
+      cardInvoiceRemindersEnabled:
+          (map['cardInvoiceRemindersEnabled'] as bool?) ?? false,
     );
   }
 }

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
 import '../../app/locale_provider.dart';
+import '../../features/accounts/presentation/accounts_controller.dart';
 import '../../features/recurring/presentation/recurring_controller.dart';
 import '../../l10n/l10n_resolver.dart';
 import '../session/user_scoped_prefs.dart';
@@ -32,6 +33,7 @@ class NotificationPreferencesController
   static const _keyDailyHour = 'notif_daily_hour';
   static const _keyDailyMinute = 'notif_daily_minute';
   static const _keyBudgetAlerts = 'notif_budget_alerts';
+  static const _keyCardReminders = 'notif_card_reminders';
 
   /// The signed-in account id the current keys are scoped to (null = signed out).
   String? _uid;
@@ -62,6 +64,8 @@ class NotificationPreferencesController
       dailySummaryHour: prefs.getInt(k(_keyDailyHour)) ?? 20,
       dailySummaryMinute: prefs.getInt(k(_keyDailyMinute)) ?? 0,
       budgetAlertsEnabled: prefs.getBool(k(_keyBudgetAlerts)) ?? false,
+      cardInvoiceRemindersEnabled:
+          prefs.getBool(k(_keyCardReminders)) ?? false,
     );
     if (loaded != state) {
       state = loaded;
@@ -85,6 +89,7 @@ class NotificationPreferencesController
     await sp.setInt(k(_keyDailyHour), prefs.dailySummaryHour);
     await sp.setInt(k(_keyDailyMinute), prefs.dailySummaryMinute);
     await sp.setBool(k(_keyBudgetAlerts), prefs.budgetAlertsEnabled);
+    await sp.setBool(k(_keyCardReminders), prefs.cardInvoiceRemindersEnabled);
 
     if (prefs.enabled) {
       await _reschedule();
@@ -142,6 +147,17 @@ class NotificationPreferencesController
     await _save(next.copyWith(budgetAlertsEnabled: enabled));
   }
 
+  /// Toggles reminders before each credit card's invoice closes and is due.
+  Future<void> setCardInvoiceReminders(bool enabled) async {
+    var next = state;
+    if (enabled && !state.enabled) {
+      final granted = await NotificationService.instance.requestPermission();
+      if (!granted) return;
+      next = next.copyWith(enabled: true);
+    }
+    await _save(next.copyWith(cardInvoiceRemindersEnabled: enabled));
+  }
+
   /// Re-schedules all reminders if notifications are enabled.
   Future<void> rescheduleIfEnabled() async {
     if (state.enabled) {
@@ -151,9 +167,13 @@ class NotificationPreferencesController
 
   Future<void> _reschedule() async {
     final bills = ref.read(recurringControllerProvider).asData?.value ?? [];
+    final cards = (ref.read(accountsControllerProvider).asData?.value ?? [])
+        .where((a) => a.isCard && a.closingDay != null && a.dueDay != null)
+        .toList();
     await NotificationService.instance.scheduleAll(
       l10n: resolveL10n(ref.read(localeProvider)),
       bills: bills,
+      cards: cards,
       prefs: state,
     );
   }

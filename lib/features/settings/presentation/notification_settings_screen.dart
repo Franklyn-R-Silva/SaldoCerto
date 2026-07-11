@@ -139,6 +139,16 @@ class NotificationSettingsScreen extends ConsumerWidget {
                 },
               ),
               const Divider(height: 1),
+              SwitchListTile(
+                value: notifPrefs.cardInvoiceRemindersEnabled,
+                title: Text(l10n.settingsCardReminder,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text(l10n.settingsCardReminderDesc),
+                onChanged: (val) {
+                  unawaited(notifController.setCardInvoiceReminders(val));
+                },
+              ),
+              const Divider(height: 1),
               Padding(
                 padding: const EdgeInsets.all(14),
                 child: AnimatedPressCard(
