@@ -8,6 +8,14 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.34.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.33.0...v1.34.0) (2026-07-11)
+
+
+### Features
+
+* cartão mostra fatura aberta/fechada + dias p/ fechar/vencer ([f4fa197](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f4fa1972fb4b073ceb2539ca603382f6df445a70))
+* cartão mostra fatura aberta/fechada + dias p/ fechar/vencer ([6f36abd](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6f36abdfdcab92e058ab1dcca55cef0be5ee86f2))
+
 ## [1.33.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.32.0...v1.33.0) (2026-07-11)
 
 
