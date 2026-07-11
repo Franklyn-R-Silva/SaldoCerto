@@ -1341,6 +1341,78 @@ abstract class AppLocalizations {
   /// **'Salvar um backup (JSON) de tudo'**
   String get dataExportDesc;
 
+  /// No description provided for @dataExportCsvTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar transações (CSV)'**
+  String get dataExportCsvTitle;
+
+  /// No description provided for @dataExportCsvDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Planilha das suas transações (Excel/Sheets)'**
+  String get dataExportCsvDesc;
+
+  /// No description provided for @dataExportCsvShareText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minhas transações do SaldoCerto'**
+  String get dataExportCsvShareText;
+
+  /// No description provided for @dataCsvDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data'**
+  String get dataCsvDate;
+
+  /// No description provided for @dataCsvDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descrição'**
+  String get dataCsvDescription;
+
+  /// No description provided for @dataCsvCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categoria'**
+  String get dataCsvCategory;
+
+  /// No description provided for @dataCsvAccount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta'**
+  String get dataCsvAccount;
+
+  /// No description provided for @dataCsvType.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo'**
+  String get dataCsvType;
+
+  /// No description provided for @dataCsvAmount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor'**
+  String get dataCsvAmount;
+
+  /// No description provided for @dataCsvTags.
+  ///
+  /// In pt, this message translates to:
+  /// **'Etiquetas'**
+  String get dataCsvTags;
+
+  /// No description provided for @dataCsvTypeIncome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receita'**
+  String get dataCsvTypeIncome;
+
+  /// No description provided for @dataCsvTypeExpense.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesa'**
+  String get dataCsvTypeExpense;
+
   /// No description provided for @dataExportShareText.
   ///
   /// In pt, this message translates to:

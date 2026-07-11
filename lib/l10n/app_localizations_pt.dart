@@ -698,6 +698,42 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dataExportDesc => 'Salvar um backup (JSON) de tudo';
 
   @override
+  String get dataExportCsvTitle => 'Exportar transações (CSV)';
+
+  @override
+  String get dataExportCsvDesc => 'Planilha das suas transações (Excel/Sheets)';
+
+  @override
+  String get dataExportCsvShareText => 'Minhas transações do SaldoCerto';
+
+  @override
+  String get dataCsvDate => 'Data';
+
+  @override
+  String get dataCsvDescription => 'Descrição';
+
+  @override
+  String get dataCsvCategory => 'Categoria';
+
+  @override
+  String get dataCsvAccount => 'Conta';
+
+  @override
+  String get dataCsvType => 'Tipo';
+
+  @override
+  String get dataCsvAmount => 'Valor';
+
+  @override
+  String get dataCsvTags => 'Etiquetas';
+
+  @override
+  String get dataCsvTypeIncome => 'Receita';
+
+  @override
+  String get dataCsvTypeExpense => 'Despesa';
+
+  @override
   String get dataExportShareText => 'Backup do SaldoCerto';
 
   @override
