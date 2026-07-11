@@ -421,18 +421,65 @@ class _CardInvoice extends ConsumerWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              l10n.accountsLimit(Formatters.money(limit)) +
-                  (account.closingDay != null
-                      ? l10n.accountsClosingDaySuffix(account.closingDay!)
-                      : '') +
-                  (account.dueDay != null
-                      ? l10n.accountsDueDaySuffix(account.dueDay!)
-                      : ''),
+              l10n.accountsLimit(Formatters.money(limit)),
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ],
+          _CardCycleStatus(account: account),
+        ],
+      ),
+    );
+  }
+}
+
+/// A credit card's live cycle state: an "Aberta"/"Fechada" pill plus the most
+/// relevant countdown (closes in N days while open, due in N days once closed)
+/// and the other key day. Renders nothing when the card has no closing/due day.
+class _CardCycleStatus extends StatelessWidget {
+  const _CardCycleStatus({required this.account});
+  final Account account;
+
+  @override
+  Widget build(BuildContext context) {
+    final info = cardStatusNow(account, DateTime.now());
+    if (info == null) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final open = info.status == CardStatus.open;
+    final pillColor = open ? AppColors.income : AppColors.warning;
+    final detail = open
+        ? '${l10n.accountsCardClosesIn(info.daysToClose)} · ${l10n.accountsCardDueDay(account.dueDay!)}'
+        : '${l10n.accountsCardDueIn(info.daysToDue)} · ${l10n.accountsCardClosingDay(account.closingDay!)}';
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: pillColor.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              open ? l10n.accountsCardOpen : l10n.accountsCardClosed,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: pillColor,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              detail,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ),
         ],
       ),
     );

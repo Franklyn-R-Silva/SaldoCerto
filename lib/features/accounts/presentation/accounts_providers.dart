@@ -112,6 +112,73 @@ CardCycle cardCycleFor(Account card, DateTime month) {
   );
 }
 
+/// Whether a card's current invoice is still open (accumulating purchases) or
+/// has already closed (awaiting payment on the due date).
+enum CardStatus { open, closed }
+
+/// A card's real-time cycle status as of a given day: whether the invoice is
+/// [CardStatus.open] or [CardStatus.closed], plus the upcoming closing date of
+/// the invoice that is open now and the due date of the invoice currently owed.
+class CardStatusInfo {
+  const CardStatusInfo({
+    required this.status,
+    required this.closingDate,
+    required this.dueDate,
+    required this.daysToClose,
+    required this.daysToDue,
+  });
+
+  final CardStatus status;
+  final DateTime closingDate;
+  final DateTime dueDate;
+  final int daysToClose;
+  final int daysToDue;
+}
+
+/// Resolves whether [card]'s invoice is open or closed as of [today]. Returns
+/// null when the card has no closing/due day configured. The invoice is "open"
+/// while purchases still land on it (on/before its closing date); once it
+/// closes it stays "closed" until the due date passes, after which next month's
+/// invoice becomes the open one. All day counts are >= 0.
+CardStatusInfo? cardStatusNow(Account card, DateTime today) {
+  if (!card.isCard || card.closingDay == null || card.dueDay == null) {
+    return null;
+  }
+  final t = DateTime(today.year, today.month, today.day);
+  final thisCycle = cardCycleFor(card, DateTime(t.year, t.month));
+
+  // Still accumulating on this month's invoice → open.
+  if (!t.isAfter(thisCycle.thisClose)) {
+    return CardStatusInfo(
+      status: CardStatus.open,
+      closingDate: thisCycle.thisClose,
+      dueDate: thisCycle.dueDate,
+      daysToClose: thisCycle.thisClose.difference(t).inDays,
+      daysToDue: thisCycle.dueDate.difference(t).inDays,
+    );
+  }
+  // This month's invoice has closed. Still awaiting its payment → closed.
+  if (!t.isAfter(thisCycle.dueDate)) {
+    final next = cardCycleFor(card, DateTime(t.year, t.month + 1));
+    return CardStatusInfo(
+      status: CardStatus.closed,
+      closingDate: next.thisClose,
+      dueDate: thisCycle.dueDate,
+      daysToClose: next.thisClose.difference(t).inDays,
+      daysToDue: thisCycle.dueDate.difference(t).inDays,
+    );
+  }
+  // Past the due date → next month's invoice is the one open now.
+  final next = cardCycleFor(card, DateTime(t.year, t.month + 1));
+  return CardStatusInfo(
+    status: CardStatus.open,
+    closingDate: next.thisClose,
+    dueDate: next.dueDate,
+    daysToClose: next.thisClose.difference(t).inDays,
+    daysToDue: next.dueDate.difference(t).inDays,
+  );
+}
+
 /// Credit-card invoice per card for the selected month (keyed by card id).
 ///
 /// If the card has a `closingDay`, the invoice covers the cycle

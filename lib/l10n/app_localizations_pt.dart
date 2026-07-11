@@ -1756,6 +1756,49 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get accountsCardCycleHelp => 'A fatura abre no dia seguinte ao fechamento e vence no dia de vencimento.';
+
+  @override
+  String get accountsCardOpen => 'Aberta';
+
+  @override
+  String get accountsCardClosed => 'Fechada';
+
+  @override
+  String accountsCardClosesIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Fecha em $days dias',
+      one: 'Fecha amanhã',
+      zero: 'Fecha hoje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsCardDueIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Vence em $days dias',
+      one: 'Vence amanhã',
+      zero: 'Vence hoje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsCardClosingDay(int day) {
+    return 'fecha dia $day';
+  }
+
+  @override
+  String accountsCardDueDay(int day) {
+    return 'vence dia $day';
+  }
+
+  @override
   String get accountsColorLabel => 'Cor identificadora';
 
   @override
