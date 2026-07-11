@@ -436,6 +436,73 @@ class _SuggestionsSheet extends StatelessWidget {
   }
 }
 
+/// Lightweight Markdown for assistant replies (dependency-free, selectable):
+/// **bold**/__bold__, bullet lists (-, *, •) and numbered lists (1.). Strips
+/// leading heading hashes. Anything else renders as plain text.
+class _AssistantText extends StatelessWidget {
+  const _AssistantText(this.text, {required this.color});
+  final String text;
+  final Color color;
+
+  List<TextSpan> _inline(String s, TextStyle base) {
+    s = s.replaceFirst(RegExp(r'^\s*#{1,6}\s*'), '');
+    final spans = <TextSpan>[];
+    final re = RegExp(r'\*\*(.+?)\*\*|__(.+?)__');
+    var i = 0;
+    for (final m in re.allMatches(s)) {
+      if (m.start > i) spans.add(TextSpan(text: s.substring(i, m.start)));
+      spans.add(TextSpan(
+        text: m.group(1) ?? m.group(2) ?? '',
+        style: base.copyWith(fontWeight: FontWeight.w800),
+      ));
+      i = m.end;
+    }
+    if (i < s.length) spans.add(TextSpan(text: s.substring(i)));
+    return spans.isEmpty ? [TextSpan(text: s)] : spans;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final base = TextStyle(color: color, height: 1.35);
+    final rows = <Widget>[];
+    for (final raw in text.trim().split('\n')) {
+      final line = raw.trimRight();
+      if (line.trim().isEmpty) {
+        rows.add(const SizedBox(height: 6));
+        continue;
+      }
+      final bullet = RegExp(r'^\s*[-*•]\s+(.*)$').firstMatch(line);
+      final numbered = RegExp(r'^\s*(\d+)[.)]\s+(.*)$').firstMatch(line);
+      String? prefix;
+      var content = line;
+      if (bullet != null) {
+        prefix = '•  ';
+        content = bullet.group(1)!;
+      } else if (numbered != null) {
+        prefix = '${numbered.group(1)}.  ';
+        content = numbered.group(2)!;
+      }
+      rows.add(Padding(
+        padding: EdgeInsets.only(bottom: 2, left: prefix != null ? 2 : 0),
+        child: SelectableText.rich(
+          TextSpan(style: base, children: [
+            if (prefix != null)
+              TextSpan(
+                  text: prefix,
+                  style: base.copyWith(fontWeight: FontWeight.w700)),
+            ..._inline(content, base),
+          ]),
+        ),
+      ));
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: rows,
+    );
+  }
+}
+
 /// One chat bubble. Assistant replies show a "via …" hint plus copy and (on the
 /// latest reply) regenerate actions.
 class _Bubble extends StatelessWidget {
@@ -499,7 +566,10 @@ class _Bubble extends StatelessWidget {
                 bottomRight: Radius.circular(isUser ? 4 : 16),
               ),
             ),
-            child: SelectableText(text, style: TextStyle(color: fg, height: 1.3)),
+            child: (!isUser && !message.isError)
+                ? _AssistantText(text, color: fg)
+                : SelectableText(text,
+                    style: TextStyle(color: fg, height: 1.3)),
           ),
           if (!isUser && !message.isError)
             Row(
