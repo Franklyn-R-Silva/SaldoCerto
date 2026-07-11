@@ -22,12 +22,14 @@ type Intent =
   | 'PREVISAO_FIM_MES'
   | 'COMPARA_MESES'
   | 'LISTA_TRANSACOES'
+  | 'MAIORES_COMPRAS'
   | 'CONSELHO'
   | 'FALLBACK';
 
 const INTENTS = new Set<Intent>([
   'SALDO_MES', 'GASTO_POR_CATEGORIA', 'GASTO_POR_TAG', 'TOP_GASTOS',
-  'PREVISAO_FIM_MES', 'COMPARA_MESES', 'LISTA_TRANSACOES', 'CONSELHO', 'FALLBACK',
+  'PREVISAO_FIM_MES', 'COMPARA_MESES', 'LISTA_TRANSACOES', 'MAIORES_COMPRAS',
+  'CONSELHO', 'FALLBACK',
 ]);
 
 const PROVIDERS = [
@@ -96,7 +98,8 @@ function routerSystem(today: string, categories: { id: string; name: string }[])
     '- SALDO_MES: { "month": "YYYY-MM-01" }',
     '- GASTO_POR_CATEGORIA: { "category_id": <uuid>, "start": "YYYY-MM-DD", "end": "YYYY-MM-DD" }',
     '- GASTO_POR_TAG: { "tag": <string>, "start": "YYYY-MM-DD", "end": "YYYY-MM-DD" }',
-    '- TOP_GASTOS: { "start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "limit": <int> }',
+    '- TOP_GASTOS: { "start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "limit": <int> }  (agrega por CATEGORIA)',
+    '- MAIORES_COMPRAS: { "start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "limit": <int> }  (COMPRAS individuais mais caras, com o NOME — "qual a compra mais cara?", "o que foi essa compra?", "maior compra")',
     '- PREVISAO_FIM_MES: { "month": "YYYY-MM-01" }',
     '- COMPARA_MESES: { "month_a": "YYYY-MM-01", "month_b": "YYYY-MM-01" }',
     '- LISTA_TRANSACOES: { "category_id": <uuid>, "start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "limit": <int> }',
@@ -105,7 +108,7 @@ function routerSystem(today: string, categories: { id: string; name: string }[])
     '"end" é EXCLUSIVO. Categorias (id → nome):',
     ...categories.map((c) => `  ${c.id} → ${c.name}`),
     'Para categoria, escolha o id cujo nome mais combina; se nenhum, use FALLBACK.',
-    'Dicas: "compra/gasto mais caro(a)", "maior compra/gasto/despesa", "onde gastei mais" → TOP_GASTOS.',
+    'Dicas: "compra mais cara", "o que foi essa compra", "maior compra" → MAIORES_COMPRAS. "maiores gastos por categoria", "onde gastei mais" → TOP_GASTOS.',
     'GASTO_POR_TAG só quando o usuário citar explicitamente uma etiqueta/tag; nunca use tag para "mais caro".',
   ].join('\n');
 }
@@ -171,8 +174,12 @@ function keywordRoute(
   if (/(previs|ritmo|fecho|vermelho|fim do m[êe]s)/.test(q)) {
     return { intent: 'PREVISAO_FIM_MES', params: { month } };
   }
-  if (/(top|maior|maiores|mais car[oa]s?|mais alto|mais elevad|compra mais)/.test(q)) {
+  // "por categoria" → agregado; senão, as COMPRAS individuais mais caras (com nome).
+  if (/categoria/.test(q) && /(top|maior|maiores|mais gast|onde)/.test(q)) {
     return { intent: 'TOP_GASTOS', params: { start, end, limit: 5 } };
+  }
+  if (/(top|maior|maiores|mais car[oa]s?|mais alto|mais elevad|compra mais|o que foi (a |essa )?compra|maior compra)/.test(q)) {
+    return { intent: 'MAIORES_COMPRAS', params: { start, end, limit: 5 } };
   }
   if (cat && /(gast|gastei|gasto|paguei|despes)/.test(q)) {
     return { intent: 'GASTO_POR_CATEGORIA', params: { category_id: cat.id, start, end } };
@@ -235,6 +242,18 @@ async function compute(
     case 'TOP_GASTOS':
       return rows(await supabase.rpc('assistant_top_gastos',
         { p_start: p.start, p_end: p.end, p_limit: p.limit ?? 5 }));
+    case 'MAIORES_COMPRAS': {
+      try {
+        return rows(await supabase.rpc('assistant_maiores_compras',
+          { p_start: p.start, p_end: p.end, p_limit: p.limit ?? 5 }));
+      } catch (_e) {
+        // RPC ainda não aplicado (migration 0026) → agregado por categoria, sem nome.
+        const cats = rows(await supabase.rpc('assistant_top_gastos',
+          { p_start: p.start, p_end: p.end, p_limit: p.limit ?? 5 }));
+        return cats.map((r: any) =>
+          ({ description: null, amount: r.total, category_id: r.category_id }));
+      }
+    }
     case 'PREVISAO_FIM_MES':
       return one(await supabase.rpc('assistant_previsao', { p_month: p.month }));
     case 'COMPARA_MESES':
@@ -288,7 +307,14 @@ function formatAnswer(
       if (!list.length) return 'Não achei gastos nesse período.';
       const linhas = list.map((r, i) =>
         `${i + 1}. ${catName.get(r.category_id) ?? 'Sem categoria'}: ${money(r.total)}`);
-      return `Seus maiores gastos:\n${linhas.join('\n')}`;
+      return `Seus maiores gastos por categoria:\n${linhas.join('\n')}`;
+    }
+    case 'MAIORES_COMPRAS': {
+      const list = (result ?? []) as any[];
+      if (!list.length) return 'Não achei compras nesse período.';
+      const linhas = list.map((r, i) =>
+        `${i + 1}. ${r.description || catName.get(r.category_id) || 'Sem descrição'}: ${money(r.amount)}`);
+      return `Suas compras mais caras:\n${linhas.join('\n')}`;
     }
     case 'PREVISAO_FIM_MES': {
       if (!result) return 'Não encontrei dados para projetar o mês.';
