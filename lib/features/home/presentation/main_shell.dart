@@ -295,29 +295,33 @@ class _MainShellState extends ConsumerState<MainShell>
       ),
     ];
 
-    if (due > 0) {
-      return ConvexAppBar.badge(
-        {4: '$due'},
-        items: items,
-        controller: _barController,
-        style: TabStyle.flip,
-        height: 64,
-        backgroundColor: scheme.surface,
-        color: scheme.onSurfaceVariant,
-        activeColor: scheme.primary,
-        onTap: _onBarTap,
-      );
-    }
-    return ConvexAppBar(
-      items: items,
-      controller: _barController,
-      style: TabStyle.flip,
-      height: 64,
-      backgroundColor: scheme.surface,
-      color: scheme.onSurfaceVariant,
-      activeColor: scheme.primary,
-      onTap: _onBarTap,
-    );
+    // Responsive font so the active-tab label fits one line on any screen width.
+    final width = MediaQuery.of(context).size.width;
+    final fontSize = width < 360 ? 10.0 : 11.0;
+
+    final bar = due > 0
+        ? ConvexAppBar.badge(
+            {4: '$due'},
+            items: items,
+            controller: _barController,
+            style: TabStyle.flip,
+            height: 58,
+            backgroundColor: scheme.surface,
+            color: scheme.onSurfaceVariant,
+            activeColor: scheme.primary,
+            onTap: _onBarTap,
+          )
+        : ConvexAppBar(
+            items: items,
+            controller: _barController,
+            style: TabStyle.flip,
+            height: 58,
+            backgroundColor: scheme.surface,
+            color: scheme.onSurfaceVariant,
+            activeColor: scheme.primary,
+            onTap: _onBarTap,
+          );
+    return StyleProvider(style: _ConvexBarStyle(fontSize), child: bar);
   }
 
   /// Screen shown behind the tooltip for each tour step. The tab steps reveal
@@ -720,4 +724,30 @@ class _MainShellState extends ConsumerState<MainShell>
       ),
     );
   }
+}
+
+/// Responsive sizing for the convex bar so the active-tab label fits on one line
+/// across screen sizes (the flip style clips long titles like "Lançamentos" with
+/// the default hook). Enough [activeIconMargin] to hold the flipped title line.
+class _ConvexBarStyle extends StyleHook {
+  _ConvexBarStyle(this.fontSize);
+
+  final double fontSize;
+
+  @override
+  double? get iconSize => 22;
+
+  @override
+  double get activeIconSize => 22;
+
+  @override
+  double get activeIconMargin => 22;
+
+  @override
+  TextStyle textStyle(Color color, String? fontFamily) => TextStyle(
+        fontSize: fontSize,
+        color: color,
+        fontFamily: fontFamily,
+        fontWeight: FontWeight.w600,
+      );
 }
