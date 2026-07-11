@@ -155,6 +155,51 @@ function parseIntent(raw: string): { intent: Intent; params: Record<string, any>
   }
 }
 
+/**
+ * Detecta o PERÍODO citado na pergunta (mês passado, este/ano passado, últimos N
+ * meses, um mês por nome) e devolve { month, start, end } — `end` exclusivo. Sem
+ * período explícito, usa o mês atual.
+ */
+function parsePeriod(q: string, today: string): { month: string; start: string; end: string } {
+  const cur = monthBounds(today);
+  const [y, m] = today.split('-').map(Number);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const firstOf = (yy: number, mm: number) => `${yy}-${pad(mm)}-01`;
+
+  if (/m[êe]s passado|m[êe]s anterior/.test(q)) {
+    const py = m === 1 ? y - 1 : y;
+    const pm = m === 1 ? 12 : m - 1;
+    return { month: firstOf(py, pm), start: firstOf(py, pm), end: firstOf(y, m) };
+  }
+  if (/ano passado|ano anterior/.test(q)) {
+    return { month: firstOf(y - 1, 1), start: firstOf(y - 1, 1), end: firstOf(y, 1) };
+  }
+  if (/(este|esse|neste|nesse) ano|\bno ano\b|\bdo ano\b/.test(q)) {
+    return { month: firstOf(y, 1), start: firstOf(y, 1), end: firstOf(y + 1, 1) };
+  }
+  const un = q.match(/[úu]ltimos?\s+(\d{1,2})\s+m[êe]s/);
+  if (un) {
+    const n = Math.min(24, Math.max(1, Number(un[1])));
+    let sy = y;
+    let sm = m - n;
+    while (sm <= 0) { sm += 12; sy -= 1; }
+    return { month: cur.month, start: firstOf(sy, sm), end: cur.end };
+  }
+  const names = ['janeiro', 'fevereiro', 'mar[çc]o', 'abril', 'maio', 'junho',
+    'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  for (let i = 0; i < 12; i++) {
+    if (new RegExp(`\\b${names[i]}\\b`).test(q)) {
+      const yr = q.match(/\b(20\d{2})\b/);
+      const yy = yr ? Number(yr[1]) : y;
+      const mm = i + 1;
+      const ny = mm === 12 ? yy + 1 : yy;
+      const nmm = mm === 12 ? 1 : mm + 1;
+      return { month: firstOf(yy, mm), start: firstOf(yy, mm), end: firstOf(ny, nmm) };
+    }
+  }
+  return cur;
+}
+
 /** Roteador por palavra-chave (SEM LLM) — fast-path e rede de segurança. */
 function keywordRoute(
   question: string,
@@ -162,11 +207,12 @@ function keywordRoute(
   categories: { id: string; name: string }[],
 ): { intent: Intent; params: Record<string, any> } {
   const q = question.toLowerCase();
-  const { month, start, end } = monthBounds(today);
+  const cur = monthBounds(today);
+  const { month, start, end } = parsePeriod(q, today);
   const cat = categories.find((c) => c.name && q.includes(c.name.toLowerCase()));
 
   if (/(compar|versus|\bvs\b|diferen[çc]a entre|em rela[çc])/.test(q)) {
-    return { intent: 'COMPARA_MESES', params: { month_a: month, month_b: prevMonthStart(today) } };
+    return { intent: 'COMPARA_MESES', params: { month_a: cur.month, month_b: prevMonthStart(today) } };
   }
   if (cat && /(list|mostrar|quais.*(compra|transa|gast)|extrato)/.test(q)) {
     return { intent: 'LISTA_TRANSACOES', params: { category_id: cat.id, start, end, limit: 10 } };
