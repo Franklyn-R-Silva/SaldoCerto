@@ -1,20 +1,20 @@
 // Supabase Edge Function: ask  —  "Pergunte ao SaldoCerto" (padrão MSLR)
 //
 // 3 estágios, de forma que a IA NUNCA erra um número e NUNCA toca o banco:
-//   [1] ROTEADOR (Groq)      → classifica a intenção + extrai parâmetros (JSON).
-//   [2] CÁLCULO (RPCs, RLS)  → funções `assistant_*` fazem a conta exata.
-//   [3] RESPOSTA (template)  → monta o texto pt-BR EM CÓDIGO (sem LLM).
+//   [1] ROTEADOR  → classifica a intenção + extrai parâmetros (JSON).
+//   [2] CÁLCULO   → RPCs `assistant_*` sob RLS fazem a conta exata.
+//   [3] RESPOSTA  → monta o texto pt-BR EM CÓDIGO (template, sem LLM).
 //
-// A persona é por TEMPLATE (não usa Gemini): fica grátis, privado (nenhum número
-// financeiro sai para uma LLM) e sem depender de cota do Gemini. O Groq só recebe
-// a PERGUNTA (não os números) e classifica a intenção. Usa só GROQ_API_KEY.
+// O roteador é uma CASCATA de provedores GRÁTIS — cai pro próximo quando um
+// estoura a cota (429) ou falha, e no fim tem um roteador por palavra-chave em
+// código puro (sem LLM). Assim NUNCA é cobrado e NUNCA falha 100%:
+//   Groq → OpenRouter (openrouter/free) → keyword.
+// A resposta é por template (não usa LLM), então nenhum número sai para uma IA.
 //
-// Setup: supabase secrets set GROQ_API_KEY=... ; deploy: supabase functions deploy ask
-// Depende das migrations 0022 (pgvector) e 0023 (assistant_*).
+// Secrets: GROQ_API_KEY (obrigatório p/ o 1º degrau), OPENROUTER_API_KEY (opcional).
+// Deploy: supabase functions deploy ask ; depende das migrations 0022/0023.
 
 import { createClient, SupabaseClient } from 'jsr:@supabase/supabase-js@2';
-
-const GROQ_MODEL = Deno.env.get('GROQ_MODEL') ?? 'llama-3.1-8b-instant';
 
 type Intent =
   | 'SALDO_MES'
@@ -23,6 +23,30 @@ type Intent =
   | 'TOP_GASTOS'
   | 'PREVISAO_FIM_MES'
   | 'FALLBACK';
+
+const INTENTS = new Set<Intent>([
+  'SALDO_MES', 'GASTO_POR_CATEGORIA', 'GASTO_POR_TAG',
+  'TOP_GASTOS', 'PREVISAO_FIM_MES', 'FALLBACK',
+]);
+
+// Cascata de provedores grátis (OpenAI-compatible). Tentados nesta ordem; um
+// sem secret é pulado. Ordem: mais rápido/generoso primeiro.
+const PROVIDERS = [
+  {
+    name: 'groq',
+    url: 'https://api.groq.com/openai/v1/chat/completions',
+    keyEnv: 'GROQ_API_KEY',
+    model: Deno.env.get('GROQ_MODEL') ?? 'llama-3.1-8b-instant',
+    jsonMode: true,
+  },
+  {
+    name: 'openrouter',
+    url: 'https://openrouter.ai/api/v1/chat/completions',
+    keyEnv: 'OPENROUTER_API_KEY',
+    model: Deno.env.get('OPENROUTER_MODEL') ?? 'openrouter/free',
+    jsonMode: false, // modelos :free variados podem não suportar json_object.
+  },
+];
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -46,15 +70,9 @@ async function fetchJson(url: string, init: RequestInit, ms = 12_000): Promise<a
   }
 }
 
-// [1] Roteador (Groq, JSON mode) ---------------------------------------------
-async function route(
-  question: string,
-  today: string,
-  categories: { id: string; name: string }[],
-): Promise<{ intent: Intent; params: Record<string, any> }> {
-  const key = Deno.env.get('GROQ_API_KEY');
-  if (!key) throw new Error('GROQ_API_KEY ausente');
-  const system = [
+// [1] Roteador — cascata de LLMs grátis + fallback por palavra-chave ---------
+function routerSystem(today: string, categories: { id: string; name: string }[]): string {
+  return [
     'Você é um roteador de intenções de um app de finanças pessoais (pt-BR).',
     `Hoje é ${today}. Responda SOMENTE um JSON válido, sem texto extra.`,
     'Formato: {"intent": <INTENT>, "params": {...}}.',
@@ -69,25 +87,100 @@ async function route(
     ...categories.map((c) => `  ${c.id} → ${c.name}`),
     'Para categoria, escolha o id cujo nome mais combina; se nenhum, use FALLBACK.',
   ].join('\n');
-  const data = await fetchJson('https://api.groq.com/openai/v1/chat/completions', {
+}
+
+async function callChat(
+  p: typeof PROVIDERS[number],
+  system: string,
+  user: string,
+): Promise<string> {
+  const key = Deno.env.get(p.keyEnv);
+  if (!key) throw new Error(`${p.keyEnv} ausente`);
+  const body: Record<string, unknown> = {
+    model: p.model,
+    temperature: 0,
+    messages: [
+      { role: 'system', content: system },
+      { role: 'user', content: user },
+    ],
+  };
+  if (p.jsonMode) body.response_format = { type: 'json_object' };
+  const data = await fetchJson(p.url, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: GROQ_MODEL,
-      temperature: 0,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: system },
-        { role: 'user', content: question },
-      ],
-    }),
+    headers: {
+      Authorization: `Bearer ${key}`,
+      'Content-Type': 'application/json',
+      // Cabeçalhos recomendados pelo OpenRouter (ignorados pelos outros).
+      'HTTP-Referer': 'https://saldocerto.devfrs.com',
+      'X-Title': 'SaldoCerto',
+    },
+    body: JSON.stringify(body),
   });
+  return data?.choices?.[0]?.message?.content ?? '';
+}
+
+/** Extrai {intent, params} de um texto que deveria ser JSON (tolerante a lixo). */
+function parseIntent(raw: string): { intent: Intent; params: Record<string, any> } | null {
   try {
-    const p = JSON.parse(data?.choices?.[0]?.message?.content ?? '{}');
-    return { intent: p.intent ?? 'FALLBACK', params: p.params ?? {} };
+    const m = raw.match(/\{[\s\S]*\}/); // pega o primeiro bloco {...}
+    const p = JSON.parse(m ? m[0] : raw);
+    if (!p || !INTENTS.has(p.intent)) return null;
+    return { intent: p.intent as Intent, params: p.params ?? {} };
   } catch {
-    return { intent: 'FALLBACK', params: {} };
+    return null;
   }
+}
+
+function monthBounds(today: string): { month: string; start: string; end: string } {
+  const [y, m] = today.split('-').map(Number);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const ny = m === 12 ? y + 1 : y;
+  const nm = m === 12 ? 1 : m + 1;
+  return { month: `${y}-${pad(m)}-01`, start: `${y}-${pad(m)}-01`, end: `${ny}-${pad(nm)}-01` };
+}
+
+/** Roteador por palavra-chave (SEM LLM) — a rede de segurança que nunca cobra. */
+function keywordRoute(
+  question: string,
+  today: string,
+  categories: { id: string; name: string }[],
+): { intent: Intent; params: Record<string, any> } {
+  const q = question.toLowerCase();
+  const { month, start, end } = monthBounds(today);
+  if (/(previs|ritmo|fecho|vermelho|fim do m[êe]s)/.test(q)) {
+    return { intent: 'PREVISAO_FIM_MES', params: { month } };
+  }
+  if (/(top|maior|maiores)/.test(q)) {
+    return { intent: 'TOP_GASTOS', params: { start, end, limit: 5 } };
+  }
+  // Categoria citada pelo nome?
+  const cat = categories.find((c) => c.name && q.includes(c.name.toLowerCase()));
+  if (cat && /(gast|gastei|gasto|paguei|despes)/.test(q)) {
+    return { intent: 'GASTO_POR_CATEGORIA', params: { category_id: cat.id, start, end } };
+  }
+  if (/(saldo|sobrou|sobra|quanto tenho|quanto me resta)/.test(q)) {
+    return { intent: 'SALDO_MES', params: { month } };
+  }
+  return { intent: 'FALLBACK', params: {} };
+}
+
+async function route(
+  question: string,
+  today: string,
+  categories: { id: string; name: string }[],
+): Promise<{ intent: Intent; params: Record<string, any>; via: string }> {
+  const system = routerSystem(today, categories);
+  for (const p of PROVIDERS) {
+    if (!Deno.env.get(p.keyEnv)) continue; // provedor sem chave → pula
+    try {
+      const parsed = parseIntent(await callChat(p, system, question));
+      if (parsed) return { ...parsed, via: p.name };
+    } catch (e) {
+      console.error(`router ${p.name} falhou:`, String((e as any)?.message ?? e));
+    }
+  }
+  // Todos os provedores grátis indisponíveis → cai no keyword (custo R$ 0).
+  return { ...keywordRoute(question, today, categories), via: 'keyword' };
 }
 
 // [2] Cálculo (RPCs sob RLS) -------------------------------------------------
@@ -138,10 +231,10 @@ function formatAnswer(
     }
     case 'GASTO_POR_CATEGORIA': {
       const nome = catName.get(params.category_id) ?? 'essa categoria';
-      const total = money(result?.total);
       const qtd = Number(result?.qtd ?? 0);
       if (qtd === 0) return `Não achei gastos com ${nome} nesse período.`;
-      return `Você gastou ${total} com ${nome} (${qtd} lançamento${qtd > 1 ? 's' : ''}).`;
+      return `Você gastou ${money(result?.total)} com ${nome} ` +
+        `(${qtd} lançamento${qtd > 1 ? 's' : ''}).`;
     }
     case 'GASTO_POR_TAG': {
       const qtd = Number(result?.qtd ?? 0);
@@ -158,13 +251,11 @@ function formatAnswer(
     }
     case 'PREVISAO_FIM_MES': {
       if (!result) return 'Não encontrei dados para projetar o mês.';
-      const proj = money(result.projecao);
-      const sal = money(result.salario);
       const estouro = Number(result.projecao ?? 0) > Number(result.salario ?? 0);
       return `No ritmo atual (${money(result.despesas_ate_agora)} em ${result.dias_decorridos} dias), ` +
-        `você deve fechar o mês por volta de ${proj}. ` +
-        (estouro ? `⚠️ Isso ultrapassa seu salário de ${sal}.`
-                 : `Está dentro do seu salário de ${sal}. 👍`);
+        `você deve fechar o mês por volta de ${money(result.projecao)}. ` +
+        (estouro ? `⚠️ Isso ultrapassa seu salário de ${money(result.salario)}.`
+                 : `Está dentro do seu salário de ${money(result.salario)}. 👍`);
     }
     default:
       return 'Não entendi. Tente algo como "quanto gastei com mercado esse mês?".';
@@ -193,13 +284,13 @@ Deno.serve(async (req) => {
     const catName = new Map(catList.map((c) => [c.id, c.name]));
     const today = new Date().toISOString().slice(0, 10);
 
-    const { intent, params } = await route(question, today, catList);
+    const { intent, params, via } = await route(question, today, catList);
     if (intent === 'FALLBACK') {
-      return json({ intent, answer: formatAnswer('FALLBACK', {}, null, catName) });
+      return json({ intent, via, answer: formatAnswer('FALLBACK', {}, null, catName) });
     }
     const result = await compute(supabase, intent, params);
     const answer = formatAnswer(intent, params, result, catName);
-    return json({ intent, data: result, answer });
+    return json({ intent, via, data: result, answer });
   } catch (e) {
     console.error('ask error:', e);
     return json({ error: 'internal_error' }, 500);
