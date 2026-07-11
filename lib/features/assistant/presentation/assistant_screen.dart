@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
+import 'package:spring_bottom_sheet/spring_bottom_sheet.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
@@ -94,18 +95,15 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     ];
   }
 
-  void _openHistory() => showModalBottomSheet<void>(
+  void _openHistory() => showSpringBottomSheet<void>(
         context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
         builder: (_) => const _HistorySheet(),
       );
 
   void _openSuggestions() {
     final suggestions = _suggestions();
-    showModalBottomSheet<void>(
+    showSpringBottomSheet<void>(
       context: context,
-      showDragHandle: true,
       builder: (_) => _SuggestionsSheet(
         suggestions: suggestions,
         onPick: (q) {

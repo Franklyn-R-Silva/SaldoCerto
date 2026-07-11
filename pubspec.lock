@@ -1250,6 +1250,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.10.2"
+  spring_bottom_sheet:
+    dependency: "direct main"
+    description:
+      name: spring_bottom_sheet
+      sha256: "1706dcbcb1d6c81f5f0e9eb3316930dbec9e82082312fa1f56a5a5f03505a0bd"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.2"
   sqflite:
     dependency: "direct main"
     description:
