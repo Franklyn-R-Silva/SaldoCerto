@@ -46,6 +46,7 @@
 - 🔒 **local_auth** (bloqueio biométrico), 🔔 **flutter_local_notifications**
 - 📣 **google_mobile_ads** (AdMob) + **in_app_purchase** (remover anúncios / Pro)
 - 🐞 **firebase_crashlytics** (relatório de erros — grátis; ativado com `google-services.json`)
+- 🤖 **Assistente de IA** ("Pergunte ao SaldoCerto") — cascata de LLMs grátis (Groq → OpenRouter → palavra-chave) + cálculo determinístico sob RLS ([seção dedicada](#assistente-de-ia--pergunte-ao-saldocerto))
 
 ## Arquitetura
 
@@ -137,6 +138,11 @@ conteúdo de cada arquivo em `supabase/migrations/`:
 | `0018_security_and_perf_hardening.sql` | Endurecimento: RLS via `(select auth.uid())` (perf), índices de FK, `search_path` fixo em função |
 | `0019_revoke_definer_from_public.sql` | Revoga `execute` de `public` nas funções `SECURITY DEFINER` de gatilho (fecha os avisos do linter) |
 | `0020_verified_purchases.sql` | Tabela `verified_purchases` — antifraude: vincula cada `purchaseToken` a uma conta (usada pela edge function) |
+| `0021_transaction_source.sql` | `source`/`external_id`/`synced_at` em `transactions` — preparação p/ ingestão automática (import/notificação/Open Finance) + dedup |
+| `0022_pgvector.sql` | Extensão `vector` + coluna `embedding` + índice HNSW + `match_transactions` (busca semântica sob RLS) — base do assistente de IA |
+| `0023_assistant_rpcs.sql` | RPCs `assistant_*` (saldo, gasto por categoria/tag, top, previsão), `security invoker` — cálculo determinístico do assistente |
+| `0024_assistant_more_intents.sql` | RPCs `assistant_compara` (comparar 2 meses) e `assistant_lista_categoria` (listar transações) — intents extras do assistente |
+| `0025_assistant_conversations.sql` | Tabela `assistant_conversations` + RLS — sincroniza o histórico do assistente entre dispositivos (o app também guarda local) |
 
 > Rode **todas, em ordem**, antes de usar o app. Não há `supabase db push` — a
 > aplicação é manual pelo SQL Editor.
@@ -279,6 +285,44 @@ liberar recursos Pro no futuro.
   uma **service account** com acesso ao app e guarde a chave:
   `supabase secrets set GOOGLE_SERVICE_ACCOUNT_JSON="$(cat sa.json)"`, depois
   `supabase functions deploy verify-purchase`. (Detalhes no cabeçalho do arquivo.)
+
+## Assistente de IA — "Pergunte ao SaldoCerto"
+
+Um chat que responde perguntas em linguagem natural sobre suas finanças
+(*"quanto gastei com mercado esse mês?"*, *"qual meu saldo?"*, *"neste ritmo,
+fecho o mês no vermelho?"*). Arquitetura **MSLR** — a IA **nunca erra um número
+porque não faz conta**:
+
+1. **Roteador (IA):** classifica a intenção e extrai os parâmetros da pergunta.
+2. **Cálculo (RPCs sob RLS):** as funções `assistant_*` no Postgres (migração
+   `0023`) fazem a conta exata — a IA **nunca** toca o banco.
+3. **Resposta (template):** o texto pt-BR é montado **em código**, então nenhum
+   número financeiro sai para uma LLM (privado e determinístico).
+
+O roteador é uma **cascata de LLMs gratuitas** com fallback: cai para a próxima
+quando uma estoura a cota e termina num roteador **por palavra-chave** (sem LLM).
+Assim **nunca é cobrado e nunca falha 100%** — `Groq → OpenRouter → palavra-chave`.
+Para **economizar token**, o roteador tenta o match por palavra-chave **primeiro**
+(0 token nas perguntas comuns) e só chama a LLM nas ambíguas/novas.
+O app mostra qual respondeu (*"via …"*) e guarda um **histórico de conversas** por
+conta — salvo no dispositivo (offline) e **sincronizado entre aparelhos** via
+`assistant_conversations` (RLS, migração `0025`; last-write-wins por conversa).
+Código em `lib/features/assistant/`; orquestração na edge function
+`supabase/functions/ask/`.
+
+### Onde pegar as API keys (grátis)
+
+Guarde-as **apenas nos secrets da Edge Function** (Supabase → **Edge Functions →
+Secrets**) — **nunca** no `.env` do app, pois o roteador roda no servidor:
+
+| Secret | Onde pegar (grátis) | Papel |
+|---|---|---|
+| `GROQ_API_KEY` | [console.groq.com/keys](https://console.groq.com/keys) | Roteador (rápido, ~14.400 req/dia) |
+| `OPENROUTER_API_KEY` | [openrouter.ai/keys](https://openrouter.ai/keys) | Fallback com modelos `:free` — **opcional** |
+| `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | **Opcional** (persona/embeddings; o free tier pode vir com cota 0) |
+
+Deploy: `supabase functions deploy ask` (depende das migrações `0022` e `0023`).
+Sem `OPENROUTER_API_KEY`, a cascata usa só **Groq → palavra-chave** — já funciona.
 
 ## Publicar na Play Store (Android)
 
@@ -436,12 +480,12 @@ lib/
 │   ├── ads/        # banner AdMob        · purchases/  # in-app purchase
 │   ├── security/   # bloqueio biométrico · session/    # scoping por conta
 │   └── notifications/ · analytics/ · privacy/
-└── features/       # auth, onboarding, budget, transactions, recurring, dashboard, ...
+└── features/       # auth, onboarding, budget, transactions, recurring, dashboard, assistant, ...
 test/               # unitários/widget (espelha lib/)
 integration_test/   # E2E (pacote oficial integration_test)
 supabase/
-├── migrations/     # SQL do schema + RLS (0001–0020)
-└── functions/      # edge functions (verify-purchase)
+├── migrations/     # SQL do schema + RLS (0001–0023)
+└── functions/      # edge functions (verify-purchase, ask)
 docs/               # política de privacidade + exclusão de conta (GitHub Pages)
 scripts/            # gen_version.dart, tag_version.dart
 ```

@@ -90,8 +90,10 @@ class SyncController extends Notifier<SyncState> {
       }
     });
 
-    // Best-effort initial sync (no-op if signed out; the engine guards on user).
-    unawaited(sync());
+    // Best-effort initial sync. Deferred to a microtask so it runs AFTER build()
+    // returns — `sync()` reads `state` synchronously, which throws "uninitialized
+    // provider" (Riverpod 3) if run during build.
+    unawaited(Future.microtask(sync));
     return const SyncState();
   }
 

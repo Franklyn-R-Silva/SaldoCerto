@@ -3,7 +3,7 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 // Flutter imports:
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'package:flutter/material.dart';
 
 // Package imports:
@@ -26,6 +26,7 @@ import 'core/notifications/notification_service.dart';
 import 'core/offline/local_store.dart';
 import 'core/offline/sync_engine.dart';
 import 'core/security/app_lock_provider.dart';
+import 'core/support/bug_report.dart';
 import 'l10n/app_localizations.dart';
 
 /// True once Firebase is initialized (google-services.json present), so the
@@ -41,6 +42,12 @@ void main() {
     () async {
       WidgetsFlutterBinding.ensureInitialized();
 
+      // Friendly fallback for widget build errors in release (instead of the red
+      // screen). Debug keeps Flutter's detailed error to aid development.
+      if (kReleaseMode) {
+        ErrorWidget.builder = (details) => const _CrashFallback();
+      }
+
       FlutterError.onError = (details) {
         FlutterError.presentError(details);
         log.e('Erro de UI não tratado',
@@ -51,6 +58,7 @@ void main() {
       };
       PlatformDispatcher.instance.onError = (error, stack) {
         log.e('Erro assíncrono não tratado', error: error, stackTrace: stack);
+        unawaited(saveLastCrash(error, stack));
         if (_crashlyticsReady) {
           unawaited(FirebaseCrashlytics.instance
               .recordError(error, stack, fatal: true));
@@ -149,12 +157,40 @@ void main() {
     },
     (error, stack) {
       log.e('Erro fatal não capturado', error: error, stackTrace: stack);
+      unawaited(saveLastCrash(error, stack));
       if (_crashlyticsReady) {
         unawaited(
             FirebaseCrashlytics.instance.recordError(error, stack, fatal: true));
       }
     },
   );
+}
+
+/// Minimal, dependency-free fallback rendered when a widget fails to build in
+/// release (replaces Flutter's red error screen). Kept plain (no Material) since
+/// it may render around the app root, before any MaterialApp exists.
+class _CrashFallback extends StatelessWidget {
+  const _CrashFallback();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Directionality(
+      textDirection: TextDirection.ltr,
+      child: ColoredBox(
+        color: Color(0xFF10141A),
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Ops, algo deu errado aqui.\nVolte e tente novamente.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 15),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Shown when the app is launched without a valid `.env` file.

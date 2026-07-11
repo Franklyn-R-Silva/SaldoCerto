@@ -62,7 +62,8 @@ lib/
     ├── budget/       # categorias + limites
     ├── transactions/ # lançamentos por mês
     ├── recurring/    # contas fixas
-    └── dashboard/    # painel: saldo, gráfico, progresso de orçamento
+    ├── dashboard/    # painel: saldo, gráfico, progresso de orçamento
+    └── assistant/    # "Pergunte ao SaldoCerto": chat MSLR + histórico local
 ```
 
 ## Gerência de estado (Riverpod 3)
@@ -99,6 +100,35 @@ lib/
 - Config em runtime via `.env` (flutter_dotenv) com fallback para
   `--dart-define-from-file`. **Apenas a chave publishable/anon** vai no cliente; a
   chave service/secret nunca entra no app nem no git.
+- **Edge Functions** (`supabase/functions/`, Deno): `verify-purchase` (valida a
+  compra no Google Play + antifraude de token) e `ask` (assistente MSLR, ver
+  abaixo). Guardam segredos (service role, chaves de LLM) em **secrets do
+  Supabase** — nunca no app. As migrações vão de `0001` a `0023`.
+
+## Assistente de IA — "Pergunte ao SaldoCerto" (MSLR)
+
+`features/assistant/` implementa um chat que responde perguntas em linguagem
+natural sobre as finanças **sem alucinar números**, no padrão **MSLR**
+(Multi-Step Logical Reasoning). A IA nunca faz conta nem toca o banco:
+
+1. **Roteador (IA):** classifica a intenção e extrai parâmetros, devolvendo JSON.
+   É uma **cascata de LLMs gratuitas** com fallback —
+   `Groq → OpenRouter → roteador por palavra-chave` (o último em código puro, sem
+   LLM). Cada degrau sem secret é pulado; o keyword nunca cobra nem falha 100%.
+2. **Cálculo (RPCs sob RLS):** as funções `assistant_*` no Postgres (migração
+   `0023`, `security invoker`) fazem a conta exata. Rodando com o JWT do usuário,
+   a RLS (`auth.uid() = user_id`) garante que só entram os dados do dono.
+3. **Resposta (template):** o texto pt-BR é montado **em código** (não em LLM),
+   então nenhum número financeiro sai para uma IA — privado e sem custo de LLM.
+
+A orquestração roda numa **Edge Function** (`supabase/functions/ask/`), com as
+chaves de LLM em secrets do Supabase. Busca semântica/embeddings usam `pgvector`
+(migração `0022`, `match_transactions`).
+
+No cliente, o `AssistantController` mantém um **histórico de conversas por conta,
+persistido no dispositivo** (SharedPreferences user-scoped, re-key no
+`authUserIdProvider` — mesmo padrão de isolamento multi-conta do resto do app).
+Cada resposta exibe qual roteador respondeu ("via …") e as mensagens são copiáveis.
 
 ## Configuração (.env / --dart-define)
 

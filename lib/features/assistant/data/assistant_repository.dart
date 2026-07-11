@@ -1,0 +1,31 @@
+// Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+// Project imports:
+import '../../../core/error/error_mapper.dart';
+import '../../../core/supabase/supabase_providers.dart';
+import '../domain/chat_message.dart';
+
+final assistantRepositoryProvider = Provider<AssistantRepository>(
+    (ref) => AssistantRepository(ref.watch(supabaseClientProvider)));
+
+/// Talks to the `ask` Edge Function (the MSLR orchestrator). All the reasoning
+/// and maths happen server-side under RLS; this repo only ships the question and
+/// unwraps the reply, mapping low-level errors to a [Failure] like other repos.
+class AssistantRepository {
+  AssistantRepository(this._client);
+
+  final SupabaseClient _client;
+
+  Future<AssistantReply> ask(String question) async {
+    try {
+      final res =
+          await _client.functions.invoke('ask', body: {'question': question});
+      final data = (res.data as Map?)?.cast<String, dynamic>() ?? const {};
+      return AssistantReply.fromMap(data);
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+}

@@ -4700,6 +4700,282 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Criar uma meta'**
   String get gettingStartedGoalTitle;
+
+  /// No description provided for @drawerAssistant.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assistente'**
+  String get drawerAssistant;
+
+  /// No description provided for @assistantTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pergunte ao SaldoCerto'**
+  String get assistantTitle;
+
+  /// No description provided for @assistantInputHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pergunte sobre suas finanças…'**
+  String get assistantInputHint;
+
+  /// No description provided for @assistantSendTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar'**
+  String get assistantSendTooltip;
+
+  /// No description provided for @assistantThinking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pensando…'**
+  String get assistantThinking;
+
+  /// No description provided for @assistantError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não consegui responder agora. Tente novamente.'**
+  String get assistantError;
+
+  /// No description provided for @assistantEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pergunte ao SaldoCerto'**
+  String get assistantEmptyTitle;
+
+  /// No description provided for @assistantEmptyBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tire dúvidas sobre seus gastos e saldo. Por exemplo:'**
+  String get assistantEmptyBody;
+
+  /// No description provided for @assistantExample1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto gastei com mercado esse mês?'**
+  String get assistantExample1;
+
+  /// No description provided for @assistantExample2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual é o meu saldo?'**
+  String get assistantExample2;
+
+  /// No description provided for @assistantExample3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Neste ritmo, fecho o mês no vermelho?'**
+  String get assistantExample3;
+
+  /// No description provided for @assistantHistory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Histórico'**
+  String get assistantHistory;
+
+  /// No description provided for @assistantNewChat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova conversa'**
+  String get assistantNewChat;
+
+  /// No description provided for @assistantHistoryEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma conversa salva ainda.'**
+  String get assistantHistoryEmpty;
+
+  /// No description provided for @assistantDeleteChat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar conversa'**
+  String get assistantDeleteChat;
+
+  /// No description provided for @assistantDeleteChatConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar esta conversa? Esta ação não pode ser desfeita.'**
+  String get assistantDeleteChatConfirm;
+
+  /// No description provided for @assistantSuggestions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recomendações'**
+  String get assistantSuggestions;
+
+  /// No description provided for @assistantSuggestBalance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual é o meu saldo este mês?'**
+  String get assistantSuggestBalance;
+
+  /// No description provided for @assistantSuggestTop.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quais foram meus maiores gastos?'**
+  String get assistantSuggestTop;
+
+  /// No description provided for @assistantSuggestForecast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Neste ritmo, fecho o mês no vermelho?'**
+  String get assistantSuggestForecast;
+
+  /// No description provided for @assistantSuggestCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto gastei com {category} este mês?'**
+  String assistantSuggestCategory(String category);
+
+  /// No description provided for @assistantCopy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar resposta'**
+  String get assistantCopy;
+
+  /// No description provided for @assistantCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiado'**
+  String get assistantCopied;
+
+  /// No description provided for @assistantRegenerate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Refazer'**
+  String get assistantRegenerate;
+
+  /// No description provided for @assistantSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pesquisar conversas'**
+  String get assistantSearch;
+
+  /// No description provided for @assistantLike.
+  ///
+  /// In pt, this message translates to:
+  /// **'Útil'**
+  String get assistantLike;
+
+  /// No description provided for @assistantDislike.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não útil'**
+  String get assistantDislike;
+
+  /// No description provided for @assistantRename.
+  ///
+  /// In pt, this message translates to:
+  /// **'Renomear'**
+  String get assistantRename;
+
+  /// No description provided for @assistantRenameHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome da conversa'**
+  String get assistantRenameHint;
+
+  /// No description provided for @assistantSuggestCompare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como este mês se compara ao anterior?'**
+  String get assistantSuggestCompare;
+
+  /// No description provided for @assistantSuggestListCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liste minhas compras de {category}'**
+  String assistantSuggestListCategory(String category);
+
+  /// No description provided for @assistantSuggestLeftover.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto sobrou para o resto do mês?'**
+  String get assistantSuggestLeftover;
+
+  /// No description provided for @assistantSuggestBiggest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual foi minha maior despesa este mês?'**
+  String get assistantSuggestBiggest;
+
+  /// No description provided for @assistantSuggestForecastMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual a previsão para o fim do mês?'**
+  String get assistantSuggestForecastMonth;
+
+  /// No description provided for @assistantSuggestDiff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual a diferença entre este mês e o passado?'**
+  String get assistantSuggestDiff;
+
+  /// No description provided for @assistantSuggestRemaining.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto ainda me resta para gastar?'**
+  String get assistantSuggestRemaining;
+
+  /// No description provided for @assistantSuggestTop5.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostre meus 5 maiores gastos'**
+  String get assistantSuggestTop5;
+
+  /// No description provided for @assistantSuggestPace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como fecho o mês se continuar neste ritmo?'**
+  String get assistantSuggestPace;
+
+  /// No description provided for @assistantSuggestCompareSpend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compare meus gastos com os do mês passado'**
+  String get assistantSuggestCompareSpend;
+
+  /// No description provided for @assistantSuggestBalanceLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto me sobra este mês?'**
+  String get assistantSuggestBalanceLeft;
+
+  /// No description provided for @assistantSuggestTopCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quais categorias tiveram os maiores gastos?'**
+  String get assistantSuggestTopCategories;
+
+  /// No description provided for @assistantSuggestNegative.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vou terminar o mês no vermelho?'**
+  String get assistantSuggestNegative;
+
+  /// No description provided for @reportProblem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reportar um problema'**
+  String get reportProblem;
+
+  /// No description provided for @reportSend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reportar'**
+  String get reportSend;
+
+  /// No description provided for @reportCrashPrompt.
+  ///
+  /// In pt, this message translates to:
+  /// **'O app fechou inesperadamente na última vez.'**
+  String get reportCrashPrompt;
+
+  /// No description provided for @reportThanks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrindo o e-mail para o report…'**
+  String get reportThanks;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

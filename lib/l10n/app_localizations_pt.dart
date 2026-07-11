@@ -2583,4 +2583,146 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get gettingStartedGoalTitle => 'Criar uma meta';
+
+  @override
+  String get drawerAssistant => 'Assistente';
+
+  @override
+  String get assistantTitle => 'Pergunte ao SaldoCerto';
+
+  @override
+  String get assistantInputHint => 'Pergunte sobre suas finanças…';
+
+  @override
+  String get assistantSendTooltip => 'Enviar';
+
+  @override
+  String get assistantThinking => 'Pensando…';
+
+  @override
+  String get assistantError => 'Não consegui responder agora. Tente novamente.';
+
+  @override
+  String get assistantEmptyTitle => 'Pergunte ao SaldoCerto';
+
+  @override
+  String get assistantEmptyBody => 'Tire dúvidas sobre seus gastos e saldo. Por exemplo:';
+
+  @override
+  String get assistantExample1 => 'Quanto gastei com mercado esse mês?';
+
+  @override
+  String get assistantExample2 => 'Qual é o meu saldo?';
+
+  @override
+  String get assistantExample3 => 'Neste ritmo, fecho o mês no vermelho?';
+
+  @override
+  String get assistantHistory => 'Histórico';
+
+  @override
+  String get assistantNewChat => 'Nova conversa';
+
+  @override
+  String get assistantHistoryEmpty => 'Nenhuma conversa salva ainda.';
+
+  @override
+  String get assistantDeleteChat => 'Apagar conversa';
+
+  @override
+  String get assistantDeleteChatConfirm => 'Apagar esta conversa? Esta ação não pode ser desfeita.';
+
+  @override
+  String get assistantSuggestions => 'Recomendações';
+
+  @override
+  String get assistantSuggestBalance => 'Qual é o meu saldo este mês?';
+
+  @override
+  String get assistantSuggestTop => 'Quais foram meus maiores gastos?';
+
+  @override
+  String get assistantSuggestForecast => 'Neste ritmo, fecho o mês no vermelho?';
+
+  @override
+  String assistantSuggestCategory(String category) {
+    return 'Quanto gastei com $category este mês?';
+  }
+
+  @override
+  String get assistantCopy => 'Copiar resposta';
+
+  @override
+  String get assistantCopied => 'Copiado';
+
+  @override
+  String get assistantRegenerate => 'Refazer';
+
+  @override
+  String get assistantSearch => 'Pesquisar conversas';
+
+  @override
+  String get assistantLike => 'Útil';
+
+  @override
+  String get assistantDislike => 'Não útil';
+
+  @override
+  String get assistantRename => 'Renomear';
+
+  @override
+  String get assistantRenameHint => 'Nome da conversa';
+
+  @override
+  String get assistantSuggestCompare => 'Como este mês se compara ao anterior?';
+
+  @override
+  String assistantSuggestListCategory(String category) {
+    return 'Liste minhas compras de $category';
+  }
+
+  @override
+  String get assistantSuggestLeftover => 'Quanto sobrou para o resto do mês?';
+
+  @override
+  String get assistantSuggestBiggest => 'Qual foi minha maior despesa este mês?';
+
+  @override
+  String get assistantSuggestForecastMonth => 'Qual a previsão para o fim do mês?';
+
+  @override
+  String get assistantSuggestDiff => 'Qual a diferença entre este mês e o passado?';
+
+  @override
+  String get assistantSuggestRemaining => 'Quanto ainda me resta para gastar?';
+
+  @override
+  String get assistantSuggestTop5 => 'Mostre meus 5 maiores gastos';
+
+  @override
+  String get assistantSuggestPace => 'Como fecho o mês se continuar neste ritmo?';
+
+  @override
+  String get assistantSuggestCompareSpend => 'Compare meus gastos com os do mês passado';
+
+  @override
+  String get assistantSuggestBalanceLeft => 'Quanto me sobra este mês?';
+
+  @override
+  String get assistantSuggestTopCategories => 'Quais categorias tiveram os maiores gastos?';
+
+  @override
+  String get assistantSuggestNegative => 'Vou terminar o mês no vermelho?';
+
+  @override
+  String get reportProblem => 'Reportar um problema';
+
+  @override
+  String get reportSend => 'Reportar';
+
+  @override
+  String get reportCrashPrompt => 'O app fechou inesperadamente na última vez.';
+
+  @override
+  String get reportThanks => 'Abrindo o e-mail para o report…';
 }
