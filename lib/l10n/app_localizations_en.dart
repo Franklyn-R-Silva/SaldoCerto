@@ -2319,6 +2319,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifDailyBody => 'How about taking 1 minute to log today\'s expenses?';
 
   @override
+  String get notifCardChannelName => 'Credit card invoices';
+
+  @override
+  String get notifCardChannelDesc => 'Reminders before invoices close and fall due';
+
+  @override
+  String notifCardClosingTitle(String name) {
+    return 'Invoice closing: $name';
+  }
+
+  @override
+  String notifCardDueTitle(String name) {
+    return 'Invoice due: $name';
+  }
+
+  @override
+  String notifCardClosesToday(int day) {
+    return 'Closes today (day $day)';
+  }
+
+  @override
+  String notifCardClosesInDays(int days, int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Closes in $days days (day $day)',
+      one: 'Closes in 1 day (day $day)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifCardDueToday(int day) {
+    return 'Due today (day $day)';
+  }
+
+  @override
+  String notifCardDueInDays(int days, int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Due in $days days (day $day)',
+      one: 'Due in 1 day (day $day)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsCardReminder => 'Card invoice reminder';
+
+  @override
+  String get settingsCardReminderDesc => 'Alerts before the invoice closes and falls due (uses the reminder time)';
+
+  @override
   String get exportColDate => 'Date';
 
   @override

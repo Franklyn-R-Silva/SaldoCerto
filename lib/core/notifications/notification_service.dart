@@ -7,6 +7,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 // Project imports:
+import '../../features/accounts/domain/account.dart';
 import '../../features/recurring/domain/recurring_bill.dart';
 import '../../l10n/app_localizations.dart';
 import '../formatting/formatters.dart';
@@ -114,6 +115,7 @@ class NotificationService {
     required AppLocalizations l10n,
     required List<RecurringBill> bills,
     required NotificationPreferences prefs,
+    List<Account> cards = const [],
   }) async {
     if (kIsWeb || !_ready) return;
     await _plugin.cancelAll();
@@ -167,6 +169,66 @@ class NotificationService {
         matchDateTimeComponents:
             repeatMonthly ? DateTimeComponents.dayOfMonthAndTime : null,
       );
+    }
+
+    // 1b. Credit-card invoice reminders — one before it closes, one before the
+    // payment is due. The billing period is continuous, so the closing day and
+    // due day are enough (same day-of-month logic as bills).
+    if (prefs.cardInvoiceRemindersEnabled) {
+      final cardDetails = NotificationDetails(
+        android: AndroidNotificationDetails(
+          'card_invoices',
+          l10n.notifCardChannelName,
+          channelDescription: l10n.notifCardChannelDesc,
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+        iOS: const DarwinNotificationDetails(),
+      );
+
+      for (final c in cards) {
+        final closingDay = c.closingDay;
+        final dueDay = c.dueDay;
+        if (closingDay == null || dueDay == null) continue;
+
+        // Closing reminder.
+        await _plugin.zonedSchedule(
+          id: 500000 + (c.id.hashCode & 0xffff),
+          title: l10n.notifCardClosingTitle(c.name),
+          body: prefs.daysInAdvance == 0
+              ? l10n.notifCardClosesToday(closingDay)
+              : l10n.notifCardClosesInDays(prefs.daysInAdvance, closingDay),
+          scheduledDate: nextBillDue(
+            dueDay: closingDay,
+            hour: prefs.reminderHour,
+            minute: prefs.reminderMinute,
+            daysInAdvance: prefs.daysInAdvance,
+          ),
+          notificationDetails: cardDetails,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          matchDateTimeComponents:
+              closingDay <= 28 ? DateTimeComponents.dayOfMonthAndTime : null,
+        );
+
+        // Due (payment) reminder.
+        await _plugin.zonedSchedule(
+          id: 560000 + (c.id.hashCode & 0xffff),
+          title: l10n.notifCardDueTitle(c.name),
+          body: prefs.daysInAdvance == 0
+              ? l10n.notifCardDueToday(dueDay)
+              : l10n.notifCardDueInDays(prefs.daysInAdvance, dueDay),
+          scheduledDate: nextBillDue(
+            dueDay: dueDay,
+            hour: prefs.reminderHour,
+            minute: prefs.reminderMinute,
+            daysInAdvance: prefs.daysInAdvance,
+          ),
+          notificationDetails: cardDetails,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          matchDateTimeComponents:
+              dueDay <= 28 ? DateTimeComponents.dayOfMonthAndTime : null,
+        );
+      }
     }
 
     // 2. Schedule daily financial summary if enabled

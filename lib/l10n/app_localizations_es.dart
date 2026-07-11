@@ -2323,6 +2323,60 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notifDailyBody => '¿Qué tal dedicar 1 minuto a registrar tus gastos de hoy?';
 
   @override
+  String get notifCardChannelName => 'Facturas de tarjeta';
+
+  @override
+  String get notifCardChannelDesc => 'Avisos antes de que las facturas cierren y venzan';
+
+  @override
+  String notifCardClosingTitle(String name) {
+    return 'Factura por cerrar: $name';
+  }
+
+  @override
+  String notifCardDueTitle(String name) {
+    return 'Factura por vencer: $name';
+  }
+
+  @override
+  String notifCardClosesToday(int day) {
+    return 'Cierra hoy (día $day)';
+  }
+
+  @override
+  String notifCardClosesInDays(int days, int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Cierra en $days días (día $day)',
+      one: 'Cierra en 1 día (día $day)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifCardDueToday(int day) {
+    return 'Vence hoy (día $day)';
+  }
+
+  @override
+  String notifCardDueInDays(int days, int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Vence en $days días (día $day)',
+      one: 'Vence en 1 día (día $day)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsCardReminder => 'Recordatorio de factura de tarjeta';
+
+  @override
+  String get settingsCardReminderDesc => 'Avisa antes de que la factura cierre y venza (usa la hora de recordatorio)';
+
+  @override
   String get exportColDate => 'Fecha';
 
   @override
