@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 // Project imports:
 import '../../app/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import 'app_bottom_sheet.dart';
 
 /// Opens a bottom sheet to pick a specific month + year and returns the chosen
 /// month (normalized to the 1st), or `null` if dismissed.
@@ -14,9 +15,8 @@ Future<DateTime?> showMonthYearPicker(
   BuildContext context, {
   required DateTime initial,
 }) {
-  return showModalBottomSheet<DateTime>(
-    context: context,
-    showDragHandle: true,
+  return showAppSheet<DateTime>(
+    context,
     builder: (_) => _MonthYearPickerSheet(initial: initial),
   );
 }
