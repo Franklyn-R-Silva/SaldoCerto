@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 // Package imports:
+import 'package:convex_bottom_bar/convex_bottom_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:quick_actions/quick_actions.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
@@ -57,8 +58,17 @@ class MainShell extends ConsumerStatefulWidget {
   ConsumerState<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends ConsumerState<MainShell> {
+class _MainShellState extends ConsumerState<MainShell>
+    with TickerProviderStateMixin {
   int _index = 0;
+
+  /// Drives the ConvexAppBar (5 slots: the 4 tabs + the center "Lançar"), kept
+  /// in sync with [_index] so programmatic tab changes reflect in the bar.
+  late final TabController _barController;
+
+  /// Bar slot 2 is the center "Lançar" action; the 4 tabs map to slots 0,1,3,4.
+  int _convexOf(int tab) => tab < 2 ? tab : tab + 1;
+  int _tabOf(int slot) => slot < 2 ? slot : slot - 1;
 
   /// Drives the Dashboard's scroll so re-tapping the selected "Início" tab
   /// scrolls it back to the top (a common big-app gesture).
@@ -144,6 +154,8 @@ class _MainShellState extends ConsumerState<MainShell> {
   @override
   void initState() {
     super.initState();
+    _barController =
+        TabController(length: 5, vsync: this, initialIndex: _convexOf(_index));
     // Register the showcase controller for this scope. Targets resolve through
     // this service, so no ShowCaseWidget wrapper is needed. `onStart` reveals
     // the matching screen for each step; `onFinish`/`onDismiss` end the tour.
@@ -217,15 +229,21 @@ class _MainShellState extends ConsumerState<MainShell> {
   @override
   void dispose() {
     _dashboardScroll.dispose();
+    _barController.dispose();
     ShowcaseView.get().unregister();
     super.dispose();
   }
 
-  /// Handles a bottom-nav tap. Re-tapping the already-selected "Início" tab
-  /// scrolls the Dashboard back to the top instead of doing nothing; any other
-  /// tap just switches tabs.
-  void _onDestinationSelected(int i) {
-    if (i == _index && i == 0 && _dashboardScroll.hasClients) {
+  /// Handles a bottom-bar tap. Slot 2 is the center "Lançar" action; re-tapping
+  /// the selected "Início" scrolls the Dashboard to the top; other taps switch tab.
+  void _onBarTap(int slot) {
+    if (slot == 2) {
+      unawaited(showAddTransactionSheet(context));
+      _barController.index = _convexOf(_index); // the center isn't a destination
+      return;
+    }
+    final tab = _tabOf(slot);
+    if (tab == _index && tab == 0 && _dashboardScroll.hasClients) {
       unawaited(_dashboardScroll.animateTo(
         0,
         duration: const Duration(milliseconds: 400),
@@ -233,7 +251,71 @@ class _MainShellState extends ConsumerState<MainShell> {
       ));
       return;
     }
-    setState(() => _index = i);
+    setState(() => _index = tab);
+  }
+
+  /// The convex bottom bar: 4 tabs + a center "Lançar" button (replaces the FAB).
+  /// Each icon carries its showcase key so the first-run tour still resolves; the
+  /// "Contas" tab shows a badge with the count of bills due this month.
+  Widget _buildBar(AppLocalizations l10n) {
+    final scheme = Theme.of(context).colorScheme;
+    final bills = ref.watch(recurringControllerProvider).asData?.value ?? const [];
+    final now = DateTime.now();
+    final month = DateTime(now.year, now.month, 1);
+    final due = bills.where((b) => b.isExpense && b.isActiveInMonth(month)).length;
+
+    Widget tabIcon(GlobalKey key, IconData data, String title, String desc) =>
+        Showcase(key: key, title: title, description: desc, child: Icon(data));
+
+    final items = <TabItem<dynamic>>[
+      TabItem(
+        icon: tabIcon(_tabDashboardKey, Icons.dashboard_rounded,
+            l10n.tutorialTabDashboardTitle, l10n.tutorialTabDashboardDesc),
+        title: l10n.homeTabDashboard,
+      ),
+      TabItem(
+        icon: tabIcon(_tabTransactionsKey, Icons.receipt_long_rounded,
+            l10n.tutorialTabTransactionsTitle, l10n.tutorialTabTransactionsDesc),
+        title: l10n.homeTabTransactions,
+      ),
+      TabItem(
+        icon: tabIcon(_fabKey, Icons.add_rounded, l10n.tutorialAddTitle,
+            l10n.tutorialAddDesc),
+        title: l10n.homeFabAdd,
+      ),
+      TabItem(
+        icon: tabIcon(_tabBudgetKey, Icons.pie_chart_rounded,
+            l10n.tutorialTabBudgetTitle, l10n.tutorialTabBudgetDesc),
+        title: l10n.homeTabBudget,
+      ),
+      TabItem(
+        icon: tabIcon(_tabBillsKey, Icons.event_repeat_rounded,
+            l10n.tutorialTabBillsTitle, l10n.tutorialTabBillsDesc),
+        title: l10n.homeTabBills,
+      ),
+    ];
+
+    if (due > 0) {
+      return ConvexAppBar.badge(
+        {4: '$due'},
+        items: items,
+        controller: _barController,
+        style: TabStyle.fixedCircle,
+        backgroundColor: scheme.surface,
+        color: scheme.onSurfaceVariant,
+        activeColor: scheme.primary,
+        onTap: _onBarTap,
+      );
+    }
+    return ConvexAppBar(
+      items: items,
+      controller: _barController,
+      style: TabStyle.fixedCircle,
+      backgroundColor: scheme.surface,
+      color: scheme.onSurfaceVariant,
+      activeColor: scheme.primary,
+      onTap: _onBarTap,
+    );
   }
 
   /// Screen shown behind the tooltip for each tour step. The tab steps reveal
@@ -283,7 +365,10 @@ class _MainShellState extends ConsumerState<MainShell> {
     await ref.read(firstTransactionPromptProvider.notifier).markSeen();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      if (_index != 0) setState(() => _index = 0);
+      if (_index != 0) {
+        setState(() => _index = 0);
+        _barController.index = 0;
+      }
       await showAddTransactionSheet(context);
       // Offer the security lock, then the 50/30/20 method, then the plans page.
       if (mounted) await _maybePromptBiometric();
@@ -398,6 +483,7 @@ class _MainShellState extends ConsumerState<MainShell> {
       _index = 0;
       _tourBodyIndex = 0;
     });
+    _barController.index = 0;
 
     // Shared Next/Previous/Skip config (same builder the per-screen spotlights
     // use). No "back" on the welcome step; nothing to skip on the closing step.
@@ -565,8 +651,6 @@ class _MainShellState extends ConsumerState<MainShell> {
         ? l10n.homeGreetingA11y(firstName)
         : title;
 
-    final showFab = _index == 0 || _index == 1;
-
     return Scaffold(
       drawer: const AppDrawer(),
       appBar: AppBar(
@@ -622,25 +706,6 @@ class _MainShellState extends ConsumerState<MainShell> {
           const AdBanner(),
         ],
       ),
-      floatingActionButton: showFab
-          ? Showcase(
-              key: _fabKey,
-              title: l10n.tutorialAddTitle,
-              description: l10n.tutorialAddDesc,
-              targetShapeBorder: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(20)),
-              ),
-              child: AnimatedPressCard(
-                borderRadius: BorderRadius.circular(20),
-                child: FloatingActionButton.extended(
-                  onPressed: () => showAddTransactionSheet(context),
-                  icon: const Icon(Icons.add_rounded, size: 22),
-                  label: Text(l10n.homeFabAdd,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
-                ),
-              ),
-            )
-          : null,
       bottomNavigationBar: Showcase(
         key: _doneKey,
         title: l10n.tutorialDoneTitle,
@@ -649,54 +714,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         targetShapeBorder: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(16)),
         ),
-        child: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: _onDestinationSelected,
-          destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.dashboard_outlined),
-            // The tour runs on this (selected) tab, so the key rides the
-            // selected icon — the one actually rendered.
-            selectedIcon: Showcase(
-              key: _tabDashboardKey,
-              title: l10n.tutorialTabDashboardTitle,
-              description: l10n.tutorialTabDashboardDesc,
-              child: const Icon(Icons.dashboard_rounded),
-            ),
-            label: l10n.homeTabDashboard,
-          ),
-          NavigationDestination(
-            icon: Showcase(
-              key: _tabTransactionsKey,
-              title: l10n.tutorialTabTransactionsTitle,
-              description: l10n.tutorialTabTransactionsDesc,
-              child: const Icon(Icons.receipt_long_outlined),
-            ),
-            selectedIcon: const Icon(Icons.receipt_long_rounded),
-            label: l10n.homeTabTransactions,
-          ),
-          NavigationDestination(
-            icon: Showcase(
-              key: _tabBudgetKey,
-              title: l10n.tutorialTabBudgetTitle,
-              description: l10n.tutorialTabBudgetDesc,
-              child: const Icon(Icons.pie_chart_outline_rounded),
-            ),
-            selectedIcon: const Icon(Icons.pie_chart_rounded),
-            label: l10n.homeTabBudget,
-          ),
-          NavigationDestination(
-            icon: Showcase(
-              key: _tabBillsKey,
-              title: l10n.tutorialTabBillsTitle,
-              description: l10n.tutorialTabBillsDesc,
-              child: const Icon(Icons.event_repeat_outlined),
-            ),
-            selectedIcon: const Icon(Icons.event_repeat_rounded),
-            label: l10n.homeTabBills,
-          ),
-          ],
-        ),
+        child: _buildBar(l10n),
       ),
     );
   }
