@@ -996,6 +996,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drawerSectionApp => 'App';
 
   @override
+  String get drawerSearchHint => 'Search…';
+
+  @override
+  String get drawerNoResults => 'Nothing found in the menu.';
+
+  @override
+  String get drawerDarkMode => 'Dark mode';
+
+  @override
+  String get drawerExpand => 'Expand menu';
+
+  @override
+  String get drawerCollapse => 'Collapse menu';
+
+  @override
+  String get drawerReportsOverview => 'Overview';
+
+  @override
   String get drawerSettings => 'Settings';
 
   @override

@@ -6,371 +6,671 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
-import '../../features/about/presentation/about_screen.dart';
-import '../../features/accounts/presentation/accounts_screen.dart';
-import '../../features/assistant/presentation/assistant_screen.dart';
+import '../../app/theme/app_theme.dart';
+import '../../app/theme/theme_mode_provider.dart';
 import '../../features/auth/presentation/auth_controller.dart';
-import '../../features/calendar/presentation/calendar_screen.dart';
-import '../../features/goals/presentation/goals_screen.dart';
-import '../../features/help/presentation/help_screen.dart';
-import '../../features/home/presentation/page_tutorial.dart';
-import '../../features/home/presentation/tutorial_provider.dart';
-import '../../features/insights/presentation/insights_screen.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/presentation/edit_name_dialog.dart';
-import '../../features/profile/presentation/profile_screen.dart';
-import '../../features/reports/presentation/reports_screen.dart';
-import '../../features/settings/presentation/plans_screen.dart';
-import '../../features/settings/presentation/settings_screen.dart';
 import '../supabase/supabase_providers.dart';
-import '../support/bug_report.dart';
 import '../version/app_version.dart';
 import 'animations/animated_press_card.dart';
-import 'animations/staggered_item.dart';
+import 'drawer/drawer_menu.dart';
+import 'drawer/drawer_model.dart';
+import 'drawer/drawer_providers.dart';
 import 'user_avatar.dart';
 
-/// App navigation drawer (hamburger menu) with the secondary pages.
-class AppDrawer extends ConsumerWidget {
+const double _kRailWidth = 76;
+const double _kExpandedWidth = 300;
+
+/// Collapsible app navigation drawer. Two states, both themed by the app (not a
+/// fixed palette): an expanded panel with search, section labels, a selected
+/// pill, badges, expandable groups and a dark-mode toggle; and a narrow icon
+/// rail where groups open as flyouts. The collapse state is a device-wide UI
+/// preference (see [drawerCollapsedProvider]).
+class AppDrawer extends ConsumerStatefulWidget {
   const AppDrawer({super.key});
 
-  void _open(BuildContext context, Widget page) {
-    Navigator.pop(context); // close the drawer first
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  @override
+  ConsumerState<AppDrawer> createState() => _AppDrawerState();
+}
+
+class _AppDrawerState extends ConsumerState<AppDrawer> {
+  final _searchController = TextEditingController();
+  final _searchFocus = FocusNode();
+  String _query = '';
+  final _expandedGroups = <String>{};
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  /// Diacritic-insensitive contains, matching the Help screen's search.
+  bool _matches(String text) {
+    if (_query.isEmpty) return true;
+    String norm(String s) {
+      s = s.toLowerCase();
+      const from = 'áàâãäéèêëíìîïóòôõöúùûüçñ';
+      const to = 'aaaaaeeeeiiiiooooouuuucn';
+      final b = StringBuffer();
+      for (final ch in s.split('')) {
+        final i = from.indexOf(ch);
+        b.write(i >= 0 ? to[i] : ch);
+      }
+      return b.toString();
+    }
+
+    return norm(text).contains(norm(_query));
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final name = ref.watch(profileProvider).asData?.value.fullName ?? '';
-    final email = ref.watch(currentUserProvider)?.email ?? '';
-    final version = ref.watch(appVersionProvider).asData?.value ?? '';
+    final scheme = Theme.of(context).colorScheme;
+    final collapsed = ref.watch(drawerCollapsedProvider);
+    final width = collapsed ? _kRailWidth : _kExpandedWidth;
 
-    return Drawer(
-      child: Column(
-        children: [
-          // Gradient header with an initials avatar.
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(20, 56, 20, 20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  scheme.primary,
-                  Color.lerp(scheme.primary, scheme.tertiary, 0.4)!,
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.easeOutCubic,
+      width: width,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: const BorderRadius.horizontal(right: Radius.circular(24)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.12),
+            blurRadius: 16,
+            offset: const Offset(2, 0),
+          ),
+        ],
+      ),
+      // Lay the content out at its natural width regardless of the animating
+      // container width, so the width tween never under-constrains it (no
+      // overflow); the container clips the reveal.
+      child: OverflowBox(
+        alignment: Alignment.centerLeft,
+        maxWidth: double.infinity,
+        child: SizedBox(
+          width: width,
+          child: Material(
+            type: MaterialType.transparency,
+            child: SafeArea(
+              child: Column(
+                children: [
+                  _buildHeader(collapsed, scheme, l10n),
+                  _buildSearch(collapsed, scheme, l10n),
+                  Expanded(child: _buildMenu(collapsed, scheme, l10n)),
+                  const Divider(height: 1),
+                  _buildFooter(collapsed, scheme, l10n),
                 ],
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: scheme.primary.withValues(alpha: 0.25),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
-              ],
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Hero(
-                  tag: 'user_profile_avatar',
-                  child: UserAvatar(
-                    radius: 30,
-                    showBorder: true,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        name.isEmpty ? 'SaldoCerto' : name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: scheme.onPrimary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      icon: Icon(Icons.edit_outlined,
-                          size: 18, color: scheme.onPrimary),
-                      tooltip: l10n.editNameTitle,
-                      visualDensity: VisualDensity.compact,
-                      onPressed: () => showEditNameDialog(context,
-                          currentName: name),
-                    ),
-                  ],
-                ),
-                if (email.isNotEmpty)
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---- Header --------------------------------------------------------------
+
+  Widget _buildHeader(
+      bool collapsed, ColorScheme scheme, AppLocalizations l10n) {
+    if (collapsed) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Column(
+          children: [
+            const Hero(
+              tag: 'user_profile_avatar',
+              child: UserAvatar(radius: 20),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            IconButton(
+              tooltip: l10n.drawerExpand,
+              icon: const Icon(Icons.chevron_right_rounded),
+              onPressed: () =>
+                  ref.read(drawerCollapsedProvider.notifier).set(false),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final name = ref.watch(profileProvider).asData?.value.fullName ?? '';
+    final email = ref.watch(currentUserProvider)?.email ?? '';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md, AppSpacing.md, AppSpacing.sm, AppSpacing.sm),
+      child: Row(
+        children: [
+          const Hero(
+            tag: 'user_profile_avatar',
+            child: UserAvatar(radius: 24, showBorder: true),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: GestureDetector(
+              onTap: () => showEditNameDialog(context, currentName: name),
+              behavior: HitTestBehavior.opaque,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   Text(
-                    email,
+                    name.isEmpty ? 'SaldoCerto' : name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: scheme.onPrimary.withValues(alpha: 0.85),
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 16),
                   ),
-              ],
+                  if (email.isNotEmpty)
+                    Text(
+                      email,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: scheme.onSurfaceVariant, fontSize: 12),
+                    ),
+                ],
+              ),
             ),
           ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              children: [
-                StaggeredItem(
-                  index: 0,
-                  child: _SectionLabel(l10n.drawerSectionAccount),
-                ),
-                StaggeredItem(
-                  index: 1,
-                  child: _DrawerItem(
-                    icon: Icons.person_outline_rounded,
-                    label: l10n.drawerProfile,
-                    onTap: () => _open(context, const ProfileScreen()),
-                  ),
-                ),
-                StaggeredItem(
-                  index: 2,
-                  child: _DrawerItem(
-                    icon: Icons.account_balance_wallet_outlined,
-                    label: l10n.drawerWallets,
-                    onTap: () => _open(
-                      context,
-                      PageTutorial(
-                        id: TourIds.wallets,
-                        contentBuilder: (l10n) =>
-                            tutorialContentFor(TourIds.wallets, l10n)!,
-                        child: const AccountsScreen(),
-                      ),
-                    ),
-                  ),
-                ),
-                StaggeredItem(
-                  index: 3,
-                  child: _DrawerItem(
-                    icon: Icons.savings_outlined,
-                    label: l10n.drawerSavingsGoals,
-                    onTap: () => _open(
-                      context,
-                      PageTutorial(
-                        id: TourIds.goals,
-                        contentBuilder: (l10n) =>
-                            tutorialContentFor(TourIds.goals, l10n)!,
-                        child: const GoalsScreen(),
-                      ),
-                    ),
-                  ),
-                ),
-                StaggeredItem(
-                  index: 4,
-                  child: _SectionLabel(l10n.drawerSectionAnalysis),
-                ),
-                StaggeredItem(
-                  index: 5,
-                  child: _DrawerItem(
-                    icon: Icons.bar_chart_rounded,
-                    label: l10n.drawerReports,
-                    onTap: () => _open(
-                      context,
-                      PageTutorial(
-                        id: TourIds.reports,
-                        contentBuilder: (l10n) =>
-                            tutorialContentFor(TourIds.reports, l10n)!,
-                        child: const ReportsScreen(),
-                      ),
-                    ),
-                  ),
-                ),
-                StaggeredItem(
-                  index: 6,
-                  child: _DrawerItem(
-                    icon: Icons.calendar_month_rounded,
-                    label: l10n.drawerCalendar,
-                    onTap: () => _open(context, const CalendarScreen()),
-                  ),
-                ),
-                StaggeredItem(
-                  index: 7,
-                  child: _DrawerItem(
-                    icon: Icons.auto_awesome_rounded,
-                    label: l10n.drawerInsights,
-                    onTap: () => _open(context, const InsightsScreen()),
-                  ),
-                ),
-                StaggeredItem(
-                  index: 8,
-                  child: _DrawerItem(
-                    icon: Icons.forum_outlined,
-                    label: l10n.drawerAssistant,
-                    onTap: () => _open(context, const AssistantScreen()),
-                  ),
-                ),
-                StaggeredItem(
-                  index: 9,
-                  child: _SectionLabel(l10n.drawerSectionApp),
-                ),
-                StaggeredItem(
-                  index: 9,
-                  child: _DrawerItem(
-                    icon: Icons.workspace_premium_outlined,
-                    label: l10n.settingsPlans,
-                    onTap: () => _open(context, const PlansScreen()),
-                  ),
-                ),
-                StaggeredItem(
-                  index: 10,
-                  child: _DrawerItem(
-                    icon: Icons.settings_outlined,
-                    label: l10n.drawerSettings,
-                    onTap: () => _open(context, const SettingsScreen()),
-                  ),
-                ),
-                StaggeredItem(
-                  index: 11,
-                  child: _DrawerItem(
-                    icon: Icons.help_outline_rounded,
-                    label: l10n.helpTitle,
-                    onTap: () => _open(context, const HelpScreen()),
-                  ),
-                ),
-                StaggeredItem(
-                  index: 12,
-                  child: _DrawerItem(
-                    icon: Icons.info_outline_rounded,
-                    label: l10n.drawerAbout,
-                    onTap: () => _open(context, const AboutScreen()),
-                  ),
-                ),
-                StaggeredItem(
-                  index: 13,
-                  child: _DrawerItem(
-                    icon: Icons.bug_report_outlined,
-                    label: l10n.reportProblem,
-                    onTap: () async {
-                      Navigator.pop(context);
-                      await reportBug();
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-          StaggeredItem(
-            index: 13,
-            child: _DrawerItem(
-              icon: Icons.logout_rounded,
-              label: l10n.drawerLogout,
-              danger: true,
-              onTap: () async {
-                final confirmed = await showDialog<bool>(
-                  context: context,
-                  builder: (dialogCtx) => AlertDialog(
-                    title: Text(l10n.drawerLogoutTitle),
-                    content: Text(l10n.drawerLogoutBody),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(dialogCtx, false),
-                        child: Text(l10n.commonCancel),
-                      ),
-                      FilledButton(
-                        onPressed: () => Navigator.pop(dialogCtx, true),
-                        child: Text(l10n.drawerLogout),
-                      ),
-                    ],
-                  ),
-                );
-                if (confirmed != true) return;
-                if (context.mounted) Navigator.pop(context); // close drawer
-                await ref.read(authControllerProvider.notifier).signOut();
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12, top: 4),
-            child: Text(
-              version.isEmpty ? 'SaldoCerto' : 'SaldoCerto $version',
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: scheme.onSurfaceVariant),
-            ),
+          IconButton(
+            tooltip: l10n.drawerCollapse,
+            icon: const Icon(Icons.chevron_left_rounded),
+            onPressed: () =>
+                ref.read(drawerCollapsedProvider.notifier).set(true),
           ),
         ],
       ),
     );
   }
-}
 
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.label);
-  final String label;
+  // ---- Search --------------------------------------------------------------
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  Widget _buildSearch(
+      bool collapsed, ColorScheme scheme, AppLocalizations l10n) {
+    if (collapsed) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+        child: IconButton(
+          tooltip: l10n.drawerSearchHint,
+          icon: const Icon(Icons.search_rounded),
+          onPressed: () {
+            ref.read(drawerCollapsedProvider.notifier).set(false);
+            WidgetsBinding.instance.addPostFrameCallback(
+                (_) => _searchFocus.requestFocus());
+          },
+        ),
+      );
+    }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
-      child: Text(
-        label.toUpperCase(),
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: theme.colorScheme.primary,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 1.0,
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
+      child: TextField(
+        controller: _searchController,
+        focusNode: _searchFocus,
+        onChanged: (v) => setState(() => _query = v),
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          isDense: true,
+          hintText: l10n.drawerSearchHint,
+          prefixIcon: const Icon(Icons.search_rounded, size: 20),
+          filled: true,
+          fillColor: scheme.surfaceContainerHigh,
+          suffixIcon: _query.isEmpty
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                  onPressed: () {
+                    _searchController.clear();
+                    setState(() => _query = '');
+                  },
+                ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide.none,
+          ),
         ),
       ),
     );
   }
+
+  // ---- Menu ----------------------------------------------------------------
+
+  Widget _buildMenu(
+      bool collapsed, ColorScheme scheme, AppLocalizations l10n) {
+    final entries = buildDrawerSections(context, ref, l10n);
+    final selected = ref.watch(drawerSelectedProvider);
+
+    // Search mode: flatten to matching links (sections/group headers dropped).
+    if (_query.isNotEmpty) {
+      final matches = <DrawerLink>[];
+      for (final e in entries) {
+        if (e is DrawerLink && _matches(e.label)) {
+          matches.add(e);
+        } else if (e is DrawerGroup) {
+          matches.addAll(e.children.where((c) => _matches(c.label)));
+        }
+      }
+      if (matches.isEmpty) {
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Text(l10n.drawerNoResults,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: scheme.onSurfaceVariant)),
+          ),
+        );
+      }
+      return ListView(
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+        children: [
+          for (final link in matches)
+            _linkTile(link, selected == link.id, scheme, indent: false),
+        ],
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+      children: [
+        for (final e in entries) _entry(e, collapsed, selected, scheme, l10n),
+      ],
+    );
+  }
+
+  Widget _entry(DrawerEntry e, bool collapsed, String? selected,
+      ColorScheme scheme, AppLocalizations l10n) {
+    return switch (e) {
+      DrawerSection(:final label) => collapsed
+          ? const Padding(
+              padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+              child: Divider(height: 1),
+            )
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.sm, AppSpacing.md, AppSpacing.sm, AppSpacing.xs),
+              child: Text(
+                label.toUpperCase(),
+                style: TextStyle(
+                  color: scheme.primary,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11,
+                  letterSpacing: 1.0,
+                ),
+              ),
+            ),
+      DrawerLink() => collapsed
+          ? _railLink(e, selected == e.id, scheme)
+          : _linkTile(e, selected == e.id, scheme, indent: false),
+      DrawerGroup() => collapsed
+          ? _railGroup(e, selected, scheme)
+          : _groupTile(e, selected, scheme),
+    };
+  }
+
+  // ---- Expanded tiles ------------------------------------------------------
+
+  Widget _linkTile(DrawerLink link, bool isSelected, ColorScheme scheme,
+      {required bool indent}) {
+    final tint = link.danger ? scheme.error : scheme.onSurface;
+    final fg = isSelected ? scheme.onPrimary : tint;
+    return Padding(
+      padding: EdgeInsets.only(
+          bottom: 2, left: indent ? AppSpacing.lg : 0),
+      child: AnimatedPressCard(
+        onTap: () => _openLink(link),
+        borderRadius: const BorderRadius.all(Radius.circular(14)),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md, vertical: 12),
+          decoration: BoxDecoration(
+            color: isSelected ? scheme.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            children: [
+              Icon(link.icon, size: 20, color: fg),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  link.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: fg,
+                  ),
+                ),
+              ),
+              if (link.badge != null) _badge(link.badge!, isSelected, scheme),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _groupTile(DrawerGroup group, String? selected, ColorScheme scheme) {
+    final open = _expandedGroups.contains(group.id);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 2),
+          child: AnimatedPressCard(
+            onTap: () => setState(() {
+              open
+                  ? _expandedGroups.remove(group.id)
+                  : _expandedGroups.add(group.id);
+            }),
+            borderRadius: const BorderRadius.all(Radius.circular(14)),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md, vertical: 12),
+              child: Row(
+                children: [
+                  Icon(group.icon, size: 20, color: scheme.onSurface),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text(
+                      group.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  if (group.badge != null)
+                    _badge(group.badge!, false, scheme),
+                  AnimatedRotation(
+                    turns: open ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Icon(Icons.keyboard_arrow_down_rounded,
+                        color: scheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        AnimatedCrossFade(
+          firstChild: const SizedBox(width: double.infinity),
+          secondChild: Column(
+            children: [
+              for (final child in group.children)
+                _linkTile(child, selected == child.id, scheme, indent: true),
+            ],
+          ),
+          crossFadeState:
+              open ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+          duration: const Duration(milliseconds: 200),
+        ),
+      ],
+    );
+  }
+
+  // ---- Rail (collapsed) tiles ---------------------------------------------
+
+  Widget _railLink(DrawerLink link, bool isSelected, ColorScheme scheme) {
+    return _RailButton(
+      icon: link.icon,
+      tooltip: link.label,
+      selected: isSelected,
+      danger: link.danger,
+      badge: link.badge,
+      scheme: scheme,
+      onTap: () => _openLink(link),
+    );
+  }
+
+  Widget _railGroup(DrawerGroup group, String? selected, ColorScheme scheme) {
+    return MenuAnchor(
+      style: MenuStyle(
+        backgroundColor:
+            WidgetStatePropertyAll(scheme.surfaceContainerHigh),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14))),
+        padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(vertical: AppSpacing.xs)),
+      ),
+      menuChildren: [
+        for (final child in group.children)
+          MenuItemButton(
+            leadingIcon: Icon(child.icon, size: 20, color: scheme.onSurface),
+            onPressed: () => _openLink(child),
+            child: Text(child.label),
+          ),
+      ],
+      builder: (context, controller, _) => _RailButton(
+        icon: group.icon,
+        tooltip: group.label,
+        selected: group.children.any((c) => c.id == selected),
+        scheme: scheme,
+        badge: group.badge,
+        onTap: () => controller.isOpen ? controller.close() : controller.open(),
+      ),
+    );
+  }
+
+  // ---- Footer --------------------------------------------------------------
+
+  Widget _buildFooter(
+      bool collapsed, ColorScheme scheme, AppLocalizations l10n) {
+    final mode = ref.watch(themeModeProvider);
+    final platformDark =
+        MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    final isDark =
+        mode == ThemeMode.dark || (mode == ThemeMode.system && platformDark);
+    void toggleTheme() => ref
+        .read(themeModeProvider.notifier)
+        .setMode(isDark ? ThemeMode.light : ThemeMode.dark);
+
+    if (collapsed) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Column(
+          children: [
+            IconButton(
+              tooltip: l10n.drawerDarkMode,
+              icon: Icon(isDark
+                  ? Icons.dark_mode_rounded
+                  : Icons.light_mode_rounded),
+              onPressed: toggleTheme,
+            ),
+            IconButton(
+              tooltip: l10n.drawerLogout,
+              icon: Icon(Icons.logout_rounded, color: scheme.error),
+              onPressed: _confirmSignOut,
+            ),
+          ],
+        ),
+      );
+    }
+
+    final version = ref.watch(appVersionProvider).asData?.value ?? '';
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+          child: Row(
+            children: [
+              Icon(
+                  isDark
+                      ? Icons.dark_mode_rounded
+                      : Icons.light_mode_rounded,
+                  size: 20,
+                  color: scheme.onSurfaceVariant),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(l10n.drawerDarkMode,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+              ),
+              Switch(value: isDark, onChanged: (_) => toggleTheme()),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          child: AnimatedPressCard(
+            onTap: _confirmSignOut,
+            borderRadius: const BorderRadius.all(Radius.circular(14)),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md, vertical: 12),
+              child: Row(
+                children: [
+                  Icon(Icons.logout_rounded, size: 20, color: scheme.error),
+                  const SizedBox(width: AppSpacing.md),
+                  Text(l10n.drawerLogout,
+                      style: TextStyle(
+                          fontWeight: FontWeight.w600, color: scheme.error)),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8, top: 4),
+          child: Text(
+            version.isEmpty ? 'SaldoCerto' : 'SaldoCerto $version',
+            style: TextStyle(
+                color: scheme.onSurfaceVariant, fontSize: 11),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ---- Shared bits ---------------------------------------------------------
+
+  Widget _badge(DrawerBadge badge, bool onPill, ColorScheme scheme) {
+    final label = badge.label;
+    if (label == null) return const SizedBox.shrink();
+    final Color bg;
+    final Color fg;
+    if (badge.isCount) {
+      bg = AppColors.expense;
+      fg = Colors.white;
+    } else {
+      bg = onPill ? scheme.onPrimary : scheme.primaryContainer;
+      fg = onPill ? scheme.primary : scheme.onPrimaryContainer;
+    }
+    return Container(
+      margin: const EdgeInsets.only(left: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+            color: fg, fontSize: 11, fontWeight: FontWeight.w800),
+      ),
+    );
+  }
+
+  void _openLink(DrawerLink link) {
+    ref.read(drawerSelectedProvider.notifier).select(link.id);
+    link.onOpen(context);
+  }
+
+  Future<void> _confirmSignOut() async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: Text(l10n.drawerLogoutTitle),
+        content: Text(l10n.drawerLogoutBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx, false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogCtx, true),
+            child: Text(l10n.drawerLogout),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    if (mounted) Navigator.pop(context); // close the drawer
+    await ref.read(authControllerProvider.notifier).signOut();
+  }
 }
 
-class _DrawerItem extends StatelessWidget {
-  const _DrawerItem({
+/// A single icon button in the collapsed rail: tooltip, selected pill, optional
+/// badge dot.
+class _RailButton extends StatelessWidget {
+  const _RailButton({
     required this.icon,
-    required this.label,
+    required this.tooltip,
+    required this.selected,
+    required this.scheme,
     required this.onTap,
     this.danger = false,
+    this.badge,
   });
 
   final IconData icon;
-  final String label;
+  final String tooltip;
+  final bool selected;
+  final ColorScheme scheme;
   final VoidCallback onTap;
   final bool danger;
+  final DrawerBadge? badge;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final tint = danger ? scheme.error : scheme.primary;
+    final fg = selected
+        ? scheme.onPrimary
+        : (danger ? scheme.error : scheme.onSurface);
+    final showDot = badge?.label != null;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-      child: AnimatedPressCard(
-        onTap: onTap,
-        borderRadius: const BorderRadius.all(Radius.circular(14)),
-        child: ListTile(
-          leading: Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: tint.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, size: 20, color: tint),
-          ),
-          title: Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: danger ? scheme.error : null,
-            ),
-          ),
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(14)),
-          ),
+      padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 10),
+      child: Tooltip(
+        message: tooltip,
+        child: AnimatedPressCard(
           onTap: onTap,
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
+          child: Container(
+            height: 44,
+            decoration: BoxDecoration(
+              color: selected ? scheme.primary : Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(icon, size: 22, color: fg),
+                if (showDot)
+                  Positioned(
+                    top: 8,
+                    right: 14,
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: badge!.isCount
+                            ? AppColors.expense
+                            : scheme.primary,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: scheme.surface, width: 1.5),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

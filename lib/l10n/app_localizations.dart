@@ -1917,6 +1917,42 @@ abstract class AppLocalizations {
   /// **'App'**
   String get drawerSectionApp;
 
+  /// No description provided for @drawerSearchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar…'**
+  String get drawerSearchHint;
+
+  /// No description provided for @drawerNoResults.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada encontrado no menu.'**
+  String get drawerNoResults;
+
+  /// No description provided for @drawerDarkMode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Modo escuro'**
+  String get drawerDarkMode;
+
+  /// No description provided for @drawerExpand.
+  ///
+  /// In pt, this message translates to:
+  /// **'Expandir menu'**
+  String get drawerExpand;
+
+  /// No description provided for @drawerCollapse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recolher menu'**
+  String get drawerCollapse;
+
+  /// No description provided for @drawerReportsOverview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Visão geral'**
+  String get drawerReportsOverview;
+
   /// No description provided for @drawerSettings.
   ///
   /// In pt, this message translates to:
