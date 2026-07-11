@@ -103,6 +103,8 @@ function routerSystem(today: string, categories: { id: string; name: string }[])
     '"end" é EXCLUSIVO. Categorias (id → nome):',
     ...categories.map((c) => `  ${c.id} → ${c.name}`),
     'Para categoria, escolha o id cujo nome mais combina; se nenhum, use FALLBACK.',
+    'Dicas: "compra/gasto mais caro(a)", "maior compra/gasto/despesa", "onde gastei mais" → TOP_GASTOS.',
+    'GASTO_POR_TAG só quando o usuário citar explicitamente uma etiqueta/tag; nunca use tag para "mais caro".',
   ].join('\n');
 }
 
@@ -165,7 +167,7 @@ function keywordRoute(
   if (/(previs|ritmo|fecho|vermelho|fim do m[êe]s)/.test(q)) {
     return { intent: 'PREVISAO_FIM_MES', params: { month } };
   }
-  if (/(top|maior|maiores)/.test(q)) {
+  if (/(top|maior|maiores|mais car[oa]s?|mais alto|mais elevad|compra mais)/.test(q)) {
     return { intent: 'TOP_GASTOS', params: { start, end, limit: 5 } };
   }
   if (cat && /(gast|gastei|gasto|paguei|despes)/.test(q)) {
