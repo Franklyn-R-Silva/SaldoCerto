@@ -22,11 +22,14 @@ type Intent =
   | 'PREVISAO_FIM_MES'
   | 'COMPARA_MESES'
   | 'LISTA_TRANSACOES'
+  | 'MAIORES_COMPRAS'
+  | 'CONSELHO'
   | 'FALLBACK';
 
 const INTENTS = new Set<Intent>([
   'SALDO_MES', 'GASTO_POR_CATEGORIA', 'GASTO_POR_TAG', 'TOP_GASTOS',
-  'PREVISAO_FIM_MES', 'COMPARA_MESES', 'LISTA_TRANSACOES', 'FALLBACK',
+  'PREVISAO_FIM_MES', 'COMPARA_MESES', 'LISTA_TRANSACOES', 'MAIORES_COMPRAS',
+  'CONSELHO', 'FALLBACK',
 ]);
 
 const PROVIDERS = [
@@ -95,14 +98,18 @@ function routerSystem(today: string, categories: { id: string; name: string }[])
     '- SALDO_MES: { "month": "YYYY-MM-01" }',
     '- GASTO_POR_CATEGORIA: { "category_id": <uuid>, "start": "YYYY-MM-DD", "end": "YYYY-MM-DD" }',
     '- GASTO_POR_TAG: { "tag": <string>, "start": "YYYY-MM-DD", "end": "YYYY-MM-DD" }',
-    '- TOP_GASTOS: { "start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "limit": <int> }',
+    '- TOP_GASTOS: { "start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "limit": <int> }  (agrega por CATEGORIA)',
+    '- MAIORES_COMPRAS: { "start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "limit": <int> }  (COMPRAS individuais mais caras, com o NOME — "qual a compra mais cara?", "o que foi essa compra?", "maior compra")',
     '- PREVISAO_FIM_MES: { "month": "YYYY-MM-01" }',
     '- COMPARA_MESES: { "month_a": "YYYY-MM-01", "month_b": "YYYY-MM-01" }',
     '- LISTA_TRANSACOES: { "category_id": <uuid>, "start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "limit": <int> }',
+    '- CONSELHO: {}  (perguntas AMPLAS de análise/conselho: "como economizar", "onde cortar", "como estão minhas finanças", "estou indo bem?", "dicas")',
     '- FALLBACK: {}  (quando não entender ou faltar parâmetro)',
     '"end" é EXCLUSIVO. Categorias (id → nome):',
     ...categories.map((c) => `  ${c.id} → ${c.name}`),
     'Para categoria, escolha o id cujo nome mais combina; se nenhum, use FALLBACK.',
+    'Dicas: "compra mais cara", "o que foi essa compra", "maior compra" → MAIORES_COMPRAS. "maiores gastos por categoria", "onde gastei mais" → TOP_GASTOS.',
+    'GASTO_POR_TAG só quando o usuário citar explicitamente uma etiqueta/tag; nunca use tag para "mais caro".',
   ].join('\n');
 }
 
@@ -110,18 +117,20 @@ async function callChat(
   p: typeof PROVIDERS[number],
   system: string,
   user: string,
+  jsonMode = p.jsonMode,
+  temperature = 0,
 ): Promise<string> {
   const key = Deno.env.get(p.keyEnv);
   if (!key) throw new Error(`${p.keyEnv} ausente`);
   const body: Record<string, unknown> = {
     model: p.model,
-    temperature: 0,
+    temperature,
     messages: [
       { role: 'system', content: system },
       { role: 'user', content: user },
     ],
   };
-  if (p.jsonMode) body.response_format = { type: 'json_object' };
+  if (jsonMode) body.response_format = { type: 'json_object' };
   const data = await fetchJson(p.url, {
     method: 'POST',
     headers: {
@@ -165,14 +174,21 @@ function keywordRoute(
   if (/(previs|ritmo|fecho|vermelho|fim do m[êe]s)/.test(q)) {
     return { intent: 'PREVISAO_FIM_MES', params: { month } };
   }
-  if (/(top|maior|maiores)/.test(q)) {
+  // "por categoria" → agregado; senão, as COMPRAS individuais mais caras (com nome).
+  if (/categoria/.test(q) && /(top|maior|maiores|mais gast|onde)/.test(q)) {
     return { intent: 'TOP_GASTOS', params: { start, end, limit: 5 } };
+  }
+  if (/(top|maior|maiores|mais car[oa]s?|mais alto|mais elevad|compra mais|o que foi (a |essa )?compra|maior compra)/.test(q)) {
+    return { intent: 'MAIORES_COMPRAS', params: { start, end, limit: 5 } };
   }
   if (cat && /(gast|gastei|gasto|paguei|despes)/.test(q)) {
     return { intent: 'GASTO_POR_CATEGORIA', params: { category_id: cat.id, start, end } };
   }
   if (/(saldo|sobrou|sobra|quanto tenho|quanto me resta)/.test(q)) {
     return { intent: 'SALDO_MES', params: { month } };
+  }
+  if (/(conselho|dica|como (posso )?(economizar|melhorar|cortar|poupar|guardar|organizar)|onde (posso )?(cortar|economizar)|sa[úu]de financeira|o que (voc[êe] )?acha|an[áa]lise|analis|recomend|estou indo bem|como est[ãa]o? (minhas|meus)|d[áa] pra (economizar|melhorar))/.test(q)) {
+    return { intent: 'CONSELHO', params: { month, start, end } };
   }
   return { intent: 'FALLBACK', params: {} };
 }
@@ -226,6 +242,18 @@ async function compute(
     case 'TOP_GASTOS':
       return rows(await supabase.rpc('assistant_top_gastos',
         { p_start: p.start, p_end: p.end, p_limit: p.limit ?? 5 }));
+    case 'MAIORES_COMPRAS': {
+      try {
+        return rows(await supabase.rpc('assistant_maiores_compras',
+          { p_start: p.start, p_end: p.end, p_limit: p.limit ?? 5 }));
+      } catch (_e) {
+        // RPC ainda não aplicado (migration 0026) → agregado por categoria, sem nome.
+        const cats = rows(await supabase.rpc('assistant_top_gastos',
+          { p_start: p.start, p_end: p.end, p_limit: p.limit ?? 5 }));
+        return cats.map((r: any) =>
+          ({ description: null, amount: r.total, category_id: r.category_id }));
+      }
+    }
     case 'PREVISAO_FIM_MES':
       return one(await supabase.rpc('assistant_previsao', { p_month: p.month }));
     case 'COMPARA_MESES':
@@ -234,6 +262,15 @@ async function compute(
     case 'LISTA_TRANSACOES':
       return rows(await supabase.rpc('assistant_lista_categoria',
         { p_category_id: p.category_id, p_start: p.start, p_end: p.end, p_limit: p.limit ?? 10 }));
+    case 'CONSELHO': {
+      // A snapshot of the month so the expert can advise on real numbers.
+      const [saldo, top, prev] = await Promise.all([
+        supabase.rpc('assistant_saldo_mes', { p_month: p.month }),
+        supabase.rpc('assistant_top_gastos', { p_start: p.start, p_end: p.end, p_limit: 5 }),
+        supabase.rpc('assistant_previsao', { p_month: p.month }),
+      ]);
+      return { saldo: one(saldo), top: rows(top), previsao: one(prev) };
+    }
     default:
       return null;
   }
@@ -270,7 +307,14 @@ function formatAnswer(
       if (!list.length) return 'Não achei gastos nesse período.';
       const linhas = list.map((r, i) =>
         `${i + 1}. ${catName.get(r.category_id) ?? 'Sem categoria'}: ${money(r.total)}`);
-      return `Seus maiores gastos:\n${linhas.join('\n')}`;
+      return `Seus maiores gastos por categoria:\n${linhas.join('\n')}`;
+    }
+    case 'MAIORES_COMPRAS': {
+      const list = (result ?? []) as any[];
+      if (!list.length) return 'Não achei compras nesse período.';
+      const linhas = list.map((r, i) =>
+        `${i + 1}. ${r.description || catName.get(r.category_id) || 'Sem descrição'}: ${money(r.amount)}`);
+      return `Suas compras mais caras:\n${linhas.join('\n')}`;
     }
     case 'PREVISAO_FIM_MES': {
       if (!result) return 'Não encontrei dados para projetar o mês.';
@@ -298,9 +342,64 @@ function formatAnswer(
       const linhas = list.map((r) => `• ${r.description || 'Sem descrição'}: ${money(r.amount)}`);
       return `Transações de ${nome}:\n${linhas.join('\n')}`;
     }
+    case 'CONSELHO': {
+      const s = result?.saldo;
+      if (!s) {
+        return 'Posso analisar seus números — tente "como estão meus gastos este mês?" ou "onde dá pra economizar?".';
+      }
+      const top = (result?.top ?? []) as any[];
+      const maior = top.length
+        ? ` Seu maior gasto foi ${catName.get(top[0].category_id) ?? 'Sem categoria'} (${money(top[0].total)}).`
+        : '';
+      return `Neste mês: saldo ${money(s.saldo)} (salário ${money(s.salario)}, despesas ${money(s.despesas)}).${maior} ` +
+        'Veja os maiores gastos e a projeção do mês para decidir onde ajustar.';
+    }
     default:
       return 'Não entendi. Tente algo como "quanto gastei com mercado esse mês?".';
   }
+}
+
+// [3b] Resposta com persona de especialista financeiro: um LLM grátis reescreve
+// a resposta a partir dos DADOS já calculados (nunca do banco cru), com tom de
+// consultor + conselho. Fallback: o template acima quando não há LLM/cota.
+const PERSONA = [
+  'Você é um consultor financeiro e economista experiente, didático e prático, do app SaldoCerto (pt-BR).',
+  'Recebe DADOS já calculados e CORRETOS. NUNCA invente, altere ou estime números — use apenas os fornecidos.',
+  'Responda com clareza e tom de especialista acessível (sem jargão), falando com o usuário na 2ª pessoa.',
+  'Quando fizer sentido: contextualize (% da renda, comparações), aponte o que chama atenção e dê 1 a 3 conselhos PRÁTICOS e específicos.',
+  'Seja conciso: 2 a 5 frases OU alguns bullets curtos. Use R$ quando houver valores. Não invente categorias.',
+  'Se os dados vierem vazios/insuficientes, diga isso com gentileza e sugira o que registrar.',
+].join('\n');
+
+/** Swaps category ids for readable names so the model can talk about them. */
+function withNames(data: any, catName: Map<string, string>): any {
+  const nm = (id: string) => catName.get(id) ?? 'Sem categoria';
+  const mapTop = (arr: any[]) =>
+    arr.map((r) => (r && r.category_id ? { ...r, categoria: nm(r.category_id) } : r));
+  if (Array.isArray(data)) return mapTop(data);
+  if (data && Array.isArray(data.top)) return { ...data, top: mapTop(data.top) };
+  return data;
+}
+
+/** Expert-tone answer grounded in [data]. Null when no LLM is available. */
+async function personaAnswer(
+  question: string,
+  intent: Intent,
+  data: any,
+): Promise<string | null> {
+  const user = `Pergunta do usuário: "${question}"\n` +
+    `Intenção detectada: ${intent}\n` +
+    `Dados (já calculados, corretos): ${JSON.stringify(data)}`;
+  for (const p of PROVIDERS) {
+    if (!Deno.env.get(p.keyEnv)) continue;
+    try {
+      const text = (await callChat(p, PERSONA, user, false, 0.5)).trim();
+      if (text) return text;
+    } catch (e) {
+      console.error(`persona ${p.name} falhou:`, String((e as any)?.message ?? e));
+    }
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -329,8 +428,18 @@ Deno.serve(async (req) => {
     if (intent === 'FALLBACK') {
       return json({ intent, via, answer: formatAnswer('FALLBACK', {}, null, catName) });
     }
+    // CONSELHO from the LLM router may omit the period — default to this month.
+    if (intent === 'CONSELHO') {
+      const b = monthBounds(today);
+      params.month ??= b.month;
+      params.start ??= b.start;
+      params.end ??= b.end;
+    }
     const result = await compute(supabase, intent, params);
-    const answer = formatAnswer(intent, params, result, catName);
+    // Expert-tone answer over the EXACT data; fall back to the code template.
+    const answer =
+      (await personaAnswer(question, intent, withNames(result, catName))) ??
+      formatAnswer(intent, params, result, catName);
     return json({ intent, via, data: result, answer });
   } catch (e) {
     console.error('ask error:', e);
