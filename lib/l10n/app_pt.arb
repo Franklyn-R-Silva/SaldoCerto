@@ -898,5 +898,8 @@
   "assistantLike": "Útil",
   "assistantDislike": "Não útil",
   "assistantRename": "Renomear",
-  "assistantRenameHint": "Nome da conversa"
+  "assistantRenameHint": "Nome da conversa",
+  "assistantSuggestCompare": "Como este mês se compara ao anterior?",
+  "assistantSuggestListCategory": "Liste minhas compras de {category}",
+  "@assistantSuggestListCategory": { "placeholders": { "category": { "type": "String" } } }
 }

@@ -827,5 +827,7 @@
   "assistantLike": "Útil",
   "assistantDislike": "No útil",
   "assistantRename": "Renombrar",
-  "assistantRenameHint": "Nombre de la conversación"
+  "assistantRenameHint": "Nombre de la conversación",
+  "assistantSuggestCompare": "¿Cómo se compara este mes con el anterior?",
+  "assistantSuggestListCategory": "Lista mis compras de {category}"
 }

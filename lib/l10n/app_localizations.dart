@@ -4874,6 +4874,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Nome da conversa'**
   String get assistantRenameHint;
+
+  /// No description provided for @assistantSuggestCompare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como este mês se compara ao anterior?'**
+  String get assistantSuggestCompare;
+
+  /// No description provided for @assistantSuggestListCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liste minhas compras de {category}'**
+  String assistantSuggestListCategory(String category);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

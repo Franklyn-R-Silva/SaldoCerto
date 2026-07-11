@@ -827,5 +827,7 @@
   "assistantLike": "Helpful",
   "assistantDislike": "Not helpful",
   "assistantRename": "Rename",
-  "assistantRenameHint": "Conversation name"
+  "assistantRenameHint": "Conversation name",
+  "assistantSuggestCompare": "How does this month compare to last?",
+  "assistantSuggestListCategory": "List my {category} purchases"
 }

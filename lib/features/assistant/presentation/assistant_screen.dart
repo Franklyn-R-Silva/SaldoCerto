@@ -88,7 +88,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       l10n.assistantSuggestBalance,
       l10n.assistantSuggestTop,
       l10n.assistantSuggestForecast,
+      l10n.assistantSuggestCompare,
       for (final n in names) l10n.assistantSuggestCategory(n),
+      if (names.isNotEmpty) l10n.assistantSuggestListCategory(names.first),
     ];
   }
 

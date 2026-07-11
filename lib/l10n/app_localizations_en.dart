@@ -2668,4 +2668,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantRenameHint => 'Conversation name';
+
+  @override
+  String get assistantSuggestCompare => 'How does this month compare to last?';
+
+  @override
+  String assistantSuggestListCategory(String category) {
+    return 'List my $category purchases';
+  }
 }
