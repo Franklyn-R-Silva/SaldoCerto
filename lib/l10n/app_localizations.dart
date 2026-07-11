@@ -111,6 +111,138 @@ abstract class AppLocalizations {
   /// **'Ajuda'**
   String get infoHintLabel;
 
+  /// No description provided for @infoSpentTodayTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gasto de hoje'**
+  String get infoSpentTodayTitle;
+
+  /// No description provided for @infoSpentTodayBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Soma só das despesas lançadas hoje. Serve para acompanhar o dia e não estourar o orçamento antes do fim do mês.'**
+  String get infoSpentTodayBody;
+
+  /// No description provided for @infoSpentWeekTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gasto da semana'**
+  String get infoSpentWeekTitle;
+
+  /// No description provided for @infoSpentWeekBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Soma das despesas dos últimos dias desta semana. Útil para perceber semanas mais pesadas e ajustar o resto do mês.'**
+  String get infoSpentWeekBody;
+
+  /// No description provided for @infoBudgetsByCategoryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é orçamento por categoria?'**
+  String get infoBudgetsByCategoryTitle;
+
+  /// No description provided for @infoBudgetsByCategoryBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'É o limite de gasto que você define por categoria (Alimentação, Transporte…). A barra mostra quanto já usou. Ao passar de 100% aparece um aviso — mas você ainda pode gastar se precisar.'**
+  String get infoBudgetsByCategoryBody;
+
+  /// No description provided for @infoSpendingByCategoryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesas por categoria'**
+  String get infoSpendingByCategoryTitle;
+
+  /// No description provided for @infoSpendingByCategoryBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'O gráfico mostra para onde foi seu dinheiro no mês: qual categoria pesou mais. Serve para enxergar rápido onde dá para cortar.'**
+  String get infoSpendingByCategoryBody;
+
+  /// No description provided for @infoTrendTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tendência dos últimos meses'**
+  String get infoTrendTitle;
+
+  /// No description provided for @infoTrendBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entradas e saídas dos últimos meses lado a lado. Ajuda a ver se você está economizando, gastando mais ou estável ao longo do tempo.'**
+  String get infoTrendBody;
+
+  /// No description provided for @infoCreditCardsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fatura x limite do cartão'**
+  String get infoCreditCardsTitle;
+
+  /// No description provided for @infoCreditCardsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fatura é o quanto você já gastou no ciclo atual. Limite é o teto que o banco libera. A fatura pode estar baixa e ainda sobrar limite — são coisas diferentes.'**
+  String get infoCreditCardsBody;
+
+  /// No description provided for @infoTotalBudgetedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é \'total orçado\'?'**
+  String get infoTotalBudgetedTitle;
+
+  /// No description provided for @infoTotalBudgetedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Soma de todos os limites que você definiu para as categorias. Se for menor que sua renda, sobra dinheiro a distribuir; se for maior, seus orçamentos passam do que você ganha.'**
+  String get infoTotalBudgetedBody;
+
+  /// No description provided for @infoFixedBillsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas fixas × Gastos'**
+  String get infoFixedBillsTitle;
+
+  /// No description provided for @infoFixedBillsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas fixas são despesas que se repetem todo mês (aluguel, assinaturas). Gastos são as compras do dia a dia que você registra uma a uma. As duas, somadas, saem da sua renda para formar o saldo do mês.'**
+  String get infoFixedBillsBody;
+
+  /// No description provided for @infoRecurringIncomeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Renda recorrente'**
+  String get infoRecurringIncomeTitle;
+
+  /// No description provided for @infoRecurringIncomeBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entradas que se repetem todo mês (salário, bônus fixo, freela recorrente). Registrar todas dá uma visão real de quanto entra e melhora o cálculo do saldo.'**
+  String get infoRecurringIncomeBody;
+
+  /// No description provided for @infoMonthlyHistoryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Histórico mensal'**
+  String get infoMonthlyHistoryTitle;
+
+  /// No description provided for @infoMonthlyHistoryBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista dos seus meses com o total de cada um. Toque num mês para ver o detalhe. Serve para comparar períodos e enxergar tendências de longo prazo.'**
+  String get infoMonthlyHistoryBody;
+
+  /// No description provided for @infoInsightsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que são insights?'**
+  String get infoInsightsTitle;
+
+  /// No description provided for @infoInsightsBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Análises automáticas do seu dinheiro: o app detecta padrões (categoria que disparou, renda que caiu, gasto fora do comum) e te avisa, para você decidir melhor.'**
+  String get infoInsightsBody;
+
   /// No description provided for @infoBalanceTitle.
   ///
   /// In pt, this message translates to:
@@ -194,18 +326,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'No cartão de crédito o gasto não sai na hora: ele entra na fatura que está aberta. Se você compra depois do dia de fechamento, cai na fatura do mês seguinte — por isso o valor conta no mês em que a fatura fecha, não no dia da compra.'**
   String get infoInvoiceBody;
-
-  /// No description provided for @infoFixedBillsTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Contas fixas × Gastos'**
-  String get infoFixedBillsTitle;
-
-  /// No description provided for @infoFixedBillsBody.
-  ///
-  /// In pt, this message translates to:
-  /// **'Contas fixas são despesas que se repetem todo mês (aluguel, assinaturas). Gastos são as compras do dia a dia que você registra uma a uma. As duas, somadas, saem da sua renda para formar o saldo do mês.'**
-  String get infoFixedBillsBody;
 
   /// No description provided for @infoSavingsRateTitle.
   ///

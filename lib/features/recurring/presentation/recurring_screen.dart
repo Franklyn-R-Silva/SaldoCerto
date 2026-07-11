@@ -13,6 +13,7 @@ import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/info_hint.dart';
 import '../../../core/widgets/list_skeleton.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../budget/domain/category_icons.dart';
@@ -125,10 +126,21 @@ class _TotalHeader extends ConsumerWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.recurringFixedCommitments,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          )),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(l10n.recurringFixedCommitments,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              )),
+                          const SizedBox(width: 4),
+                          InfoHint(
+                            title: l10n.infoFixedBillsTitle,
+                            message: l10n.infoFixedBillsBody,
+                            size: 15,
+                          ),
+                        ],
+                      ),
                       Text(l10n.recurringMonthlyActiveTotal,
                           style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant)),
@@ -167,6 +179,12 @@ class _TotalHeader extends ConsumerWidget {
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         )),
+                    const SizedBox(width: 4),
+                    InfoHint(
+                      title: l10n.infoRecurringIncomeTitle,
+                      message: l10n.infoRecurringIncomeBody,
+                      size: 15,
+                    ),
                   ],
                 ),
                 _HeaderAmount(

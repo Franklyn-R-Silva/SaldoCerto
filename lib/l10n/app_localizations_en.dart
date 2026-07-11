@@ -18,6 +18,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get infoHintLabel => 'Help';
 
   @override
+  String get infoSpentTodayTitle => 'Spent today';
+
+  @override
+  String get infoSpentTodayBody =>
+      'Only the expenses logged today. Helps you track the day and avoid blowing the budget before month-end.';
+
+  @override
+  String get infoSpentWeekTitle => 'Spent this week';
+
+  @override
+  String get infoSpentWeekBody =>
+      'The expenses from the recent days of this week. Useful to spot heavier weeks and adjust the rest of the month.';
+
+  @override
+  String get infoBudgetsByCategoryTitle => 'What is a category budget?';
+
+  @override
+  String get infoBudgetsByCategoryBody =>
+      'The monthly spending limit you set per category (Food, Transport…). The bar shows how much you\'ve used. Past 100% you get a warning — but you can still spend if needed.';
+
+  @override
+  String get infoSpendingByCategoryTitle => 'Spending by category';
+
+  @override
+  String get infoSpendingByCategoryBody =>
+      'The chart shows where your money went this month — which category weighed most. A quick way to see where to cut.';
+
+  @override
+  String get infoTrendTitle => 'Recent-months trend';
+
+  @override
+  String get infoTrendBody =>
+      'Income and expenses of the last months side by side. Helps you see whether you\'re saving, spending more, or steady over time.';
+
+  @override
+  String get infoCreditCardsTitle => 'Invoice vs. card limit';
+
+  @override
+  String get infoCreditCardsBody =>
+      'The invoice is what you\'ve spent in the current cycle. The limit is the ceiling your bank allows. A low invoice can still leave limit available — they\'re different.';
+
+  @override
+  String get infoTotalBudgetedTitle => 'What is \'total budgeted\'?';
+
+  @override
+  String get infoTotalBudgetedBody =>
+      'The sum of all the limits you set across categories. Below your income means money still to allocate; above it means your budgets exceed what you earn.';
+
+  @override
+  String get infoFixedBillsTitle => 'Fixed bills × Expenses';
+
+  @override
+  String get infoFixedBillsBody =>
+      'Fixed bills are expenses that repeat every month (rent, subscriptions). Expenses are the day-to-day purchases you log one by one. Both, added together, come out of your income to form the month\'s balance.';
+
+  @override
+  String get infoRecurringIncomeTitle => 'Recurring income';
+
+  @override
+  String get infoRecurringIncomeBody =>
+      'Income that repeats monthly (salary, fixed bonus, recurring freelance). Logging all of it gives a real picture of what comes in and improves your balance.';
+
+  @override
+  String get infoMonthlyHistoryTitle => 'Monthly history';
+
+  @override
+  String get infoMonthlyHistoryBody =>
+      'A list of your months with each one\'s total. Tap a month for the detail. Use it to compare periods and spot long-term trends.';
+
+  @override
+  String get infoInsightsTitle => 'What are insights?';
+
+  @override
+  String get infoInsightsBody =>
+      'Automatic analyses of your money: the app spots patterns (a category that spiked, income that dropped, an unusual expense) and flags them so you can decide better.';
+
+  @override
   String get infoBalanceTitle => 'What is the balance?';
 
   @override
@@ -65,13 +142,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get infoInvoiceBody =>
       'On a credit card the money doesn\'t leave right away: the purchase goes on the open invoice. If you buy after the closing day, it lands on next month\'s invoice — so the amount counts in the month the invoice closes, not on the purchase day.';
-
-  @override
-  String get infoFixedBillsTitle => 'Fixed bills × Expenses';
-
-  @override
-  String get infoFixedBillsBody =>
-      'Fixed bills are expenses that repeat every month (rent, subscriptions). Expenses are the day-to-day purchases you log one by one. Both, added together, come out of your income to form the month\'s balance.';
 
   @override
   String get infoSavingsRateTitle => 'What is the savings rate?';

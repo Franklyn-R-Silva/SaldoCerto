@@ -18,6 +18,83 @@ class AppLocalizationsPt extends AppLocalizations {
   String get infoHintLabel => 'Ajuda';
 
   @override
+  String get infoSpentTodayTitle => 'Gasto de hoje';
+
+  @override
+  String get infoSpentTodayBody =>
+      'Soma só das despesas lançadas hoje. Serve para acompanhar o dia e não estourar o orçamento antes do fim do mês.';
+
+  @override
+  String get infoSpentWeekTitle => 'Gasto da semana';
+
+  @override
+  String get infoSpentWeekBody =>
+      'Soma das despesas dos últimos dias desta semana. Útil para perceber semanas mais pesadas e ajustar o resto do mês.';
+
+  @override
+  String get infoBudgetsByCategoryTitle => 'O que é orçamento por categoria?';
+
+  @override
+  String get infoBudgetsByCategoryBody =>
+      'É o limite de gasto que você define por categoria (Alimentação, Transporte…). A barra mostra quanto já usou. Ao passar de 100% aparece um aviso — mas você ainda pode gastar se precisar.';
+
+  @override
+  String get infoSpendingByCategoryTitle => 'Despesas por categoria';
+
+  @override
+  String get infoSpendingByCategoryBody =>
+      'O gráfico mostra para onde foi seu dinheiro no mês: qual categoria pesou mais. Serve para enxergar rápido onde dá para cortar.';
+
+  @override
+  String get infoTrendTitle => 'Tendência dos últimos meses';
+
+  @override
+  String get infoTrendBody =>
+      'Entradas e saídas dos últimos meses lado a lado. Ajuda a ver se você está economizando, gastando mais ou estável ao longo do tempo.';
+
+  @override
+  String get infoCreditCardsTitle => 'Fatura x limite do cartão';
+
+  @override
+  String get infoCreditCardsBody =>
+      'Fatura é o quanto você já gastou no ciclo atual. Limite é o teto que o banco libera. A fatura pode estar baixa e ainda sobrar limite — são coisas diferentes.';
+
+  @override
+  String get infoTotalBudgetedTitle => 'O que é \'total orçado\'?';
+
+  @override
+  String get infoTotalBudgetedBody =>
+      'Soma de todos os limites que você definiu para as categorias. Se for menor que sua renda, sobra dinheiro a distribuir; se for maior, seus orçamentos passam do que você ganha.';
+
+  @override
+  String get infoFixedBillsTitle => 'Contas fixas × Gastos';
+
+  @override
+  String get infoFixedBillsBody =>
+      'Contas fixas são despesas que se repetem todo mês (aluguel, assinaturas). Gastos são as compras do dia a dia que você registra uma a uma. As duas, somadas, saem da sua renda para formar o saldo do mês.';
+
+  @override
+  String get infoRecurringIncomeTitle => 'Renda recorrente';
+
+  @override
+  String get infoRecurringIncomeBody =>
+      'Entradas que se repetem todo mês (salário, bônus fixo, freela recorrente). Registrar todas dá uma visão real de quanto entra e melhora o cálculo do saldo.';
+
+  @override
+  String get infoMonthlyHistoryTitle => 'Histórico mensal';
+
+  @override
+  String get infoMonthlyHistoryBody =>
+      'Lista dos seus meses com o total de cada um. Toque num mês para ver o detalhe. Serve para comparar períodos e enxergar tendências de longo prazo.';
+
+  @override
+  String get infoInsightsTitle => 'O que são insights?';
+
+  @override
+  String get infoInsightsBody =>
+      'Análises automáticas do seu dinheiro: o app detecta padrões (categoria que disparou, renda que caiu, gasto fora do comum) e te avisa, para você decidir melhor.';
+
+  @override
   String get infoBalanceTitle => 'O que é o saldo?';
 
   @override
@@ -65,13 +142,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get infoInvoiceBody =>
       'No cartão de crédito o gasto não sai na hora: ele entra na fatura que está aberta. Se você compra depois do dia de fechamento, cai na fatura do mês seguinte — por isso o valor conta no mês em que a fatura fecha, não no dia da compra.';
-
-  @override
-  String get infoFixedBillsTitle => 'Contas fixas × Gastos';
-
-  @override
-  String get infoFixedBillsBody =>
-      'Contas fixas são despesas que se repetem todo mês (aluguel, assinaturas). Gastos são as compras do dia a dia que você registra uma a uma. As duas, somadas, saem da sua renda para formar o saldo do mês.';
 
   @override
   String get infoSavingsRateTitle => 'O que é a taxa de poupança?';

@@ -121,6 +121,8 @@ class _BudgetSummaryHeader extends ConsumerWidget {
                   label: l10n.budgetTotalBudgeted,
                   value: budgeted,
                   color: theme.colorScheme.primary,
+                  infoTitle: l10n.infoTotalBudgetedTitle,
+                  infoMessage: l10n.infoTotalBudgetedBody,
                 ),
               ),
               Expanded(

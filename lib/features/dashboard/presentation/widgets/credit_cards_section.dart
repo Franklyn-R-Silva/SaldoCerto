@@ -47,6 +47,12 @@ class CreditCardsSection extends ConsumerWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+              const SizedBox(width: 6),
+              InfoHint(
+                title: l10n.infoCreditCardsTitle,
+                message: l10n.infoCreditCardsBody,
+                size: 16,
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),

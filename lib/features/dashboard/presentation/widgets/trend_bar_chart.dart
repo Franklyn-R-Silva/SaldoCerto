@@ -10,6 +10,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
+import '../../../../core/widgets/info_hint.dart';
 import '../../../reports/presentation/reports_providers.dart';
 
 /// The dashboard's 6-month income-vs-expense trend, as grouped bars. Sibling of
@@ -43,6 +44,12 @@ class TrendBarChart extends ConsumerWidget {
                     l10n.dashboardTrendTitle,
                     style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(width: 6),
+                  InfoHint(
+                    title: l10n.infoTrendTitle,
+                    message: l10n.infoTrendBody,
+                    size: 16,
                   ),
                 ],
               ),
