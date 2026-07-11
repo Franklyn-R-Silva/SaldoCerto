@@ -18,10 +18,13 @@ class AssistantRepository {
 
   final SupabaseClient _client;
 
-  Future<AssistantReply> ask(String question) async {
+  Future<AssistantReply> ask(
+    String question, {
+    List<Map<String, String>> history = const [],
+  }) async {
     try {
-      final res =
-          await _client.functions.invoke('ask', body: {'question': question});
+      final res = await _client.functions.invoke('ask',
+          body: {'question': question, 'history': history});
       final data = (res.data as Map?)?.cast<String, dynamic>() ?? const {};
       return AssistantReply.fromMap(data);
     } catch (e, s) {

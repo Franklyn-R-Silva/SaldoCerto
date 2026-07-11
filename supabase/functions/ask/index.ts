@@ -62,6 +62,16 @@ const monthName = (s: string) =>
   new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
     .format(new Date(`${s}T00:00:00`));
 
+type Turn = { role: string; content: string };
+
+/** Recent turns as plain text, to give the model conversation context. */
+function historyText(history: Turn[]): string {
+  if (!history.length) return '';
+  const lines = history.map((h) =>
+    `${h.role === 'assistant' ? 'Assistente' : 'Usuário'}: ${h.content}`);
+  return `Conversa recente:\n${lines.join('\n')}`;
+}
+
 async function fetchJson(url: string, init: RequestInit, ms = 12_000): Promise<any> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms);
@@ -243,17 +253,23 @@ async function route(
   question: string,
   today: string,
   categories: { id: string; name: string }[],
+  history: Turn[] = [],
 ): Promise<{ intent: Intent; params: Record<string, any>; via: string }> {
   // Fast-path: palavra-chave PRIMEIRO → 0 token nas perguntas comuns.
   const kw = keywordRoute(question, today, categories);
   if (kw.intent !== 'FALLBACK') return { ...kw, via: 'keyword' };
 
   // Só as perguntas ambíguas/novas gastam token, na cascata de LLMs grátis.
+  // O contexto recente resolve follow-ups ("e no mês passado?", "e transporte?").
   const system = routerSystem(today, categories);
+  const ctx = historyText(history);
+  const userMsg = ctx
+    ? `${ctx}\n\nPergunta ATUAL (classifique ESTA, usando o contexto acima): "${question}"`
+    : question;
   for (const p of PROVIDERS) {
     if (!Deno.env.get(p.keyEnv)) continue;
     try {
-      const parsed = parseIntent(await callChat(p, system, question));
+      const parsed = parseIntent(await callChat(p, system, userMsg));
       if (parsed) return { ...parsed, via: p.name };
     } catch (e) {
       console.error(`router ${p.name} falhou:`, String((e as any)?.message ?? e));
@@ -317,13 +333,16 @@ async function compute(
         ? `${my - 1}-12-01`
         : `${my}-${String(mm - 1).padStart(2, '0')}-01`;
       const b = { p_start: p.start, p_end: p.end, p_limit: 5 };
-      const [saldo, cats, compras, prev, compara] = await Promise.all([
+      const [saldo, cats, compras, prev, compara, orc, anom] = await Promise.all([
         supabase.rpc('assistant_saldo_mes', { p_month: p.month }).then(one).catch(() => null),
         supabase.rpc('assistant_top_gastos', b).then(rows).catch(() => []),
         supabase.rpc('assistant_maiores_compras', b).then(rows).catch(() => []),
         supabase.rpc('assistant_previsao', { p_month: p.month }).then(one).catch(() => null),
         supabase.rpc('assistant_compara', { p_month_a: p.month, p_month_b: prevMonth })
           .then(one).catch(() => null),
+        supabase.rpc('assistant_orcamento', { p_month: p.month }).then(rows).catch(() => []),
+        supabase.rpc('assistant_anomalias', { p_start: p.start, p_end: p.end })
+          .then(rows).catch(() => []),
       ]);
       return {
         saldo,
@@ -331,6 +350,8 @@ async function compute(
         maioresCompras: compras,
         previsao: prev,
         comparaMesAnterior: compara,
+        orcamentoPorCategoria: orc,
+        possiveisErros: anom,
       };
     }
     default:
@@ -428,13 +449,16 @@ function formatAnswer(
 // a resposta a partir dos DADOS já calculados (nunca do banco cru), com tom de
 // consultor + conselho. Fallback: o template acima quando não há LLM/cota.
 const PERSONA = [
-  'Você é um consultor financeiro e economista experiente, didático e prático, do app SaldoCerto (pt-BR).',
-  'Recebe DADOS já calculados e CORRETOS. NUNCA invente, altere ou estime números — use apenas os fornecidos.',
-  'Responda com clareza e tom de especialista acessível (sem jargão), falando com o usuário na 2ª pessoa.',
-  'Quando fizer sentido: contextualize (% da renda, comparações), aponte o que chama atenção e dê 1 a 3 conselhos PRÁTICOS e específicos.',
-  'Seja conciso: 2 a 5 frases OU alguns bullets curtos. Use R$ quando houver valores. Não invente categorias.',
-  'Se os dados vierem vazios/insuficientes, diga isso com gentileza e sugira o que registrar.',
-  'Se a pergunta NÃO for sobre as finanças pessoais do usuário (ou não der para responder com os dados), diga com gentileza que você só ajuda com as finanças dele no SaldoCerto e dê 2 exemplos do que ele pode perguntar.',
+  'Você é um consultor financeiro e economista experiente, didático e prático, do app SaldoCerto. Fala na 2ª pessoa, sem jargão.',
+  'IDIOMA: responda SEMPRE no mesmo idioma em que o usuário escreveu (português, inglês, espanhol…).',
+  'Os NÚMEROS que você recebe são calculados direto do banco do usuário e são EXATOS — nunca invente, altere ou estime valores; use só os fornecidos. Se perguntarem "tem certeza?", explique que os valores vêm do cálculo exato dos lançamentos dele.',
+  'Seja um CONSELHEIRO proativo: além de responder, quando couber diga o que RECOMENDA, o que dá pra MELHORAR, onde CORTAR e no que segurar o gasto — de forma específica e acionável.',
+  'Para "quanto devo gastar", use a régua 50/30/20 sobre a renda (50% necessidades, 30% desejos, 20% poupança) e compare com o que os dados mostram.',
+  'Se algum dado parecer ERRADO (um gasto muito fora do padrão da categoria, possível dígito a mais, categoria estranha), aponte com cuidado e sugira revisar — sem afirmar categoricamente que está errado. Use o campo de possíveis erros, se houver.',
+  'Contextualize com % da renda e comparações quando ajudar. Seja conciso: 2 a 5 frases OU bullets curtos. Use R$ nos valores. Não invente categorias.',
+  'Se explicar um conceito ("o que você sabe sobre..."), seja curto, prático e com um exemplo.',
+  'Se os dados vierem vazios/insuficientes, diga com gentileza e sugira o que registrar.',
+  'Se a pergunta NÃO for sobre as finanças pessoais do usuário, diga com gentileza que você só ajuda com as finanças dele no SaldoCerto e dê 2 exemplos.',
 ].join('\n');
 
 /** Swaps category ids for readable names so the model can talk about them. */
@@ -458,8 +482,10 @@ async function personaAnswer(
   question: string,
   intent: Intent,
   data: any,
+  history: Turn[] = [],
 ): Promise<string | null> {
-  const user = `Pergunta do usuário: "${question}"\n` +
+  const ctx = historyText(history);
+  const user = `${ctx ? ctx + '\n\n' : ''}Pergunta do usuário: "${question}"\n` +
     `Intenção detectada: ${intent}\n` +
     `Dados (já calculados, corretos): ${JSON.stringify(data)}`;
   for (const p of PROVIDERS) {
@@ -486,17 +512,28 @@ Deno.serve(async (req) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return json({ error: 'unauthorized' }, 401);
 
-    const { question } = await req.json();
+    const body = await req.json();
+    const question = body?.question;
     if (!question || typeof question !== 'string') {
       return json({ error: 'bad_request' }, 400);
     }
+    // Histórico recente (opcional) para resolver perguntas de acompanhamento.
+    const history: Turn[] = Array.isArray(body?.history)
+      ? body.history
+          .filter((h: any) => h && typeof h.content === 'string' && h.content.trim())
+          .slice(-6)
+          .map((h: any) => ({
+            role: h.role === 'assistant' ? 'assistant' : 'user',
+            content: String(h.content).slice(0, 400),
+          }))
+      : [];
 
     const { data: cats } = await supabase.from('categories').select('id, name');
     const catList = (cats ?? []) as { id: string; name: string }[];
     const catName = new Map(catList.map((c) => [c.id, c.name]));
     const today = new Date().toISOString().slice(0, 10);
 
-    const routed = await route(question, today, catList);
+    const routed = await route(question, today, catList, history);
     const { params, via } = routed;
     // Robustez: qualquer pergunta não classificada vira CONSELHO — o especialista
     // responde fundamentado nos números reais (e recusa educadamente o que estiver
@@ -513,7 +550,7 @@ Deno.serve(async (req) => {
     const result = await compute(supabase, intent, params);
     // Expert-tone answer over the EXACT data; fall back to the code template.
     const answer =
-      (await personaAnswer(question, intent, withNames(result, catName))) ??
+      (await personaAnswer(question, intent, withNames(result, catName), history)) ??
       formatAnswer(intent, params, result, catName);
     return json({ intent, via, data: result, answer });
   } catch (e) {
