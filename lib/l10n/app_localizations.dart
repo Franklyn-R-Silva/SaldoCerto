@@ -5223,6 +5223,90 @@ abstract class AppLocalizations {
   /// **'Enviar'**
   String get assistantSendTooltip;
 
+  /// No description provided for @assistantDraftTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo lançamento'**
+  String get assistantDraftTitle;
+
+  /// No description provided for @assistantDraftDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançado!'**
+  String get assistantDraftDone;
+
+  /// No description provided for @assistantDraftCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado'**
+  String get assistantDraftCancelled;
+
+  /// No description provided for @assistantDraftDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descrição'**
+  String get assistantDraftDescription;
+
+  /// No description provided for @assistantDraftCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categoria'**
+  String get assistantDraftCategory;
+
+  /// No description provided for @assistantDraftAccount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta'**
+  String get assistantDraftAccount;
+
+  /// No description provided for @assistantDraftDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data'**
+  String get assistantDraftDate;
+
+  /// No description provided for @assistantDraftNoCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem categoria'**
+  String get assistantDraftNoCategory;
+
+  /// No description provided for @assistantDraftExpense.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesa'**
+  String get assistantDraftExpense;
+
+  /// No description provided for @assistantDraftIncome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receita'**
+  String get assistantDraftIncome;
+
+  /// No description provided for @assistantDraftConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar'**
+  String get assistantDraftConfirm;
+
+  /// No description provided for @assistantDraftEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar'**
+  String get assistantDraftEdit;
+
+  /// No description provided for @assistantDraftCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get assistantDraftCancel;
+
+  /// No description provided for @assistantDraftError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não consegui lançar agora. Tente de novo.'**
+  String get assistantDraftError;
+
   /// No description provided for @assistantThinking.
   ///
   /// In pt, this message translates to:

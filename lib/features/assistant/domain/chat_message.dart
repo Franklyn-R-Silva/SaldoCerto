@@ -1,3 +1,6 @@
+// Project imports:
+import 'tx_draft.dart';
+
 /// Who authored a chat line: [user] is what the person typed; [assistant] is the
 /// reply from the `ask` Edge Function (the MSLR orchestrator).
 enum ChatRole { user, assistant }
@@ -10,6 +13,8 @@ class ChatMessage {
     this.isError = false,
     this.via,
     this.feedback = 0,
+    this.draft,
+    this.draftStatus,
   });
 
   final ChatRole role;
@@ -26,12 +31,23 @@ class ChatMessage {
   /// User rating of an assistant reply: `1` 👍, `-1` 👎, `0` none.
   final int feedback;
 
-  ChatMessage copyWith({int? feedback}) => ChatMessage(
+  /// A proposed transaction to confirm ("lançar por IA"). When set, the UI shows
+  /// a confirmation card instead of plain text. Transient — not serialized, so a
+  /// reloaded conversation falls back to [text] (a short summary).
+  final TxDraft? draft;
+
+  /// Lifecycle of [draft]: `'pending'` (buttons shown), `'confirmed'` (inserted)
+  /// or `'cancelled'`. Null when there is no draft.
+  final String? draftStatus;
+
+  ChatMessage copyWith({int? feedback, String? draftStatus}) => ChatMessage(
         role: role,
         text: text,
         isError: isError,
         via: via,
         feedback: feedback ?? this.feedback,
+        draft: draft,
+        draftStatus: draftStatus ?? this.draftStatus,
       );
 
   Map<String, dynamic> toJson() => {
@@ -56,15 +72,34 @@ class ChatMessage {
 /// [intent] is the classified intent and [via] is which free router answered
 /// (`groq`/`openrouter`/`keyword`) — both for display/telemetry, may be null.
 class AssistantReply {
-  const AssistantReply({required this.answer, this.intent, this.via});
+  const AssistantReply({
+    required this.answer,
+    this.intent,
+    this.via,
+    this.ready = false,
+    this.draft,
+  });
 
   final String answer;
   final String? intent;
   final String? via;
 
+  /// For the `LANCAR` intent: true when the draft has every required field and
+  /// the app should show the confirmation card; false while still slot-filling.
+  final bool ready;
+
+  /// The proposed transaction (only for `LANCAR`), partial or complete.
+  final TxDraft? draft;
+
+  bool get isLancar => intent == 'LANCAR';
+
   factory AssistantReply.fromMap(Map<String, dynamic> map) => AssistantReply(
         answer: (map['answer'] as String?)?.trim() ?? '',
         intent: map['intent'] as String?,
         via: map['via'] as String?,
+        ready: (map['ready'] as bool?) ?? false,
+        draft: map['draft'] is Map
+            ? TxDraft.fromMap((map['draft'] as Map).cast<String, dynamic>())
+            : null,
       );
 }

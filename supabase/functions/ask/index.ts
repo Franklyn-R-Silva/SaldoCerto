@@ -26,6 +26,7 @@ type Intent =
   | 'POUPANCA'
   | 'CONTAS'
   | 'METAS'
+  | 'LANCAR'
   | 'CONSELHO'
   | 'FALLBACK';
 
@@ -226,6 +227,17 @@ function keywordRoute(
   const cur = monthBounds(today);
   const { month, start, end } = parsePeriod(q, today);
   const cat = categories.find((c) => c.name && q.includes(c.name.toLowerCase()));
+
+  // LANÇAR (criar transação): precisa de um VALOR + um verbo de lançar, e NÃO ser
+  // uma pergunta ("quanto gastei?" é leitura). Vence os intents de leitura abaixo.
+  const hasValue = /\d/.test(q);
+  const lancarVerb =
+    /(lan[çc]a|lan[çc]ar|adicion|registr|anota|anote|cadastr|coloca|gastei|paguei|comprei|recebi|ganhei|comprar)/
+      .test(q);
+  const interrogative = /(quanto|qual|quais|quantos|quantas|onde|quando|por que)/.test(q);
+  if (hasValue && lancarVerb && !interrogative) {
+    return { intent: 'LANCAR', params: {} };
+  }
 
   if (/(compar|versus|\bvs\b|diferen[çc]a entre|em rela[çc])/.test(q)) {
     return { intent: 'COMPARA_MESES', params: { month_a: cur.month, month_b: prevMonthStart(today) } };
@@ -551,6 +563,143 @@ async function personaAnswer(
   return null;
 }
 
+// --- LANÇAR (criar transação por linguagem natural) ------------------------
+// A Edge Function apenas EXTRAI um rascunho estruturado; o INSERT é feito no app
+// (client-side, sob RLS, reusando a criação existente). O LLM nunca escreve.
+
+/** Extrai o primeiro objeto JSON de um texto (o OpenRouter pode envolver em prosa). */
+function extractJson(text: string): string {
+  const s = text.indexOf('{');
+  const e = text.lastIndexOf('}');
+  return s >= 0 && e > s ? text.slice(s, e + 1) : text;
+}
+
+/** Mescla o rascunho parcial (turnos anteriores) com o recém-extraído. */
+function mergeDraft(prev: any, cur: any): any {
+  prev = prev ?? {};
+  const pick = (k: string) =>
+    cur?.[k] !== undefined && cur?.[k] !== null && cur?.[k] !== ''
+      ? cur[k]
+      : prev?.[k] ?? null;
+  return {
+    type: pick('type'),
+    amount: pick('amount'),
+    description: pick('description'),
+    date: pick('date'),
+    categoryId: pick('categoryId'),
+    accountId: pick('accountId'),
+  };
+}
+
+function lancarSystem(today: string): string {
+  return [
+    'Você extrai UM lançamento financeiro do que o usuário disse, para o app SaldoCerto. Responda SOMENTE um objeto JSON, sem texto fora dele.',
+    'Campos: type ("expense" para gasto/despesa, "income" para receita/entrada), amount (número, ex.: 14.9 — aceite "14,90"), description (curta, ex.: "Pastel"), date ("YYYY-MM-DD"), categoryId (um id EXATO da lista de categorias, ou null), accountId (um id EXATO da lista de contas, ou null), question (string curta, só se faltar algo).',
+    `Data: hoje é ${today}. "hoje"→hoje, "ontem"→ontem, "anteontem"→2 dias atrás, "dia 5"/"05/07"→essa data do mês atual. Sem data → hoje.`,
+    'Forma de pagamento → conta: "dinheiro"/"espécie"→conta tipo cash; "pix"/"débito"→checking; "crédito"/"cartão"/"no cartão"→credit_card; se citar o nome de uma conta, case por nome. Só use um accountId que exista na lista; senão null.',
+    'Categoria: escolha o categoryId cujo nome case melhor com a descrição (ex.: "pastel"→"Alimentação"). Se NENHUMA casar com clareza, use null (o app vai perguntar). NUNCA invente id fora da lista.',
+    'Se o usuário estiver respondendo a uma pergunta anterior, use o "rascunho_parcial" e preencha só o que faltava.',
+    'Se faltar o VALOR, ou (para despesa) a CATEGORIA, gere um "question" curto no idioma do usuário. Não invente valores.',
+  ].join('\n');
+}
+
+async function handleLancar(
+  supabase: SupabaseClient,
+  question: string,
+  history: Turn[],
+  pendingDraft: any,
+  catList: { id: string; name: string }[],
+  today: string,
+  via: string,
+): Promise<Response> {
+  const { data: accts } = await supabase
+    .from('accounts')
+    .select('id, name, type');
+  const acctList =
+    (accts ?? []) as { id: string; name: string; type: string }[];
+
+  const system = lancarSystem(today);
+  const userMsg = JSON.stringify({
+    mensagem: question,
+    rascunho_parcial: pendingDraft ?? null,
+    categorias: catList.map((c) => ({ id: c.id, nome: c.name })),
+    contas: acctList.map((a) => ({ id: a.id, nome: a.name, tipo: a.type })),
+    historico: history,
+    hoje: today,
+  });
+
+  let parsed: any = null;
+  let usedVia = via;
+  for (const p of PROVIDERS) {
+    if (!Deno.env.get(p.keyEnv)) continue;
+    try {
+      const raw = await callChat(p, system, userMsg, true, 0);
+      parsed = JSON.parse(extractJson(raw));
+      if (parsed) {
+        usedVia = p.name;
+        break;
+      }
+    } catch (e) {
+      console.error(`lancar ${p.name} falhou:`, String((e as any)?.message ?? e));
+    }
+  }
+  if (!parsed) {
+    return json({
+      intent: 'LANCAR',
+      via: usedVia,
+      ready: false,
+      answer:
+        'Não entendi o lançamento. Pode repetir com o valor? Ex.: "gastei 20 no mercado".',
+    });
+  }
+
+  const d = mergeDraft(pendingDraft, parsed);
+  // Validação defensiva: só aceita ids que existem nas listas do usuário.
+  if (!(d.categoryId && catList.some((c) => c.id === d.categoryId))) {
+    d.categoryId = null;
+  }
+  if (!(d.accountId && acctList.some((a) => a.id === d.accountId))) {
+    d.accountId = null;
+  }
+
+  const type = d.type === 'income' ? 'income' : 'expense';
+  const amount = typeof d.amount === 'number' ? d.amount : Number(d.amount);
+  const amountOk = Number.isFinite(amount) && amount > 0;
+  const description = (d.description ?? '').toString().trim();
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : today;
+
+  const missing: string[] = [];
+  if (!amountOk) missing.push('valor');
+  if (!description) missing.push('descrição');
+  if (type === 'expense' && !d.categoryId) missing.push('categoria');
+  const ready = missing.length === 0;
+
+  let ask = typeof parsed.question === 'string' ? parsed.question.trim() : '';
+  if (!ready && !ask) {
+    if (missing.includes('valor')) ask = 'Qual foi o valor?';
+    else if (missing.includes('descrição')) ask = 'O que foi? (uma breve descrição)';
+    else ask = `Em qual categoria? ${catList.map((c) => c.name).slice(0, 8).join(', ')}`;
+  }
+
+  const draft = {
+    type,
+    amount: amountOk ? amount : null,
+    description,
+    date,
+    categoryId: d.categoryId ?? null,
+    accountId: d.accountId ?? null,
+  };
+
+  return json({
+    intent: 'LANCAR',
+    via: usedVia,
+    ready,
+    question: ready ? null : ask,
+    answer: ready ? '' : ask,
+    draft,
+  });
+}
+
 // ---------------------------------------------------------------------------
 Deno.serve(async (req) => {
   try {
@@ -584,7 +733,20 @@ Deno.serve(async (req) => {
     const catName = new Map(catList.map((c) => [c.id, c.name]));
     const today = new Date().toISOString().slice(0, 10);
 
+    // Rascunho pendente (slot-filling multi-turno): se o app manda um rascunho
+    // parcial, a resposta do usuário continua o fluxo de LANÇAR, sem re-rotear.
+    const pendingDraft =
+      body?.draft && typeof body.draft === 'object' ? body.draft : null;
+    if (pendingDraft) {
+      return await handleLancar(
+          supabase, question, history, pendingDraft, catList, today, 'keyword');
+    }
+
     const routed = await route(question, today, catList, history);
+    if (routed.intent === 'LANCAR') {
+      return await handleLancar(
+          supabase, question, history, null, catList, today, routed.via);
+    }
     const { params, via } = routed;
     // Robustez: qualquer pergunta não classificada vira CONSELHO — o especialista
     // responde fundamentado nos números reais (e recusa educadamente o que estiver

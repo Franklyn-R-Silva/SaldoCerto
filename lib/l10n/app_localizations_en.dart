@@ -2920,6 +2920,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantSendTooltip => 'Send';
 
   @override
+  String get assistantDraftTitle => 'New entry';
+
+  @override
+  String get assistantDraftDone => 'Added!';
+
+  @override
+  String get assistantDraftCancelled => 'Cancelled';
+
+  @override
+  String get assistantDraftDescription => 'Description';
+
+  @override
+  String get assistantDraftCategory => 'Category';
+
+  @override
+  String get assistantDraftAccount => 'Account';
+
+  @override
+  String get assistantDraftDate => 'Date';
+
+  @override
+  String get assistantDraftNoCategory => 'No category';
+
+  @override
+  String get assistantDraftExpense => 'Expense';
+
+  @override
+  String get assistantDraftIncome => 'Income';
+
+  @override
+  String get assistantDraftConfirm => 'Confirm';
+
+  @override
+  String get assistantDraftEdit => 'Edit';
+
+  @override
+  String get assistantDraftCancel => 'Cancel';
+
+  @override
+  String get assistantDraftError => 'Couldn\'t add it now. Try again.';
+
+  @override
   String get assistantThinking => 'Thinking…';
 
   @override

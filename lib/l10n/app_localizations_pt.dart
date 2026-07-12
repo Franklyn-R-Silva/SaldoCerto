@@ -2924,6 +2924,48 @@ class AppLocalizationsPt extends AppLocalizations {
   String get assistantSendTooltip => 'Enviar';
 
   @override
+  String get assistantDraftTitle => 'Novo lançamento';
+
+  @override
+  String get assistantDraftDone => 'Lançado!';
+
+  @override
+  String get assistantDraftCancelled => 'Cancelado';
+
+  @override
+  String get assistantDraftDescription => 'Descrição';
+
+  @override
+  String get assistantDraftCategory => 'Categoria';
+
+  @override
+  String get assistantDraftAccount => 'Conta';
+
+  @override
+  String get assistantDraftDate => 'Data';
+
+  @override
+  String get assistantDraftNoCategory => 'Sem categoria';
+
+  @override
+  String get assistantDraftExpense => 'Despesa';
+
+  @override
+  String get assistantDraftIncome => 'Receita';
+
+  @override
+  String get assistantDraftConfirm => 'Confirmar';
+
+  @override
+  String get assistantDraftEdit => 'Editar';
+
+  @override
+  String get assistantDraftCancel => 'Cancelar';
+
+  @override
+  String get assistantDraftError => 'Não consegui lançar agora. Tente de novo.';
+
+  @override
   String get assistantThinking => 'Pensando…';
 
   @override

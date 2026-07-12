@@ -21,10 +21,16 @@ class AssistantRepository {
   Future<AssistantReply> ask(
     String question, {
     List<Map<String, String>> history = const [],
+    Map<String, dynamic>? draft,
   }) async {
     try {
-      final res = await _client.functions.invoke('ask',
-          body: {'question': question, 'history': history});
+      final res = await _client.functions.invoke('ask', body: {
+        'question': question,
+        'history': history,
+        // A partial "lançar" draft from a prior turn, so the server merges this
+        // answer into it (slot-filling) instead of re-routing from scratch.
+        'draft': ?draft,
+      });
       final data = (res.data as Map?)?.cast<String, dynamic>() ?? const {};
       return AssistantReply.fromMap(data);
     } catch (e, s) {
