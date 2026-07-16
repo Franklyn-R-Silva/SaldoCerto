@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/accent_color_provider.dart';
 import '../../../app/theme/theme_mode_provider.dart';
 import '../../../core/purchases/premium_controller.dart';
@@ -97,7 +98,7 @@ class _AccentColorCard extends ConsumerWidget {
                           horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
                         color: const Color(0xFFC9A227).withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(AppRadii.xl),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,

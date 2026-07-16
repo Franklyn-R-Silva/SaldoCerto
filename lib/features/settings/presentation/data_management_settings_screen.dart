@@ -151,7 +151,7 @@ Future<String?> _pasteBackup(BuildContext context) {
     useSafeArea: true,
     showDragHandle: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
     ),
     builder: (ctx) {
       final l10n = AppLocalizations.of(ctx);
