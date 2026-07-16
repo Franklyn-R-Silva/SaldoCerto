@@ -287,22 +287,42 @@ class _DepositFormState extends ConsumerState<_DepositForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.goalsDepositTitle(widget.goal.name),
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600)),
+            StaggeredItem(
+              index: 0,
+              child: Text(l10n.goalsDepositTitle(widget.goal.name),
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w700)),
+            ),
             const SizedBox(height: AppSpacing.md),
-            MoneyField(controller: _amount, autofocus: true),
+            StaggeredItem(
+              index: 1,
+              child: MoneyField(controller: _amount, autofocus: true),
+            ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(l10n.goalsDeposit),
+            StaggeredItem(
+              index: 2,
+              child: AnimatedPressCard(
+                onTap: _saving ? null : _save,
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+                child: FilledButton(
+                  onPressed: _saving ? null : _save,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
+                    ),
+                  ),
+                  child: _saving
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2.5, color: Colors.white))
+                      : Text(l10n.goalsDeposit),
+                ),
+              ),
             ),
           ],
         ),
