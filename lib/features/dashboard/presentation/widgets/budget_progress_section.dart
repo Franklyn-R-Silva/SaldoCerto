@@ -144,9 +144,14 @@ class _BudgetTile extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
+                      // Show the EFFECTIVE budget (limit + rollover), not the
+                      // bare limit: the bar and "% used" are measured against
+                      // `available`, so the label must match or the percentage
+                      // can't be verified (e.g. 70% shown against a "R$ 500"
+                      // label whose real ceiling is R$ 650).
                       l10n.dashboardLimit(isPrivate
                           ? Formatters.masked()
-                          : Formatters.money(spend.limit)),
+                          : Formatters.money(spend.available)),
                       style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
                     ),
                     Text(

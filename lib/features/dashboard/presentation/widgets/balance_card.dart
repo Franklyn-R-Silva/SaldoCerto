@@ -147,28 +147,35 @@ class BalanceCard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            AnimatedSwitcher(
-              duration: AppMotion.slow,
-              child: isPrivate
-                  ? Text(
-                      Formatters.masked(),
-                      key: const ValueKey('hidden_balance'),
-                      style: theme.textTheme.displaySmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                        color: positive ? onContainer : AppColors.expense,
+            // Scale the hero figure down (never up) so a large balance on a
+            // narrow phone can't overflow the card; left-aligned so it still
+            // reads as a number, not a centered banner.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: AnimatedSwitcher(
+                duration: AppMotion.slow,
+                child: isPrivate
+                    ? Text(
+                        Formatters.masked(),
+                        key: const ValueKey('hidden_balance'),
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
+                          color: positive ? onContainer : AppColors.expense,
+                        ),
+                      )
+                    : AnimatedNumber(
+                        key: const ValueKey('visible_balance'),
+                        value: remaining,
+                        formatter: Formatters.money,
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
+                          color: positive ? onContainer : AppColors.expense,
+                        ),
                       ),
-                    )
-                  : AnimatedNumber(
-                      key: const ValueKey('visible_balance'),
-                      value: remaining,
-                      formatter: Formatters.money,
-                      style: theme.textTheme.displaySmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                        color: positive ? onContainer : AppColors.expense,
-                      ),
-                    ),
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             Container(

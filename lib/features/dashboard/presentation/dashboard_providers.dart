@@ -156,14 +156,19 @@ final monthForecastProvider = Provider<MonthForecast?>((ref) {
   if (income <= 0) return null;
   final now = DateTime.now();
   final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
-  final daysElapsed = now.day; // always >= 1
+  final realDay = now.day; // 1..daysInMonth
+  // Floor the projection denominator at 3: on day 1–2 a single early expense
+  // (e.g. rent on the 1st) divided by 1–2 days extrapolates to a wildly
+  // inflated month-end spend and a false shortfall. daysLeft stays on the real
+  // day so the countdown is accurate.
+  final daysElapsed = math.max(realDay, 3);
   final projectedVariable =
       ref.watch(totalSpentProvider) / daysElapsed * daysInMonth;
   final projectedSpend = ref.watch(fixedBillsProvider) + projectedVariable;
   return MonthForecast(
     projectedBalance: income - projectedSpend,
     projectedSpend: projectedSpend,
-    daysLeft: daysInMonth - daysElapsed,
+    daysLeft: daysInMonth - realDay,
   );
 });
 
