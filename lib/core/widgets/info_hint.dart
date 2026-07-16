@@ -75,7 +75,7 @@ Future<void> showInfoSheet(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
                   ),
                   child: Icon(Icons.lightbulb_outline_rounded,
                       color: theme.colorScheme.primary, size: 22),
@@ -104,7 +104,7 @@ Future<void> showInfoSheet(
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
+                    borderRadius: BorderRadius.circular(AppRadii.lg)),
               ),
               child: Text(l10n.commonGotIt),
             ),

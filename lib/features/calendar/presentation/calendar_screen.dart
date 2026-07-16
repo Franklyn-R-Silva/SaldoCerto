@@ -148,7 +148,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
               // The month grid collapses (giving the day list the full height)
               // via the AppBar toggle; AnimatedSize slides it open/closed.
               AnimatedSize(
-                duration: const Duration(milliseconds: 260),
+                duration: AppMotion.slow,
                 curve: Curves.easeInOutCubic,
                 alignment: Alignment.topCenter,
                 child: collapsed
@@ -205,15 +205,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
 
                       return AnimatedPressCard(
                         pressedScale: 0.88,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadii.sm),
                         onTap: () => setState(() => _selectedDate = dayDate),
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
+                          duration: AppMotion.base,
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? scheme.primary
                                 : (isToday ? scheme.primary.withValues(alpha: 0.12) : scheme.surfaceContainerLow),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadii.sm),
                             border: isToday && !isSelected ? Border.all(color: scheme.primary, width: 1.5) : null,
                           ),
                           child: Column(
@@ -297,10 +297,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
                                 index: i,
                                 child: AnimatedPressCard(
                                   onTap: () => showRecurringFormSheet(context, existing: billsForDay[i]),
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(AppRadii.md),
                                   child: Card(
                                     color: Colors.orange.withValues(alpha: 0.1),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
                                     child: ListTile(
                                       leading: const Icon(Icons.event_repeat_rounded, color: Colors.orange),
                                       title: Text(
@@ -359,9 +359,9 @@ class _TxDayTile extends StatelessWidget {
       index: index,
       child: AnimatedPressCard(
         onTap: () => showAddTransactionSheet(context, existing: tx),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadii.md),
         child: Card(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
           child: ListTile(
             leading: Container(
               width: 38,

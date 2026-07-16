@@ -221,7 +221,7 @@ class _HeaderAmount extends StatelessWidget {
           color: color,
         );
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
+      duration: AppMotion.base,
       child: masked
           ? Text(Formatters.masked(), key: ValueKey('hidden_$valueKey'), style: style)
           : AnimatedNumber(
@@ -260,12 +260,12 @@ class _BillTile extends ConsumerWidget {
 
     return AnimatedPressCard(
       onTap: () => showRecurringFormSheet(context, existing: bill),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppRadii.lg),
       child: Opacity(
         opacity: paused ? 0.6 : 1.0,
         child: Card(
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
           child: Padding(
             padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md, vertical: 12),
@@ -276,7 +276,7 @@ class _BillTile extends ConsumerWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: tint.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
                   ),
                   child: Icon(CategoryIcons.resolve(iconKey),
                       color: tint, size: 22),
@@ -329,7 +329,7 @@ class _BillTile extends ConsumerWidget {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
+                  duration: AppMotion.base,
                   child: isPrivate
                       ? Text(Formatters.masked(),
                           key: ValueKey('hidden_bill_${bill.id}'),

@@ -1050,6 +1050,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardExpensesLabel => 'Expenses';
 
   @override
+  String get dashboardVariableExpensesLabel => 'Variable expenses';
+
+  @override
   String get dashboardAssistantTip => 'ASSISTANT TIP';
 
   @override

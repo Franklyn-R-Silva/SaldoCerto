@@ -25,7 +25,7 @@ class RemoveAdsCard extends ConsumerWidget {
 
     return AnimatedPressCard(
       pressedScale: 0.98,
-      borderRadius: const BorderRadius.all(Radius.circular(16)),
+      borderRadius: const BorderRadius.all(Radius.circular(AppRadii.lg)),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const PlansScreen()),
       ),
@@ -34,7 +34,7 @@ class RemoveAdsCard extends ConsumerWidget {
             horizontal: AppSpacing.md, vertical: 12),
         decoration: BoxDecoration(
           color: scheme.primary.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadii.lg),
           border: Border.all(color: scheme.primary.withValues(alpha: 0.2)),
         ),
         child: Row(

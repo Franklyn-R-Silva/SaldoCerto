@@ -34,17 +34,17 @@ class LoadingView extends StatelessWidget {
               child: ShimmerLoading(
                   width: 180,
                   height: 28,
-                  borderRadius: BorderRadius.all(Radius.circular(14))),
+                  borderRadius: BorderRadius.all(Radius.circular(AppRadii.md))),
             ),
             SizedBox(height: AppSpacing.md),
           ],
           // Balance card.
           const ShimmerLoading(
-              height: 150, borderRadius: BorderRadius.all(Radius.circular(20))),
+              height: 150, borderRadius: BorderRadius.all(Radius.circular(AppRadii.xl))),
           const SizedBox(height: AppSpacing.md),
           // Assistant banner.
           const ShimmerLoading(
-              height: 64, borderRadius: BorderRadius.all(Radius.circular(16))),
+              height: 64, borderRadius: BorderRadius.all(Radius.circular(AppRadii.lg))),
           const SizedBox(height: AppSpacing.md),
           // Period spending cards.
           const Row(
@@ -52,18 +52,18 @@ class LoadingView extends StatelessWidget {
               Expanded(
                   child: ShimmerLoading(
                       height: 76,
-                      borderRadius: BorderRadius.all(Radius.circular(16)))),
+                      borderRadius: BorderRadius.all(Radius.circular(AppRadii.lg)))),
               SizedBox(width: AppSpacing.md),
               Expanded(
                   child: ShimmerLoading(
                       height: 76,
-                      borderRadius: BorderRadius.all(Radius.circular(16)))),
+                      borderRadius: BorderRadius.all(Radius.circular(AppRadii.lg)))),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
           // Chart.
           const ShimmerLoading(
-              height: 200, borderRadius: BorderRadius.all(Radius.circular(20))),
+              height: 200, borderRadius: BorderRadius.all(Radius.circular(AppRadii.xl))),
         ],
       ),
     );

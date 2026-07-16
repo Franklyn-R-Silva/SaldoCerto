@@ -1052,6 +1052,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dashboardExpensesLabel => 'Gastos';
 
   @override
+  String get dashboardVariableExpensesLabel => 'Gastos variables';
+
+  @override
   String get dashboardAssistantTip => 'CONSEJO DEL ASISTENTE';
 
   @override

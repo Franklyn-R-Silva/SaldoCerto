@@ -116,12 +116,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     contentPadding: const EdgeInsets.symmetric(
                         vertical: AppSpacing.sm, horizontal: AppSpacing.md),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
                       borderSide: BorderSide(
                           color: Theme.of(context).colorScheme.outlineVariant),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
                       borderSide: BorderSide(
                           color: Theme.of(context)
                               .colorScheme
@@ -143,7 +143,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       : null,
                 ),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                    borderRadius: BorderRadius.circular(AppRadii.md)),
                 onSelected: (value) {
                   switch (value) {
                     case 'all':
@@ -196,7 +196,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               children: [
                 AnimatedPressCard(
                   onTap: () => _setTag(null),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppRadii.xl),
                   child: ChoiceChip(
                     avatar: const Icon(Icons.label_outline_rounded, size: 16),
                     label: Text(l10n.txTagFilterAll),
@@ -210,7 +210,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   const SizedBox(width: AppSpacing.sm),
                   AnimatedPressCard(
                     onTap: () => _setTag(filterTag == tag ? null : tag),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppRadii.xl),
                     child: ChoiceChip(
                       label: Text('#$tag'),
                       selected: filterTag == tag,
@@ -311,7 +311,7 @@ class _FavoritesStrip extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.xl)),
         title: Text(l10n.quickAddRemoveTitle),
         content: Text(l10n.quickAddRemoveBody(t.label)),
         actions: [
@@ -360,7 +360,7 @@ class _FavoritesStrip extends ConsumerWidget {
           return Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppRadii.xl),
               onTap: () => _quickAdd(context, ref, t),
               onLongPress: () => _confirmRemove(context, ref, t),
               child: Container(
@@ -368,7 +368,7 @@ class _FavoritesStrip extends ConsumerWidget {
                     horizontal: AppSpacing.md, vertical: 8),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppRadii.xl),
                   border: Border.all(color: color.withValues(alpha: 0.30)),
                 ),
                 child: Row(
@@ -452,16 +452,16 @@ class _TxTile extends ConsumerWidget {
         padding: const EdgeInsets.only(right: AppSpacing.lg),
         decoration: BoxDecoration(
           color: theme.colorScheme.errorContainer,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadii.lg),
         ),
         child: Icon(Icons.delete_outline_rounded,
             color: theme.colorScheme.onErrorContainer),
       ),
       child: AnimatedPressCard(
         onTap: () => showAddTransactionSheet(context, existing: tx),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
         child: Card(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
           child: Padding(
             padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md, vertical: 12),
@@ -472,7 +472,7 @@ class _TxTile extends ConsumerWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: iconColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
                   ),
                   child: Icon(
                     category != null
@@ -544,7 +544,7 @@ class _TxTile extends ConsumerWidget {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
+                  duration: AppMotion.base,
                   child: isPrivate
                       ? Text(
                           Formatters.masked(),
@@ -580,7 +580,7 @@ Future<bool> _confirmDelete(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.xl)),
       title: Text(l10n.txDeleteTitle),
       content: Text(l10n.txDeleteBody),
       actions: [
@@ -605,7 +605,7 @@ Future<bool> _confirmTransferDelete(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.xl)),
       title: Text(l10n.txTransferDeleteTitle),
       content: Text(l10n.txTransferDeleteBody),
       actions: [
@@ -632,7 +632,7 @@ Future<_DeleteChoice?> _confirmInstallmentDelete(BuildContext context) {
   return showDialog<_DeleteChoice>(
     context: context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.xl)),
       title: Text(l10n.txInstallmentDeleteTitle),
       content: Text(l10n.txInstallmentDeleteBody),
       actions: [

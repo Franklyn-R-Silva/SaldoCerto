@@ -43,7 +43,7 @@ Future<void> showAddTransactionSheet(BuildContext context,
     final choice = await showDialog<_EditScope>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.xl)),
         title: Text(l10n.txInstallmentEditTitle),
         content: Text(
             l10n.txInstallmentEditBody(existing.installmentTotal ?? 0)),
@@ -71,7 +71,7 @@ Future<void> showAddTransactionSheet(BuildContext context,
     useSafeArea: true,
     showDragHandle: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
     ),
     builder: (_) => _AddTransactionForm(
         existing: existing,
@@ -620,7 +620,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               StaggeredItem(
                 index: 9,
                 child: AnimatedPressCard(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadii.md),
                   child: OutlinedButton.icon(
                     onPressed: _pickDate,
                     icon: const Icon(Icons.calendar_today_rounded),
@@ -629,7 +629,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                       minimumSize: const Size.fromHeight(52),
                       alignment: Alignment.centerLeft,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppRadii.md),
                       ),
                     ),
                   ),
@@ -655,13 +655,13 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               index: 11,
               child: AnimatedPressCard(
                 onTap: _saving ? null : _save,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadii.lg),
                 child: FilledButton(
                   onPressed: _saving ? null : _save,
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
                     ),
                   ),
                   child: _saving

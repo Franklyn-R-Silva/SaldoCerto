@@ -61,10 +61,10 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
 
     return AnimatedPressCard(
       pressedScale: 0.99,
-      borderRadius: const BorderRadius.all(Radius.circular(20)),
+      borderRadius: const BorderRadius.all(Radius.circular(AppRadii.xl)),
       child: Card(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppRadii.xl),
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -316,7 +316,7 @@ class _LegendRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
+      duration: AppMotion.base,
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
       decoration: BoxDecoration(
         color: isHighlighted
@@ -327,7 +327,7 @@ class _LegendRow extends StatelessWidget {
       child: Row(
         children: [
           AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: AppMotion.base,
             width: isHighlighted ? 14 : 10,
             height: isHighlighted ? 14 : 10,
             decoration: BoxDecoration(

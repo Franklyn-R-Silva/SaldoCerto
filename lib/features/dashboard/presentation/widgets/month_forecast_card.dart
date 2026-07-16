@@ -37,7 +37,7 @@ class MonthForecastCard extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(

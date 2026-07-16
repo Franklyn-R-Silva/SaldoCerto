@@ -47,14 +47,14 @@ class _SkeletonRow extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
       ),
       child: const Row(
         children: [
           ShimmerLoading(
               width: 40,
               height: 40,
-              borderRadius: BorderRadius.all(Radius.circular(12))),
+              borderRadius: BorderRadius.all(Radius.circular(AppRadii.sm))),
           SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(

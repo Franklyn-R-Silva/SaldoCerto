@@ -42,7 +42,7 @@ class OfflineBanner extends ConsumerWidget {
     }
 
     return AnimatedSize(
-      duration: const Duration(milliseconds: 250),
+      duration: AppMotion.base,
       curve: Curves.easeOutCubic,
       alignment: Alignment.topCenter,
       child: visible

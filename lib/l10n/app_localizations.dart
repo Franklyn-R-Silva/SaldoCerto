@@ -2025,6 +2025,12 @@ abstract class AppLocalizations {
   /// **'Gastos'**
   String get dashboardExpensesLabel;
 
+  /// No description provided for @dashboardVariableExpensesLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gastos variáveis'**
+  String get dashboardVariableExpensesLabel;
+
   /// No description provided for @dashboardAssistantTip.
   ///
   /// In pt, this message translates to:

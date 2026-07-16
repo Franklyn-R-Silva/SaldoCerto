@@ -30,7 +30,7 @@ Future<void> showTransferSheet(
     useSafeArea: true,
     showDragHandle: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
     ),
     builder: (_) => _TransferForm(
       initialSource: initialSourceAccount,
@@ -185,7 +185,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: scheme.primary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadii.md),
                     ),
                     child: Icon(Icons.sync_alt_rounded, color: scheme.primary),
                   ),
@@ -297,7 +297,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
             StaggeredItem(
               index: 5,
               child: AnimatedPressCard(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadii.md),
                 child: OutlinedButton.icon(
                   onPressed: _pickDate,
                   icon: const Icon(Icons.calendar_today_rounded),
@@ -306,7 +306,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
                     minimumSize: const Size.fromHeight(52),
                     alignment: Alignment.centerLeft,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadii.md),
                     ),
                   ),
                 ),
@@ -317,14 +317,14 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
               index: 6,
               child: AnimatedPressCard(
                 onTap: _saving ? null : () => _save(accounts),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadii.lg),
                 child: FilledButton.icon(
                   onPressed: _saving ? null : () => _save(accounts),
                   icon: const Icon(Icons.sync_alt_rounded),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
                     ),
                   ),
                   label: _saving

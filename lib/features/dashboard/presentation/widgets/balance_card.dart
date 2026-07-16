@@ -44,10 +44,10 @@ class BalanceCard extends ConsumerWidget {
 
     return AnimatedPressCard(
       onTap: onEditSalary,
-      borderRadius: const BorderRadius.all(Radius.circular(20)),
+      borderRadius: const BorderRadius.all(Radius.circular(AppRadii.xl)),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(20)),
+          borderRadius: const BorderRadius.all(Radius.circular(AppRadii.xl)),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -148,7 +148,7 @@ class BalanceCard extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
+              duration: AppMotion.slow,
               child: isPrivate
                   ? Text(
                       Formatters.masked(),
@@ -209,7 +209,7 @@ class BalanceCard extends ConsumerWidget {
             _BreakdownRow(
               icon: Icons.south_west_rounded,
               color: AppColors.expense,
-              label: l10n.dashboardExpensesLabel,
+              label: l10n.dashboardVariableExpensesLabel,
               value: spent,
               sign: '−',
               onContainer: onContainer,
@@ -282,7 +282,7 @@ class _BreakdownRow extends StatelessWidget {
         ],
         const Spacer(),
         AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
+          duration: AppMotion.slow,
           child: isPrivate
               ? Text(
                   Formatters.masked(),

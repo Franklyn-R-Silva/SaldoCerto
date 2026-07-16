@@ -155,7 +155,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
                 minimumSize: const Size.fromHeight(52),
                 alignment: Alignment.centerLeft,
                 shape:
-                    RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
               ),
             ),
             if (_targetDate != null)

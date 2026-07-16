@@ -225,7 +225,13 @@ class AssistantController extends Notifier<AssistantState> {
     if (d == null || (m.draftStatus != 'pending' && m.draftStatus != 'error')) {
       return;
     }
-    if (d.amount == null || d.amount! <= 0 || d.date == null) return;
+    // Mirror TxDraft.isComplete: a blank description must never be persisted.
+    if (d.amount == null ||
+        d.amount! <= 0 ||
+        d.date == null ||
+        d.description.trim().isEmpty) {
+      return;
+    }
     try {
       await ref.read(transactionsControllerProvider.notifier).add(
             categoryId: d.txType == TxType.expense ? d.categoryId : null,

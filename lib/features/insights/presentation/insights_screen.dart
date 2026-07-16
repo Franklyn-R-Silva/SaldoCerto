@@ -79,7 +79,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> with ScreenTuto
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(AppRadii.xl),
                         boxShadow: [
                           BoxShadow(
                             color: scheme.primary.withValues(alpha: 0.25),
@@ -94,7 +94,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> with ScreenTuto
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(AppRadii.md),
                             ),
                             child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 28),
                           ),
@@ -209,7 +209,7 @@ class _InsightCardView extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: bgTint, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: bgTint, borderRadius: BorderRadius.circular(AppRadii.md)),
                 child: Icon(item.icon, color: tintColor, size: 24),
               ),
               const SizedBox(width: 16),

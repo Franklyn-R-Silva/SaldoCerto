@@ -74,7 +74,7 @@ class _BudgetTile extends ConsumerWidget {
 
     return AnimatedPressCard(
       child: Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
@@ -101,7 +101,7 @@ class _BudgetTile extends ConsumerWidget {
                     ),
                   ),
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
+                    duration: AppMotion.slow,
                     child: isPrivate
                         ? Text(
                             Formatters.masked(),

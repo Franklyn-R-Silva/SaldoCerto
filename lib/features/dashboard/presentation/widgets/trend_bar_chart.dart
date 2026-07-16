@@ -27,9 +27,9 @@ class TrendBarChart extends ConsumerWidget {
 
     return AnimatedPressCard(
       pressedScale: 0.99,
-      borderRadius: const BorderRadius.all(Radius.circular(20)),
+      borderRadius: const BorderRadius.all(Radius.circular(AppRadii.xl)),
       child: Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.xl)),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(

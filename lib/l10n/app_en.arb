@@ -326,6 +326,7 @@
   "dashboardIncomeLabel": "Income",
   "dashboardFixedBills": "Fixed bills",
   "dashboardExpensesLabel": "Expenses",
+  "dashboardVariableExpensesLabel": "Variable expenses",
   "dashboardAssistantTip": "ASSISTANT TIP",
   "dashboardSpentToday": "Spent today",
   "dashboardThisWeek": "This week",

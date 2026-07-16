@@ -99,7 +99,7 @@ class _CategoryPicker extends StatelessWidget {
       isExpanded: true,
       decoration: InputDecoration(
         labelText: l10n.categoryTrendPickHint,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
         prefixIcon: const Icon(Icons.category_outlined),
       ),
       items: [
@@ -177,7 +177,7 @@ class _TrendBody extends ConsumerWidget {
                     AppSpacing.sm, AppSpacing.lg, AppSpacing.lg, AppSpacing.md),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppRadii.xl),
                   border: Border.all(
                     color: Theme.of(context)
                         .colorScheme

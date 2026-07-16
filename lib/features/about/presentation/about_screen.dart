@@ -92,7 +92,7 @@ class AboutScreen extends ConsumerWidget {
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     decoration: BoxDecoration(
                       color: theme.colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppRadii.xl),
                     ),
                     child: Text(
                       l10n.aboutVersion(version),
@@ -110,7 +110,7 @@ class AboutScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppRadii.xl),
                   ),
                   child: Text(
                     l10n.aboutDescription,

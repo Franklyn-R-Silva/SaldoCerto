@@ -337,6 +337,7 @@
   "dashboardIncomeLabel": "Entradas",
   "dashboardFixedBills": "Contas fixas",
   "dashboardExpensesLabel": "Gastos",
+  "dashboardVariableExpensesLabel": "Gastos variáveis",
   "dashboardAssistantTip": "DICA DO ASSISTENTE",
   "dashboardSpentToday": "Gasto hoje",
   "dashboardThisWeek": "Esta semana",

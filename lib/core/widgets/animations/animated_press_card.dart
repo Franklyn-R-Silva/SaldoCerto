@@ -1,13 +1,16 @@
 // Flutter imports:
 import 'package:flutter/material.dart';
 
+// Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
+
 /// Interactive card container with springy tactile scale feedback on press and hover.
 class AnimatedPressCard extends StatefulWidget {
   const AnimatedPressCard({
     super.key,
     required this.child,
     this.onTap,
-    this.borderRadius = const BorderRadius.all(Radius.circular(16)),
+    this.borderRadius = const BorderRadius.all(Radius.circular(AppRadii.lg)),
     this.pressedScale = 0.97,
   });
 
@@ -71,7 +74,7 @@ class _AnimatedPressCardState extends State<AnimatedPressCard>
           builder: (context, child) => Transform.scale(
             scale: _scaleAnimation.value,
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+              duration: AppMotion.base,
               curve: Curves.easeOut,
               decoration: BoxDecoration(
                 borderRadius: widget.borderRadius,

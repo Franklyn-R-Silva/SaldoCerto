@@ -222,7 +222,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       for (var i = 0; i < starterCategories.length; i++)
                         AnimatedPressCard(
                           pressedScale: 0.93,
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(AppRadii.xl),
                           onTap: () => setState(() {
                             if (_selected.contains(i)) {
                               _selected.remove(i);
@@ -258,7 +258,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   index: 8,
                   child: Card(
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16)),
+                        borderRadius: BorderRadius.circular(AppRadii.lg)),
                     child: SwitchListTile(
                       value: _use503020,
                       onChanged: (v) => setState(() => _use503020 = v),
@@ -266,7 +266,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           style: const TextStyle(fontWeight: FontWeight.w700)),
                       subtitle: Text(l10n.onboarding503020Desc),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16)),
+                          borderRadius: BorderRadius.circular(AppRadii.lg)),
                     ),
                   ),
                 ),
@@ -275,13 +275,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   index: 9,
                   child: AnimatedPressCard(
                     onTap: _next,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppRadii.lg),
                     child: FilledButton(
                       onPressed: _next,
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(AppRadii.lg),
                         ),
                       ),
                       child: Text(l10n.onboardingNext),
@@ -436,13 +436,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 index: 4,
                 child: AnimatedPressCard(
                   onTap: saving ? null : _finish,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
                   child: FilledButton(
                     onPressed: saving ? null : _finish,
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppRadii.lg),
                       ),
                     ),
                     child: saving
@@ -478,7 +478,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadii.sm),
       ),
       child: Text(
         text,
@@ -507,7 +507,7 @@ class _StepDots extends StatelessWidget {
       children: [
         for (var i = 0; i < count; i++)
           AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
+            duration: AppMotion.base,
             margin: const EdgeInsets.symmetric(horizontal: 4),
             width: i == active ? 22 : 8,
             height: 8,

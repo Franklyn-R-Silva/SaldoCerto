@@ -90,7 +90,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       if (_scroll.hasClients) {
         _scroll.animateTo(
           _scroll.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 250),
+          duration: AppMotion.base,
           curve: Curves.easeOut,
         );
       }
@@ -602,8 +602,8 @@ class _Bubble extends StatelessWidget {
             decoration: BoxDecoration(
               color: bg,
               borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(16),
-                topRight: const Radius.circular(16),
+                topLeft: const Radius.circular(AppRadii.lg),
+                topRight: const Radius.circular(AppRadii.lg),
                 bottomLeft: Radius.circular(isUser ? 16 : 4),
                 bottomRight: Radius.circular(isUser ? 4 : 16),
               ),
@@ -694,10 +694,10 @@ class _ThinkingBubble extends StatelessWidget {
         decoration: BoxDecoration(
           color: scheme.surfaceContainerHighest,
           borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(16),
-            topRight: Radius.circular(16),
+            topLeft: Radius.circular(AppRadii.lg),
+            topRight: Radius.circular(AppRadii.lg),
             bottomLeft: Radius.circular(4),
-            bottomRight: Radius.circular(16),
+            bottomRight: Radius.circular(AppRadii.lg),
           ),
         ),
         child: Row(

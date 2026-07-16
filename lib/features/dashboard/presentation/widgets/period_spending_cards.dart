@@ -72,7 +72,7 @@ class _PeriodCard extends ConsumerWidget {
 
     return AnimatedPressCard(
       child: Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
@@ -105,7 +105,7 @@ class _PeriodCard extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
+                duration: AppMotion.base,
                 child: isPrivate
                     ? Text(
                         Formatters.masked(),

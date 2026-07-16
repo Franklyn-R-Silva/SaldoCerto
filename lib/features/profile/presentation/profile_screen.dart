@@ -134,7 +134,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                       decoration: BoxDecoration(
                         color: scheme.primary.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(AppRadii.xl),
                       ),
                       child: Text(
                         l10n.profileActiveAccount,
@@ -181,7 +181,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                   onPressed: _saving ? null : _save,
                   style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
+                    duration: AppMotion.base,
                     child: _saving
                         ? SizedBox(
                             key: const ValueKey('saving'),

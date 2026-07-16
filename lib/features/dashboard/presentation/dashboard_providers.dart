@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../core/formatting/month_range.dart';
+import '../../../core/supabase/supabase_providers.dart';
 import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/accounts_controller.dart';
 import '../../budget/domain/budget_method.dart';
@@ -230,6 +231,10 @@ class CategorySpend {
 /// when transactions, bills, or categories change.
 final categoryRolloverProvider =
     FutureProvider<Map<String, double>>((ref) async {
+  // Re-key on the account so a fast log-out → log-in re-runs immediately instead
+  // of serving the previous account's rollover map from the cached asData while
+  // the downstream controllers are still in AsyncLoading (account-isolation bug).
+  ref.watch(authUserIdProvider);
   ref.watch(transactionsControllerProvider); // refresh on transaction changes
   final categories =
       ref.watch(categoriesControllerProvider).asData?.value ?? [];

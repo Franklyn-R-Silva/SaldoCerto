@@ -106,7 +106,7 @@ class _AuthScaffoldState extends State<AuthScaffold>
                           elevation: 0,
                           color: scheme.surfaceContainerLowest,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(AppRadii.xl),
                             side: BorderSide(
                                 color: scheme.outlineVariant
                                     .withValues(alpha: 0.5)),

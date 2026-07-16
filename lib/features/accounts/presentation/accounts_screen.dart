@@ -85,14 +85,14 @@ class AccountsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
                   child: AnimatedPressCard(
                     onTap: () => showTransferSheet(context),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadii.md),
                     child: OutlinedButton.icon(
                       onPressed: () => showTransferSheet(context),
                       icon: const Icon(Icons.sync_alt_rounded),
                       label: Text(l10n.accountsTransferButton),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(44),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
                       ),
                     ),
                   ),
@@ -145,7 +145,7 @@ class _TotalBalanceHeader extends ConsumerWidget {
             horizontal: AppSpacing.md, vertical: 12),
         decoration: BoxDecoration(
           color: theme.colorScheme.primary.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadii.lg),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -215,7 +215,7 @@ class _AccountCard extends ConsumerWidget {
                     height: 44,
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadii.sm),
                     ),
                     child: Icon(account.iconData, color: color, size: 22),
                   ),
@@ -284,7 +284,7 @@ class _WalletMovement extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadii.sm),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -299,7 +299,7 @@ class _WalletMovement extends ConsumerWidget {
                 ),
               ),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
+                duration: AppMotion.base,
                 child: isPrivate
                     ? Text(
                         Formatters.masked(),
@@ -368,7 +368,7 @@ class _CardInvoice extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadii.sm),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -381,7 +381,7 @@ class _CardInvoice extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                   )),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
+                duration: AppMotion.base,
                 child: isPrivate
                     ? Text(
                         Formatters.masked(),

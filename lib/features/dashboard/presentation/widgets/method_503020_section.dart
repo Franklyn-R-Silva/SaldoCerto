@@ -53,7 +53,7 @@ class Method503020Section extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         Card(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
