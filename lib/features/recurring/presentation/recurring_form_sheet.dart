@@ -9,6 +9,8 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/animations/animated_press_card.dart';
+import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../budget/domain/category.dart';
 import '../../budget/domain/category_icons.dart';
@@ -24,6 +26,9 @@ Future<void> showRecurringFormSheet(BuildContext context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
+    ),
     builder: (_) => _RecurringForm(existing: existing),
   );
 }
@@ -190,86 +195,104 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(_isEdit ? l10n.recurringEditTitle : l10n.recurringNewTitle,
-                style: theme.textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600)),
+            StaggeredItem(
+              index: 0,
+              child: Text(_isEdit ? l10n.recurringEditTitle : l10n.recurringNewTitle,
+                  style: theme.textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w700)),
+            ),
             const SizedBox(height: AppSpacing.md),
             // Expense (outflow) vs recurring income (inflow).
-            SegmentedButton<String>(
-              segments: [
-                ButtonSegment(
-                    value: 'expense',
-                    icon: const Icon(Icons.south_west),
-                    label: Text(l10n.recurringTypeExpense)),
-                ButtonSegment(
-                    value: 'income',
-                    icon: const Icon(Icons.north_east),
-                    label: Text(l10n.recurringTypeIncome)),
-              ],
-              selected: {_type},
-              onSelectionChanged: (s) => setState(() => _type = s.first),
+            StaggeredItem(
+              index: 1,
+              child: SegmentedButton<String>(
+                segments: [
+                  ButtonSegment(
+                      value: 'expense',
+                      icon: const Icon(Icons.south_west_rounded),
+                      label: Text(l10n.recurringTypeExpense)),
+                  ButtonSegment(
+                      value: 'income',
+                      icon: const Icon(Icons.north_east_rounded),
+                      label: Text(l10n.recurringTypeIncome)),
+                ],
+                selected: {_type},
+                onSelectionChanged: (s) => setState(() => _type = s.first),
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _name,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                  labelText: l10n.recurringNameLabel,
-                  hintText: l10n.recurringNameHint),
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? l10n.recurringNameRequired
-                  : null,
+            StaggeredItem(
+              index: 2,
+              child: TextFormField(
+                controller: _name,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                    labelText: l10n.recurringNameLabel,
+                    hintText: l10n.recurringNameHint),
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? l10n.recurringNameRequired
+                    : null,
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
-            MoneyField(controller: _amount),
+            StaggeredItem(index: 3, child: MoneyField(controller: _amount)),
             const SizedBox(height: AppSpacing.md),
-            DropdownButtonFormField<int>(
-              initialValue: _dueDay,
-              decoration:
-                  InputDecoration(labelText: l10n.recurringDueDayLabel),
-              items: [
-                for (var d = 1; d <= 31; d++)
-                  DropdownMenuItem(value: d, child: Text(l10n.recurringDayOption(d))),
-              ],
-              onChanged: (v) => setState(() => _dueDay = v ?? _dueDay),
+            StaggeredItem(
+              index: 4,
+              child: DropdownButtonFormField<int>(
+                initialValue: _dueDay,
+                decoration:
+                    InputDecoration(labelText: l10n.recurringDueDayLabel),
+                items: [
+                  for (var d = 1; d <= 31; d++)
+                    DropdownMenuItem(value: d, child: Text(l10n.recurringDayOption(d))),
+                ],
+                onChanged: (v) => setState(() => _dueDay = v ?? _dueDay),
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
-            DropdownButtonFormField<String?>(
-              initialValue: safeCategoryId,
-              decoration:
-                  InputDecoration(labelText: l10n.recurringCategoryLabel),
-              items: [
-                DropdownMenuItem(value: null, child: Text(l10n.recurringNoCategory)),
-                for (final c in categories)
-                  DropdownMenuItem(
-                    value: c.id,
-                    child: Row(
-                      children: [
-                        Icon(CategoryIcons.resolve(c.iconKey),
-                            size: 20, color: Color(c.colorValue)),
-                        const SizedBox(width: AppSpacing.sm),
-                        Text(c.name),
-                      ],
+            StaggeredItem(
+              index: 5,
+              child: DropdownButtonFormField<String?>(
+                initialValue: safeCategoryId,
+                decoration:
+                    InputDecoration(labelText: l10n.recurringCategoryLabel),
+                items: [
+                  DropdownMenuItem(value: null, child: Text(l10n.recurringNoCategory)),
+                  for (final c in categories)
+                    DropdownMenuItem(
+                      value: c.id,
+                      child: Row(
+                        children: [
+                          Icon(CategoryIcons.resolve(c.iconKey),
+                              size: 20, color: Color(c.colorValue)),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(c.name),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
-              onChanged: (v) => setState(() => _categoryId = v),
+                ],
+                onChanged: (v) => setState(() => _categoryId = v),
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             // Type: permanent vs period.
-            SegmentedButton<bool>(
-              segments: [
-                ButtonSegment(
-                    value: false,
-                    icon: const Icon(Icons.all_inclusive),
-                    label: Text(l10n.recurringTypePermanent)),
-                ButtonSegment(
-                    value: true,
-                    icon: const Icon(Icons.event_repeat),
-                    label: Text(l10n.recurringTypePeriod)),
-              ],
-              selected: {_isPeriod},
-              onSelectionChanged: (s) => setState(() => _isPeriod = s.first),
+            StaggeredItem(
+              index: 6,
+              child: SegmentedButton<bool>(
+                segments: [
+                  ButtonSegment(
+                      value: false,
+                      icon: const Icon(Icons.all_inclusive),
+                      label: Text(l10n.recurringTypePermanent)),
+                  ButtonSegment(
+                      value: true,
+                      icon: const Icon(Icons.event_repeat),
+                      label: Text(l10n.recurringTypePeriod)),
+                ],
+                selected: {_isPeriod},
+                onSelectionChanged: (s) => setState(() => _isPeriod = s.first),
+              ),
             ),
             if (_isPeriod) ...[
               const SizedBox(height: AppSpacing.md),
@@ -302,14 +325,28 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
                       color: theme.colorScheme.onSurfaceVariant)),
             ],
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(
-              onPressed: _saving ? null : () => _persist(),
-              child: _saving
-                  ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(_isEdit ? l10n.commonSave : l10n.recurringAdd),
+            StaggeredItem(
+              index: 7,
+              child: AnimatedPressCard(
+                onTap: _saving ? null : () => _persist(),
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+                child: FilledButton(
+                  onPressed: _saving ? null : () => _persist(),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
+                    ),
+                  ),
+                  child: _saving
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2.5, color: Colors.white))
+                      : Text(_isEdit ? l10n.commonSave : l10n.recurringAdd),
+                ),
+              ),
             ),
             if (_isEdit) ...[
               const SizedBox(height: AppSpacing.sm),

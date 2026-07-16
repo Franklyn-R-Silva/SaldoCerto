@@ -231,7 +231,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   if (hasIncome) _Dot(color: isSelected ? Colors.white : AppColors.income),
-                                  if (hasExpense) _Dot(color: isSelected ? Colors.white70 : AppColors.expense),
+                                  if (hasExpense) _Dot(color: isSelected ? Colors.white : AppColors.expense),
                                   if (hasBill) _Dot(color: isSelected ? Colors.amberAccent : Colors.orange),
                                 ],
                               ),

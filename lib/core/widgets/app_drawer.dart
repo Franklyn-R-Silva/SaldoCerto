@@ -73,7 +73,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     final width = collapsed ? _kRailWidth : _kExpandedWidth;
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 240),
+      duration: AppMotion.base,
       curve: Curves.easeOutCubic,
       width: width,
       clipBehavior: Clip.antiAlias,

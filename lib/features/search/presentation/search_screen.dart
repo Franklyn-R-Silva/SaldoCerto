@@ -201,9 +201,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with ScreenTutorial
                         index: i,
                         child: AnimatedPressCard(
                           onTap: () => showAddTransactionSheet(context, existing: tx),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(AppRadii.lg),
                           child: Card(
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 12),
                               child: Row(
@@ -213,7 +213,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with ScreenTutorial
                                     height: 44,
                                     decoration: BoxDecoration(
                                       color: iconColor.withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(AppRadii.sm),
                                     ),
                                     child: Icon(
                                       category != null

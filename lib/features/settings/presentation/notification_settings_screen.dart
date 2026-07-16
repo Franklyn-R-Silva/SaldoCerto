@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../app/theme/app_theme.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
@@ -159,13 +160,13 @@ class NotificationSettingsScreen extends ConsumerWidget {
                       showSuccessSnackBar(context, l10n.settingsTestNotifSent);
                     }
                   },
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadii.md),
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     decoration: BoxDecoration(
                       color: scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadii.md),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -206,7 +207,7 @@ class _TimeChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadii.sm),
       ),
       child: Text(
         label,

@@ -178,7 +178,7 @@ Future<String?> _pasteBackup(BuildContext context) {
               decoration: InputDecoration(
                 hintText: l10n.dataImportPasteHint,
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                    borderRadius: BorderRadius.circular(AppRadii.md)),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -189,7 +189,7 @@ Future<String?> _pasteBackup(BuildContext context) {
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                    borderRadius: BorderRadius.circular(AppRadii.md)),
               ),
             ),
           ],

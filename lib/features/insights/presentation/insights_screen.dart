@@ -11,8 +11,11 @@ import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/info_hint.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/widgets/list_skeleton.dart';
+import '../../budget/presentation/categories_controller.dart';
 import '../../home/presentation/screen_tutorial.dart';
 import '../../home/presentation/tutorial_provider.dart';
+import '../../transactions/presentation/transactions_controller.dart';
 import 'insights_controller.dart';
 
 class InsightsScreen extends ConsumerStatefulWidget {
@@ -43,6 +46,11 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> with ScreenTuto
   @override
   Widget build(BuildContext context) {
     final insights = ref.watch(insightsControllerProvider);
+    // The insights list is a synchronous derivation over async upstream data;
+    // while those resolve it would silently build from empty lists. Show a
+    // skeleton until the sources that actually feed the cards are loaded.
+    final isLoading = ref.watch(transactionsControllerProvider).isLoading ||
+        ref.watch(categoriesControllerProvider).isLoading;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
@@ -62,6 +70,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> with ScreenTuto
             ),
           ),
           const Divider(height: 1),
+          if (isLoading)
+            const Expanded(child: ListSkeleton(rows: 3, showHeader: true))
+          else
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -105,16 +116,18 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> with ScreenTuto
                               children: [
                                 Text(
                                   l10n.insightsAssistantTitle,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 18,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    color: scheme.onPrimary,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   l10n.insightsAssistantSubtitle,
-                                  style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.3),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: scheme.onPrimary.withValues(alpha: 0.9),
+                                    height: 1.3,
+                                  ),
                                 ),
                               ],
                             ),

@@ -34,7 +34,7 @@ class _AnimatedPressCardState extends State<AnimatedPressCard>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 140),
+      duration: AppMotion.fast,
     );
     _scaleAnimation = Tween<double>(begin: 1, end: widget.pressedScale).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),

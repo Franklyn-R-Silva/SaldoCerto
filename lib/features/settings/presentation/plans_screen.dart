@@ -58,7 +58,7 @@ class PlansScreen extends ConsumerWidget {
                   const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
               decoration: BoxDecoration(
                 color: AppColors.warning.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadii.md),
               ),
               child: Text(
                 l10n.plansLaunchOffer,
@@ -168,7 +168,7 @@ class PlansScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               color: scheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadii.lg),
               border: Border.all(color: scheme.outlineVariant),
             ),
             child: Column(
@@ -300,7 +300,7 @@ class _PulseGlowState extends State<_PulseGlow>
         final t = Curves.easeInOut.transform(_controller.value);
         return DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppRadii.xl),
             boxShadow: [
               BoxShadow(
                 color: widget.color.withValues(alpha: 0.12 + 0.22 * t),
@@ -361,7 +361,7 @@ class _PlanCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadii.xl),
         border: Border.all(
           color: emphasised ? accent : scheme.outlineVariant,
           width: emphasised ? 2 : 1,
@@ -382,7 +382,7 @@ class _PlanCard extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: accent,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppRadii.xl),
                   ),
                   child: Text(l10n.plansRecommended,
                       style: theme.textTheme.labelSmall?.copyWith(
@@ -433,7 +433,7 @@ class _PlanCard extends StatelessWidget {
                   const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: accent.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadii.sm),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -456,7 +456,7 @@ class _PlanCard extends StatelessWidget {
                   foregroundColor: gold ? Colors.black : null,
                   minimumSize: const Size.fromHeight(50),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(AppRadii.md)),
                 ),
                 child: pending
                     ? const SizedBox(
