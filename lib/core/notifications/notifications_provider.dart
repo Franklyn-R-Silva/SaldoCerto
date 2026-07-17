@@ -34,6 +34,9 @@ class NotificationPreferencesController
   static const _keyDailyMinute = 'notif_daily_minute';
   static const _keyBudgetAlerts = 'notif_budget_alerts';
   static const _keyCardReminders = 'notif_card_reminders';
+  static const _keyWeeklyEnabled = 'notif_weekly_enabled';
+  static const _keyWeeklyHour = 'notif_weekly_hour';
+  static const _keyWeeklyMinute = 'notif_weekly_minute';
 
   /// The signed-in account id the current keys are scoped to (null = signed out).
   String? _uid;
@@ -66,6 +69,9 @@ class NotificationPreferencesController
       budgetAlertsEnabled: prefs.getBool(k(_keyBudgetAlerts)) ?? false,
       cardInvoiceRemindersEnabled:
           prefs.getBool(k(_keyCardReminders)) ?? false,
+      weeklyReviewEnabled: prefs.getBool(k(_keyWeeklyEnabled)) ?? false,
+      weeklyReviewHour: prefs.getInt(k(_keyWeeklyHour)) ?? 20,
+      weeklyReviewMinute: prefs.getInt(k(_keyWeeklyMinute)) ?? 0,
     );
     if (loaded != state) {
       state = loaded;
@@ -90,6 +96,9 @@ class NotificationPreferencesController
     await sp.setInt(k(_keyDailyMinute), prefs.dailySummaryMinute);
     await sp.setBool(k(_keyBudgetAlerts), prefs.budgetAlertsEnabled);
     await sp.setBool(k(_keyCardReminders), prefs.cardInvoiceRemindersEnabled);
+    await sp.setBool(k(_keyWeeklyEnabled), prefs.weeklyReviewEnabled);
+    await sp.setInt(k(_keyWeeklyHour), prefs.weeklyReviewHour);
+    await sp.setInt(k(_keyWeeklyMinute), prefs.weeklyReviewMinute);
 
     if (prefs.enabled) {
       await _reschedule();
@@ -156,6 +165,21 @@ class NotificationPreferencesController
       next = next.copyWith(enabled: true);
     }
     await _save(next.copyWith(cardInvoiceRemindersEnabled: enabled));
+  }
+
+  /// Toggles or updates the Sunday-evening weekly recap.
+  Future<void> setWeeklyReview({bool? enabled, TimeOfDay? time}) async {
+    var next = state;
+    if (enabled != null && enabled && !state.enabled) {
+      final granted = await NotificationService.instance.requestPermission();
+      if (!granted) return;
+      next = next.copyWith(enabled: true);
+    }
+    await _save(next.copyWith(
+      weeklyReviewEnabled: enabled ?? state.weeklyReviewEnabled,
+      weeklyReviewHour: time?.hour ?? state.weeklyReviewHour,
+      weeklyReviewMinute: time?.minute ?? state.weeklyReviewMinute,
+    ));
   }
 
   /// Re-schedules all reminders if notifications are enabled.

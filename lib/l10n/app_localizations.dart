@@ -2463,6 +2463,72 @@ abstract class AppLocalizations {
   /// **'Informe um valor maior que zero.'**
   String get txAmountPositive;
 
+  /// No description provided for @txBudgetAlertTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirma esse gasto?'**
+  String get txBudgetAlertTitle;
+
+  /// No description provided for @txBudgetAlertOverBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Isso te deixa {amount} no vermelho em {category}. Confirma mesmo?'**
+  String txBudgetAlertOverBody(String amount, String category);
+
+  /// No description provided for @txBudgetAlertNearBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Isso usa {percent}% do orçamento de {category}. Restam {amount}. Confirma?'**
+  String txBudgetAlertNearBody(int percent, String category, String amount);
+
+  /// No description provided for @txBudgetAlertConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gastar assim mesmo'**
+  String get txBudgetAlertConfirm;
+
+  /// No description provided for @settingsWeeklyReview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechamento semanal'**
+  String get settingsWeeklyReview;
+
+  /// No description provided for @settingsWeeklyReviewDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todo domingo, um resumo de como foi sua semana: o que você segurou e o que estourou.'**
+  String get settingsWeeklyReviewDesc;
+
+  /// No description provided for @settingsWeeklyReviewTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário do fechamento'**
+  String get settingsWeeklyReviewTime;
+
+  /// No description provided for @notifWeeklyChannelName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechamento semanal'**
+  String get notifWeeklyChannelName;
+
+  /// No description provided for @notifWeeklyChannelDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resumo da sua semana aos domingos.'**
+  String get notifWeeklyChannelDesc;
+
+  /// No description provided for @notifWeeklyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como foi sua semana?'**
+  String get notifWeeklyTitle;
+
+  /// No description provided for @notifWeeklyBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veja o que você segurou e o que estourou — e comece a nova semana no controle.'**
+  String get notifWeeklyBody;
+
   /// No description provided for @txEditPlanTitle.
   ///
   /// In pt, this message translates to:

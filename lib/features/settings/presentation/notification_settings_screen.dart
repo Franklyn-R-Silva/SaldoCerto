@@ -131,6 +131,34 @@ class NotificationSettingsScreen extends ConsumerWidget {
                 ),
               const Divider(height: 1),
               SwitchListTile(
+                value: notifPrefs.weeklyReviewEnabled,
+                title: Text(l10n.settingsWeeklyReview,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text(l10n.settingsWeeklyReviewDesc),
+                onChanged: (val) {
+                  unawaited(notifController.setWeeklyReview(enabled: val));
+                },
+              ),
+              if (notifPrefs.weeklyReviewEnabled)
+                ListTile(
+                  title: Text(l10n.settingsWeeklyReviewTime,
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  trailing: _TimeChip(
+                    label: notifPrefs.weeklyReviewTime.format(context),
+                    color: scheme.tertiary,
+                  ),
+                  onTap: () async {
+                    final picked = await showTimePicker(
+                      context: context,
+                      initialTime: notifPrefs.weeklyReviewTime,
+                    );
+                    if (picked != null) {
+                      await notifController.setWeeklyReview(time: picked);
+                    }
+                  },
+                ),
+              const Divider(height: 1),
+              SwitchListTile(
                 value: notifPrefs.budgetAlertsEnabled,
                 title: Text(l10n.settingsBudgetAlert,
                     style: const TextStyle(fontWeight: FontWeight.w600)),

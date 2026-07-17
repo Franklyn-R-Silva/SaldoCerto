@@ -1293,6 +1293,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txAmountPositive => 'Enter a value greater than zero.';
 
   @override
+  String get txBudgetAlertTitle => 'Confirm this expense?';
+
+  @override
+  String txBudgetAlertOverBody(String amount, String category) {
+    return 'This puts you $amount in the red on $category. Go ahead?';
+  }
+
+  @override
+  String txBudgetAlertNearBody(int percent, String category, String amount) {
+    return 'This uses $percent% of your $category budget. $amount left. Go ahead?';
+  }
+
+  @override
+  String get txBudgetAlertConfirm => 'Spend anyway';
+
+  @override
+  String get settingsWeeklyReview => 'Weekly wrap-up';
+
+  @override
+  String get settingsWeeklyReviewDesc => 'Every Sunday, a recap of your week: what you held and what you blew.';
+
+  @override
+  String get settingsWeeklyReviewTime => 'Wrap-up time';
+
+  @override
+  String get notifWeeklyChannelName => 'Weekly wrap-up';
+
+  @override
+  String get notifWeeklyChannelDesc => 'A recap of your week on Sundays.';
+
+  @override
+  String get notifWeeklyTitle => 'How was your week?';
+
+  @override
+  String get notifWeeklyBody => 'See what you held and what you blew — and start the new week in control.';
+
+  @override
   String get txEditPlanTitle => 'Edit Installment Plan';
 
   @override
