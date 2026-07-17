@@ -2802,7 +2802,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingSubtitle.
   ///
   /// In pt, this message translates to:
-  /// **'Para calcular seu saldo disponível em tempo real, precisamos saber qual é a sua renda mensal.'**
+  /// **'Diga sua renda mensal e o SaldoCerto te mostra quanto você pode gastar hoje sem furar o mês.'**
   String get onboardingSubtitle;
 
   /// No description provided for @onboardingPrivacyNote.

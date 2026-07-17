@@ -486,7 +486,7 @@
   "txTransferDescriptionHint": "Ex.: Pagamento Fatura Nubank",
   "txTransferSubmit": "Realizar Transferência",
   "onboardingTitle": "Vamos começar o SaldoCerto 🚀",
-  "onboardingSubtitle": "Para calcular seu saldo disponível em tempo real, precisamos saber qual é a sua renda mensal.",
+  "onboardingSubtitle": "Diga sua renda mensal e o SaldoCerto te mostra quanto você pode gastar hoje sem furar o mês.",
   "onboardingPrivacyNote": "Privado: a gente nunca pede o acesso ao seu banco.",
   "onboardingSalaryLabel": "Renda mensal líquida (R$)",
   "onboardingCategoriesTitle": "Categorias iniciais",

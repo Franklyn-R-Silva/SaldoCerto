@@ -1482,7 +1482,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSubtitle =>
-      'To calculate your available balance in real time, we need to know your monthly income.';
+      'Tell us your monthly income and SaldoCerto shows how much you can spend today without blowing the month.';
 
   @override
   String get onboardingPrivacyNote => 'Private: we never ask for access to your bank.';

@@ -75,15 +75,18 @@ class DashboardScreen extends ConsumerWidget {
           if (txsAsync.isLoading && !txsAsync.hasValue)
             const LoadingView(showMonthBar: false)
           else ...[
-            // ── Situação (hero): quanto sobrou este mês.
-            const StaggeredItem(index: 1, child: _BalanceSection()),
-            const SizedBox(height: AppSpacing.md),
-
-            // ── A resposta opinativa: quanto posso gastar HOJE sem furar o mês.
-            // Hides itself (SizedBox.shrink) off the current month or with no
-            // income; behind a reversible compile-time flag.
+            // ── Hero: a resposta opinativa — quanto posso gastar HOJE sem
+            // furar o mês. É a porta de entrada do app e casa com a promessa
+            // da loja ("saiba quanto pode gastar hoje, sem seu banco"). Some
+            // (SizedBox.shrink) fora do mês atual ou sem renda — e aí o quadro
+            // de saldo abaixo passa a ser o primeiro card — e fica atrás de uma
+            // flag reversível de compilação.
             if (kSafeToSpendToday)
               const StaggeredItem(index: 1, child: SafeToSpendCard()),
+
+            // ── Situação: o quadro do mês — quanto entrou, saiu e sobrou.
+            const StaggeredItem(index: 2, child: _BalanceSection()),
+            const SizedBox(height: AppSpacing.md),
 
             // ── Precisa de atenção: itens acionáveis, do mais urgente ao nudge.
             // Activation checklist for new users; hides itself once complete or

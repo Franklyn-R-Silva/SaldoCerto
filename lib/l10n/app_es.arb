@@ -464,7 +464,7 @@
   "txTransferDescriptionHint": "Ej.: Pago factura Nubank",
   "txTransferSubmit": "Realizar transferencia",
   "onboardingTitle": "Vamos a empezar con SaldoCerto 🚀",
-  "onboardingSubtitle": "Para calcular tu saldo disponible en tiempo real, necesitamos saber cuál es tu ingreso mensual.",
+  "onboardingSubtitle": "Dinos tu ingreso mensual y SaldoCerto te muestra cuánto puedes gastar hoy sin pasarte del mes.",
   "onboardingPrivacyNote": "Privado: nunca te pedimos acceso a tu banco.",
   "onboardingSalaryLabel": "Ingreso mensual neto (R$)",
   "onboardingCategoriesTitle": "Categorías iniciales",

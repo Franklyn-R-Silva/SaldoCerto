@@ -1483,7 +1483,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingSubtitle =>
-      'Para calcular seu saldo disponível em tempo real, precisamos saber qual é a sua renda mensal.';
+      'Diga sua renda mensal e o SaldoCerto te mostra quanto você pode gastar hoje sem furar o mês.';
 
   @override
   String get onboardingPrivacyNote => 'Privado: a gente nunca pede o acesso ao seu banco.';

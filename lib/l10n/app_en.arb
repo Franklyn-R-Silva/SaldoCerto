@@ -464,7 +464,7 @@
   "txTransferDescriptionHint": "E.g.: Nubank bill payment",
   "txTransferSubmit": "Make Transfer",
   "onboardingTitle": "Let's get started with SaldoCerto 🚀",
-  "onboardingSubtitle": "To calculate your available balance in real time, we need to know your monthly income.",
+  "onboardingSubtitle": "Tell us your monthly income and SaldoCerto shows how much you can spend today without blowing the month.",
   "onboardingPrivacyNote": "Private: we never ask for access to your bank.",
   "onboardingSalaryLabel": "Net monthly income (R$)",
   "onboardingCategoriesTitle": "Starter categories",

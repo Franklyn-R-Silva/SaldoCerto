@@ -1483,7 +1483,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingSubtitle =>
-      'Para calcular tu saldo disponible en tiempo real, necesitamos saber cuál es tu ingreso mensual.';
+      'Dinos tu ingreso mensual y SaldoCerto te muestra cuánto puedes gastar hoy sin pasarte del mes.';
 
   @override
   String get onboardingPrivacyNote => 'Privado: nunca te pedimos acceso a tu banco.';
