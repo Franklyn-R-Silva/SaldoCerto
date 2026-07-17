@@ -400,17 +400,19 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
             ),
           ),
         ),
-        AnimatedCrossFade(
-          firstChild: const SizedBox(width: double.infinity),
-          secondChild: Column(
-            children: [
-              for (final child in group.children)
-                _linkTile(child, selected == child.id, scheme, indent: true),
-            ],
-          ),
-          crossFadeState:
-              open ? CrossFadeState.showSecond : CrossFadeState.showFirst,
-          duration: AppMotion.base,
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          alignment: Alignment.topCenter,
+          child: open
+              ? Column(
+                  children: [
+                    for (final child in group.children)
+                      _linkTile(child, selected == child.id, scheme,
+                          indent: true),
+                  ],
+                )
+              : const SizedBox(width: double.infinity),
         ),
       ],
     );
@@ -441,6 +443,21 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
             EdgeInsets.symmetric(vertical: AppSpacing.xs)),
       ),
       menuChildren: [
+        // Group name as a non-interactive header, like the reference flyout.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md, AppSpacing.sm, AppSpacing.md, 4),
+          child: Text(
+            group.label,
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w800,
+              fontSize: 12,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ),
+        const Divider(height: 1),
         for (final child in group.children)
           MenuItemButton(
             leadingIcon: Icon(child.icon, size: 20, color: scheme.onSurface),

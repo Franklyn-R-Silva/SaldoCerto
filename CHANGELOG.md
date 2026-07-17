@@ -8,6 +8,21 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.39.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.39.0...v1.39.1) (2026-07-17)
+
+
+### Bug Fixes
+
+* exige login na edge function help + RLS initplan de assistant_conversations ([59537c8](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/59537c8741668e17e994497b4c33a721416fe502))
+
+## [1.39.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.38.0...v1.39.0) (2026-07-11)
+
+
+### Features
+
+* menu lateral (drawer) colapsável — busca, grupos, badges e dark toggle ([241b60f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/241b60f64fcc8742377fcc1ac1dff7fe19c02752))
+* menu lateral (drawer) colapsavel com busca, grupos e dark toggle ([2b46a93](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2b46a93069a728779d44c9e1f2f556f55d8f6d96))
+
 ## [1.38.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.37.0...v1.38.0) (2026-07-11)
 
 
