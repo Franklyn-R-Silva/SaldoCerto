@@ -5,6 +5,8 @@
 // toca o banco nem usa dados pessoais — só a base de conhecimento abaixo. Usa a
 // mesma cascata de LLMs grátis (Groq → OpenRouter). Secret: GROQ_API_KEY.
 
+import { createClient } from 'jsr:@supabase/supabase-js@2';
+
 const PROVIDERS = [
   {
     name: 'groq',
@@ -113,6 +115,19 @@ async function callChat(
 
 Deno.serve(async (req) => {
   try {
+    // Require a signed-in user (same as `ask`). Without this the endpoint is
+    // reachable by anyone holding the app's anon key, which would let them burn
+    // the shared LLM quota (GROQ_API_KEY / OPENROUTER_API_KEY). No DB is touched
+    // beyond validating the JWT.
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const authHeader = req.headers.get('Authorization') ?? '';
+    const supabase = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return json({ error: 'unauthorized' }, 401);
+
     const body = await req.json();
     const question = body?.question;
     if (!question || typeof question !== 'string') {
