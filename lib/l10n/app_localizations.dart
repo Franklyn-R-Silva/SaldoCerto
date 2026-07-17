@@ -5181,6 +5181,90 @@ abstract class AppLocalizations {
   /// **'Compra única · Sem assinatura · Restaure quando quiser'**
   String get plansReassurance;
 
+  /// No description provided for @premiumTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seja Premium'**
+  String get premiumTitle;
+
+  /// No description provided for @premiumSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desbloqueie tudo que compõe ao longo do tempo — sem anúncios, sem pedir seu banco.'**
+  String get premiumSubtitle;
+
+  /// No description provided for @premiumAlready.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já é Premium. Obrigado! 💚'**
+  String get premiumAlready;
+
+  /// No description provided for @premiumPriceLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'pagamento único'**
+  String get premiumPriceLabel;
+
+  /// No description provided for @premiumPixTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagar com Pix'**
+  String get premiumPixTitle;
+
+  /// No description provided for @premiumPixHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copie o código e cole no seu app do banco (Pix Copia e Cola).'**
+  String get premiumPixHint;
+
+  /// No description provided for @premiumCopyCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar código Pix'**
+  String get premiumCopyCode;
+
+  /// No description provided for @premiumCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código Pix copiado!'**
+  String get premiumCopied;
+
+  /// No description provided for @premiumStripeButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagar com cartão (Stripe)'**
+  String get premiumStripeButton;
+
+  /// No description provided for @premiumManualNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Após o pagamento, seu acesso Premium é liberado em até 24h.'**
+  String get premiumManualNote;
+
+  /// No description provided for @premiumFeatureReports.
+  ///
+  /// In pt, this message translates to:
+  /// **'Relatórios anuais e histórico completo'**
+  String get premiumFeatureReports;
+
+  /// No description provided for @premiumFeatureGoals.
+  ///
+  /// In pt, this message translates to:
+  /// **'Metas e reservas ilimitadas'**
+  String get premiumFeatureGoals;
+
+  /// No description provided for @premiumFeatureCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categorias ilimitadas'**
+  String get premiumFeatureCategories;
+
+  /// No description provided for @premiumFeatureExport.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar seus dados (CSV/PDF)'**
+  String get premiumFeatureExport;
+
   /// No description provided for @planFreeFeature1.
   ///
   /// In pt, this message translates to:

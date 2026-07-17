@@ -7,6 +7,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/config/feature_flags.dart';
 import '../../../../core/purchases/premium_controller.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
 import '../../../settings/presentation/plans_screen.dart';
@@ -18,6 +19,9 @@ class RemoveAdsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Ads removed (Council) → this ad-removal upsell has no place. Premium is
+    // sold through the paywall gates + settings entry instead.
+    if (!kAdsEnabled) return const SizedBox.shrink();
     if (ref.watch(isPremiumProvider)) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);

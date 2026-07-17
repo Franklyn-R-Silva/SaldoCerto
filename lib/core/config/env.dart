@@ -17,6 +17,11 @@ class Env {
   static const String _defLaunchOffer = String.fromEnvironment('LAUNCH_OFFER');
   static const String _defVerify = String.fromEnvironment('VERIFY_PURCHASES');
   static const String _defForcePlan = String.fromEnvironment('FORCE_PLAN');
+  static const String _defPixKey = String.fromEnvironment('PIX_KEY');
+  static const String _defPixName = String.fromEnvironment('PIX_MERCHANT_NAME');
+  static const String _defPixCity = String.fromEnvironment('PIX_MERCHANT_CITY');
+  static const String _defStripeLink =
+      String.fromEnvironment('STRIPE_PAYMENT_LINK');
 
   static String _read(String key, String compileTimeDefault) {
     final fromDotenv = dotenv.isInitialized ? dotenv.maybeGet(key) : null;
@@ -61,4 +66,23 @@ class Env {
   /// never grant entitlements in a published app.
   static String get forcePlan =>
       _read('FORCE_PLAN', _defForcePlan).toLowerCase();
+
+  /// The Pix key that receives premium payments. A Pix key is a receiving
+  /// address (not a secret), so it ships with a default; override in `.env`.
+  static String get pixKey =>
+      _read('PIX_KEY', _defPixKey.isNotEmpty
+          ? _defPixKey
+          : '00000000-0000-0000-0000-000000000000');
+
+  /// Payer-visible recipient name (EMV field, ASCII, ≤25 chars).
+  static String get pixMerchantName => _read('PIX_MERCHANT_NAME',
+      _defPixName.isNotEmpty ? _defPixName : 'Franklyn Roberto da Silva');
+
+  /// Payer-visible recipient city (EMV field, ASCII, ≤15 chars).
+  static String get pixMerchantCity => _read('PIX_MERCHANT_CITY',
+      _defPixCity.isNotEmpty ? _defPixCity : 'SAO PAULO');
+
+  /// Optional Stripe Payment Link (0% store cut). Empty hides the Stripe button.
+  static String get stripePaymentLink =>
+      _read('STRIPE_PAYMENT_LINK', _defStripeLink);
 }

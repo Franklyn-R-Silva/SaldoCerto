@@ -2912,6 +2912,48 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plansReassurance => 'Compra única · Sem assinatura · Restaure quando quiser';
 
   @override
+  String get premiumTitle => 'Seja Premium';
+
+  @override
+  String get premiumSubtitle => 'Desbloqueie tudo que compõe ao longo do tempo — sem anúncios, sem pedir seu banco.';
+
+  @override
+  String get premiumAlready => 'Você já é Premium. Obrigado! 💚';
+
+  @override
+  String get premiumPriceLabel => 'pagamento único';
+
+  @override
+  String get premiumPixTitle => 'Pagar com Pix';
+
+  @override
+  String get premiumPixHint => 'Copie o código e cole no seu app do banco (Pix Copia e Cola).';
+
+  @override
+  String get premiumCopyCode => 'Copiar código Pix';
+
+  @override
+  String get premiumCopied => 'Código Pix copiado!';
+
+  @override
+  String get premiumStripeButton => 'Pagar com cartão (Stripe)';
+
+  @override
+  String get premiumManualNote => 'Após o pagamento, seu acesso Premium é liberado em até 24h.';
+
+  @override
+  String get premiumFeatureReports => 'Relatórios anuais e histórico completo';
+
+  @override
+  String get premiumFeatureGoals => 'Metas e reservas ilimitadas';
+
+  @override
+  String get premiumFeatureCategories => 'Categorias ilimitadas';
+
+  @override
+  String get premiumFeatureExport => 'Exportar seus dados (CSV/PDF)';
+
+  @override
   String get planFreeFeature1 => 'Todos os recursos essenciais';
 
   @override

@@ -11,3 +11,8 @@ library;
 /// seu banco"). Flip to `false` to hide the card without removing its provider
 /// or widget.
 const bool kSafeToSpendToday = true;
+
+/// Master switch for AdMob banners. The Council rejected ads unanimously (they
+/// betray a save-money app's context), so they're off. Flip to `true` to bring
+/// the banner + upsell card back.
+const bool kAdsEnabled = false;
