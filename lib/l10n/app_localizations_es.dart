@@ -1207,6 +1207,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get txEmptyFiltered => 'No se encontraron movimientos para los filtros seleccionados.';
 
   @override
+  String get txClearFilters => 'Borrar filtros';
+
+  @override
+  String get txDayToday => 'Hoy';
+
+  @override
+  String get txDayYesterday => 'Ayer';
+
+  @override
   String get txNoCategory => 'Sin categoría';
 
   @override

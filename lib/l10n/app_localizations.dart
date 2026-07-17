@@ -2301,6 +2301,24 @@ abstract class AppLocalizations {
   /// **'Nenhum lançamento encontrado para os filtros selecionados.'**
   String get txEmptyFiltered;
 
+  /// No description provided for @txClearFilters.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar filtros'**
+  String get txClearFilters;
+
+  /// No description provided for @txDayToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje'**
+  String get txDayToday;
+
+  /// No description provided for @txDayYesterday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ontem'**
+  String get txDayYesterday;
+
   /// No description provided for @txNoCategory.
   ///
   /// In pt, this message translates to:

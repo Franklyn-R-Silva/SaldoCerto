@@ -32,6 +32,7 @@ class Formatters {
   }
 
   static final DateFormat _date = DateFormat('dd/MM/yyyy', 'pt_BR');
+  static final DateFormat _dayHeader = DateFormat('EEE, dd/MM', 'pt_BR');
   static final DateFormat _monthYear = DateFormat("MMMM 'de' yyyy", 'pt_BR');
   static final DateFormat _monthShort = DateFormat('MMM/yy', 'pt_BR');
 
@@ -46,6 +47,9 @@ class Formatters {
 
   /// `31/07/2026`
   static String date(DateTime value) => _date.format(value);
+
+  /// `seg, 14/07` — weekday + day/month, for day-group headers in lists.
+  static String dayHeader(DateTime value) => _dayHeader.format(value);
 
   /// `julho de 2026`
   static String monthYear(DateTime value) => _monthYear.format(value);

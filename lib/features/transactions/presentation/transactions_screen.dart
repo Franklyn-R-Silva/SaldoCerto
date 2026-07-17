@@ -65,6 +65,14 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   void _setTag(String? tag) =>
       ref.read(transactionFilterTagProvider.notifier).set(tag);
 
+  /// Resets search + type + tag to their defaults, so the "no results" state
+  /// always has a one-tap escape back to the full month.
+  void _clearAllFilters() {
+    _searchController.clear(); // listener resets transactionSearchProvider
+    _setFilter(null);
+    _setTag(null);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -241,23 +249,64 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 return EmptyView(
                   icon: Icons.search_off_outlined,
                   message: l10n.txEmptyFiltered,
+                  action: OutlinedButton.icon(
+                    onPressed: _clearAllFilters,
+                    icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
+                    label: Text(l10n.txClearFilters),
+                  ),
                 );
               }
 
-              return ListView.separated(
+              // Group the filtered list by day (the repo returns newest-first),
+              // then flatten into header + tile rows so the whole thing stays a
+              // single ListView and the date headers scroll with the content.
+              final byDay = <DateTime, List<Tx>>{};
+              for (final tx in filteredTxs) {
+                final day = DateTime(
+                    tx.occurredOn.year, tx.occurredOn.month, tx.occurredOn.day);
+                (byDay[day] ??= <Tx>[]).add(tx);
+              }
+              final rows = <_Row>[];
+              byDay.forEach((day, dayTxs) {
+                final net = dayTxs.fold<double>(
+                    0,
+                    (sum, tx) =>
+                        sum +
+                        (tx.type == TxType.expense ? -tx.amount : tx.amount));
+                rows.add(_HeaderRow(day, net));
+                for (final tx in dayTxs) {
+                  rows.add(_TxRow(tx));
+                }
+              });
+
+              return ListView.builder(
                 padding: const EdgeInsets.fromLTRB(
                     AppSpacing.md, AppSpacing.sm, AppSpacing.md, 96),
-                itemCount: filteredTxs.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: AppSpacing.sm),
-                itemBuilder: (context, i) => StaggeredItem(
-                  index: i,
-                  child: _TxTile(
-                    tx: filteredTxs[i],
-                    category: lookup[filteredTxs[i].categoryId],
-                    account: accounts[filteredTxs[i].accountId],
-                  ),
-                ),
+                itemCount: rows.length,
+                itemBuilder: (context, i) {
+                  final row = rows[i];
+                  if (row is _HeaderRow) {
+                    return Padding(
+                      padding: EdgeInsets.only(top: i == 0 ? 0 : AppSpacing.md),
+                      child: StaggeredItem(
+                        index: i,
+                        child: _DayHeader(day: row.day, net: row.net),
+                      ),
+                    );
+                  }
+                  final tx = (row as _TxRow).tx;
+                  return Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: StaggeredItem(
+                      index: i,
+                      child: _TxTile(
+                        tx: tx,
+                        category: lookup[tx.categoryId],
+                        account: accounts[tx.accountId],
+                      ),
+                    ),
+                  );
+                },
               );
             },
           ),
@@ -570,6 +619,79 @@ class _TxTile extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// One row in the flattened, day-grouped list: either a [_HeaderRow] (day
+/// label + net total) or a [_TxRow] (a single transaction).
+sealed class _Row {
+  const _Row();
+}
+
+class _HeaderRow extends _Row {
+  const _HeaderRow(this.day, this.net);
+  final DateTime day;
+  final double net;
+}
+
+class _TxRow extends _Row {
+  const _TxRow(this.tx);
+  final Tx tx;
+}
+
+/// Sticky-looking day header: "Hoje" / "Ontem" / "Seg, 14/07" on the left, the
+/// day's net movement (income − expense) on the right. Respects privacy mode.
+class _DayHeader extends ConsumerWidget {
+  const _DayHeader({required this.day, required this.net});
+  final DateTime day;
+  final double net;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final isPrivate = ref.watch(privacyProvider);
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final diff = today.difference(day).inDays;
+    final raw = diff == 0
+        ? l10n.txDayToday
+        : diff == 1
+            ? l10n.txDayYesterday
+            : Formatters.dayHeader(day);
+    // DateFormat yields a lowercase weekday in pt_BR; capitalize for a header.
+    final label =
+        raw.isEmpty ? raw : '${raw[0].toUpperCase()}${raw.substring(1)}';
+
+    final netColor = net < 0 ? AppColors.expense : AppColors.income;
+    final netText = isPrivate
+        ? Formatters.masked()
+        : '${net < 0 ? '−' : '+'} ${Formatters.money(net.abs())}';
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6, left: 2, right: 2),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const Spacer(),
+          Text(
+            netText,
+            semanticsLabel: isPrivate ? l10n.txHiddenValue : null,
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: isPrivate ? theme.colorScheme.onSurfaceVariant : netColor,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1206,6 +1206,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get txEmptyFiltered => 'Nenhum lançamento encontrado para os filtros selecionados.';
 
   @override
+  String get txClearFilters => 'Limpar filtros';
+
+  @override
+  String get txDayToday => 'Hoje';
+
+  @override
+  String get txDayYesterday => 'Ontem';
+
+  @override
   String get txNoCategory => 'Sem categoria';
 
   @override
