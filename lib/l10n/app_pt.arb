@@ -674,6 +674,7 @@
   "insightsAssistantTitle": "Assistente Inteligente",
   "insightsAssistantSubtitle": "Recomendações e alertas automáticos em tempo real baseados no seu comportamento.",
   "insightsSectionAnalysesAlerts": "ANÁLISES E ALERTAS DO MÊS",
+  "insightsEmpty": "Nenhuma análise para este mês ainda. Registre lançamentos e os insights aparecem aqui.",
   "searchHint": "Buscar por descrição, valor...",
   "searchFilterIncomes": "Receitas",
   "searchFilterExpenses": "Despesas",

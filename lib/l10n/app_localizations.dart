@@ -3699,6 +3699,12 @@ abstract class AppLocalizations {
   /// **'ANÁLISES E ALERTAS DO MÊS'**
   String get insightsSectionAnalysesAlerts;
 
+  /// No description provided for @insightsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma análise para este mês ainda. Registre lançamentos e os insights aparecem aqui.'**
+  String get insightsEmpty;
+
   /// No description provided for @searchHint.
   ///
   /// In pt, this message translates to:

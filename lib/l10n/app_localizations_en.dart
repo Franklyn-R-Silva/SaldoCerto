@@ -2031,6 +2031,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsSectionAnalysesAlerts => 'MONTHLY ANALYSES AND ALERTS';
 
   @override
+  String get insightsEmpty => 'No analyses for this month yet. Log some entries and insights will show up here.';
+
+  @override
   String get searchHint => 'Search by description, amount...';
 
   @override

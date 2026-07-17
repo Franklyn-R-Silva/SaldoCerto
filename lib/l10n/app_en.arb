@@ -618,6 +618,7 @@
   "insightsAssistantTitle": "Smart Assistant",
   "insightsAssistantSubtitle": "Real-time automatic recommendations and alerts based on your behavior.",
   "insightsSectionAnalysesAlerts": "MONTHLY ANALYSES AND ALERTS",
+  "insightsEmpty": "No analyses for this month yet. Log some entries and insights will show up here.",
   "searchHint": "Search by description, amount...",
   "searchFilterIncomes": "Income",
   "searchFilterExpenses": "Expenses",

@@ -161,11 +161,34 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> with ScreenTuto
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                for (var i = 0; i < insights.length; i++)
-                  StaggeredItem(
-                    index: i + 1,
-                    child: _InsightCardView(item: insights[i]),
-                  ),
+                if (insights.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.lg, horizontal: AppSpacing.sm),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.insights_rounded,
+                            size: 20, color: scheme.onSurfaceVariant),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            l10n.insightsEmpty,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  for (var i = 0; i < insights.length; i++)
+                    StaggeredItem(
+                      index: i + 1,
+                      child: _InsightCardView(item: insights[i]),
+                    ),
               ],
             ),
           ),
