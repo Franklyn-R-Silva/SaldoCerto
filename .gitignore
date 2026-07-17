@@ -78,3 +78,4 @@ logs/
 
 # Graphify output — generated code-graph cache/metadata, regenerated on demand
 graphify-out/
+**/graphify-out
