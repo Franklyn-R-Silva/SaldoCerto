@@ -243,6 +243,26 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
                   ),
                 ),
               ),
+              // Legend so the day-cell dots are readable without the tutorial.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _LegendItem(
+                        color: AppColors.income,
+                        label: l10n.calendarLegendIncome),
+                    const SizedBox(width: AppSpacing.md),
+                    _LegendItem(
+                        color: AppColors.expense,
+                        label: l10n.calendarLegendExpense),
+                    const SizedBox(width: AppSpacing.md),
+                    _LegendItem(
+                        color: Colors.orange, label: l10n.calendarLegendBills),
+                  ],
+                ),
+              ),
               const SizedBox(height: AppSpacing.sm),
               const Divider(height: 1),
                     ]),
@@ -423,6 +443,36 @@ class _Dot extends StatelessWidget {
       height: 5,
       margin: const EdgeInsets.symmetric(horizontal: 1.5),
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+  }
+}
+
+/// A dot + label pair for the calendar legend explaining the day-cell markers.
+class _LegendItem extends StatelessWidget {
+  const _LegendItem({required this.color, required this.label});
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }

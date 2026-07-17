@@ -3879,6 +3879,24 @@ abstract class AppLocalizations {
   /// **'Contas Fixas com Vencimento'**
   String get calendarBillsDueSection;
 
+  /// No description provided for @calendarLegendIncome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receitas'**
+  String get calendarLegendIncome;
+
+  /// No description provided for @calendarLegendExpense.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesas'**
+  String get calendarLegendExpense;
+
+  /// No description provided for @calendarLegendBills.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas'**
+  String get calendarLegendBills;
+
   /// No description provided for @calendarTransactionsSection.
   ///
   /// In pt, this message translates to:

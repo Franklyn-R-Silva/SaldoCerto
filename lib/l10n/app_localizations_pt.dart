@@ -2140,6 +2140,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get calendarBillsDueSection => 'Contas Fixas com Vencimento';
 
   @override
+  String get calendarLegendIncome => 'Receitas';
+
+  @override
+  String get calendarLegendExpense => 'Despesas';
+
+  @override
+  String get calendarLegendBills => 'Contas';
+
+  @override
   String get calendarTransactionsSection => 'Lançamentos Realizados';
 
   @override

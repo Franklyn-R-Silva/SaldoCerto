@@ -2138,6 +2138,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarBillsDueSection => 'Fixed Bills Due';
 
   @override
+  String get calendarLegendIncome => 'Income';
+
+  @override
+  String get calendarLegendExpense => 'Expenses';
+
+  @override
+  String get calendarLegendBills => 'Bills';
+
+  @override
   String get calendarTransactionsSection => 'Transactions Made';
 
   @override
