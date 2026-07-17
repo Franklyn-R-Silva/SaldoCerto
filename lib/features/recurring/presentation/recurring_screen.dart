@@ -49,6 +49,13 @@ class RecurringScreen extends ConsumerWidget {
             ),
           );
         }
+        // Predictable reading order: active bills first (paused ones sink to
+        // the bottom, where their dimmed tiles already read as secondary), then
+        // by due day ascending — the order you scan a bills list.
+        final ordered = [...bills]..sort((a, b) {
+          if (a.active != b.active) return a.active ? -1 : 1;
+          return a.dueDay.compareTo(b.dueDay);
+        });
         return Column(
           children: [
             StaggeredItem(
@@ -59,11 +66,11 @@ class RecurringScreen extends ConsumerWidget {
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.all(AppSpacing.md),
-                itemCount: bills.length,
+                itemCount: ordered.length,
                 separatorBuilder: (_, _) =>
                     const SizedBox(height: AppSpacing.sm),
                 itemBuilder: (context, i) {
-                  final bill = bills[i];
+                  final bill = ordered[i];
                   return StaggeredItem(
                     index: i + 1,
                     child: _BillTile(
