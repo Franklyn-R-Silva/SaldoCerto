@@ -86,10 +86,15 @@ class Formatters {
         // Several dots can only be thousands separators (1.234.567).
         text = text.replaceAll('.', '');
       } else if (dotCount == 1) {
-        final decimals = text.length - text.indexOf('.') - 1;
+        final dotIndex = text.indexOf('.');
+        final decimals = text.length - dotIndex - 1;
+        final intPart = text.substring(0, dotIndex);
         // A single dot followed by exactly 3 digits is a thousands group
-        // (1.234); otherwise treat it as the decimal point (10.50, 0.99).
-        if (decimals == 3) text = text.replaceAll('.', '');
+        // (1.234); otherwise it's the decimal point (10.50, 0.99). Exception: a
+        // zero or empty integer part can't be a thousands prefix — "0.100" is
+        // ten cents, not one hundred — so keep the dot as the decimal point.
+        final zeroPrefix = intPart.isEmpty || int.tryParse(intPart) == 0;
+        if (decimals == 3 && !zeroPrefix) text = text.replaceAll('.', '');
       }
     }
     return double.tryParse(text);
