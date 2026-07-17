@@ -67,20 +67,17 @@ class Env {
   static String get forcePlan =>
       _read('FORCE_PLAN', _defForcePlan).toLowerCase();
 
-  /// The Pix key that receives premium payments. A Pix key is a receiving
-  /// address (not a secret), so it ships with a default; override in `.env`.
-  static String get pixKey =>
-      _read('PIX_KEY', _defPixKey.isNotEmpty
-          ? _defPixKey
-          : '00000000-0000-0000-0000-000000000000');
+  /// The Pix key that receives premium payments — set it in `.env` as `PIX_KEY`
+  /// (a Pix key is a receiving address, not a secret, but it's personal data so
+  /// it lives in the gitignored `.env`, never hardcoded here). Empty = the
+  /// premium screen hides the Pix option.
+  static String get pixKey => _read('PIX_KEY', _defPixKey);
 
-  /// Payer-visible recipient name (EMV field, ASCII, ≤25 chars).
-  static String get pixMerchantName => _read('PIX_MERCHANT_NAME',
-      _defPixName.isNotEmpty ? _defPixName : 'Franklyn Roberto da Silva');
+  /// Payer-visible recipient name (EMV field, ASCII, ≤25 chars). From `.env`.
+  static String get pixMerchantName => _read('PIX_MERCHANT_NAME', _defPixName);
 
-  /// Payer-visible recipient city (EMV field, ASCII, ≤15 chars).
-  static String get pixMerchantCity => _read('PIX_MERCHANT_CITY',
-      _defPixCity.isNotEmpty ? _defPixCity : 'SAO PAULO');
+  /// Payer-visible recipient city (EMV field, ASCII, ≤15 chars). From `.env`.
+  static String get pixMerchantCity => _read('PIX_MERCHANT_CITY', _defPixCity);
 
   /// Optional Stripe Payment Link (0% store cut). Empty hides the Stripe button.
   static String get stripePaymentLink =>
