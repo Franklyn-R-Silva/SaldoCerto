@@ -140,6 +140,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           constraints: const BoxConstraints(maxWidth: 480),
           child: Form(
             key: _formKey,
+            // Surface field errors as the user types, not only on "Next".
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
