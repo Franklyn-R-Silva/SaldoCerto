@@ -73,23 +73,34 @@ class DashboardScreen extends ConsumerWidget {
           if (txsAsync.isLoading && !txsAsync.hasValue)
             const LoadingView(showMonthBar: false)
           else ...[
+            // ── Situação (hero): quanto sobrou este mês.
             const StaggeredItem(index: 1, child: _BalanceSection()),
             const SizedBox(height: AppSpacing.md),
+
+            // ── Precisa de atenção: itens acionáveis, do mais urgente ao nudge.
             // Activation checklist for new users; hides itself once complete or
-            // dismissed (carries its own bottom margin, so no spacer here).
+            // dismissed (carries its own bottom margin). Forecast/invoices/
+            // assistant each render nothing when not applicable, so this block
+            // collapses cleanly for an established user with a healthy month.
             const StaggeredItem(index: 2, child: GettingStartedCard()),
-            const StaggeredItem(index: 3, child: SmartAssistantBanner()),
+            const StaggeredItem(index: 3, child: MonthForecastCard()),
+            const StaggeredItem(index: 4, child: CreditCardsSection()),
+            const StaggeredItem(index: 5, child: SmartAssistantBanner()),
             const SizedBox(height: AppSpacing.sm),
-            const StaggeredItem(index: 4, child: PeriodSpendingCards()),
-            const StaggeredItem(index: 5, child: MonthForecastCard()),
-            const StaggeredItem(index: 5, child: CreditCardsSection()),
+
+            // ── Este mês: visão rápida do ritmo de gastos + gráficos.
+            const StaggeredItem(index: 6, child: PeriodSpendingCards()),
             const SizedBox(height: AppSpacing.lg),
-            const StaggeredItem(index: 6, child: ChartsCarousel()),
+            const StaggeredItem(index: 7, child: ChartsCarousel()),
             const SizedBox(height: AppSpacing.lg),
-            const StaggeredItem(index: 7, child: Method503020Section()),
-            const StaggeredItem(index: 8, child: BudgetProgressSection()),
+
+            // ── Orçamento: método e limites por categoria (colapsa em "ver mais").
+            const StaggeredItem(index: 8, child: Method503020Section()),
+            const StaggeredItem(index: 9, child: BudgetProgressSection()),
             const SizedBox(height: AppSpacing.md),
-            const StaggeredItem(index: 9, child: RemoveAdsCard()),
+
+            // ── Extras.
+            const StaggeredItem(index: 10, child: RemoveAdsCard()),
           ],
         ],
       ),

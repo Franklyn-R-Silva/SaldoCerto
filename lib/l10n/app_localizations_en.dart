@@ -1139,6 +1139,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardBudgetsByCategory => 'Budgets by category';
 
   @override
+  String dashboardShowMore(int count) {
+    return 'Show $count more';
+  }
+
+  @override
+  String get dashboardShowLess => 'Show less';
+
+  @override
   String get method503020Title => '50/30/20 method';
 
   @override

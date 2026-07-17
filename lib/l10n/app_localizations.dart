@@ -2175,6 +2175,18 @@ abstract class AppLocalizations {
   /// **'Orçamentos por categoria'**
   String get dashboardBudgetsByCategory;
 
+  /// No description provided for @dashboardShowMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver mais ({count})'**
+  String dashboardShowMore(int count);
+
+  /// No description provided for @dashboardShowLess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver menos'**
+  String get dashboardShowLess;
+
   /// No description provided for @method503020Title.
   ///
   /// In pt, this message translates to:

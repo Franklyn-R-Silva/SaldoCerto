@@ -327,6 +327,10 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
           AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg + bottomInset),
       child: Form(
         key: _formKey,
+        // Surface field errors (amount must be positive, cash price) as the user
+        // types/leaves a field, not only when they hit save — so the fix is
+        // visible where the mistake is, not after a failed submit.
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
