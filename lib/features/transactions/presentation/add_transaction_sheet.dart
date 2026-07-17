@@ -20,7 +20,6 @@ import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/accounts_controller.dart';
 import '../../accounts/presentation/accounts_providers.dart';
 import '../../budget/domain/category.dart';
-import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../data/transaction_repository.dart';
 import '../domain/competence.dart';
@@ -29,6 +28,7 @@ import '../domain/transaction.dart';
 import '../domain/tx_template.dart';
 import 'transactions_controller.dart';
 import 'tx_templates_provider.dart';
+import 'widgets/category_picker_field.dart';
 
 /// Opens the transaction sheet. Pass [existing] to edit instead of add, or
 /// [template] to pre-fill a new entry from a saved favorite.
@@ -465,25 +465,9 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               const SizedBox(height: AppSpacing.md),
               StaggeredItem(
                 index: 6,
-                child: DropdownButtonFormField<String?>(
-                  initialValue: safeCategoryId,
-                  decoration: InputDecoration(labelText: l10n.txCategoryLabel),
-                  items: [
-                    DropdownMenuItem(
-                        value: null, child: Text(l10n.txNoCategory)),
-                    for (final c in categories)
-                      DropdownMenuItem(
-                        value: c.id,
-                        child: Row(
-                          children: [
-                            Icon(CategoryIcons.resolve(c.iconKey),
-                                size: 20, color: Color(c.colorValue)),
-                            const SizedBox(width: AppSpacing.sm),
-                            Text(c.name),
-                          ],
-                        ),
-                      ),
-                  ],
+                child: CategoryPickerField(
+                  categories: categories,
+                  selectedId: safeCategoryId,
                   onChanged: (v) => setState(() => _categoryId = v),
                 ),
               ),
