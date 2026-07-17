@@ -2055,6 +2055,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get searchClearFilters => 'Limpar Filtros';
 
   @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count resultados', one: '1 resultado');
+    return '$_temp0';
+  }
+
+  @override
   String get aboutTitle => 'Sobre o SaldoCerto';
 
   @override

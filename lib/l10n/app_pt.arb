@@ -683,6 +683,8 @@
   "searchAllCategories": "Todas categorias",
   "searchEmpty": "Nenhum lançamento encontrado.\nTente alterar os filtros ou o texto buscado.",
   "searchClearFilters": "Limpar Filtros",
+  "searchResultCount": "{count, plural, one{1 resultado} other{{count} resultados}}",
+  "@searchResultCount": { "placeholders": { "count": { "type": "int" } } },
   "aboutTitle": "Sobre o SaldoCerto",
   "aboutOpenLinkError": "Não foi possível abrir o link.",
   "aboutVersion": "Versão {version}",

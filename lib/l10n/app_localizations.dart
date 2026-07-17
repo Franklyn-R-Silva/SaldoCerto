@@ -3753,6 +3753,12 @@ abstract class AppLocalizations {
   /// **'Limpar Filtros'**
   String get searchClearFilters;
 
+  /// No description provided for @searchResultCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, one{1 resultado} other{{count} resultados}}'**
+  String searchResultCount(int count);
+
   /// No description provided for @aboutTitle.
   ///
   /// In pt, this message translates to:
