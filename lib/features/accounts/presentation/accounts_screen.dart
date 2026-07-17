@@ -73,6 +73,13 @@ class AccountsScreen extends ConsumerWidget {
               ),
             );
           }
+          // Wallets first, cards last: wallets carry a real balance ("money you
+          // have"), cards an invoice ("money you owe") — the same split the
+          // total-balance header makes. Stable partition keeps intra-group order.
+          final ordered = [
+            ...accounts.where((a) => !a.isCard),
+            ...accounts.where((a) => a.isCard),
+          ];
           return Column(
             children: [
               const Padding(
@@ -102,12 +109,12 @@ class AccountsScreen extends ConsumerWidget {
               Expanded(
                 child: ListView.separated(
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  itemCount: accounts.length,
+                  itemCount: ordered.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(height: AppSpacing.sm),
                   itemBuilder: (context, i) => StaggeredItem(
                     index: i,
-                    child: _AccountCard(account: accounts[i]),
+                    child: _AccountCard(account: ordered[i]),
                   ),
                 ),
               ),
