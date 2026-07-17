@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 
 // Project imports:
 import '../../../core/formatting/formatters.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../core/session/user_scoped_prefs.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../../transactions/domain/transaction.dart';
@@ -242,7 +243,8 @@ class AssistantController extends Notifier<AssistantState> {
             accountId: d.accountId,
           );
       _updateMessageAt(index, m.copyWith(draftStatus: 'confirmed'));
-    } catch (_) {
+    } catch (e, st) {
+      log.e('Assistant confirmDraft failed', error: e, stackTrace: st);
       _updateMessageAt(index, m.copyWith(draftStatus: 'error'));
     }
     await _persist();
@@ -370,7 +372,10 @@ class AssistantController extends Notifier<AssistantState> {
         ]);
         state = state.copyWith(clearPendingDraft: true);
       }
-    } catch (_) {
+    } catch (e, st) {
+      // Surface the failure to logs (A10): the user still sees a friendly error
+      // bubble, but a swallowed Edge Function error left nothing to debug with.
+      log.e('Assistant ask failed', error: e, stackTrace: st);
       _setCurrentMessages([
         ...state.messages,
         const ChatMessage(role: ChatRole.assistant, text: '', isError: true),
