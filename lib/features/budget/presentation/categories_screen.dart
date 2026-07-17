@@ -30,7 +30,13 @@ class CategoriesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final categoriesAsync = ref.watch(categoriesControllerProvider);
-    final spends = ref.watch(categorySpendProvider);
+    // Surface problems first: over-budget categories on top, then by spend
+    // (highest first) so the biggest movements are immediately visible. The
+    // spend-desc secondary key matches the dashboard budget section's order.
+    final spends = [...ref.watch(categorySpendProvider)]..sort((a, b) {
+        if (a.overBudget != b.overBudget) return a.overBudget ? -1 : 1;
+        return b.spent.compareTo(a.spent);
+      });
 
     return AsyncValueView(
       value: categoriesAsync,
