@@ -70,6 +70,12 @@ class GoalsScreen extends ConsumerWidget {
           // (cada meta recebe uma fatia da sobra, não a sobra inteira).
           final pending = goals.where((g) => !g.achieved).length;
           final surplusPerGoal = pending > 0 ? surplus / pending : 0.0;
+          // Pending goals first (achieved ones sink to the bottom), and within
+          // pending the closest to completion on top — the most motivating order.
+          final ordered = [...goals]..sort((a, b) {
+            if (a.achieved != b.achieved) return a.achieved ? 1 : -1;
+            return b.progress.compareTo(a.progress);
+          });
           return Column(
             children: [
               const _EmergencyBanner(),
@@ -77,13 +83,13 @@ class GoalsScreen extends ConsumerWidget {
                 child: ListView.separated(
                   padding: const EdgeInsets.fromLTRB(
                       AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
-                  itemCount: goals.length,
+                  itemCount: ordered.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(height: AppSpacing.md),
                   itemBuilder: (context, i) => StaggeredItem(
                     index: i,
                     child: _GoalCard(
-                      goal: goals[i],
+                      goal: ordered[i],
                       isPrivate: isPrivate,
                       surplusShare: surplusPerGoal,
                     ),
