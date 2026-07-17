@@ -168,7 +168,7 @@ Future<void> showPageTutorialSheet(BuildContext context, PageTutorialContent con
                       end: Alignment.bottomRight,
                       colors: [scheme.primary, scheme.primary.withValues(alpha: 0.7)],
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppRadii.xl),
                     boxShadow: [
                       BoxShadow(
                         color: scheme.primary.withValues(alpha: 0.3),
@@ -193,7 +193,7 @@ Future<void> showPageTutorialSheet(BuildContext context, PageTutorialContent con
                 onPressed: () => Navigator.of(ctx).pop(),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
                 ),
                 child: Text(l10n.tutorialGotIt),
               ),

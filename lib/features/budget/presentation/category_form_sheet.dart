@@ -26,7 +26,7 @@ Future<void> showCategoryFormSheet(BuildContext context, {Category? existing}) {
     useSafeArea: true,
     showDragHandle: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
     ),
     builder: (_) => _CategoryForm(existing: existing),
   );
@@ -289,13 +289,13 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
               index: 8,
               child: AnimatedPressCard(
                 onTap: _saving ? null : _save,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadii.lg),
                 child: FilledButton(
                   onPressed: _saving ? null : _save,
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
                     ),
                   ),
                   child: _saving
@@ -337,17 +337,17 @@ class _IconPicker extends StatelessWidget {
         for (final entry in CategoryIcons.all.entries)
           AnimatedPressCard(
             pressedScale: 0.88,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadii.md),
             onTap: () => onSelected(entry.key),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
+              duration: AppMotion.base,
               width: 48,
               height: 48,
               decoration: BoxDecoration(
                 color: selected == entry.key
                     ? color.withValues(alpha: 0.18)
                     : Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadii.md),
                 border: Border.all(
                   color: selected == entry.key ? color : Colors.transparent,
                   width: selected == entry.key ? 2.5 : 0,
@@ -379,10 +379,10 @@ class _ColorPicker extends StatelessWidget {
         for (final c in CategoryIcons.palette)
           AnimatedPressCard(
             pressedScale: 0.88,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppRadii.xl),
             onTap: () => onSelected(c),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
+              duration: AppMotion.base,
               width: 42,
               height: 42,
               decoration: BoxDecoration(

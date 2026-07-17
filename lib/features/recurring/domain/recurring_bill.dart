@@ -30,7 +30,10 @@ class RecurringBill {
   final int? totalMonths; // null = permanent
 
   bool get isPeriod => totalMonths != null;
-  bool get isExpense => type != 'income';
+  // Positive check: an unknown/corrupt type is neither expense nor income,
+  // rather than being silently counted as an expense (a `!= 'income'` test would
+  // sweep any future/garbage type into the fixed-expense totals).
+  bool get isExpense => type == 'expense';
   bool get isIncome => type == 'income';
 
   static int _monthIndex(DateTime d) => d.year * 12 + (d.month - 1);

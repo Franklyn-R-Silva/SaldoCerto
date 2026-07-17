@@ -51,7 +51,7 @@ class _ChartsCarouselState extends State<ChartsCarousel> {
     return Column(
       children: [
         AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
+          duration: AppMotion.base,
           curve: Curves.easeOutCubic,
           height: height,
           child: PageView(
@@ -83,7 +83,7 @@ class _ChartsCarouselState extends State<ChartsCarousel> {
           children: [
             for (var i = 0; i < _pages.length; i++)
               AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
+                duration: AppMotion.base,
                 curve: Curves.easeOut,
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 width: _page == i ? 20 : 8,

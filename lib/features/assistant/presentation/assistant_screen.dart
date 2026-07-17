@@ -1,3 +1,6 @@
+// Dart imports:
+import 'dart:async';
+
 // Flutter imports:
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,9 +14,15 @@ import 'package:spring_bottom_sheet/spring_bottom_sheet.dart';
 // Project imports:
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../accounts/presentation/accounts_controller.dart';
+import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
+import '../../transactions/domain/transaction.dart';
+import '../../transactions/domain/tx_template.dart';
+import '../../transactions/presentation/add_transaction_sheet.dart';
 import '../domain/chat_message.dart';
+import '../domain/tx_draft.dart';
 import 'assistant_controller.dart';
 
 /// "Pergunte ao SaldoCerto" — chat over the MSLR assistant with a per-account
@@ -36,6 +45,23 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     _input.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// Opens the normal add-transaction sheet pre-filled from the draft, so the
+  /// user can tweak anything before saving (reuses all the manual validations).
+  void _editDraft(TxDraft d) {
+    unawaited(showAddTransactionSheet(
+      context,
+      template: TxTemplate(
+        id: 'draft',
+        label: d.description,
+        type: d.txType,
+        amount: d.amount ?? 0,
+        description: d.description,
+        categoryId: d.categoryId,
+        accountId: d.accountId,
+      ),
+    ));
   }
 
   void _send(String text) {
@@ -64,7 +90,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       if (_scroll.hasClients) {
         _scroll.animateTo(
           _scroll.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 250),
+          duration: AppMotion.base,
           curve: Curves.easeOut,
         );
       }
@@ -177,6 +203,22 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                     itemBuilder: (context, i) {
                       if (i >= state.messages.length) return const _ThinkingBubble();
                       final m = state.messages[i];
+                      // A "lançar" draft renders as a confirmation card instead
+                      // of a plain bubble (only while the card data is present;
+                      // after a reload it falls back to the summary bubble).
+                      if (m.draft != null) {
+                        return _DraftCard(
+                          draft: m.draft!,
+                          status: m.draftStatus ?? 'pending',
+                          onConfirm: () => ref
+                              .read(assistantControllerProvider.notifier)
+                              .confirmDraft(i),
+                          onCancel: () => ref
+                              .read(assistantControllerProvider.notifier)
+                              .cancelDraft(i),
+                          onEdit: () => _editDraft(m.draft!),
+                        );
+                      }
                       final isLastAssistant =
                           m.role == ChatRole.assistant && i == lastIndex;
                       final canAct = m.role == ChatRole.assistant && !m.isError;
@@ -560,8 +602,8 @@ class _Bubble extends StatelessWidget {
             decoration: BoxDecoration(
               color: bg,
               borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(16),
-                topRight: const Radius.circular(16),
+                topLeft: const Radius.circular(AppRadii.lg),
+                topRight: const Radius.circular(AppRadii.lg),
                 bottomLeft: Radius.circular(isUser ? 16 : 4),
                 bottomRight: Radius.circular(isUser ? 4 : 16),
               ),
@@ -652,10 +694,10 @@ class _ThinkingBubble extends StatelessWidget {
         decoration: BoxDecoration(
           color: scheme.surfaceContainerHighest,
           borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(16),
-            topRight: Radius.circular(16),
+            topLeft: Radius.circular(AppRadii.lg),
+            topRight: Radius.circular(AppRadii.lg),
             bottomLeft: Radius.circular(4),
-            bottomRight: Radius.circular(16),
+            bottomRight: Radius.circular(AppRadii.lg),
           ),
         ),
         child: Row(
@@ -796,6 +838,178 @@ class _InputBar extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A confirmation card for a transaction the assistant proposed ("lançar por
+/// IA"). Nothing is written until the user taps Confirmar; it reuses the normal
+/// creation path. Shows confirmed/cancelled states after the choice.
+class _DraftCard extends ConsumerWidget {
+  const _DraftCard({
+    required this.draft,
+    required this.status,
+    required this.onConfirm,
+    required this.onEdit,
+    required this.onCancel,
+  });
+
+  final TxDraft draft;
+  final String status; // pending | confirmed | cancelled | error
+  final VoidCallback onConfirm;
+  final VoidCallback onEdit;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final cat = draft.categoryId != null
+        ? ref.watch(categoryLookupProvider)[draft.categoryId]
+        : null;
+    final acc = draft.accountId != null
+        ? ref.watch(accountLookupProvider)[draft.accountId]
+        : null;
+    final isIncome = draft.txType == TxType.income;
+    final amountColor = isIncome ? AppColors.income : AppColors.expense;
+    final confirmed = status == 'confirmed';
+    final cancelled = status == 'cancelled';
+    final actionable = status == 'pending' || status == 'error';
+
+    final accentColor = confirmed ? AppColors.income : scheme.primary;
+
+    return Opacity(
+      opacity: cancelled ? 0.55 : 1,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: AppSpacing.md, right: 32),
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: accentColor.withValues(alpha: 0.35), width: 1.5),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                    confirmed
+                        ? Icons.check_circle_rounded
+                        : (cancelled
+                            ? Icons.cancel_outlined
+                            : Icons.receipt_long_rounded),
+                    color: accentColor,
+                    size: 20),
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  confirmed
+                      ? l10n.assistantDraftDone
+                      : (cancelled
+                          ? l10n.assistantDraftCancelled
+                          : l10n.assistantDraftTitle),
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const Spacer(),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: amountColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    isIncome
+                        ? l10n.assistantDraftIncome
+                        : l10n.assistantDraftExpense,
+                    style: TextStyle(
+                        color: amountColor,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: AppSpacing.lg),
+            Text(
+              Formatters.money(draft.amount ?? 0),
+              style: theme.textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w800, color: amountColor),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _kv(context, l10n.assistantDraftDescription, draft.description),
+            _kv(
+              context,
+              l10n.assistantDraftCategory,
+              cat?.name ?? l10n.assistantDraftNoCategory,
+              leading: cat != null
+                  ? Icon(CategoryIcons.resolve(cat.iconKey),
+                      size: 16, color: Color(cat.colorValue))
+                  : null,
+            ),
+            _kv(context, l10n.assistantDraftAccount, acc?.name ?? '—'),
+            _kv(context, l10n.assistantDraftDate,
+                Formatters.date(draft.date ?? DateTime.now())),
+            if (status == 'error') ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(l10n.assistantDraftError,
+                  style: const TextStyle(color: AppColors.expense, fontSize: 13)),
+            ],
+            if (actionable) ...[
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: onConfirm,
+                      icon: const Icon(Icons.check_rounded, size: 18),
+                      label: Text(l10n.assistantDraftConfirm),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  IconButton(
+                    tooltip: l10n.assistantDraftEdit,
+                    onPressed: onEdit,
+                    icon: const Icon(Icons.edit_outlined),
+                  ),
+                  IconButton(
+                    tooltip: l10n.assistantDraftCancel,
+                    onPressed: onCancel,
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _kv(BuildContext context, String label, String value,
+      {Widget? leading}) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 84,
+            child: Text(label,
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ),
+          if (leading != null) ...[leading, const SizedBox(width: 4)],
+          Expanded(
+            child: Text(value,
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w600)),
+          ),
+        ],
       ),
     );
   }

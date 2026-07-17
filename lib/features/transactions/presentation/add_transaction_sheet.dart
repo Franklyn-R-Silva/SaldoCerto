@@ -20,8 +20,8 @@ import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/accounts_controller.dart';
 import '../../accounts/presentation/accounts_providers.dart';
 import '../../budget/domain/category.dart';
-import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
+import '../../dashboard/presentation/dashboard_providers.dart';
 import '../data/transaction_repository.dart';
 import '../domain/competence.dart';
 import '../domain/installment_math.dart';
@@ -29,6 +29,7 @@ import '../domain/transaction.dart';
 import '../domain/tx_template.dart';
 import 'transactions_controller.dart';
 import 'tx_templates_provider.dart';
+import 'widgets/category_picker_field.dart';
 
 /// Opens the transaction sheet. Pass [existing] to edit instead of add, or
 /// [template] to pre-fill a new entry from a saved favorite.
@@ -43,7 +44,7 @@ Future<void> showAddTransactionSheet(BuildContext context,
     final choice = await showDialog<_EditScope>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.xl)),
         title: Text(l10n.txInstallmentEditTitle),
         content: Text(
             l10n.txInstallmentEditBody(existing.installmentTotal ?? 0)),
@@ -71,7 +72,7 @@ Future<void> showAddTransactionSheet(BuildContext context,
     useSafeArea: true,
     showDragHandle: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
     ),
     builder: (_) => _AddTransactionForm(
         existing: existing,
@@ -231,6 +232,19 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
     final accountId =
         _validAccountIds.contains(_accountId) ? _accountId : null;
 
+    // Friction at the moment of spending: for a plain new expense, warn if this
+    // amount pushes its category past 80%/100% of budget — the "app that says
+    // no". Installments/edits keep the old flow to avoid double-prompts.
+    if (!_isEdit &&
+        !_editPlan &&
+        _type == TxType.expense &&
+        _installments == 1 &&
+        categoryId != null) {
+      final proceed = await _confirmBudgetCrossing(categoryId, amount);
+      if (!proceed) return;
+      if (!mounted) return;
+    }
+
     setState(() => _saving = true);
     try {
       final controller = ref.read(transactionsControllerProvider.notifier);
@@ -305,6 +319,61 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
     }
   }
 
+  /// Shows the budget-crossing confirmation for [categoryId]+[amount], if this
+  /// expense trips the 80%/100% threshold. Returns true when there's nothing to
+  /// warn about or the user confirms; false when they back out.
+  Future<bool> _confirmBudgetCrossing(String categoryId, double amount) async {
+    final l10n = AppLocalizations.of(context);
+    final spends = ref.read(categorySpendProvider);
+    CategorySpend? cs;
+    for (final s in spends) {
+      if (s.category.id == categoryId) {
+        cs = s;
+        break;
+      }
+    }
+    if (cs == null) return true;
+    final alert = budgetAlertForExpense(spend: cs, amount: amount);
+    if (alert == null) return true;
+
+    final overBudget = alert.level == BudgetAlertLevel.overBudget;
+    final body = overBudget
+        ? l10n.txBudgetAlertOverBody(
+            Formatters.money(alert.overBy), alert.categoryName)
+        : l10n.txBudgetAlertNearBody(
+            alert.percentUsed,
+            alert.categoryName,
+            Formatters.money(alert.remainingAfter),
+          );
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.xl)),
+        icon: Icon(
+          overBudget
+              ? Icons.warning_amber_rounded
+              : Icons.info_outline_rounded,
+          color: overBudget ? AppColors.expense : AppColors.warning,
+        ),
+        title: Text(l10n.txBudgetAlertTitle),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.txBudgetAlertConfirm),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -327,6 +396,10 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
           AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg + bottomInset),
       child: Form(
         key: _formKey,
+        // Surface field errors (amount must be positive, cash price) as the user
+        // types/leaves a field, not only when they hit save — so the fix is
+        // visible where the mistake is, not after a failed submit.
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -461,25 +534,9 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               const SizedBox(height: AppSpacing.md),
               StaggeredItem(
                 index: 6,
-                child: DropdownButtonFormField<String?>(
-                  initialValue: safeCategoryId,
-                  decoration: InputDecoration(labelText: l10n.txCategoryLabel),
-                  items: [
-                    DropdownMenuItem(
-                        value: null, child: Text(l10n.txNoCategory)),
-                    for (final c in categories)
-                      DropdownMenuItem(
-                        value: c.id,
-                        child: Row(
-                          children: [
-                            Icon(CategoryIcons.resolve(c.iconKey),
-                                size: 20, color: Color(c.colorValue)),
-                            const SizedBox(width: AppSpacing.sm),
-                            Text(c.name),
-                          ],
-                        ),
-                      ),
-                  ],
+                child: CategoryPickerField(
+                  categories: categories,
+                  selectedId: safeCategoryId,
                   onChanged: (v) => setState(() => _categoryId = v),
                 ),
               ),
@@ -620,7 +677,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               StaggeredItem(
                 index: 9,
                 child: AnimatedPressCard(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadii.md),
                   child: OutlinedButton.icon(
                     onPressed: _pickDate,
                     icon: const Icon(Icons.calendar_today_rounded),
@@ -629,7 +686,7 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
                       minimumSize: const Size.fromHeight(52),
                       alignment: Alignment.centerLeft,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppRadii.md),
                       ),
                     ),
                   ),
@@ -655,13 +712,13 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               index: 11,
               child: AnimatedPressCard(
                 onTap: _saving ? null : _save,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadii.lg),
                 child: FilledButton(
                   onPressed: _saving ? null : _save,
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
                     ),
                   ),
                   child: _saving

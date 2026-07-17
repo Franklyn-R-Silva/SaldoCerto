@@ -151,7 +151,7 @@ Future<String?> _pasteBackup(BuildContext context) {
     useSafeArea: true,
     showDragHandle: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
     ),
     builder: (ctx) {
       final l10n = AppLocalizations.of(ctx);
@@ -178,7 +178,7 @@ Future<String?> _pasteBackup(BuildContext context) {
               decoration: InputDecoration(
                 hintText: l10n.dataImportPasteHint,
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                    borderRadius: BorderRadius.circular(AppRadii.md)),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -189,7 +189,7 @@ Future<String?> _pasteBackup(BuildContext context) {
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                    borderRadius: BorderRadius.circular(AppRadii.md)),
               ),
             ),
           ],

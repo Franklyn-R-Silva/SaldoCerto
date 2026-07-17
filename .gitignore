@@ -72,3 +72,10 @@ devtools_options.yaml
 
 # Local tool logs (MCP servers etc.) — machine-local, never versioned
 logs/
+
+# Playwright MCP screenshot output
+.playwright-mcp/
+
+# Graphify output — generated code-graph cache/metadata, regenerated on demand
+graphify-out/
+**/graphify-out

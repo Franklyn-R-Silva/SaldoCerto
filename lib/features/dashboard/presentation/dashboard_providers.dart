@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../core/formatting/month_range.dart';
+import '../../../core/supabase/supabase_providers.dart';
 import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/accounts_controller.dart';
 import '../../budget/domain/budget_method.dart';
@@ -155,14 +156,81 @@ final monthForecastProvider = Provider<MonthForecast?>((ref) {
   if (income <= 0) return null;
   final now = DateTime.now();
   final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
-  final daysElapsed = now.day; // always >= 1
+  final realDay = now.day; // 1..daysInMonth
+  // Floor the projection denominator at 3: on day 1–2 a single early expense
+  // (e.g. rent on the 1st) divided by 1–2 days extrapolates to a wildly
+  // inflated month-end spend and a false shortfall. daysLeft stays on the real
+  // day so the countdown is accurate.
+  final daysElapsed = math.max(realDay, 3);
   final projectedVariable =
       ref.watch(totalSpentProvider) / daysElapsed * daysInMonth;
   final projectedSpend = ref.watch(fixedBillsProvider) + projectedVariable;
   return MonthForecast(
     projectedBalance: income - projectedSpend,
     projectedSpend: projectedSpend,
-    daysLeft: daysInMonth - daysElapsed,
+    daysLeft: daysInMonth - realDay,
+  );
+});
+
+/// The "how much can I spend today" figure — the app's opinionated answer to
+/// the one question a user actually has: *quanto ainda posso gastar hoje sem
+/// furar o mês?* It's the month's remaining balance spread over the days left
+/// (today included), minus what was already spent today.
+class SafeToSpend {
+  const SafeToSpend({
+    required this.perDay,
+    required this.remainingToday,
+    required this.overBudget,
+  });
+
+  /// The daily allowance: the month's remaining balance ÷ days left (today
+  /// included). 0 when there's nothing left to spread.
+  final double perDay;
+
+  /// What's still safe to spend *today*, after today's expenses:
+  /// max(0, perDay − todaySpent). This is the hero number on the card and it
+  /// drops as the user logs today's spending.
+  final double remainingToday;
+
+  /// The month is already in the red (remaining < 0) — the app says "no".
+  final bool overBudget;
+}
+
+/// Pure computation behind [safeToSpendTodayProvider], split out so its edge
+/// cases (over budget, last day, spent-past-the-allowance) are unit-testable
+/// without depending on the wall clock. [daysLeftInclusive] counts today plus
+/// the remaining days of the month and is floored at 1 (on the last day the
+/// full remaining balance is spendable today).
+SafeToSpend computeSafeToSpend({
+  required double remaining,
+  required double todaySpent,
+  required int daysLeftInclusive,
+}) {
+  final days = math.max(1, daysLeftInclusive);
+  final perDay = remaining <= 0 ? 0.0 : remaining / days;
+  final remainingToday = math.max(0.0, perDay - todaySpent);
+  return SafeToSpend(
+    perDay: perDay,
+    remainingToday: remainingToday,
+    overBudget: remaining < 0,
+  );
+}
+
+/// The dashboard's "Saldo seguro hoje" figure. Null when not viewing the
+/// current month or when there's no income to divide (mirrors
+/// [monthForecastProvider]) so the card hides for a fresh user with no salary
+/// yet. Derived over already account-scoped providers, so it needs no
+/// re-keying of its own.
+final safeToSpendTodayProvider = Provider<SafeToSpend?>((ref) {
+  if (!ref.watch(isCurrentMonthProvider)) return null;
+  if (ref.watch(totalIncomeProvider) <= 0) return null;
+  final now = DateTime.now();
+  final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+  final daysLeftInclusive = daysInMonth - now.day + 1;
+  return computeSafeToSpend(
+    remaining: ref.watch(remainingProvider),
+    todaySpent: ref.watch(todaySpentProvider),
+    daysLeftInclusive: daysLeftInclusive,
   );
 });
 
@@ -223,6 +291,80 @@ class CategorySpend {
   bool get overBudget => available > 0 && spent > available;
 }
 
+/// Severity of a [budgetAlertForExpense] warning.
+enum BudgetAlertLevel {
+  /// The expense crosses 80% of the category budget (but not 100%).
+  nearLimit,
+
+  /// The expense pushes the category over its budget — into the red.
+  overBudget,
+}
+
+/// The friction warning shown when logging an expense would push a category
+/// past its budget — the "app that says no". See [budgetAlertForExpense].
+class BudgetAlert {
+  const BudgetAlert({
+    required this.level,
+    required this.categoryName,
+    required this.overBy,
+    required this.remainingAfter,
+    required this.percentUsed,
+  });
+
+  final BudgetAlertLevel level;
+  final String categoryName;
+
+  /// How far into the red this expense pushes the category (0 for a near-limit
+  /// warning; positive for an over-budget one).
+  final double overBy;
+
+  /// Budget left after this expense (negative when over budget).
+  final double remainingAfter;
+
+  /// Share of the budget used after this expense, as a whole percentage.
+  final int percentUsed;
+}
+
+/// Returns a friction warning when adding [amount] to [spend] crosses the 80%
+/// or 100% mark of the category budget *for the first time*. Null when the
+/// category has no limit, the amount is non-positive, or the threshold was
+/// already crossed before this expense — so we prompt on the crossing, not on
+/// every later add once the user has already acknowledged it.
+BudgetAlert? budgetAlertForExpense({
+  required CategorySpend spend,
+  required double amount,
+}) {
+  if (!spend.hasLimit || amount <= 0) return null;
+  final available = spend.available;
+  if (available <= 0) return null;
+  final before = spend.spent;
+  final after = before + amount;
+  final beforeRatio = before / available;
+  final afterRatio = after / available;
+
+  // Over budget: this expense tips the category past 100% (it wasn't already).
+  if (afterRatio > 1.0 && beforeRatio <= 1.0) {
+    return BudgetAlert(
+      level: BudgetAlertLevel.overBudget,
+      categoryName: spend.category.name,
+      overBy: after - available,
+      remainingAfter: available - after,
+      percentUsed: (afterRatio * 100).round(),
+    );
+  }
+  // Near limit: this expense tips the category past 80% (but not 100%).
+  if (afterRatio >= 0.8 && beforeRatio < 0.8) {
+    return BudgetAlert(
+      level: BudgetAlertLevel.nearLimit,
+      categoryName: spend.category.name,
+      overBy: 0,
+      remainingAfter: available - after,
+      percentUsed: (afterRatio * 100).round(),
+    );
+  }
+  return null;
+}
+
 /// Leftover carried into the selected month per category (keyed by category id),
 /// for categories with rollover enabled. Rollover = max(0, limit − last month's
 /// spend), where spend = expense transactions + active fixed bills, matching
@@ -230,6 +372,10 @@ class CategorySpend {
 /// when transactions, bills, or categories change.
 final categoryRolloverProvider =
     FutureProvider<Map<String, double>>((ref) async {
+  // Re-key on the account so a fast log-out → log-in re-runs immediately instead
+  // of serving the previous account's rollover map from the cached asData while
+  // the downstream controllers are still in AsyncLoading (account-isolation bug).
+  ref.watch(authUserIdProvider);
   ref.watch(transactionsControllerProvider); // refresh on transaction changes
   final categories =
       ref.watch(categoriesControllerProvider).asData?.value ?? [];

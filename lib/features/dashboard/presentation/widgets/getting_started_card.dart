@@ -76,7 +76,7 @@ class GettingStartedCard extends ConsumerWidget {
           AppSpacing.md, AppSpacing.sm, AppSpacing.sm, AppSpacing.sm),
       decoration: BoxDecoration(
         color: scheme.primary.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
         border: Border.all(color: scheme.primary.withValues(alpha: 0.2)),
       ),
       child: Column(

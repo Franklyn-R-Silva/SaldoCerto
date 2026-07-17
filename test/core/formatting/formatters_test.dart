@@ -42,6 +42,14 @@ void main() {
       expect(Formatters.parseAmount('1.234.567'), 1234567);
     });
 
+    // A zero (or empty) integer part can't be a thousands prefix: "0.100" is ten
+    // cents, not one hundred. Regression guard for a 1000x parsing error (A8).
+    test('a zero-prefixed dot group is a decimal, not thousands', () {
+      expect(Formatters.parseAmount('0.100'), 0.1);
+      expect(Formatters.parseAmount('0.500'), 0.5);
+      expect(Formatters.parseAmount('.100'), 0.1);
+    });
+
     test('comma always wins as the decimal separator', () {
       expect(Formatters.parseAmount('1.234,56'), 1234.56);
       expect(Formatters.parseAmount('1.000,00'), 1000.0);

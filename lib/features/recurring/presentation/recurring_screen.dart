@@ -49,6 +49,13 @@ class RecurringScreen extends ConsumerWidget {
             ),
           );
         }
+        // Predictable reading order: active bills first (paused ones sink to
+        // the bottom, where their dimmed tiles already read as secondary), then
+        // by due day ascending — the order you scan a bills list.
+        final ordered = [...bills]..sort((a, b) {
+          if (a.active != b.active) return a.active ? -1 : 1;
+          return a.dueDay.compareTo(b.dueDay);
+        });
         return Column(
           children: [
             StaggeredItem(
@@ -59,11 +66,11 @@ class RecurringScreen extends ConsumerWidget {
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.all(AppSpacing.md),
-                itemCount: bills.length,
+                itemCount: ordered.length,
                 separatorBuilder: (_, _) =>
                     const SizedBox(height: AppSpacing.sm),
                 itemBuilder: (context, i) {
-                  final bill = bills[i];
+                  final bill = ordered[i];
                   return StaggeredItem(
                     index: i + 1,
                     child: _BillTile(
@@ -221,7 +228,7 @@ class _HeaderAmount extends StatelessWidget {
           color: color,
         );
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
+      duration: AppMotion.base,
       child: masked
           ? Text(Formatters.masked(), key: ValueKey('hidden_$valueKey'), style: style)
           : AnimatedNumber(
@@ -260,12 +267,12 @@ class _BillTile extends ConsumerWidget {
 
     return AnimatedPressCard(
       onTap: () => showRecurringFormSheet(context, existing: bill),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppRadii.lg),
       child: Opacity(
         opacity: paused ? 0.6 : 1.0,
         child: Card(
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
           child: Padding(
             padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md, vertical: 12),
@@ -276,7 +283,7 @@ class _BillTile extends ConsumerWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: tint.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
                   ),
                   child: Icon(CategoryIcons.resolve(iconKey),
                       color: tint, size: 22),
@@ -329,7 +336,7 @@ class _BillTile extends ConsumerWidget {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
+                  duration: AppMotion.base,
                   child: isPrivate
                       ? Text(Formatters.masked(),
                           key: ValueKey('hidden_bill_${bill.id}'),

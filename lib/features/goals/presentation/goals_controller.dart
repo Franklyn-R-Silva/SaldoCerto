@@ -53,19 +53,30 @@ class GoalsController extends AsyncNotifier<List<SavingsGoal>> {
   /// transação manualmente não reduz o total guardado da meta. A unificação
   /// exigiria uma FK `goal_id` nas transações (fora do escopo atual).
   Future<void> deposit(SavingsGoal goal, double amount) async {
-    await _repo.update(
-        goal.copyWith(savedAmount: goal.savedAmount + amount));
     final l10n = resolveL10n(ref.read(localeProvider));
+    final txRepo = ref.read(transactionRepositoryProvider);
     final savingsCategoryId = await ref
         .read(categoryRepositoryProvider)
         .ensureSavingsCategoryId(l10n.onboardingCategorySavings);
-    await ref.read(transactionRepositoryProvider).add(
+    // The expense and `saved_amount` live in separate tables with no server-side
+    // transaction. Write the expense first and capture its id, then credit the
+    // goal; if crediting fails, compensate by deleting the just-created expense
+    // so the two can never desynchronize (best-effort atomicity — full atomicity
+    // would need a Supabase RPC).
+    final txId = await txRepo.add(
           categoryId: savingsCategoryId,
           amount: amount,
           description: 'Guardado: ${goal.name}',
           occurredOn: DateTime.now(),
           type: TxType.expense,
         );
+    try {
+      await _repo.update(
+          goal.copyWith(savedAmount: goal.savedAmount + amount));
+    } catch (e) {
+      await txRepo.delete(txId); // roll back the orphan expense
+      rethrow;
+    }
     // The savings category may have just been created — refresh so it appears
     // in the budget list and the 50/30/20 bucket picks up the deposit.
     ref.invalidate(categoriesControllerProvider);

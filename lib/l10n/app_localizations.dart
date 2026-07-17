@@ -2025,6 +2025,48 @@ abstract class AppLocalizations {
   /// **'Gastos'**
   String get dashboardExpensesLabel;
 
+  /// No description provided for @dashboardVariableExpensesLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gastos variáveis'**
+  String get dashboardVariableExpensesLabel;
+
+  /// No description provided for @dashboardSafeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saldo seguro hoje'**
+  String get dashboardSafeTitle;
+
+  /// No description provided for @dashboardSafeBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pode gastar isso hoje sem estourar o mês.'**
+  String get dashboardSafeBody;
+
+  /// No description provided for @dashboardSafeSpentOut.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já usou o limite de hoje. Segure até amanhã.'**
+  String get dashboardSafeSpentOut;
+
+  /// No description provided for @dashboardSafeOverBudget.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já passou do orçamento deste mês.'**
+  String get dashboardSafeOverBudget;
+
+  /// No description provided for @infoSafeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é o saldo seguro de hoje?'**
+  String get infoSafeTitle;
+
+  /// No description provided for @infoSafeBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'É quanto ainda sobra no mês dividido pelos dias que faltam — o quanto dá para gastar hoje sem furar o orçamento. Diminui conforme você lança os gastos de hoje.'**
+  String get infoSafeBody;
+
   /// No description provided for @dashboardAssistantTip.
   ///
   /// In pt, this message translates to:
@@ -2169,6 +2211,18 @@ abstract class AppLocalizations {
   /// **'Orçamentos por categoria'**
   String get dashboardBudgetsByCategory;
 
+  /// No description provided for @dashboardShowMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver mais ({count})'**
+  String dashboardShowMore(int count);
+
+  /// No description provided for @dashboardShowLess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver menos'**
+  String get dashboardShowLess;
+
   /// No description provided for @method503020Title.
   ///
   /// In pt, this message translates to:
@@ -2283,6 +2337,24 @@ abstract class AppLocalizations {
   /// **'Nenhum lançamento encontrado para os filtros selecionados.'**
   String get txEmptyFiltered;
 
+  /// No description provided for @txClearFilters.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar filtros'**
+  String get txClearFilters;
+
+  /// No description provided for @txDayToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje'**
+  String get txDayToday;
+
+  /// No description provided for @txDayYesterday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ontem'**
+  String get txDayYesterday;
+
   /// No description provided for @txNoCategory.
   ///
   /// In pt, this message translates to:
@@ -2390,6 +2462,72 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Informe um valor maior que zero.'**
   String get txAmountPositive;
+
+  /// No description provided for @txBudgetAlertTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirma esse gasto?'**
+  String get txBudgetAlertTitle;
+
+  /// No description provided for @txBudgetAlertOverBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Isso te deixa {amount} no vermelho em {category}. Confirma mesmo?'**
+  String txBudgetAlertOverBody(String amount, String category);
+
+  /// No description provided for @txBudgetAlertNearBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Isso usa {percent}% do orçamento de {category}. Restam {amount}. Confirma?'**
+  String txBudgetAlertNearBody(int percent, String category, String amount);
+
+  /// No description provided for @txBudgetAlertConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gastar assim mesmo'**
+  String get txBudgetAlertConfirm;
+
+  /// No description provided for @settingsWeeklyReview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechamento semanal'**
+  String get settingsWeeklyReview;
+
+  /// No description provided for @settingsWeeklyReviewDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todo domingo, um resumo de como foi sua semana: o que você segurou e o que estourou.'**
+  String get settingsWeeklyReviewDesc;
+
+  /// No description provided for @settingsWeeklyReviewTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário do fechamento'**
+  String get settingsWeeklyReviewTime;
+
+  /// No description provided for @notifWeeklyChannelName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechamento semanal'**
+  String get notifWeeklyChannelName;
+
+  /// No description provided for @notifWeeklyChannelDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resumo da sua semana aos domingos.'**
+  String get notifWeeklyChannelDesc;
+
+  /// No description provided for @notifWeeklyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como foi sua semana?'**
+  String get notifWeeklyTitle;
+
+  /// No description provided for @notifWeeklyBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veja o que você segurou e o que estourou — e comece a nova semana no controle.'**
+  String get notifWeeklyBody;
 
   /// No description provided for @txEditPlanTitle.
   ///
@@ -2666,6 +2804,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Para calcular seu saldo disponível em tempo real, precisamos saber qual é a sua renda mensal.'**
   String get onboardingSubtitle;
+
+  /// No description provided for @onboardingPrivacyNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privado: a gente nunca pede o acesso ao seu banco.'**
+  String get onboardingPrivacyNote;
 
   /// No description provided for @onboardingSalaryLabel.
   ///
@@ -3663,6 +3807,12 @@ abstract class AppLocalizations {
   /// **'ANÁLISES E ALERTAS DO MÊS'**
   String get insightsSectionAnalysesAlerts;
 
+  /// No description provided for @insightsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma análise para este mês ainda. Registre lançamentos e os insights aparecem aqui.'**
+  String get insightsEmpty;
+
   /// No description provided for @searchHint.
   ///
   /// In pt, this message translates to:
@@ -3716,6 +3866,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Limpar Filtros'**
   String get searchClearFilters;
+
+  /// No description provided for @searchResultCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, one{1 resultado} other{{count} resultados}}'**
+  String searchResultCount(int count);
 
   /// No description provided for @aboutTitle.
   ///
@@ -3830,6 +3986,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Contas Fixas com Vencimento'**
   String get calendarBillsDueSection;
+
+  /// No description provided for @calendarLegendIncome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receitas'**
+  String get calendarLegendIncome;
+
+  /// No description provided for @calendarLegendExpense.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesas'**
+  String get calendarLegendExpense;
+
+  /// No description provided for @calendarLegendBills.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas'**
+  String get calendarLegendBills;
 
   /// No description provided for @calendarTransactionsSection.
   ///
@@ -5222,6 +5396,90 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Enviar'**
   String get assistantSendTooltip;
+
+  /// No description provided for @assistantDraftTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo lançamento'**
+  String get assistantDraftTitle;
+
+  /// No description provided for @assistantDraftDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançado!'**
+  String get assistantDraftDone;
+
+  /// No description provided for @assistantDraftCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado'**
+  String get assistantDraftCancelled;
+
+  /// No description provided for @assistantDraftDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descrição'**
+  String get assistantDraftDescription;
+
+  /// No description provided for @assistantDraftCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categoria'**
+  String get assistantDraftCategory;
+
+  /// No description provided for @assistantDraftAccount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta'**
+  String get assistantDraftAccount;
+
+  /// No description provided for @assistantDraftDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data'**
+  String get assistantDraftDate;
+
+  /// No description provided for @assistantDraftNoCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem categoria'**
+  String get assistantDraftNoCategory;
+
+  /// No description provided for @assistantDraftExpense.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesa'**
+  String get assistantDraftExpense;
+
+  /// No description provided for @assistantDraftIncome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receita'**
+  String get assistantDraftIncome;
+
+  /// No description provided for @assistantDraftConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar'**
+  String get assistantDraftConfirm;
+
+  /// No description provided for @assistantDraftEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar'**
+  String get assistantDraftEdit;
+
+  /// No description provided for @assistantDraftCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get assistantDraftCancel;
+
+  /// No description provided for @assistantDraftError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não consegui lançar agora. Tente de novo.'**
+  String get assistantDraftError;
 
   /// No description provided for @assistantThinking.
   ///

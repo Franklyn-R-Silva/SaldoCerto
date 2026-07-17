@@ -13,6 +13,9 @@ class NotificationPreferences {
     this.dailySummaryMinute = 0,
     this.budgetAlertsEnabled = false,
     this.cardInvoiceRemindersEnabled = false,
+    this.weeklyReviewEnabled = false,
+    this.weeklyReviewHour = 20,
+    this.weeklyReviewMinute = 0,
   });
 
   final bool enabled;
@@ -29,11 +32,19 @@ class NotificationPreferences {
   /// Remind before each credit card's invoice closes and falls due.
   final bool cardInvoiceRemindersEnabled;
 
+  /// A Sunday-evening recap of the week — "what you held, what you blew".
+  final bool weeklyReviewEnabled;
+  final int weeklyReviewHour;
+  final int weeklyReviewMinute;
+
   TimeOfDay get reminderTime =>
       TimeOfDay(hour: reminderHour, minute: reminderMinute);
 
   TimeOfDay get dailySummaryTime =>
       TimeOfDay(hour: dailySummaryHour, minute: dailySummaryMinute);
+
+  TimeOfDay get weeklyReviewTime =>
+      TimeOfDay(hour: weeklyReviewHour, minute: weeklyReviewMinute);
 
   NotificationPreferences copyWith({
     bool? enabled,
@@ -45,6 +56,9 @@ class NotificationPreferences {
     int? dailySummaryMinute,
     bool? budgetAlertsEnabled,
     bool? cardInvoiceRemindersEnabled,
+    bool? weeklyReviewEnabled,
+    int? weeklyReviewHour,
+    int? weeklyReviewMinute,
   }) {
     return NotificationPreferences(
       enabled: enabled ?? this.enabled,
@@ -57,6 +71,9 @@ class NotificationPreferences {
       budgetAlertsEnabled: budgetAlertsEnabled ?? this.budgetAlertsEnabled,
       cardInvoiceRemindersEnabled:
           cardInvoiceRemindersEnabled ?? this.cardInvoiceRemindersEnabled,
+      weeklyReviewEnabled: weeklyReviewEnabled ?? this.weeklyReviewEnabled,
+      weeklyReviewHour: weeklyReviewHour ?? this.weeklyReviewHour,
+      weeklyReviewMinute: weeklyReviewMinute ?? this.weeklyReviewMinute,
     );
   }
 
@@ -71,6 +88,9 @@ class NotificationPreferences {
       'dailySummaryMinute': dailySummaryMinute,
       'budgetAlertsEnabled': budgetAlertsEnabled,
       'cardInvoiceRemindersEnabled': cardInvoiceRemindersEnabled,
+      'weeklyReviewEnabled': weeklyReviewEnabled,
+      'weeklyReviewHour': weeklyReviewHour,
+      'weeklyReviewMinute': weeklyReviewMinute,
     };
   }
 
@@ -86,6 +106,9 @@ class NotificationPreferences {
       budgetAlertsEnabled: (map['budgetAlertsEnabled'] as bool?) ?? false,
       cardInvoiceRemindersEnabled:
           (map['cardInvoiceRemindersEnabled'] as bool?) ?? false,
+      weeklyReviewEnabled: (map['weeklyReviewEnabled'] as bool?) ?? false,
+      weeklyReviewHour: (map['weeklyReviewHour'] as int?) ?? 20,
+      weeklyReviewMinute: (map['weeklyReviewMinute'] as int?) ?? 0,
     );
   }
 }

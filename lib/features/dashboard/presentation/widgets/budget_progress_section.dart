@@ -15,17 +15,36 @@ import '../../../budget/domain/category_icons.dart';
 import '../dashboard_providers.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
-class BudgetProgressSection extends ConsumerWidget {
+/// How many category tiles show before the list collapses behind "ver mais".
+/// Keeps the dashboard scannable when a user has many categories, while still
+/// surfacing the highest-spend ones (the list is sorted by spend desc).
+const int _kBudgetCollapsedCount = 4;
+
+class BudgetProgressSection extends ConsumerStatefulWidget {
   const BudgetProgressSection({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BudgetProgressSection> createState() =>
+      _BudgetProgressSectionState();
+}
+
+class _BudgetProgressSectionState extends ConsumerState<BudgetProgressSection> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final all = ref.watch(categorySpendProvider);
     final theme = Theme.of(context);
 
     final spends = all.where((s) => s.hasLimit || s.spent > 0).toList()..sort((a, b) => b.spent.compareTo(a.spent));
     if (spends.isEmpty) return const SizedBox.shrink();
+
+    final hasMore = spends.length > _kBudgetCollapsedCount;
+    final visible = (_expanded || !hasMore)
+        ? spends
+        : spends.take(_kBudgetCollapsedCount).toList();
+    final hiddenCount = spends.length - visible.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,10 +63,26 @@ class BudgetProgressSection extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        for (final s in spends)
+        for (final s in visible)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: _BudgetTile(spend: s),
+          ),
+        if (hasMore)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => setState(() => _expanded = !_expanded),
+              icon: Icon(
+                _expanded
+                    ? Icons.expand_less_rounded
+                    : Icons.expand_more_rounded,
+                size: 18,
+              ),
+              label: Text(_expanded
+                  ? l10n.dashboardShowLess
+                  : l10n.dashboardShowMore(hiddenCount)),
+            ),
           ),
       ],
     );
@@ -74,7 +109,7 @@ class _BudgetTile extends ConsumerWidget {
 
     return AnimatedPressCard(
       child: Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
@@ -101,7 +136,7 @@ class _BudgetTile extends ConsumerWidget {
                     ),
                   ),
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
+                    duration: AppMotion.slow,
                     child: isPrivate
                         ? Text(
                             Formatters.masked(),
@@ -144,9 +179,14 @@ class _BudgetTile extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
+                      // Show the EFFECTIVE budget (limit + rollover), not the
+                      // bare limit: the bar and "% used" are measured against
+                      // `available`, so the label must match or the percentage
+                      // can't be verified (e.g. 70% shown against a "R$ 500"
+                      // label whose real ceiling is R$ 650).
                       l10n.dashboardLimit(isPrivate
                           ? Formatters.masked()
-                          : Formatters.money(spend.limit)),
+                          : Formatters.money(spend.available)),
                       style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
                     ),
                     Text(

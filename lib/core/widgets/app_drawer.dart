@@ -73,7 +73,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     final width = collapsed ? _kRailWidth : _kExpandedWidth;
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 240),
+      duration: AppMotion.base,
       curve: Curves.easeOutCubic,
       width: width,
       clipBehavior: Clip.antiAlias,
@@ -232,7 +232,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                   },
                 ),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadii.md),
             borderSide: BorderSide.none,
           ),
         ),
@@ -328,13 +328,13 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           bottom: 2, left: indent ? AppSpacing.lg : 0),
       child: AnimatedPressCard(
         onTap: () => _openLink(link),
-        borderRadius: const BorderRadius.all(Radius.circular(14)),
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadii.md)),
         child: Container(
           padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md, vertical: 12),
           decoration: BoxDecoration(
             color: isSelected ? scheme.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadii.md),
           ),
           child: Row(
             children: [
@@ -371,7 +371,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                   ? _expandedGroups.remove(group.id)
                   : _expandedGroups.add(group.id);
             }),
-            borderRadius: const BorderRadius.all(Radius.circular(14)),
+            borderRadius: const BorderRadius.all(Radius.circular(AppRadii.md)),
             child: Container(
               padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md, vertical: 12),
@@ -391,7 +391,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                     _badge(group.badge!, false, scheme),
                   AnimatedRotation(
                     turns: open ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 200),
+                    duration: AppMotion.base,
                     child: Icon(Icons.keyboard_arrow_down_rounded,
                         color: scheme.onSurfaceVariant),
                   ),
@@ -438,7 +438,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
         backgroundColor:
             WidgetStatePropertyAll(scheme.surfaceContainerHigh),
         shape: WidgetStatePropertyAll(RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14))),
+            borderRadius: BorderRadius.circular(AppRadii.md))),
         padding: const WidgetStatePropertyAll(
             EdgeInsets.symmetric(vertical: AppSpacing.xs)),
       ),
@@ -538,7 +538,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
           child: AnimatedPressCard(
             onTap: _confirmSignOut,
-            borderRadius: const BorderRadius.all(Radius.circular(14)),
+            borderRadius: const BorderRadius.all(Radius.circular(AppRadii.md)),
             child: Container(
               padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md, vertical: 12),
@@ -658,12 +658,12 @@ class _RailButton extends StatelessWidget {
         message: tooltip,
         child: AnimatedPressCard(
           onTap: onTap,
-          borderRadius: const BorderRadius.all(Radius.circular(14)),
+          borderRadius: const BorderRadius.all(Radius.circular(AppRadii.md)),
           child: Container(
             height: 44,
             decoration: BoxDecoration(
               color: selected ? scheme.primary : Colors.transparent,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadii.md),
             ),
             child: Stack(
               alignment: Alignment.center,

@@ -9,6 +9,8 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/animations/animated_press_card.dart';
+import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/money_field.dart';
 import '../domain/goal_pace.dart';
 import '../domain/savings_goal.dart';
@@ -21,6 +23,9 @@ Future<void> showGoalFormSheet(BuildContext context, {SavingsGoal? existing}) {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
+    ),
     builder: (_) => _GoalForm(existing: existing),
   );
 }
@@ -32,6 +37,9 @@ Future<void> showDepositSheet(BuildContext context, SavingsGoal goal) {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
+    ),
     builder: (_) => _DepositForm(goal: goal),
   );
 }
@@ -124,38 +132,50 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(_isEdit ? l10n.goalsEditGoal : l10n.goalsNewGoal,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _name,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                  labelText: l10n.goalsNameLabel,
-                  hintText: l10n.goalsNameHint),
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? l10n.goalsNameRequired
-                  : null,
+            StaggeredItem(
+              index: 0,
+              child: Text(_isEdit ? l10n.goalsEditGoal : l10n.goalsNewGoal,
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w700)),
             ),
             const SizedBox(height: AppSpacing.md),
-            MoneyField(controller: _target, label: l10n.goalsTargetLabel),
-            const SizedBox(height: AppSpacing.md),
-            OutlinedButton.icon(
-              onPressed: _pickDate,
-              icon: const Icon(Icons.event_outlined),
-              label: Text(
-                _targetDate == null
-                    ? l10n.goalsTargetDateOptional
-                    : l10n.goalsTargetDateSet(Formatters.date(_targetDate!)),
+            StaggeredItem(
+              index: 1,
+              child: TextFormField(
+                controller: _name,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                    labelText: l10n.goalsNameLabel,
+                    hintText: l10n.goalsNameHint),
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? l10n.goalsNameRequired
+                    : null,
               ),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                alignment: Alignment.centerLeft,
-                shape:
-                    RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            StaggeredItem(
+              index: 2,
+              child: MoneyField(controller: _target, label: l10n.goalsTargetLabel),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            StaggeredItem(
+              index: 3,
+              child: OutlinedButton.icon(
+                onPressed: _pickDate,
+                icon: const Icon(Icons.event_outlined),
+                label: Text(
+                  _targetDate == null
+                      ? l10n.goalsTargetDateOptional
+                      : l10n.goalsTargetDateSet(Formatters.date(_targetDate!)),
+                ),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  alignment: Alignment.centerLeft,
+                  shape:
+                      RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
+                ),
               ),
             ),
             if (_targetDate != null)
@@ -168,14 +188,28 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
                 ),
               ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(_isEdit ? l10n.commonSave : l10n.goalsCreateGoal),
+            StaggeredItem(
+              index: 4,
+              child: AnimatedPressCard(
+                onTap: _saving ? null : _save,
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+                child: FilledButton(
+                  onPressed: _saving ? null : _save,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
+                    ),
+                  ),
+                  child: _saving
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2.5, color: Colors.white))
+                      : Text(_isEdit ? l10n.commonSave : l10n.goalsCreateGoal),
+                ),
+              ),
             ),
           ],
         ),
@@ -253,22 +287,42 @@ class _DepositFormState extends ConsumerState<_DepositForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.goalsDepositTitle(widget.goal.name),
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600)),
+            StaggeredItem(
+              index: 0,
+              child: Text(l10n.goalsDepositTitle(widget.goal.name),
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w700)),
+            ),
             const SizedBox(height: AppSpacing.md),
-            MoneyField(controller: _amount, autofocus: true),
+            StaggeredItem(
+              index: 1,
+              child: MoneyField(controller: _amount, autofocus: true),
+            ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(l10n.goalsDeposit),
+            StaggeredItem(
+              index: 2,
+              child: AnimatedPressCard(
+                onTap: _saving ? null : _save,
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+                child: FilledButton(
+                  onPressed: _saving ? null : _save,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
+                    ),
+                  ),
+                  child: _saving
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2.5, color: Colors.white))
+                      : Text(l10n.goalsDeposit),
+                ),
+              ),
             ),
           ],
         ),

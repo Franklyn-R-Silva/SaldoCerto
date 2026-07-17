@@ -33,7 +33,7 @@ Future<void> showAccountFormSheet(BuildContext context, {Account? existing}) {
     useSafeArea: true,
     showDragHandle: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
     ),
     builder: (_) => _AccountForm(existing: existing),
   );
@@ -66,17 +66,17 @@ class _IconOption extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return AnimatedPressCard(
       pressedScale: 0.88,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadii.md),
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
+        duration: AppMotion.base,
         width: 46,
         height: 46,
         decoration: BoxDecoration(
           color: selected
               ? color.withValues(alpha: 0.18)
               : scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadii.md),
           border: Border.all(
             color: selected ? color : Colors.transparent,
             width: selected ? 2.5 : 0,
@@ -386,10 +386,10 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                   for (final c in CategoryIcons.palette)
                     AnimatedPressCard(
                       pressedScale: 0.88,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppRadii.xl),
                       onTap: () => setState(() => _color = c),
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
+                        duration: AppMotion.base,
                         width: 42,
                         height: 42,
                         decoration: BoxDecoration(
@@ -460,13 +460,13 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
               index: 9,
               child: AnimatedPressCard(
                 onTap: _saving ? null : _save,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadii.lg),
                 child: FilledButton(
                   onPressed: _saving ? null : _save,
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
                     ),
                   ),
                   child: _saving

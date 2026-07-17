@@ -259,6 +259,60 @@ class NotificationService {
         matchDateTimeComponents: DateTimeComponents.time,
       );
     }
+
+    // 3. Weekly Sunday-evening recap — the "how was your week?" habit nudge
+    // (holds vs. blows). Repeats weekly on the same weekday/time.
+    if (prefs.weeklyReviewEnabled) {
+      final weeklyWhen = nextWeekday(
+        weekday: DateTime.sunday,
+        hour: prefs.weeklyReviewHour,
+        minute: prefs.weeklyReviewMinute,
+      );
+
+      final weeklyDetails = NotificationDetails(
+        android: AndroidNotificationDetails(
+          'weekly_review',
+          l10n.notifWeeklyChannelName,
+          channelDescription: l10n.notifWeeklyChannelDesc,
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+        iOS: const DarwinNotificationDetails(),
+      );
+
+      await _plugin.zonedSchedule(
+        id: 888889,
+        title: l10n.notifWeeklyTitle,
+        body: l10n.notifWeeklyBody,
+        scheduledDate: weeklyWhen,
+        notificationDetails: weeklyDetails,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+      );
+    }
+  }
+
+  /// Next occurrence of [weekday] (DateTime.monday..sunday) at [hour]:[minute]:
+  /// today if that's the weekday and the time is still ahead of [now],
+  /// otherwise the next matching weekday. [now] is injectable for tests.
+  @visibleForTesting
+  static tz.TZDateTime nextWeekday({
+    required int weekday,
+    required int hour,
+    required int minute,
+    tz.TZDateTime? now,
+  }) {
+    final current = now ?? tz.TZDateTime.now(tz.local);
+    var scheduled = tz.TZDateTime(
+        tz.local, current.year, current.month, current.day, hour, minute);
+    while (scheduled.weekday != weekday) {
+      scheduled = scheduled.add(const Duration(days: 1));
+    }
+    // Right weekday but the time already passed → jump a full week.
+    if (!scheduled.isAfter(current)) {
+      scheduled = scheduled.add(const Duration(days: 7));
+    }
+    return scheduled;
   }
 
   /// Next fire time for a bill reminder: the [dueDay] (clamped to the month's

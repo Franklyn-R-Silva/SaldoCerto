@@ -1050,6 +1050,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardExpensesLabel => 'Expenses';
 
   @override
+  String get dashboardVariableExpensesLabel => 'Variable expenses';
+
+  @override
+  String get dashboardSafeTitle => 'Safe to spend today';
+
+  @override
+  String get dashboardSafeBody => 'You can spend this today without breaking the month.';
+
+  @override
+  String get dashboardSafeSpentOut => 'You\'ve used today\'s limit. Hold on until tomorrow.';
+
+  @override
+  String get dashboardSafeOverBudget => 'You\'ve already gone over this month\'s budget.';
+
+  @override
+  String get infoSafeTitle => 'What is today\'s safe amount?';
+
+  @override
+  String get infoSafeBody =>
+      'It\'s what\'s left this month divided by the days remaining — how much you can spend today without breaking your budget. It drops as you log today\'s spending.';
+
+  @override
   String get dashboardAssistantTip => 'ASSISTANT TIP';
 
   @override
@@ -1136,6 +1158,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardBudgetsByCategory => 'Budgets by category';
 
   @override
+  String dashboardShowMore(int count) {
+    return 'Show $count more';
+  }
+
+  @override
+  String get dashboardShowLess => 'Show less';
+
+  @override
   String get method503020Title => '50/30/20 method';
 
   @override
@@ -1192,6 +1222,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get txEmptyFiltered => 'No entries found for the selected filters.';
+
+  @override
+  String get txClearFilters => 'Clear filters';
+
+  @override
+  String get txDayToday => 'Today';
+
+  @override
+  String get txDayYesterday => 'Yesterday';
 
   @override
   String get txNoCategory => 'No category';
@@ -1252,6 +1291,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get txAmountPositive => 'Enter a value greater than zero.';
+
+  @override
+  String get txBudgetAlertTitle => 'Confirm this expense?';
+
+  @override
+  String txBudgetAlertOverBody(String amount, String category) {
+    return 'This puts you $amount in the red on $category. Go ahead?';
+  }
+
+  @override
+  String txBudgetAlertNearBody(int percent, String category, String amount) {
+    return 'This uses $percent% of your $category budget. $amount left. Go ahead?';
+  }
+
+  @override
+  String get txBudgetAlertConfirm => 'Spend anyway';
+
+  @override
+  String get settingsWeeklyReview => 'Weekly wrap-up';
+
+  @override
+  String get settingsWeeklyReviewDesc => 'Every Sunday, a recap of your week: what you held and what you blew.';
+
+  @override
+  String get settingsWeeklyReviewTime => 'Wrap-up time';
+
+  @override
+  String get notifWeeklyChannelName => 'Weekly wrap-up';
+
+  @override
+  String get notifWeeklyChannelDesc => 'A recap of your week on Sundays.';
+
+  @override
+  String get notifWeeklyTitle => 'How was your week?';
+
+  @override
+  String get notifWeeklyBody => 'See what you held and what you blew — and start the new week in control.';
 
   @override
   String get txEditPlanTitle => 'Edit Installment Plan';
@@ -1407,6 +1483,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingSubtitle =>
       'To calculate your available balance in real time, we need to know your monthly income.';
+
+  @override
+  String get onboardingPrivacyNote => 'Private: we never ask for access to your bank.';
 
   @override
   String get onboardingSalaryLabel => 'Net monthly income (R\$)';
@@ -2011,6 +2090,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsSectionAnalysesAlerts => 'MONTHLY ANALYSES AND ALERTS';
 
   @override
+  String get insightsEmpty => 'No analyses for this month yet. Log some entries and insights will show up here.';
+
+  @override
   String get searchHint => 'Search by description, amount...';
 
   @override
@@ -2036,6 +2118,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchClearFilters => 'Clear filters';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count results', one: '1 result');
+    return '$_temp0';
+  }
 
   @override
   String get aboutTitle => 'About SaldoCerto';
@@ -2107,6 +2195,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarBillsDueSection => 'Fixed Bills Due';
+
+  @override
+  String get calendarLegendIncome => 'Income';
+
+  @override
+  String get calendarLegendExpense => 'Expenses';
+
+  @override
+  String get calendarLegendBills => 'Bills';
 
   @override
   String get calendarTransactionsSection => 'Transactions Made';
@@ -2918,6 +3015,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantSendTooltip => 'Send';
+
+  @override
+  String get assistantDraftTitle => 'New entry';
+
+  @override
+  String get assistantDraftDone => 'Added!';
+
+  @override
+  String get assistantDraftCancelled => 'Cancelled';
+
+  @override
+  String get assistantDraftDescription => 'Description';
+
+  @override
+  String get assistantDraftCategory => 'Category';
+
+  @override
+  String get assistantDraftAccount => 'Account';
+
+  @override
+  String get assistantDraftDate => 'Date';
+
+  @override
+  String get assistantDraftNoCategory => 'No category';
+
+  @override
+  String get assistantDraftExpense => 'Expense';
+
+  @override
+  String get assistantDraftIncome => 'Income';
+
+  @override
+  String get assistantDraftConfirm => 'Confirm';
+
+  @override
+  String get assistantDraftEdit => 'Edit';
+
+  @override
+  String get assistantDraftCancel => 'Cancel';
+
+  @override
+  String get assistantDraftError => 'Couldn\'t add it now. Try again.';
 
   @override
   String get assistantThinking => 'Thinking…';

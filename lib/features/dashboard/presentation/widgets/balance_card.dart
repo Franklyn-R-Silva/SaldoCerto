@@ -44,10 +44,10 @@ class BalanceCard extends ConsumerWidget {
 
     return AnimatedPressCard(
       onTap: onEditSalary,
-      borderRadius: const BorderRadius.all(Radius.circular(20)),
+      borderRadius: const BorderRadius.all(Radius.circular(AppRadii.xl)),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(20)),
+          borderRadius: const BorderRadius.all(Radius.circular(AppRadii.xl)),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -147,28 +147,35 @@ class BalanceCard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: isPrivate
-                  ? Text(
-                      Formatters.masked(),
-                      key: const ValueKey('hidden_balance'),
-                      style: theme.textTheme.displaySmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                        color: positive ? onContainer : AppColors.expense,
+            // Scale the hero figure down (never up) so a large balance on a
+            // narrow phone can't overflow the card; left-aligned so it still
+            // reads as a number, not a centered banner.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: AnimatedSwitcher(
+                duration: AppMotion.slow,
+                child: isPrivate
+                    ? Text(
+                        Formatters.masked(),
+                        key: const ValueKey('hidden_balance'),
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
+                          color: positive ? onContainer : AppColors.expense,
+                        ),
+                      )
+                    : AnimatedNumber(
+                        key: const ValueKey('visible_balance'),
+                        value: remaining,
+                        formatter: Formatters.money,
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
+                          color: positive ? onContainer : AppColors.expense,
+                        ),
                       ),
-                    )
-                  : AnimatedNumber(
-                      key: const ValueKey('visible_balance'),
-                      value: remaining,
-                      formatter: Formatters.money,
-                      style: theme.textTheme.displaySmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                        color: positive ? onContainer : AppColors.expense,
-                      ),
-                    ),
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             Container(
@@ -209,7 +216,7 @@ class BalanceCard extends ConsumerWidget {
             _BreakdownRow(
               icon: Icons.south_west_rounded,
               color: AppColors.expense,
-              label: l10n.dashboardExpensesLabel,
+              label: l10n.dashboardVariableExpensesLabel,
               value: spent,
               sign: '−',
               onContainer: onContainer,
@@ -282,7 +289,7 @@ class _BreakdownRow extends StatelessWidget {
         ],
         const Spacer(),
         AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
+          duration: AppMotion.slow,
           child: isPrivate
               ? Text(
                   Formatters.masked(),

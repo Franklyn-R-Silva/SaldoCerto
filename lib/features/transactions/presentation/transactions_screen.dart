@@ -65,6 +65,14 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   void _setTag(String? tag) =>
       ref.read(transactionFilterTagProvider.notifier).set(tag);
 
+  /// Resets search + type + tag to their defaults, so the "no results" state
+  /// always has a one-tap escape back to the full month.
+  void _clearAllFilters() {
+    _searchController.clear(); // listener resets transactionSearchProvider
+    _setFilter(null);
+    _setTag(null);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -116,12 +124,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     contentPadding: const EdgeInsets.symmetric(
                         vertical: AppSpacing.sm, horizontal: AppSpacing.md),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
                       borderSide: BorderSide(
                           color: Theme.of(context).colorScheme.outlineVariant),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
                       borderSide: BorderSide(
                           color: Theme.of(context)
                               .colorScheme
@@ -143,7 +151,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       : null,
                 ),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                    borderRadius: BorderRadius.circular(AppRadii.md)),
                 onSelected: (value) {
                   switch (value) {
                     case 'all':
@@ -196,7 +204,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               children: [
                 AnimatedPressCard(
                   onTap: () => _setTag(null),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppRadii.xl),
                   child: ChoiceChip(
                     avatar: const Icon(Icons.label_outline_rounded, size: 16),
                     label: Text(l10n.txTagFilterAll),
@@ -210,7 +218,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   const SizedBox(width: AppSpacing.sm),
                   AnimatedPressCard(
                     onTap: () => _setTag(filterTag == tag ? null : tag),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppRadii.xl),
                     child: ChoiceChip(
                       label: Text('#$tag'),
                       selected: filterTag == tag,
@@ -241,23 +249,64 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 return EmptyView(
                   icon: Icons.search_off_outlined,
                   message: l10n.txEmptyFiltered,
+                  action: OutlinedButton.icon(
+                    onPressed: _clearAllFilters,
+                    icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
+                    label: Text(l10n.txClearFilters),
+                  ),
                 );
               }
 
-              return ListView.separated(
+              // Group the filtered list by day (the repo returns newest-first),
+              // then flatten into header + tile rows so the whole thing stays a
+              // single ListView and the date headers scroll with the content.
+              final byDay = <DateTime, List<Tx>>{};
+              for (final tx in filteredTxs) {
+                final day = DateTime(
+                    tx.occurredOn.year, tx.occurredOn.month, tx.occurredOn.day);
+                (byDay[day] ??= <Tx>[]).add(tx);
+              }
+              final rows = <_Row>[];
+              byDay.forEach((day, dayTxs) {
+                final net = dayTxs.fold<double>(
+                    0,
+                    (sum, tx) =>
+                        sum +
+                        (tx.type == TxType.expense ? -tx.amount : tx.amount));
+                rows.add(_HeaderRow(day, net));
+                for (final tx in dayTxs) {
+                  rows.add(_TxRow(tx));
+                }
+              });
+
+              return ListView.builder(
                 padding: const EdgeInsets.fromLTRB(
                     AppSpacing.md, AppSpacing.sm, AppSpacing.md, 96),
-                itemCount: filteredTxs.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: AppSpacing.sm),
-                itemBuilder: (context, i) => StaggeredItem(
-                  index: i,
-                  child: _TxTile(
-                    tx: filteredTxs[i],
-                    category: lookup[filteredTxs[i].categoryId],
-                    account: accounts[filteredTxs[i].accountId],
-                  ),
-                ),
+                itemCount: rows.length,
+                itemBuilder: (context, i) {
+                  final row = rows[i];
+                  if (row is _HeaderRow) {
+                    return Padding(
+                      padding: EdgeInsets.only(top: i == 0 ? 0 : AppSpacing.md),
+                      child: StaggeredItem(
+                        index: i,
+                        child: _DayHeader(day: row.day, net: row.net),
+                      ),
+                    );
+                  }
+                  final tx = (row as _TxRow).tx;
+                  return Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: StaggeredItem(
+                      index: i,
+                      child: _TxTile(
+                        tx: tx,
+                        category: lookup[tx.categoryId],
+                        account: accounts[tx.accountId],
+                      ),
+                    ),
+                  );
+                },
               );
             },
           ),
@@ -311,7 +360,7 @@ class _FavoritesStrip extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.xl)),
         title: Text(l10n.quickAddRemoveTitle),
         content: Text(l10n.quickAddRemoveBody(t.label)),
         actions: [
@@ -360,7 +409,7 @@ class _FavoritesStrip extends ConsumerWidget {
           return Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppRadii.xl),
               onTap: () => _quickAdd(context, ref, t),
               onLongPress: () => _confirmRemove(context, ref, t),
               child: Container(
@@ -368,7 +417,7 @@ class _FavoritesStrip extends ConsumerWidget {
                     horizontal: AppSpacing.md, vertical: 8),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppRadii.xl),
                   border: Border.all(color: color.withValues(alpha: 0.30)),
                 ),
                 child: Row(
@@ -452,16 +501,16 @@ class _TxTile extends ConsumerWidget {
         padding: const EdgeInsets.only(right: AppSpacing.lg),
         decoration: BoxDecoration(
           color: theme.colorScheme.errorContainer,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadii.lg),
         ),
         child: Icon(Icons.delete_outline_rounded,
             color: theme.colorScheme.onErrorContainer),
       ),
       child: AnimatedPressCard(
         onTap: () => showAddTransactionSheet(context, existing: tx),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
         child: Card(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
           child: Padding(
             padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md, vertical: 12),
@@ -472,7 +521,7 @@ class _TxTile extends ConsumerWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: iconColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
                   ),
                   child: Icon(
                     category != null
@@ -544,7 +593,7 @@ class _TxTile extends ConsumerWidget {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
+                  duration: AppMotion.base,
                   child: isPrivate
                       ? Text(
                           Formatters.masked(),
@@ -575,12 +624,85 @@ class _TxTile extends ConsumerWidget {
   }
 }
 
+/// One row in the flattened, day-grouped list: either a [_HeaderRow] (day
+/// label + net total) or a [_TxRow] (a single transaction).
+sealed class _Row {
+  const _Row();
+}
+
+class _HeaderRow extends _Row {
+  const _HeaderRow(this.day, this.net);
+  final DateTime day;
+  final double net;
+}
+
+class _TxRow extends _Row {
+  const _TxRow(this.tx);
+  final Tx tx;
+}
+
+/// Sticky-looking day header: "Hoje" / "Ontem" / "Seg, 14/07" on the left, the
+/// day's net movement (income − expense) on the right. Respects privacy mode.
+class _DayHeader extends ConsumerWidget {
+  const _DayHeader({required this.day, required this.net});
+  final DateTime day;
+  final double net;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final isPrivate = ref.watch(privacyProvider);
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final diff = today.difference(day).inDays;
+    final raw = diff == 0
+        ? l10n.txDayToday
+        : diff == 1
+            ? l10n.txDayYesterday
+            : Formatters.dayHeader(day);
+    // DateFormat yields a lowercase weekday in pt_BR; capitalize for a header.
+    final label =
+        raw.isEmpty ? raw : '${raw[0].toUpperCase()}${raw.substring(1)}';
+
+    final netColor = net < 0 ? AppColors.expense : AppColors.income;
+    final netText = isPrivate
+        ? Formatters.masked()
+        : '${net < 0 ? '−' : '+'} ${Formatters.money(net.abs())}';
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6, left: 2, right: 2),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const Spacer(),
+          Text(
+            netText,
+            semanticsLabel: isPrivate ? l10n.txHiddenValue : null,
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: isPrivate ? theme.colorScheme.onSurfaceVariant : netColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 Future<bool> _confirmDelete(BuildContext context) async {
   final l10n = AppLocalizations.of(context);
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.xl)),
       title: Text(l10n.txDeleteTitle),
       content: Text(l10n.txDeleteBody),
       actions: [
@@ -605,7 +727,7 @@ Future<bool> _confirmTransferDelete(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.xl)),
       title: Text(l10n.txTransferDeleteTitle),
       content: Text(l10n.txTransferDeleteBody),
       actions: [
@@ -632,7 +754,7 @@ Future<_DeleteChoice?> _confirmInstallmentDelete(BuildContext context) {
   return showDialog<_DeleteChoice>(
     context: context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.xl)),
       title: Text(l10n.txInstallmentDeleteTitle),
       content: Text(l10n.txInstallmentDeleteBody),
       actions: [

@@ -186,13 +186,13 @@ class ReportsScreen extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: AnimatedPressCard(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadii.md),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: AppSpacing.md, vertical: 12),
                         decoration: BoxDecoration(
                           color: Theme.of(context).colorScheme.surfaceContainerLow,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(AppRadii.md),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -202,7 +202,7 @@ class ReportsScreen extends ConsumerWidget {
                               style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
                             AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 300),
+                              duration: AppMotion.base,
                               child: isPrivate
                                   ? Text(
                                       Formatters.masked(),
@@ -241,7 +241,7 @@ class ReportsScreen extends ConsumerWidget {
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(AppRadii.lg),
                           ),
                         ),
                       ),
@@ -255,7 +255,7 @@ class ReportsScreen extends ConsumerWidget {
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(AppRadii.lg),
                           ),
                         ),
                       ),
@@ -359,7 +359,7 @@ class _PeriodSelector extends ConsumerWidget {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.fromHeight(48),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
         ),
       );
     }
@@ -369,7 +369,7 @@ class _PeriodSelector extends ConsumerWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: scheme.primaryContainer.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
         border: Border.all(color: scheme.primary.withValues(alpha: 0.25)),
       ),
       child: Column(
@@ -476,7 +476,7 @@ class _ExecutiveSummaryCard extends StatelessWidget {
     final minMonth = totals.reduce((a, b) => a.spent < b.spent ? a : b);
 
     return AnimatedPressCard(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppRadii.xl),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
@@ -488,7 +488,7 @@ class _ExecutiveSummaryCard extends StatelessWidget {
               scheme.surfaceContainerHighest.withValues(alpha: 0.8),
             ],
           ),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppRadii.xl),
           border: Border.all(color: scheme.primary.withValues(alpha: 0.2)),
         ),
         child: Column(
@@ -578,7 +578,7 @@ class _SummaryStat extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
+          duration: AppMotion.base,
           child: isPrivate
               ? Text(
                   Formatters.masked(),
@@ -718,13 +718,13 @@ class _ReportNav extends StatelessWidget {
     final scheme = theme.colorScheme;
     return AnimatedPressCard(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadii.md),
       child: Container(
         padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md, vertical: 14),
         decoration: BoxDecoration(
           color: scheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadii.md),
           border: Border.all(
               color: scheme.outlineVariant.withValues(alpha: 0.5)),
         ),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../supabase/supabase_providers.dart';
 
@@ -82,7 +83,7 @@ class UserAvatar extends ConsumerWidget {
     }
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
+      duration: AppMotion.base,
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
         shape: BoxShape.circle,

@@ -29,6 +29,39 @@ class AppSpacing {
   static const double xl = 32;
 }
 
+/// Motion tokens. Product UI keeps transitions in the 150–250 ms band so the
+/// interface stays responsive; motion conveys state, never decorates. Use these
+/// instead of ad-hoc `Duration`s so timing stays consistent across screens.
+class AppMotion {
+  const AppMotion._();
+
+  /// Micro-feedback (press, ripple, small toggles).
+  static const Duration fast = Duration(milliseconds: 120);
+
+  /// Default for most state transitions (switchers, reveals, number changes).
+  static const Duration base = Duration(milliseconds: 200);
+
+  /// Larger surfaces (sheets, section reveals). Ceiling for product motion.
+  static const Duration slow = Duration(milliseconds: 260);
+
+  /// Exponential ease-out — no bounce, no elastic (see impeccable motion rules).
+  static const Curve standard = Curves.easeOutCubic;
+
+  /// Slightly sharper ease-out for emphasized entrances.
+  static const Curve emphasized = Curves.easeOutQuart;
+}
+
+/// Corner-radius scale, matching the values already used across the app so the
+/// vocabulary is shared instead of hard-coded per widget.
+class AppRadii {
+  const AppRadii._();
+  static const double sm = 12; // inputs, chips
+  static const double md = 14; // buttons
+  static const double lg = 16; // cards
+  static const double xl = 20; // hero / balance card
+  static const double sheet = 28; // bottom sheets
+}
+
 class AppTheme {
   const AppTheme._();
 
@@ -69,20 +102,20 @@ class AppTheme {
         elevation: 0,
         color: scheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadii.lg),
         ),
         margin: EdgeInsets.zero,
       ),
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.sm),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadii.md),
           ),
           textStyle: GoogleFonts.ibmPlexSans(
             fontSize: 16,
@@ -93,7 +126,7 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.sm),
         ),
       ),
     );

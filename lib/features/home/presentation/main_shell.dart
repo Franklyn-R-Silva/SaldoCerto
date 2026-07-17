@@ -13,6 +13,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
 import '../../../core/ads/ad_banner.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../core/notifications/notification_service.dart';
@@ -731,7 +732,7 @@ class _MainShellState extends ConsumerState<MainShell>
           const OfflineBanner(),
           Expanded(
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 320),
+              duration: AppMotion.slow,
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeInCubic,
               transitionBuilder: (child, animation) => FadeTransition(
@@ -760,7 +761,7 @@ class _MainShellState extends ConsumerState<MainShell>
         description: l10n.tutorialDoneDesc,
         // The whole bar is the target for the closing "all set" step.
         targetShapeBorder: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: BorderRadius.all(Radius.circular(AppRadii.lg)),
         ),
         child: _buildBar(l10n),
       ),

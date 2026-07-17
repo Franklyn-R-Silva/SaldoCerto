@@ -57,13 +57,16 @@ AnnualRecap buildAnnualRecap(int year, List<Tx> txs) {
   var expense = 0.0;
 
   for (final t in txs) {
-    if (t.isTransfer || t.occurredOn.year != year) continue;
+    // Bucket by competence (invoice month), matching the dashboard and every
+    // other monthly aggregate. A card purchase after the closing day counts in
+    // its invoice month, so totals here stay consistent with the month views.
+    if (t.isTransfer || t.competenceDate.year != year) continue;
     if (t.type == TxType.income) {
       income += t.amount;
       continue;
     }
     expense += t.amount;
-    monthly[t.occurredOn.month - 1] += t.amount;
+    monthly[t.competenceDate.month - 1] += t.amount;
     byCat[t.categoryId] = (byCat[t.categoryId] ?? 0) + t.amount;
     for (final tag in t.tags) {
       byTag[tag] = (byTag[tag] ?? 0) + t.amount;
@@ -86,6 +89,11 @@ final annualRecapProvider =
     FutureProvider.family<AnnualRecap, int>((ref, year) async {
   ref.watch(transactionsControllerProvider); // refresh on transaction changes
   final repo = ref.watch(transactionRepositoryProvider);
-  final txs = await repo.fetchBetween(DateTime(year), DateTime(year + 1));
+  // fetchBetween filters by occurred_on, but we bucket by competence, which can
+  // roll a late-December purchase into the next January. Widen the window by a
+  // month on each side so those boundary rows are fetched; buildAnnualRecap then
+  // keeps only the ones whose competence actually falls in [year].
+  final txs =
+      await repo.fetchBetween(DateTime(year - 1, 12), DateTime(year + 1, 2));
   return buildAnnualRecap(year, txs);
 });

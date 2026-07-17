@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
 import '../../features/transactions/presentation/transactions_controller.dart';
 import '../formatting/formatters.dart';
 import 'animations/animated_press_card.dart';
@@ -37,7 +38,7 @@ class MonthSwitcher extends ConsumerWidget {
               label: l10n.monthSwitcherPrev,
               child: AnimatedPressCard(
                 onTap: controller.previous,
-                borderRadius: const BorderRadius.all(Radius.circular(20)),
+                borderRadius: const BorderRadius.all(Radius.circular(AppRadii.xl)),
                 child: Container(
                   width: 38,
                   height: 38,
@@ -52,7 +53,7 @@ class MonthSwitcher extends ConsumerWidget {
             // Tapping the label opens a month/year picker; the arrows still
             // step one month at a time.
             AnimatedPressCard(
-              borderRadius: const BorderRadius.all(Radius.circular(16)),
+              borderRadius: const BorderRadius.all(Radius.circular(AppRadii.lg)),
               onTap: () async {
                 final picked =
                     await showMonthYearPicker(context, initial: month);
@@ -64,7 +65,7 @@ class MonthSwitcher extends ConsumerWidget {
                   vertical: 6,
                 ),
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 250),
+                  duration: AppMotion.base,
                   transitionBuilder: (child, animation) => FadeTransition(
                     opacity: animation,
                     child: ScaleTransition(
@@ -103,7 +104,7 @@ class MonthSwitcher extends ConsumerWidget {
               label: l10n.monthSwitcherNext,
               child: AnimatedPressCard(
                 onTap: controller.next,
-                borderRadius: const BorderRadius.all(Radius.circular(20)),
+                borderRadius: const BorderRadius.all(Radius.circular(AppRadii.xl)),
                 child: Container(
                   width: 38,
                   height: 38,

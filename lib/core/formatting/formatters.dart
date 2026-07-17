@@ -32,6 +32,7 @@ class Formatters {
   }
 
   static final DateFormat _date = DateFormat('dd/MM/yyyy', 'pt_BR');
+  static final DateFormat _dayHeader = DateFormat('EEE, dd/MM', 'pt_BR');
   static final DateFormat _monthYear = DateFormat("MMMM 'de' yyyy", 'pt_BR');
   static final DateFormat _monthShort = DateFormat('MMM/yy', 'pt_BR');
 
@@ -46,6 +47,9 @@ class Formatters {
 
   /// `31/07/2026`
   static String date(DateTime value) => _date.format(value);
+
+  /// `seg, 14/07` — weekday + day/month, for day-group headers in lists.
+  static String dayHeader(DateTime value) => _dayHeader.format(value);
 
   /// `julho de 2026`
   static String monthYear(DateTime value) => _monthYear.format(value);
@@ -82,10 +86,15 @@ class Formatters {
         // Several dots can only be thousands separators (1.234.567).
         text = text.replaceAll('.', '');
       } else if (dotCount == 1) {
-        final decimals = text.length - text.indexOf('.') - 1;
+        final dotIndex = text.indexOf('.');
+        final decimals = text.length - dotIndex - 1;
+        final intPart = text.substring(0, dotIndex);
         // A single dot followed by exactly 3 digits is a thousands group
-        // (1.234); otherwise treat it as the decimal point (10.50, 0.99).
-        if (decimals == 3) text = text.replaceAll('.', '');
+        // (1.234); otherwise it's the decimal point (10.50, 0.99). Exception: a
+        // zero or empty integer part can't be a thousands prefix — "0.100" is
+        // ten cents, not one hundred — so keep the dot as the decimal point.
+        final zeroPrefix = intPart.isEmpty || int.tryParse(intPart) == 0;
+        if (decimals == 3 && !zeroPrefix) text = text.replaceAll('.', '');
       }
     }
     return double.tryParse(text);

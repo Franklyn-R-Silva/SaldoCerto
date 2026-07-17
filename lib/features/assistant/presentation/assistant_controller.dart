@@ -8,12 +8,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 // Project imports:
+import '../../../core/formatting/formatters.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../core/session/user_scoped_prefs.dart';
 import '../../../core/supabase/supabase_providers.dart';
+import '../../transactions/domain/transaction.dart';
+import '../../transactions/presentation/transactions_controller.dart';
 import '../data/assistant_conversation_repository.dart';
 import '../data/assistant_repository.dart';
 import '../domain/chat_message.dart';
 import '../domain/conversation.dart';
+import '../domain/tx_draft.dart';
 
 /// The assistant's saved conversations, the one currently open, and whether a
 /// reply is in flight.
@@ -22,12 +27,17 @@ class AssistantState {
     this.conversations = const [],
     this.currentId,
     this.sending = false,
+    this.pendingDraft,
   });
 
   /// Newest first.
   final List<Conversation> conversations;
   final String? currentId;
   final bool sending;
+
+  /// A partial "lançar" draft being filled in over multiple turns. Sent back to
+  /// the server so the next answer merges into it. Null when no draft is open.
+  final Map<String, dynamic>? pendingDraft;
 
   Conversation? get current {
     for (final c in conversations) {
@@ -44,11 +54,15 @@ class AssistantState {
     String? currentId,
     bool? sending,
     bool clearCurrent = false,
+    Map<String, dynamic>? pendingDraft,
+    bool clearPendingDraft = false,
   }) =>
       AssistantState(
         conversations: conversations ?? this.conversations,
         currentId: clearCurrent ? null : (currentId ?? this.currentId),
         sending: sending ?? this.sending,
+        pendingDraft:
+            clearPendingDraft ? null : (pendingDraft ?? this.pendingDraft),
       );
 }
 
@@ -178,7 +192,74 @@ class AssistantController extends Notifier<AssistantState> {
   }
 
   /// Start a fresh conversation (created on the first message).
-  void newConversation() => state = state.copyWith(clearCurrent: true);
+  void newConversation() =>
+      state = state.copyWith(clearCurrent: true, clearPendingDraft: true);
+
+  String _draftSummary(TxDraft d) =>
+      'Lançamento: ${d.description} · ${Formatters.money(d.amount ?? 0)}';
+
+  /// Replace the message at [index] of the open conversation in place (no
+  /// reorder), used to flip a draft card to confirmed/cancelled.
+  void _updateMessageAt(int index, ChatMessage msg) {
+    final id = state.currentId;
+    if (id == null) return;
+    final convs = [...state.conversations];
+    final ci = convs.indexWhere((c) => c.id == id);
+    if (ci < 0) return;
+    final msgs = [...convs[ci].messages];
+    if (index < 0 || index >= msgs.length) return;
+    msgs[index] = msg;
+    convs[ci] = convs[ci].copyWith(messages: msgs);
+    state = state.copyWith(conversations: convs);
+  }
+
+  /// Insert the draft at [index] as a real transaction (client-side, under RLS,
+  /// reusing the normal creation path incl. card competence), then mark the card
+  /// confirmed. Guards against double-taps: only a `pending`/`error` card acts.
+  Future<void> confirmDraft(int index) async {
+    final id = state.currentId;
+    if (id == null) return;
+    final msgs = state.messages;
+    if (index < 0 || index >= msgs.length) return;
+    final m = msgs[index];
+    final d = m.draft;
+    if (d == null || (m.draftStatus != 'pending' && m.draftStatus != 'error')) {
+      return;
+    }
+    // Mirror TxDraft.isComplete: a blank description must never be persisted.
+    if (d.amount == null ||
+        d.amount! <= 0 ||
+        d.date == null ||
+        d.description.trim().isEmpty) {
+      return;
+    }
+    try {
+      await ref.read(transactionsControllerProvider.notifier).add(
+            categoryId: d.txType == TxType.expense ? d.categoryId : null,
+            amount: d.amount!,
+            description: d.description,
+            occurredOn: d.date!,
+            type: d.txType,
+            accountId: d.accountId,
+          );
+      _updateMessageAt(index, m.copyWith(draftStatus: 'confirmed'));
+    } catch (e, st) {
+      log.e('Assistant confirmDraft failed', error: e, stackTrace: st);
+      _updateMessageAt(index, m.copyWith(draftStatus: 'error'));
+    }
+    await _persist();
+    _pushById(id);
+  }
+
+  /// Discard the draft card at [index].
+  Future<void> cancelDraft(int index) async {
+    final msgs = state.messages;
+    if (index < 0 || index >= msgs.length) return;
+    final m = msgs[index];
+    if (m.draft == null || m.draftStatus == 'confirmed') return;
+    _updateMessageAt(index, m.copyWith(draftStatus: 'cancelled'));
+    await _persist();
+  }
 
   /// Open a saved conversation by id.
   void select(String id) => state = state.copyWith(currentId: id);
@@ -245,19 +326,56 @@ class AssistantController extends Notifier<AssistantState> {
       ];
       final trimmed =
           history.length > 6 ? history.sublist(history.length - 6) : history;
-      final reply =
-          await ref.read(assistantRepositoryProvider).ask(q, history: trimmed);
-      final answer = reply.answer.trim();
-      _setCurrentMessages([
-        ...state.messages,
-        ChatMessage(
-          role: ChatRole.assistant,
-          text: answer,
-          isError: answer.isEmpty,
-          via: reply.via,
-        ),
-      ]);
-    } catch (_) {
+      final reply = await ref
+          .read(assistantRepositoryProvider)
+          .ask(q, history: trimmed, draft: state.pendingDraft);
+
+      if (reply.isLancar && reply.ready && reply.draft != null) {
+        // Complete draft → show the confirmation card; clear the pending draft.
+        final d = reply.draft!;
+        _setCurrentMessages([
+          ...state.messages,
+          ChatMessage(
+            role: ChatRole.assistant,
+            text: _draftSummary(d),
+            via: reply.via,
+            draft: d,
+            draftStatus: 'pending',
+          ),
+        ]);
+        state = state.copyWith(clearPendingDraft: true);
+      } else if (reply.isLancar) {
+        // Still filling in → show the question, keep the partial draft.
+        final ask = reply.answer.trim();
+        _setCurrentMessages([
+          ...state.messages,
+          ChatMessage(
+            role: ChatRole.assistant,
+            text: ask,
+            isError: ask.isEmpty,
+            via: reply.via,
+          ),
+        ]);
+        state = reply.draft != null
+            ? state.copyWith(pendingDraft: reply.draft!.toMap())
+            : state.copyWith(clearPendingDraft: true);
+      } else {
+        final answer = reply.answer.trim();
+        _setCurrentMessages([
+          ...state.messages,
+          ChatMessage(
+            role: ChatRole.assistant,
+            text: answer,
+            isError: answer.isEmpty,
+            via: reply.via,
+          ),
+        ]);
+        state = state.copyWith(clearPendingDraft: true);
+      }
+    } catch (e, st) {
+      // Surface the failure to logs (A10): the user still sees a friendly error
+      // bubble, but a swallowed Edge Function error left nothing to debug with.
+      log.e('Assistant ask failed', error: e, stackTrace: st);
       _setCurrentMessages([
         ...state.messages,
         const ChatMessage(role: ChatRole.assistant, text: '', isError: true),

@@ -30,7 +30,13 @@ class CategoriesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final categoriesAsync = ref.watch(categoriesControllerProvider);
-    final spends = ref.watch(categorySpendProvider);
+    // Surface problems first: over-budget categories on top, then by spend
+    // (highest first) so the biggest movements are immediately visible. The
+    // spend-desc secondary key matches the dashboard budget section's order.
+    final spends = [...ref.watch(categorySpendProvider)]..sort((a, b) {
+        if (a.overBudget != b.overBudget) return a.overBudget ? -1 : 1;
+        return b.spent.compareTo(a.spent);
+      });
 
     return AsyncValueView(
       value: categoriesAsync,
@@ -156,7 +162,7 @@ class _BudgetSummaryHeader extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.xl)),
         title: Text(l10n.budgetSuggestLimitsTitle),
         content: Text(l10n.budgetSuggestLimitsBody),
         actions: [
@@ -261,9 +267,9 @@ class _CategoryTile extends ConsumerWidget {
 
     return AnimatedPressCard(
       onTap: () => showCategoryFormSheet(context, existing: category),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppRadii.lg),
       child: Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
@@ -276,7 +282,7 @@ class _CategoryTile extends ConsumerWidget {
                     height: 44,
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadii.sm),
                     ),
                     child: Icon(CategoryIcons.resolve(category.iconKey),
                         color: color, size: 22),
@@ -384,7 +390,7 @@ class _TileMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return PopupMenuButton<String>(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
       onSelected: (value) async {
         if (value == 'edit') {
           await showCategoryFormSheet(context, existing: category);
@@ -431,7 +437,7 @@ Future<bool?> _confirmDelete(BuildContext context, String name) {
   return showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.xl)),
       title: Text(l10n.budgetDeleteCategoryTitle),
       content: Text(l10n.budgetDeleteCategoryConfirm(name)),
       actions: [

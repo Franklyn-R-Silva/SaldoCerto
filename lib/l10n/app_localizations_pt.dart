@@ -1051,6 +1051,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dashboardExpensesLabel => 'Gastos';
 
   @override
+  String get dashboardVariableExpensesLabel => 'Gastos variáveis';
+
+  @override
+  String get dashboardSafeTitle => 'Saldo seguro hoje';
+
+  @override
+  String get dashboardSafeBody => 'Pode gastar isso hoje sem estourar o mês.';
+
+  @override
+  String get dashboardSafeSpentOut => 'Você já usou o limite de hoje. Segure até amanhã.';
+
+  @override
+  String get dashboardSafeOverBudget => 'Você já passou do orçamento deste mês.';
+
+  @override
+  String get infoSafeTitle => 'O que é o saldo seguro de hoje?';
+
+  @override
+  String get infoSafeBody =>
+      'É quanto ainda sobra no mês dividido pelos dias que faltam — o quanto dá para gastar hoje sem furar o orçamento. Diminui conforme você lança os gastos de hoje.';
+
+  @override
   String get dashboardAssistantTip => 'DICA DO ASSISTENTE';
 
   @override
@@ -1137,6 +1159,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dashboardBudgetsByCategory => 'Orçamentos por categoria';
 
   @override
+  String dashboardShowMore(int count) {
+    return 'Ver mais ($count)';
+  }
+
+  @override
+  String get dashboardShowLess => 'Ver menos';
+
+  @override
   String get method503020Title => 'Método 50/30/20';
 
   @override
@@ -1193,6 +1223,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get txEmptyFiltered => 'Nenhum lançamento encontrado para os filtros selecionados.';
+
+  @override
+  String get txClearFilters => 'Limpar filtros';
+
+  @override
+  String get txDayToday => 'Hoje';
+
+  @override
+  String get txDayYesterday => 'Ontem';
 
   @override
   String get txNoCategory => 'Sem categoria';
@@ -1252,6 +1291,44 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get txAmountPositive => 'Informe um valor maior que zero.';
+
+  @override
+  String get txBudgetAlertTitle => 'Confirma esse gasto?';
+
+  @override
+  String txBudgetAlertOverBody(String amount, String category) {
+    return 'Isso te deixa $amount no vermelho em $category. Confirma mesmo?';
+  }
+
+  @override
+  String txBudgetAlertNearBody(int percent, String category, String amount) {
+    return 'Isso usa $percent% do orçamento de $category. Restam $amount. Confirma?';
+  }
+
+  @override
+  String get txBudgetAlertConfirm => 'Gastar assim mesmo';
+
+  @override
+  String get settingsWeeklyReview => 'Fechamento semanal';
+
+  @override
+  String get settingsWeeklyReviewDesc =>
+      'Todo domingo, um resumo de como foi sua semana: o que você segurou e o que estourou.';
+
+  @override
+  String get settingsWeeklyReviewTime => 'Horário do fechamento';
+
+  @override
+  String get notifWeeklyChannelName => 'Fechamento semanal';
+
+  @override
+  String get notifWeeklyChannelDesc => 'Resumo da sua semana aos domingos.';
+
+  @override
+  String get notifWeeklyTitle => 'Como foi sua semana?';
+
+  @override
+  String get notifWeeklyBody => 'Veja o que você segurou e o que estourou — e comece a nova semana no controle.';
 
   @override
   String get txEditPlanTitle => 'Editar Parcelamento';
@@ -1407,6 +1484,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get onboardingSubtitle =>
       'Para calcular seu saldo disponível em tempo real, precisamos saber qual é a sua renda mensal.';
+
+  @override
+  String get onboardingPrivacyNote => 'Privado: a gente nunca pede o acesso ao seu banco.';
 
   @override
   String get onboardingSalaryLabel => 'Renda mensal líquida (R\$)';
@@ -2008,6 +2088,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insightsSectionAnalysesAlerts => 'ANÁLISES E ALERTAS DO MÊS';
 
   @override
+  String get insightsEmpty => 'Nenhuma análise para este mês ainda. Registre lançamentos e os insights aparecem aqui.';
+
+  @override
   String get searchHint => 'Buscar por descrição, valor...';
 
   @override
@@ -2033,6 +2116,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get searchClearFilters => 'Limpar Filtros';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count resultados', one: '1 resultado');
+    return '$_temp0';
+  }
 
   @override
   String get aboutTitle => 'Sobre o SaldoCerto';
@@ -2109,6 +2198,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get calendarBillsDueSection => 'Contas Fixas com Vencimento';
+
+  @override
+  String get calendarLegendIncome => 'Receitas';
+
+  @override
+  String get calendarLegendExpense => 'Despesas';
+
+  @override
+  String get calendarLegendBills => 'Contas';
 
   @override
   String get calendarTransactionsSection => 'Lançamentos Realizados';
@@ -2922,6 +3020,48 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get assistantSendTooltip => 'Enviar';
+
+  @override
+  String get assistantDraftTitle => 'Novo lançamento';
+
+  @override
+  String get assistantDraftDone => 'Lançado!';
+
+  @override
+  String get assistantDraftCancelled => 'Cancelado';
+
+  @override
+  String get assistantDraftDescription => 'Descrição';
+
+  @override
+  String get assistantDraftCategory => 'Categoria';
+
+  @override
+  String get assistantDraftAccount => 'Conta';
+
+  @override
+  String get assistantDraftDate => 'Data';
+
+  @override
+  String get assistantDraftNoCategory => 'Sem categoria';
+
+  @override
+  String get assistantDraftExpense => 'Despesa';
+
+  @override
+  String get assistantDraftIncome => 'Receita';
+
+  @override
+  String get assistantDraftConfirm => 'Confirmar';
+
+  @override
+  String get assistantDraftEdit => 'Editar';
+
+  @override
+  String get assistantDraftCancel => 'Cancelar';
+
+  @override
+  String get assistantDraftError => 'Não consegui lançar agora. Tente de novo.';
 
   @override
   String get assistantThinking => 'Pensando…';

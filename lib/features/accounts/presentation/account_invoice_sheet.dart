@@ -83,7 +83,7 @@ class _InvoiceSheet extends ConsumerWidget {
                       height: 44,
                       decoration: BoxDecoration(
                         color: color.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadii.sm),
                       ),
                       child: Icon(Icons.credit_card_rounded, color: color),
                     ),
@@ -255,7 +255,7 @@ class _InvoiceSheet extends ConsumerWidget {
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(AppRadii.md)),
                   ),
                 ),
               ],

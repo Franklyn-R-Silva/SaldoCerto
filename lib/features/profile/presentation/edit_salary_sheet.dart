@@ -10,6 +10,8 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/animations/animated_press_card.dart';
+import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/money_field.dart';
 import '../data/profile_repository.dart';
 
@@ -20,6 +22,9 @@ Future<void> showEditSalarySheet(BuildContext context) {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
+    ),
     builder: (_) => const _EditSalaryForm(),
   );
 }
@@ -82,32 +87,55 @@ class _EditSalaryFormState extends ConsumerState<_EditSalaryForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.profileMonthlyIncome,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600)),
+            StaggeredItem(
+              index: 0,
+              child: Text(l10n.profileMonthlyIncome,
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w700)),
+            ),
             const SizedBox(height: AppSpacing.xs),
-            Text(l10n.profileMonthlyIncomeSubtitle,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            StaggeredItem(
+              index: 1,
+              child: Text(l10n.profileMonthlyIncomeSubtitle,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            ),
             const SizedBox(height: AppSpacing.md),
             // No autofocus: let the user tap the field to open the keyboard, so
             // the sheet finishes animating in before the keyboard pushes it up
             // (avoids a brief layout overflow during the entrance).
-            MoneyField(
-              controller: _salary,
-              label: l10n.profileMonthlyIncome,
+            StaggeredItem(
+              index: 2,
+              child: MoneyField(
+                controller: _salary,
+                label: l10n.profileMonthlyIncome,
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(l10n.commonSave),
+            StaggeredItem(
+              index: 3,
+              child: AnimatedPressCard(
+                onTap: _saving ? null : _save,
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+                child: FilledButton(
+                  onPressed: _saving ? null : _save,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
+                    ),
+                  ),
+                  child: _saving
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2.5, color: Colors.white))
+                      : Text(l10n.commonSave),
+                ),
+              ),
             ),
           ],
         ),

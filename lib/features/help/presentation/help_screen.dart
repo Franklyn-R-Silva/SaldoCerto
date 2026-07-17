@@ -141,7 +141,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                         },
                       ),
                 filled: true,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadii.lg), borderSide: BorderSide.none),
               ),
             ),
           ),
@@ -282,7 +282,7 @@ class _HelpAiCardState extends ConsumerState<_HelpAiCard> {
               filled: true,
               fillColor: scheme.surface,
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadii.md),
                   borderSide: BorderSide.none),
               suffixIcon: _busy
                   ? const Padding(
@@ -348,15 +348,15 @@ class _PageTutorialTile extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
       child: ListTile(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
         leading: Container(
           width: 40,
           height: 40,
           decoration: BoxDecoration(
             color: scheme.primary.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadii.sm),
           ),
           child: Icon(content.icon, color: scheme.primary, size: 20),
         ),
@@ -405,7 +405,7 @@ class _FaqTile extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
       clipBehavior: Clip.antiAlias,
       child: Theme(
         // Remove the default ExpansionTile divider lines.
@@ -431,7 +431,7 @@ class _GuideCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(
@@ -441,7 +441,7 @@ class _GuideCard extends StatelessWidget {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: scheme.primary.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadii.sm),
               ),
               child: Icon(guide.icon, color: scheme.primary, size: 22),
             ),

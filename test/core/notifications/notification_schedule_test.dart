@@ -112,4 +112,41 @@ void main() {
       expect(when.hour, 9);
     });
   });
+
+  group('NotificationService.nextWeekday (weekly review)', () {
+    // In July 2026 the Sundays are the 5th, 12th, 19th and 26th.
+    test('from a weekday, jumps to the coming Sunday at the set time', () {
+      final when = NotificationService.nextWeekday(
+        weekday: DateTime.sunday,
+        hour: 20,
+        minute: 0,
+        now: at(2026, 7, 17, 12, 0), // a Friday
+      );
+      expect(when.weekday, DateTime.sunday);
+      expect(when.day, 19);
+      expect(when.hour, 20);
+    });
+
+    test('on Sunday before the time, schedules the same day', () {
+      final when = NotificationService.nextWeekday(
+        weekday: DateTime.sunday,
+        hour: 20,
+        minute: 0,
+        now: at(2026, 7, 19, 8, 0),
+      );
+      expect(when.weekday, DateTime.sunday);
+      expect(when.day, 19);
+    });
+
+    test('on Sunday after the time, jumps a full week', () {
+      final when = NotificationService.nextWeekday(
+        weekday: DateTime.sunday,
+        hour: 20,
+        minute: 0,
+        now: at(2026, 7, 19, 21, 0),
+      );
+      expect(when.weekday, DateTime.sunday);
+      expect(when.day, 26);
+    });
+  });
 }

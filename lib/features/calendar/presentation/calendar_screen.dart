@@ -148,7 +148,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
               // The month grid collapses (giving the day list the full height)
               // via the AppBar toggle; AnimatedSize slides it open/closed.
               AnimatedSize(
-                duration: const Duration(milliseconds: 260),
+                duration: AppMotion.slow,
                 curve: Curves.easeInOutCubic,
                 alignment: Alignment.topCenter,
                 child: collapsed
@@ -205,15 +205,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
 
                       return AnimatedPressCard(
                         pressedScale: 0.88,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadii.sm),
                         onTap: () => setState(() => _selectedDate = dayDate),
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
+                          duration: AppMotion.base,
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? scheme.primary
                                 : (isToday ? scheme.primary.withValues(alpha: 0.12) : scheme.surfaceContainerLow),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadii.sm),
                             border: isToday && !isSelected ? Border.all(color: scheme.primary, width: 1.5) : null,
                           ),
                           child: Column(
@@ -231,7 +231,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   if (hasIncome) _Dot(color: isSelected ? Colors.white : AppColors.income),
-                                  if (hasExpense) _Dot(color: isSelected ? Colors.white70 : AppColors.expense),
+                                  if (hasExpense) _Dot(color: isSelected ? Colors.white : AppColors.expense),
                                   if (hasBill) _Dot(color: isSelected ? Colors.amberAccent : Colors.orange),
                                 ],
                               ),
@@ -241,6 +241,26 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
                       );
                     },
                   ),
+                ),
+              ),
+              // Legend so the day-cell dots are readable without the tutorial.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _LegendItem(
+                        color: AppColors.income,
+                        label: l10n.calendarLegendIncome),
+                    const SizedBox(width: AppSpacing.md),
+                    _LegendItem(
+                        color: AppColors.expense,
+                        label: l10n.calendarLegendExpense),
+                    const SizedBox(width: AppSpacing.md),
+                    _LegendItem(
+                        color: Colors.orange, label: l10n.calendarLegendBills),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -297,10 +317,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
                                 index: i,
                                 child: AnimatedPressCard(
                                   onTap: () => showRecurringFormSheet(context, existing: billsForDay[i]),
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(AppRadii.md),
                                   child: Card(
                                     color: Colors.orange.withValues(alpha: 0.1),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
                                     child: ListTile(
                                       leading: const Icon(Icons.event_repeat_rounded, color: Colors.orange),
                                       title: Text(
@@ -359,9 +379,9 @@ class _TxDayTile extends StatelessWidget {
       index: index,
       child: AnimatedPressCard(
         onTap: () => showAddTransactionSheet(context, existing: tx),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadii.md),
         child: Card(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
           child: ListTile(
             leading: Container(
               width: 38,
@@ -423,6 +443,36 @@ class _Dot extends StatelessWidget {
       height: 5,
       margin: const EdgeInsets.symmetric(horizontal: 1.5),
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+  }
+}
+
+/// A dot + label pair for the calendar legend explaining the day-cell markers.
+class _LegendItem extends StatelessWidget {
+  const _LegendItem({required this.color, required this.label});
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }

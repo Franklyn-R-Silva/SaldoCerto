@@ -171,12 +171,28 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with ScreenTutorial
                       ),
                     );
                   }
-                  return ListView.separated(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    itemCount: txs.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-                    itemBuilder: (context, i) {
-                      final tx = txs[i];
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
+                        child: Text(
+                          l10n.searchResultCount(txs.length),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: ListView.separated(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          itemCount: txs.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: AppSpacing.sm),
+                          itemBuilder: (context, i) {
+                            final tx = txs[i];
                       final isExpense = tx.type == TxType.expense;
                       final category = categories.cast<Category?>().firstWhere(
                         (c) => c?.id == tx.categoryId,
@@ -201,9 +217,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with ScreenTutorial
                         index: i,
                         child: AnimatedPressCard(
                           onTap: () => showAddTransactionSheet(context, existing: tx),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(AppRadii.lg),
                           child: Card(
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 12),
                               child: Row(
@@ -213,7 +229,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with ScreenTutorial
                                     height: 44,
                                     decoration: BoxDecoration(
                                       color: iconColor.withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(AppRadii.sm),
                                     ),
                                     child: Icon(
                                       category != null
@@ -262,6 +278,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> with ScreenTutorial
                         ),
                       );
                     },
+                        ),
+                      ),
+                    ],
                   );
                 },
               ),

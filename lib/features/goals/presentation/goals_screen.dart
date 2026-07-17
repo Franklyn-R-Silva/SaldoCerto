@@ -70,6 +70,12 @@ class GoalsScreen extends ConsumerWidget {
           // (cada meta recebe uma fatia da sobra, não a sobra inteira).
           final pending = goals.where((g) => !g.achieved).length;
           final surplusPerGoal = pending > 0 ? surplus / pending : 0.0;
+          // Pending goals first (achieved ones sink to the bottom), and within
+          // pending the closest to completion on top — the most motivating order.
+          final ordered = [...goals]..sort((a, b) {
+            if (a.achieved != b.achieved) return a.achieved ? 1 : -1;
+            return b.progress.compareTo(a.progress);
+          });
           return Column(
             children: [
               const _EmergencyBanner(),
@@ -77,13 +83,13 @@ class GoalsScreen extends ConsumerWidget {
                 child: ListView.separated(
                   padding: const EdgeInsets.fromLTRB(
                       AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
-                  itemCount: goals.length,
+                  itemCount: ordered.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(height: AppSpacing.md),
                   itemBuilder: (context, i) => StaggeredItem(
                     index: i,
                     child: _GoalCard(
-                      goal: goals[i],
+                      goal: ordered[i],
                       isPrivate: isPrivate,
                       surplusShare: surplusPerGoal,
                     ),
@@ -124,9 +130,9 @@ class _GoalCard extends StatelessWidget {
 
     return AnimatedPressCard(
       onTap: () => showGoalFormSheet(context, existing: goal),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppRadii.xl),
       child: Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.xl)),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
@@ -135,14 +141,14 @@ class _GoalCard extends StatelessWidget {
               Row(
                 children: [
                   AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
+                    duration: AppMotion.base,
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
                       color: goal.achieved
                           ? AppColors.income.withValues(alpha: 0.18)
                           : scheme.primary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadii.md),
                     ),
                     child: Icon(
                       goal.achieved
@@ -238,7 +244,7 @@ class _GoalCard extends StatelessWidget {
                   Row(
                     children: [
                       AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 300),
+                        duration: AppMotion.base,
                         child: isPrivate
                             ? Text(
                                 Formatters.masked(),
@@ -290,7 +296,7 @@ class _GoalCard extends StatelessWidget {
                     // which crashes when button is NOT in a full-width context.
                     minimumSize: const Size(0, 44),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadii.sm),
                     ),
                   ),
                 ),
@@ -378,7 +384,7 @@ class _EmergencyBanner extends ConsumerWidget {
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: scheme.primaryContainer.withValues(alpha: 0.4),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadii.lg),
           border: Border.all(color: scheme.primary.withValues(alpha: 0.25)),
         ),
         child: Column(
@@ -439,7 +445,7 @@ class _GoalMenu extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final isReserve = ref.watch(emergencyGoalIdProvider) == goal.id;
     return PopupMenuButton<String>(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
       onSelected: (value) async {
         if (value == 'edit') {
           await showGoalFormSheet(context, existing: goal);
@@ -452,7 +458,7 @@ class _GoalMenu extends ConsumerWidget {
             context: context,
             builder: (ctx) => AlertDialog(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppRadii.xl),
               ),
               title: Text(l10n.goalsDeleteTitle),
               content: Text(l10n.goalsDeleteConfirm(goal.name)),

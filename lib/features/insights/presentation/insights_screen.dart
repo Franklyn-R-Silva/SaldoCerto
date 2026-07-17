@@ -11,8 +11,11 @@ import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/info_hint.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/widgets/list_skeleton.dart';
+import '../../budget/presentation/categories_controller.dart';
 import '../../home/presentation/screen_tutorial.dart';
 import '../../home/presentation/tutorial_provider.dart';
+import '../../transactions/presentation/transactions_controller.dart';
 import 'insights_controller.dart';
 
 class InsightsScreen extends ConsumerStatefulWidget {
@@ -43,6 +46,11 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> with ScreenTuto
   @override
   Widget build(BuildContext context) {
     final insights = ref.watch(insightsControllerProvider);
+    // The insights list is a synchronous derivation over async upstream data;
+    // while those resolve it would silently build from empty lists. Show a
+    // skeleton until the sources that actually feed the cards are loaded.
+    final isLoading = ref.watch(transactionsControllerProvider).isLoading ||
+        ref.watch(categoriesControllerProvider).isLoading;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
@@ -62,6 +70,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> with ScreenTuto
             ),
           ),
           const Divider(height: 1),
+          if (isLoading)
+            const Expanded(child: ListSkeleton(rows: 3, showHeader: true))
+          else
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -79,7 +90,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> with ScreenTuto
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(AppRadii.xl),
                         boxShadow: [
                           BoxShadow(
                             color: scheme.primary.withValues(alpha: 0.25),
@@ -94,7 +105,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> with ScreenTuto
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(AppRadii.md),
                             ),
                             child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 28),
                           ),
@@ -105,16 +116,18 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> with ScreenTuto
                               children: [
                                 Text(
                                   l10n.insightsAssistantTitle,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 18,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    color: scheme.onPrimary,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   l10n.insightsAssistantSubtitle,
-                                  style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.3),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: scheme.onPrimary.withValues(alpha: 0.9),
+                                    height: 1.3,
+                                  ),
                                 ),
                               ],
                             ),
@@ -148,11 +161,34 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> with ScreenTuto
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                for (var i = 0; i < insights.length; i++)
-                  StaggeredItem(
-                    index: i + 1,
-                    child: _InsightCardView(item: insights[i]),
-                  ),
+                if (insights.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.lg, horizontal: AppSpacing.sm),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.insights_rounded,
+                            size: 20, color: scheme.onSurfaceVariant),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            l10n.insightsEmpty,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  for (var i = 0; i < insights.length; i++)
+                    StaggeredItem(
+                      index: i + 1,
+                      child: _InsightCardView(item: insights[i]),
+                    ),
               ],
             ),
           ),
@@ -209,7 +245,7 @@ class _InsightCardView extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: bgTint, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: bgTint, borderRadius: BorderRadius.circular(AppRadii.md)),
                 child: Icon(item.icon, color: tintColor, size: 24),
               ),
               const SizedBox(width: 16),

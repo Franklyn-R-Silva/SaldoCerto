@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../app/theme/app_theme.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
@@ -130,6 +131,34 @@ class NotificationSettingsScreen extends ConsumerWidget {
                 ),
               const Divider(height: 1),
               SwitchListTile(
+                value: notifPrefs.weeklyReviewEnabled,
+                title: Text(l10n.settingsWeeklyReview,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text(l10n.settingsWeeklyReviewDesc),
+                onChanged: (val) {
+                  unawaited(notifController.setWeeklyReview(enabled: val));
+                },
+              ),
+              if (notifPrefs.weeklyReviewEnabled)
+                ListTile(
+                  title: Text(l10n.settingsWeeklyReviewTime,
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  trailing: _TimeChip(
+                    label: notifPrefs.weeklyReviewTime.format(context),
+                    color: scheme.tertiary,
+                  ),
+                  onTap: () async {
+                    final picked = await showTimePicker(
+                      context: context,
+                      initialTime: notifPrefs.weeklyReviewTime,
+                    );
+                    if (picked != null) {
+                      await notifController.setWeeklyReview(time: picked);
+                    }
+                  },
+                ),
+              const Divider(height: 1),
+              SwitchListTile(
                 value: notifPrefs.budgetAlertsEnabled,
                 title: Text(l10n.settingsBudgetAlert,
                     style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -159,13 +188,13 @@ class NotificationSettingsScreen extends ConsumerWidget {
                       showSuccessSnackBar(context, l10n.settingsTestNotifSent);
                     }
                   },
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadii.md),
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     decoration: BoxDecoration(
                       color: scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadii.md),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -206,7 +235,7 @@ class _TimeChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadii.sm),
       ),
       child: Text(
         label,
