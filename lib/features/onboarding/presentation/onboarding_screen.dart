@@ -172,6 +172,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 10),
+                // The repositioning promise, said with pride: manual entry is a
+                // privacy feature, not a limitation — we never ask for the bank.
+                StaggeredItem(
+                  index: 2,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.lock_outline_rounded,
+                          size: 15, color: scheme.primary),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          l10n.onboardingPrivacyNote,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.xl),
                 StaggeredItem(
                   index: 3,

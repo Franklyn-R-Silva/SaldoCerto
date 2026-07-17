@@ -2031,6 +2031,42 @@ abstract class AppLocalizations {
   /// **'Gastos variáveis'**
   String get dashboardVariableExpensesLabel;
 
+  /// No description provided for @dashboardSafeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saldo seguro hoje'**
+  String get dashboardSafeTitle;
+
+  /// No description provided for @dashboardSafeBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pode gastar isso hoje sem estourar o mês.'**
+  String get dashboardSafeBody;
+
+  /// No description provided for @dashboardSafeSpentOut.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já usou o limite de hoje. Segure até amanhã.'**
+  String get dashboardSafeSpentOut;
+
+  /// No description provided for @dashboardSafeOverBudget.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já passou do orçamento deste mês.'**
+  String get dashboardSafeOverBudget;
+
+  /// No description provided for @infoSafeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que é o saldo seguro de hoje?'**
+  String get infoSafeTitle;
+
+  /// No description provided for @infoSafeBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'É quanto ainda sobra no mês dividido pelos dias que faltam — o quanto dá para gastar hoje sem furar o orçamento. Diminui conforme você lança os gastos de hoje.'**
+  String get infoSafeBody;
+
   /// No description provided for @dashboardAssistantTip.
   ///
   /// In pt, this message translates to:
@@ -2702,6 +2738,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Para calcular seu saldo disponível em tempo real, precisamos saber qual é a sua renda mensal.'**
   String get onboardingSubtitle;
+
+  /// No description provided for @onboardingPrivacyNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privado: a gente nunca pede o acesso ao seu banco.'**
+  String get onboardingPrivacyNote;
 
   /// No description provided for @onboardingSalaryLabel.
   ///

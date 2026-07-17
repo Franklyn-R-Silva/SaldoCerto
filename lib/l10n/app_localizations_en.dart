@@ -1053,6 +1053,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardVariableExpensesLabel => 'Variable expenses';
 
   @override
+  String get dashboardSafeTitle => 'Safe to spend today';
+
+  @override
+  String get dashboardSafeBody => 'You can spend this today without breaking the month.';
+
+  @override
+  String get dashboardSafeSpentOut => 'You\'ve used today\'s limit. Hold on until tomorrow.';
+
+  @override
+  String get dashboardSafeOverBudget => 'You\'ve already gone over this month\'s budget.';
+
+  @override
+  String get infoSafeTitle => 'What is today\'s safe amount?';
+
+  @override
+  String get infoSafeBody =>
+      'It\'s what\'s left this month divided by the days remaining — how much you can spend today without breaking your budget. It drops as you log today\'s spending.';
+
+  @override
   String get dashboardAssistantTip => 'ASSISTANT TIP';
 
   @override
@@ -1427,6 +1446,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingSubtitle =>
       'To calculate your available balance in real time, we need to know your monthly income.';
+
+  @override
+  String get onboardingPrivacyNote => 'Private: we never ask for access to your bank.';
 
   @override
   String get onboardingSalaryLabel => 'Net monthly income (R\$)';

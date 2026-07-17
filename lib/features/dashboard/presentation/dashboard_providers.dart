@@ -172,6 +172,68 @@ final monthForecastProvider = Provider<MonthForecast?>((ref) {
   );
 });
 
+/// The "how much can I spend today" figure — the app's opinionated answer to
+/// the one question a user actually has: *quanto ainda posso gastar hoje sem
+/// furar o mês?* It's the month's remaining balance spread over the days left
+/// (today included), minus what was already spent today.
+class SafeToSpend {
+  const SafeToSpend({
+    required this.perDay,
+    required this.remainingToday,
+    required this.overBudget,
+  });
+
+  /// The daily allowance: the month's remaining balance ÷ days left (today
+  /// included). 0 when there's nothing left to spread.
+  final double perDay;
+
+  /// What's still safe to spend *today*, after today's expenses:
+  /// max(0, perDay − todaySpent). This is the hero number on the card and it
+  /// drops as the user logs today's spending.
+  final double remainingToday;
+
+  /// The month is already in the red (remaining < 0) — the app says "no".
+  final bool overBudget;
+}
+
+/// Pure computation behind [safeToSpendTodayProvider], split out so its edge
+/// cases (over budget, last day, spent-past-the-allowance) are unit-testable
+/// without depending on the wall clock. [daysLeftInclusive] counts today plus
+/// the remaining days of the month and is floored at 1 (on the last day the
+/// full remaining balance is spendable today).
+SafeToSpend computeSafeToSpend({
+  required double remaining,
+  required double todaySpent,
+  required int daysLeftInclusive,
+}) {
+  final days = math.max(1, daysLeftInclusive);
+  final perDay = remaining <= 0 ? 0.0 : remaining / days;
+  final remainingToday = math.max(0.0, perDay - todaySpent);
+  return SafeToSpend(
+    perDay: perDay,
+    remainingToday: remainingToday,
+    overBudget: remaining < 0,
+  );
+}
+
+/// The dashboard's "Saldo seguro hoje" figure. Null when not viewing the
+/// current month or when there's no income to divide (mirrors
+/// [monthForecastProvider]) so the card hides for a fresh user with no salary
+/// yet. Derived over already account-scoped providers, so it needs no
+/// re-keying of its own.
+final safeToSpendTodayProvider = Provider<SafeToSpend?>((ref) {
+  if (!ref.watch(isCurrentMonthProvider)) return null;
+  if (ref.watch(totalIncomeProvider) <= 0) return null;
+  final now = DateTime.now();
+  final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+  final daysLeftInclusive = daysInMonth - now.day + 1;
+  return computeSafeToSpend(
+    remaining: ref.watch(remainingProvider),
+    todaySpent: ref.watch(todaySpentProvider),
+    daysLeftInclusive: daysLeftInclusive,
+  );
+});
+
 /// Sum of all category monthly limits (how much of the salary is allocated).
 final totalBudgetedProvider = Provider<double>((ref) {
   final cats = ref.watch(categoriesControllerProvider).asData?.value ?? [];

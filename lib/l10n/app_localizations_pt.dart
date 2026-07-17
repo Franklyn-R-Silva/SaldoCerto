@@ -1054,6 +1054,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dashboardVariableExpensesLabel => 'Gastos variáveis';
 
   @override
+  String get dashboardSafeTitle => 'Saldo seguro hoje';
+
+  @override
+  String get dashboardSafeBody => 'Pode gastar isso hoje sem estourar o mês.';
+
+  @override
+  String get dashboardSafeSpentOut => 'Você já usou o limite de hoje. Segure até amanhã.';
+
+  @override
+  String get dashboardSafeOverBudget => 'Você já passou do orçamento deste mês.';
+
+  @override
+  String get infoSafeTitle => 'O que é o saldo seguro de hoje?';
+
+  @override
+  String get infoSafeBody =>
+      'É quanto ainda sobra no mês dividido pelos dias que faltam — o quanto dá para gastar hoje sem furar o orçamento. Diminui conforme você lança os gastos de hoje.';
+
+  @override
   String get dashboardAssistantTip => 'DICA DO ASSISTENTE';
 
   @override
@@ -1427,6 +1446,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get onboardingSubtitle =>
       'Para calcular seu saldo disponível em tempo real, precisamos saber qual é a sua renda mensal.';
+
+  @override
+  String get onboardingPrivacyNote => 'Privado: a gente nunca pede o acesso ao seu banco.';
 
   @override
   String get onboardingSalaryLabel => 'Renda mensal líquida (R\$)';
