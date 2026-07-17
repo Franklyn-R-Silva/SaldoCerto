@@ -23,6 +23,8 @@ import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/transactions_controller.dart';
 import '../data/csv_exporter.dart';
 import '../data/pdf_exporter.dart';
+import '../../../core/purchases/premium_access.dart';
+import '../../settings/presentation/premium_screen.dart';
 import 'annual_recap_screen.dart';
 import 'category_trend_screen.dart';
 import 'reports_providers.dart';
@@ -81,10 +83,13 @@ class ReportsScreen extends ConsumerWidget {
               _ReportNav(
                 icon: Icons.calendar_month_outlined,
                 label: l10n.annualRecapTitle,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const AnnualRecapScreen()),
-                ),
+                onTap: () {
+                  if (ensurePremiumAccess(context,
+                      allowed: ref.read(premiumUnlockedProvider))) {
+                    Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => const AnnualRecapScreen()));
+                  }
+                },
               ),
               const SizedBox(height: AppSpacing.sm),
               _ReportNav(

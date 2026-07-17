@@ -44,6 +44,8 @@ import '../../transactions/presentation/transactions_screen.dart';
 import '../../transactions/presentation/tx_templates_provider.dart';
 import '../../settings/presentation/plans_screen.dart';
 import '../../budget/presentation/categories_controller.dart';
+import '../../../core/purchases/premium_access.dart';
+import '../../settings/presentation/premium_screen.dart';
 import '../../widget/saldo_home_widget.dart';
 import 'biometric_prompt_provider.dart';
 import 'budget_method_prompt_provider.dart';
@@ -594,7 +596,22 @@ class _MainShellState extends ConsumerState<MainShell>
             child: IconButton(
               tooltip: l10n.homeNewCategory,
               icon: const Icon(Icons.add_circle_outline_rounded),
-              onPressed: () => showCategoryFormSheet(context),
+              onPressed: () {
+                final container =
+                    ProviderScope.containerOf(context, listen: false);
+                final ok = canAddCategory(
+                  premium: container.read(premiumUnlockedProvider),
+                  currentCount: container
+                          .read(categoriesControllerProvider)
+                          .asData
+                          ?.value
+                          .length ??
+                      0,
+                );
+                if (ensurePremiumAccess(context, allowed: ok)) {
+                  showCategoryFormSheet(context);
+                }
+              },
             ),
           ),
         ];

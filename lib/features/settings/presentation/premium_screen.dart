@@ -19,6 +19,17 @@ import '../../../core/widgets/app_snackbar.dart';
 /// never through store billing. Access is granted manually (mark
 /// `profiles.plan = 'pro'` in Supabase) after the Pix lands, matching the
 /// "Pix manual (QR + confirmação)" plan.
+/// Paywall gate: if [allowed], returns true and the caller proceeds; otherwise
+/// routes to the [PremiumScreen] upsell and returns false so the caller aborts
+/// the blocked action. This is how the free-tier limits are enforced at each
+/// "add"/"open" entry point.
+bool ensurePremiumAccess(BuildContext context, {required bool allowed}) {
+  if (allowed) return true;
+  Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const PremiumScreen()));
+  return false;
+}
+
 class PremiumScreen extends ConsumerWidget {
   const PremiumScreen({super.key});
 
@@ -32,13 +43,17 @@ class PremiumScreen extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final isPremium = ref.watch(premiumUnlockedProvider);
 
-    final pixCode = buildPixCopiaECola(
-      key: Env.pixKey,
-      merchantName: Env.pixMerchantName,
-      merchantCity: Env.pixMerchantCity,
-      amount: price,
-      description: 'SaldoCerto Premium',
-    );
+    // Only build a Pix code when a key is configured in `.env`; otherwise the
+    // Pix block is hidden (no personal key is hardcoded).
+    final pixCode = Env.pixKey.isEmpty
+        ? null
+        : buildPixCopiaECola(
+            key: Env.pixKey,
+            merchantName: Env.pixMerchantName,
+            merchantCity: Env.pixMerchantCity,
+            amount: price,
+            description: 'SaldoCerto Premium',
+          );
     final stripeLink = Env.stripePaymentLink;
 
     return Scaffold(
@@ -79,7 +94,7 @@ class PremiumScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.lg),
             _PriceHeader(l10n: l10n),
             const SizedBox(height: AppSpacing.md),
-            _PixBlock(code: pixCode, l10n: l10n),
+            if (pixCode != null) _PixBlock(code: pixCode, l10n: l10n),
             if (stripeLink.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
               SizedBox(

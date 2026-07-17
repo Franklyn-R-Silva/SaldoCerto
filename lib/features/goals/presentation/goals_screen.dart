@@ -21,6 +21,8 @@ import '../../../core/widgets/state_views.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
 import '../domain/goal_pace.dart';
 import '../domain/savings_goal.dart';
+import '../../../core/purchases/premium_access.dart';
+import '../../settings/presentation/premium_screen.dart';
 import 'emergency_fund_provider.dart';
 import 'goal_form_sheet.dart';
 import 'goals_controller.dart';
@@ -44,7 +46,16 @@ class GoalsScreen extends ConsumerWidget {
       ),
       floatingActionButton: AnimatedPressCard(
         child: FloatingActionButton.extended(
-          onPressed: () => showGoalFormSheet(context),
+          onPressed: () {
+            final ok = canAddGoal(
+              premium: ref.read(premiumUnlockedProvider),
+              currentCount:
+                  ref.read(goalsControllerProvider).asData?.value.length ?? 0,
+            );
+            if (ensurePremiumAccess(context, allowed: ok)) {
+              showGoalFormSheet(context);
+            }
+          },
           icon: const Icon(Icons.add_rounded),
           label: Text(l10n.goalsNewGoal),
         ),
@@ -59,7 +70,16 @@ class GoalsScreen extends ConsumerWidget {
               icon: Icons.savings_outlined,
               message: l10n.goalsEmpty,
               action: FilledButton.icon(
-                onPressed: () => showGoalFormSheet(context),
+                onPressed: () {
+            final ok = canAddGoal(
+              premium: ref.read(premiumUnlockedProvider),
+              currentCount:
+                  ref.read(goalsControllerProvider).asData?.value.length ?? 0,
+            );
+            if (ensurePremiumAccess(context, allowed: ok)) {
+              showGoalFormSheet(context);
+            }
+          },
                 icon: const Icon(Icons.add_rounded),
                 label: Text(l10n.goalsNewGoal),
               ),
