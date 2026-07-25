@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
@@ -13,6 +14,7 @@ import '../../../core/widgets/async_value_view.dart';
 import '../../transactions/domain/transaction.dart' show TxType;
 import '../domain/company_tx.dart';
 import 'company_home_screen.dart';
+import 'company_members_screen.dart';
 import 'company_providers.dart';
 import 'mode_switch_button.dart';
 
@@ -30,6 +32,7 @@ class _CompanyShellState extends ConsumerState<CompanyShell> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final company = ref.watch(activeCompanyProvider);
     final companiesAsync = ref.watch(myCompaniesProvider);
 
@@ -37,7 +40,7 @@ class _CompanyShellState extends ConsumerState<CompanyShell> {
     if (company == null) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Empresa'),
+          title: Text(l10n.companyFallbackTitle),
           actions: const [ModeSwitchButton()],
         ),
         body: companiesAsync.isLoading
@@ -46,32 +49,46 @@ class _CompanyShellState extends ConsumerState<CompanyShell> {
       );
     }
 
-    final titles = ['Início', 'Lançamentos', 'A pagar/receber'];
+    final titles = [
+      l10n.companyTabHome,
+      l10n.companyTabEntries,
+      l10n.companyTabPayablesFull,
+      l10n.companyTabManage,
+    ];
     return Scaffold(
       appBar: AppBar(
         title: Text(_index == 0 ? company.name : titles[_index],
             style: const TextStyle(fontWeight: FontWeight.w700)),
         actions: const [ModeSwitchButton()],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => showCompanyEntrySheet(context),
-        child: const Icon(Icons.add_rounded),
-      ),
+      floatingActionButton: _index < 3
+          ? FloatingActionButton(
+              onPressed: () => showCompanyEntrySheet(context),
+              child: const Icon(Icons.add_rounded),
+            )
+          : null,
       body: switch (_index) {
         1 => const _EntriesList(),
         2 => const _PendingList(),
+        3 => const CompanyMembersScreen(),
         _ => const CompanyHomeScreen(),
       },
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-              icon: Icon(Icons.dashboard_rounded), label: 'Início'),
+              icon: const Icon(Icons.dashboard_rounded),
+              label: l10n.companyTabHome),
           NavigationDestination(
-              icon: Icon(Icons.receipt_long_rounded), label: 'Lançamentos'),
+              icon: const Icon(Icons.receipt_long_rounded),
+              label: l10n.companyTabEntries),
           NavigationDestination(
-              icon: Icon(Icons.event_note_rounded), label: 'A pagar'),
+              icon: const Icon(Icons.event_note_rounded),
+              label: l10n.companyTabPayables),
+          NavigationDestination(
+              icon: const Icon(Icons.groups_rounded),
+              label: l10n.companyTabManage),
         ],
       ),
     );
@@ -83,6 +100,7 @@ class _NoCompanyView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -91,17 +109,17 @@ class _NoCompanyView extends ConsumerWidget {
           children: [
             const Icon(Icons.business_center_rounded, size: 48),
             const SizedBox(height: AppSpacing.md),
-            Text('Nenhuma empresa ainda',
+            Text(l10n.companyNoneTitle,
                 style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: AppSpacing.sm),
-            Text('Crie a primeira empresa para começar a controlar o caixa.',
+            Text(l10n.companyNoneBody,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: AppSpacing.lg),
             FilledButton.icon(
               onPressed: () => showCreateCompanySheet(context, ref),
               icon: const Icon(Icons.add_business_rounded),
-              label: const Text('Criar empresa'),
+              label: Text(l10n.companyCreate),
             ),
           ],
         ),
@@ -115,13 +133,14 @@ class _EntriesList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final async = ref.watch(companyTransactionsControllerProvider);
     return AsyncValueView<List<CompanyTx>>(
       value: async,
       onRetry: () => ref.invalidate(companyTransactionsControllerProvider),
       data: (txs) {
         if (txs.isEmpty) {
-          return const Center(child: Text('Nenhum lançamento neste mês.'));
+          return Center(child: Text(l10n.companyNoEntries));
         }
         return ListView.separated(
           itemCount: txs.length,
@@ -155,13 +174,14 @@ class _PendingList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final async = ref.watch(companyPendingProvider);
     return AsyncValueView<List<CompanyTx>>(
       value: async,
       onRetry: () => ref.invalidate(companyPendingProvider),
       data: (txs) {
         if (txs.isEmpty) {
-          return const Center(child: Text('Nada pendente. 🎉'));
+          return Center(child: Text(l10n.companyNothingPending));
         }
         return ListView.separated(
           itemCount: txs.length,
@@ -172,8 +192,8 @@ class _PendingList extends ConsumerWidget {
             return ListTile(
               title: Text(t.description.isEmpty ? '—' : t.description),
               subtitle: Text(t.dueDate != null
-                  ? 'Vence em ${Formatters.date(t.dueDate!)}'
-                  : 'Sem vencimento'),
+                  ? l10n.companyDueOn(Formatters.date(t.dueDate!))
+                  : l10n.companyNoDueDate),
               trailing: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -185,7 +205,9 @@ class _PendingList extends ConsumerWidget {
                     onPressed: () => ref
                         .read(companyTransactionsControllerProvider.notifier)
                         .settle(t.id),
-                    child: Text(t.isIncome ? 'Recebido' : 'Pago'),
+                    child: Text(t.isIncome
+                        ? l10n.companyMarkReceived
+                        : l10n.companyMarkPaid),
                   ),
                 ],
               ),
@@ -254,6 +276,7 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final viewInsets = MediaQuery.of(context).viewInsets;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md,
@@ -262,13 +285,13 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Novo lançamento',
+          Text(l10n.companyEntryNew,
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSpacing.md),
           SegmentedButton<TxType>(
-            segments: const [
-              ButtonSegment(value: TxType.expense, label: Text('Saída')),
-              ButtonSegment(value: TxType.income, label: Text('Entrada')),
+            segments: [
+              ButtonSegment(value: TxType.expense, label: Text(l10n.companyOut)),
+              ButtonSegment(value: TxType.income, label: Text(l10n.companyIn)),
             ],
             selected: {_type},
             onSelectionChanged: (s) => setState(() => _type = s.first),
@@ -278,28 +301,28 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
             controller: _amount,
             keyboardType:
                 const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Valor'),
+            decoration: InputDecoration(labelText: l10n.companyAmount),
           ),
           const SizedBox(height: AppSpacing.sm),
           TextField(
             controller: _desc,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Descrição'),
+            decoration: InputDecoration(labelText: l10n.companyDescription),
           ),
           const SizedBox(height: AppSpacing.sm),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: _pending,
             onChanged: (v) => setState(() => _pending = v),
-            title: const Text('É conta a pagar/receber (pendente)'),
+            title: Text(l10n.companyIsPayable),
           ),
           if (_pending)
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.event_rounded),
               title: Text(_due == null
-                  ? 'Definir vencimento'
-                  : 'Vence em ${Formatters.date(_due!)}'),
+                  ? l10n.companySetDueDate
+                  : l10n.companyDueOn(Formatters.date(_due!))),
               onTap: () async {
                 final picked = await showDatePicker(
                   context: context,
@@ -318,7 +341,7 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
                     height: 20,
                     width: 20,
                     child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Salvar'),
+                : Text(l10n.companySave),
           ),
         ],
       ),
