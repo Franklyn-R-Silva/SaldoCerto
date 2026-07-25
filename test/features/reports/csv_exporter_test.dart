@@ -127,4 +127,31 @@ void main() {
     expect(rows[2][3], l10n.txIncome);
     expect(rows[1][0], Formatters.date(DateTime(2026, 3, 15)));
   });
+
+  test('labels both legs of a transfer as Transferência, not income/expense',
+      () {
+    // A transfer writes two equal legs (expense on source, income on dest)
+    // sharing a transfer_group. Neither leg is real spend/earn, so both must be
+    // labeled so a downstream sum can exclude them instead of double-counting.
+    Tx leg(String id, TxType type) => Tx.fromMap({
+          'id': id,
+          'category_id': null,
+          'amount': 500.0,
+          'description': 'Transferência',
+          'occurred_on': Formatters.isoDate(DateTime(2026, 3, 15)),
+          'type': type == TxType.expense ? 'expense' : 'income',
+          'transfer_group': 'g1',
+        });
+
+    final rows = buildTransactionsCsvRows(
+      l10n: l10n,
+      txs: [leg('t1', TxType.expense), leg('t2', TxType.income)],
+      categories: categories,
+    );
+
+    expect(rows[1][3], l10n.txTransfer);
+    expect(rows[2][3], l10n.txTransfer);
+    expect(rows[1][3], isNot(l10n.txExpense));
+    expect(rows[2][3], isNot(l10n.txIncome));
+  });
 }

@@ -1346,6 +1346,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get txIncome => 'Ingreso';
 
   @override
+  String get txTransfer => 'Transferencia';
+
+  @override
   String get txAmountTotal => 'Monto total';
 
   @override

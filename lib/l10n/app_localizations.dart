@@ -2559,6 +2559,12 @@ abstract class AppLocalizations {
   /// **'Receita'**
   String get txIncome;
 
+  /// No description provided for @txTransfer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Transferência'**
+  String get txTransfer;
+
   /// No description provided for @txAmountTotal.
   ///
   /// In pt, this message translates to:

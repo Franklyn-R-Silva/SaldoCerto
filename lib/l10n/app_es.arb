@@ -422,6 +422,7 @@
   "txNewTitle": "Nuevo movimiento",
   "txExpense": "Gasto",
   "txIncome": "Ingreso",
+  "txTransfer": "Transferencia",
   "txAmountTotal": "Monto total",
   "txAmount": "Monto",
   "txDescriptionLabel": "Descripción o título",

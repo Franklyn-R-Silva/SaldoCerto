@@ -41,7 +41,12 @@ List<List<dynamic>> buildTransactionsCsvRows({
         Formatters.date(t.occurredOn),
         t.description,
         categories[t.categoryId]?.name ?? '',
-        t.type == TxType.expense ? l10n.txExpense : l10n.txIncome,
+        // A transfer leg is neither income nor expense: label it so downstream
+        // sums (Excel/Sheets) can filter it out instead of double-counting the
+        // two equal legs as real spend/earn.
+        t.isTransfer
+            ? l10n.txTransfer
+            : (t.type == TxType.expense ? l10n.txExpense : l10n.txIncome),
         // pt-BR decimal separator so Excel/Sheets read the number correctly.
         t.amount.toStringAsFixed(2).replaceAll('.', ','),
       ],

@@ -422,6 +422,7 @@
   "txNewTitle": "New Entry",
   "txExpense": "Expense",
   "txIncome": "Income",
+  "txTransfer": "Transfer",
   "txAmountTotal": "Total amount",
   "txAmount": "Amount",
   "txDescriptionLabel": "Description or title",

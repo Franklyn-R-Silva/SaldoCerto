@@ -438,6 +438,7 @@
   "txNewTitle": "Novo Lançamento",
   "txExpense": "Despesa",
   "txIncome": "Receita",
+  "txTransfer": "Transferência",
   "txAmountTotal": "Valor total",
   "txAmount": "Valor",
   "txDescriptionLabel": "Descrição ou título",
