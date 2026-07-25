@@ -1349,6 +1349,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get txTransfer => 'Transferencia';
 
   @override
+  String a11yColorOption(int index) {
+    return 'Color $index';
+  }
+
+  @override
   String get txAmountTotal => 'Monto total';
 
   @override

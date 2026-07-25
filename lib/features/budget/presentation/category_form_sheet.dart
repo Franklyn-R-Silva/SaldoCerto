@@ -335,28 +335,33 @@ class _IconPicker extends StatelessWidget {
       runSpacing: AppSpacing.sm,
       children: [
         for (final entry in CategoryIcons.all.entries)
-          AnimatedPressCard(
-            pressedScale: 0.88,
-            borderRadius: BorderRadius.circular(AppRadii.md),
-            onTap: () => onSelected(entry.key),
-            child: AnimatedContainer(
-              duration: AppMotion.base,
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: selected == entry.key
-                    ? color.withValues(alpha: 0.18)
-                    : Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(AppRadii.md),
-                border: Border.all(
-                  color: selected == entry.key ? color : Colors.transparent,
-                  width: selected == entry.key ? 2.5 : 0,
-                ),
-              ),
-              child: Icon(entry.value,
+          Semantics(
+            button: true,
+            selected: selected == entry.key,
+            label: entry.key,
+            child: AnimatedPressCard(
+              pressedScale: 0.88,
+              borderRadius: BorderRadius.circular(AppRadii.md),
+              onTap: () => onSelected(entry.key),
+              child: AnimatedContainer(
+                duration: AppMotion.base,
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
                   color: selected == entry.key
-                      ? color
-                      : Theme.of(context).colorScheme.onSurfaceVariant),
+                      ? color.withValues(alpha: 0.18)
+                      : Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(AppRadii.md),
+                  border: Border.all(
+                    color: selected == entry.key ? color : Colors.transparent,
+                    width: selected == entry.key ? 2.5 : 0,
+                  ),
+                ),
+                child: Icon(entry.value,
+                    color: selected == entry.key
+                        ? color
+                        : Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
             ),
           ),
       ],
@@ -372,41 +377,56 @@ class _ColorPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
       children: [
-        for (final c in CategoryIcons.palette)
-          AnimatedPressCard(
-            pressedScale: 0.88,
-            borderRadius: BorderRadius.circular(AppRadii.xl),
-            onTap: () => onSelected(c),
-            child: AnimatedContainer(
-              duration: AppMotion.base,
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: Color(c),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: selected == c
-                      ? Theme.of(context).colorScheme.onSurface
-                      : Colors.transparent,
-                  width: selected == c ? 3.5 : 0,
+        for (final (i, c) in CategoryIcons.palette.indexed)
+          Semantics(
+            button: true,
+            selected: selected == c,
+            label: l10n.a11yColorOption(i + 1),
+            child: AnimatedPressCard(
+              pressedScale: 0.88,
+              borderRadius: BorderRadius.circular(AppRadii.xl),
+              onTap: () => onSelected(c),
+              // Keep a 48dp tap target even though the swatch is 42dp, so it
+              // meets the Material minimum without enlarging the visual dot.
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: AppMotion.base,
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: Color(c),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: selected == c
+                            ? Theme.of(context).colorScheme.onSurface
+                            : Colors.transparent,
+                        width: selected == c ? 3.5 : 0,
+                      ),
+                      boxShadow: selected == c
+                          ? [
+                              BoxShadow(
+                                color: Color(c).withValues(alpha: 0.4),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              )
+                            ]
+                          : [],
+                    ),
+                    child: selected == c
+                        ? const Icon(Icons.check_rounded,
+                            color: Colors.white, size: 20)
+                        : null,
+                  ),
                 ),
-                boxShadow: selected == c
-                    ? [
-                        BoxShadow(
-                          color: Color(c).withValues(alpha: 0.4),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        )
-                      ]
-                    : [],
               ),
-              child: selected == c
-                  ? const Icon(Icons.check_rounded, color: Colors.white, size: 20)
-                  : null,
             ),
           ),
       ],

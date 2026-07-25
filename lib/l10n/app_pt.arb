@@ -439,6 +439,11 @@
   "txExpense": "Despesa",
   "txIncome": "Receita",
   "txTransfer": "Transferência",
+  "a11yColorOption": "Cor {index}",
+  "@a11yColorOption": {
+    "description": "Accessibility label for a color swatch in the picker.",
+    "placeholders": { "index": { "type": "int" } }
+  },
   "txAmountTotal": "Valor total",
   "txAmount": "Valor",
   "txDescriptionLabel": "Descrição ou título",

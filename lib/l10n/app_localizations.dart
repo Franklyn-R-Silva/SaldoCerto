@@ -2565,6 +2565,12 @@ abstract class AppLocalizations {
   /// **'Transferência'**
   String get txTransfer;
 
+  /// Accessibility label for a color swatch in the picker.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cor {index}'**
+  String a11yColorOption(int index);
+
   /// No description provided for @txAmountTotal.
   ///
   /// In pt, this message translates to:

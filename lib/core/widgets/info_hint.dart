@@ -38,7 +38,10 @@ class InfoHint extends StatelessWidget {
       button: true,
       label: '${l10n.infoHintLabel}: $title',
       child: InkResponse(
-        radius: size + 6,
+        // Floor the splash/hit radius at 24 (48dp diameter) so the smaller
+        // inline hints (size 14–16 next to titles) still meet the Material
+        // minimum tap target instead of an ~40dp one.
+        radius: size + 6 < 24 ? 24 : size + 6,
         onTap: () => showInfoSheet(context, title: title, message: message),
         child: Icon(
           Icons.info_outline_rounded,

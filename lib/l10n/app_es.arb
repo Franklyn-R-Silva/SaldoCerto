@@ -423,6 +423,11 @@
   "txExpense": "Gasto",
   "txIncome": "Ingreso",
   "txTransfer": "Transferencia",
+  "a11yColorOption": "Color {index}",
+  "@a11yColorOption": {
+    "description": "Accessibility label for a color swatch in the picker.",
+    "placeholders": { "index": { "type": "int" } }
+  },
   "txAmountTotal": "Monto total",
   "txAmount": "Monto",
   "txDescriptionLabel": "Descripción o título",
