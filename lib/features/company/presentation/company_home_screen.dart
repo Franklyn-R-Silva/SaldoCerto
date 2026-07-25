@@ -1,0 +1,311 @@
+// Flutter imports:
+import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
+
+// Project imports:
+import '../../../app/theme/app_theme.dart';
+import '../../../core/formatting/formatters.dart';
+import '../../transactions/presentation/transactions_controller.dart'
+    show selectedMonthProvider;
+import '../domain/company.dart';
+import 'company_providers.dart';
+
+/// The company (business) home — a different dashboard from the personal
+/// "saldo seguro": cash flow, profit/margin, payables/receivables and a rough
+/// billing/tax snapshot for the regime (MEI/Simples).
+class CompanyHomeScreen extends ConsumerWidget {
+  const CompanyHomeScreen({super.key, this.scrollController});
+
+  final ScrollController? scrollController;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final company = ref.watch(activeCompanyProvider);
+    final month = ref.watch(selectedMonthProvider);
+    final income = ref.watch(companyIncomeProvider);
+    final expense = ref.watch(companyExpenseProvider);
+    final net = ref.watch(companyNetProvider);
+    final margin = ref.watch(companyMarginProvider);
+    final billing = ref.watch(companyBillingProvider);
+    final pending = ref.watch(companyPendingProvider).asData?.value ?? const [];
+
+    var payable = 0.0, receivable = 0.0;
+    for (final t in pending) {
+      if (t.isExpense) {
+        payable += t.amount;
+      } else {
+        receivable += t.amount;
+      }
+    }
+
+    return ListView(
+      controller: scrollController,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      children: [
+        _MonthRow(month: month, ref: ref),
+        const SizedBox(height: AppSpacing.md),
+        _CashFlowCard(income: income, expense: expense, net: net),
+        const SizedBox(height: AppSpacing.md),
+        _ProfitCard(net: net, margin: margin),
+        const SizedBox(height: AppSpacing.md),
+        _PayablesCard(
+            pendingCount: pending.length,
+            payable: payable,
+            receivable: receivable),
+        const SizedBox(height: AppSpacing.md),
+        if ((company?.taxRegime ?? TaxRegime.none) != TaxRegime.none)
+          _BillingCard(billing: billing),
+      ],
+    );
+  }
+}
+
+class _MonthRow extends StatelessWidget {
+  const _MonthRow({required this.month, required this.ref});
+  final DateTime month;
+  final WidgetRef ref;
+
+  @override
+  Widget build(BuildContext context) {
+    final ctrl = ref.read(selectedMonthProvider.notifier);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        IconButton(
+          icon: const Icon(Icons.chevron_left_rounded),
+          onPressed: ctrl.previous,
+        ),
+        Text(Formatters.monthYear(month),
+            style: Theme.of(context)
+                .textTheme
+                .titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700)),
+        IconButton(
+          icon: const Icon(Icons.chevron_right_rounded),
+          onPressed: ctrl.next,
+        ),
+      ],
+    );
+  }
+}
+
+class _CashFlowCard extends StatelessWidget {
+  const _CashFlowCard(
+      {required this.income, required this.expense, required this.net});
+  final double income;
+  final double expense;
+  final double net;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.companyCashFlowTitle,
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.sm),
+            _Line(
+                label: l10n.companyInflows,
+                value: income,
+                color: AppColors.income),
+            _Line(
+                label: l10n.companyOutflows,
+                value: expense,
+                color: AppColors.expense),
+            const Divider(height: AppSpacing.lg),
+            _Line(
+              label: l10n.companyOperatingBalance,
+              value: net,
+              color: net >= 0 ? AppColors.income : AppColors.expense,
+              bold: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfitCard extends StatelessWidget {
+  const _ProfitCard({required this.net, required this.margin});
+  final double net;
+  final double margin;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final pct = (margin * 100).toStringAsFixed(0);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.companyMonthResult,
+                      style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(Formatters.money(net),
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            color:
+                                net >= 0 ? AppColors.income : AppColors.expense,
+                            fontWeight: FontWeight.w700,
+                          )),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(l10n.companyMargin,
+                    style: Theme.of(context).textTheme.bodySmall),
+                Text('$pct%',
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PayablesCard extends StatelessWidget {
+  const _PayablesCard(
+      {required this.pendingCount,
+      required this.payable,
+      required this.receivable});
+  final int pendingCount;
+  final double payable;
+  final double receivable;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.companyPayablesTitle,
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.sm),
+            if (pendingCount == 0)
+              Text(l10n.companyNoPending,
+                  style: Theme.of(context).textTheme.bodyMedium)
+            else ...[
+              _Line(
+                  label: l10n.companyToPay,
+                  value: payable,
+                  color: AppColors.expense),
+              _Line(
+                  label: l10n.companyToReceive,
+                  value: receivable,
+                  color: AppColors.income),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BillingCard extends StatelessWidget {
+  const _BillingCard({required this.billing});
+  final CompanyBilling billing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final regimeLabel = billing.regime == TaxRegime.mei
+        ? l10n.companyRegimeMei
+        : l10n.companyRegimeSimples;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.companyBillingTitle(regimeLabel),
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.sm),
+            _Line(
+                label: l10n.companyMonthRevenue,
+                value: billing.monthRevenue,
+                color: AppColors.income),
+            if (billing.annualCeiling != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              LinearProgressIndicator(
+                value: billing.ceilingUsage,
+                minHeight: 8,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.companyAnnualProjection(
+                    Formatters.money(billing.annualizedRevenue),
+                    Formatters.money(billing.annualCeiling!)),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+            if (billing.taxReserve > 0) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _Line(
+                  label: l10n.companyTaxReserve,
+                  value: billing.taxReserve,
+                  color: AppColors.warning),
+            ],
+            const SizedBox(height: AppSpacing.xs),
+            Text(l10n.companyEstimateDisclaimer,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line(
+      {required this.label,
+      required this.value,
+      required this.color,
+      this.bold = false});
+  final String label;
+  final double value;
+  final Color color;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) {
+    final weight = bold ? FontWeight.w700 : FontWeight.w500;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.bodyMedium),
+          Text(Formatters.money(value),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyLarge
+                  ?.copyWith(color: color, fontWeight: weight)),
+        ],
+      ),
+    );
+  }
+}

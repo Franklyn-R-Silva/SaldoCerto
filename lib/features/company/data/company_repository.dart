@@ -1,0 +1,128 @@
+// Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+// Project imports:
+import '../../../core/error/error_mapper.dart';
+import '../../../core/supabase/supabase_providers.dart';
+import '../domain/company.dart';
+import '../domain/company_member.dart';
+
+final companyRepositoryProvider = Provider<CompanyRepository>((ref) {
+  return CompanyRepository(ref.watch(supabaseClientProvider));
+});
+
+/// Reads/writes companies and their membership. Company mode is online-only for
+/// now (no offline mirror), so calls hit Supabase directly and translate
+/// low-level errors into a [Failure] via [mapError], like the personal repos.
+class CompanyRepository {
+  CompanyRepository(this._client);
+
+  final SupabaseClient _client;
+  String get _uid => requireUserId(_client);
+
+  /// Every company the signed-in user is a member of (RLS scopes it), by name.
+  Future<List<Company>> fetchMyCompanies() async {
+    try {
+      final rows = await _client
+          .from('companies')
+          .select()
+          .order('created_at', ascending: true);
+      return rows
+          .cast<Map<String, dynamic>>()
+          .map(Company.fromMap)
+          .toList();
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
+  /// Creates a company owned by the signed-in user. A DB trigger inserts the
+  /// owner's `company_members` row. Returns the new company's id.
+  Future<String> createCompany({
+    required String name,
+    String? cnpj,
+    TaxRegime taxRegime = TaxRegime.none,
+  }) async {
+    try {
+      final row = await _client
+          .from('companies')
+          .insert(Company.insertMap(
+            ownerId: _uid,
+            name: name,
+            cnpj: cnpj,
+            taxRegime: taxRegime,
+          ))
+          .select('id')
+          .single();
+      return row['id'] as String;
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
+  /// The membership roster of [companyId] (RLS: only members can read it).
+  Future<List<CompanyMember>> fetchMembers(String companyId) async {
+    try {
+      final rows = await _client
+          .from('company_members')
+          .select()
+          .eq('company_id', companyId);
+      return rows
+          .cast<Map<String, dynamic>>()
+          .map(CompanyMember.fromMap)
+          .toList();
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
+  /// The signed-in user's role in [companyId], or null if not a member.
+  Future<CompanyRole?> myRole(String companyId) async {
+    try {
+      final row = await _client
+          .from('company_members')
+          .select('role')
+          .eq('company_id', companyId)
+          .eq('user_id', _uid)
+          .maybeSingle();
+      if (row == null) return null;
+      return CompanyRole.fromName(row['role'] as String?);
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
+  /// Generates an invite code for [companyId] with [role] (owner/admin only).
+  Future<String> createInvite(String companyId, CompanyRole role) async {
+    try {
+      final code = await _client.rpc<dynamic>('create_company_invite', params: {
+        'cid': companyId,
+        'invite_role': role == CompanyRole.admin ? 'admin' : 'member',
+      });
+      return code as String;
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
+  /// Redeems an invite [code], joining its company. Returns the company id.
+  Future<String> redeemInvite(String code) async {
+    try {
+      final companyId = await _client
+          .rpc<dynamic>('redeem_company_invite', params: {'invite_code': code});
+      return companyId as String;
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
+  /// Leaves [companyId] (any member except the owner).
+  Future<void> leaveCompany(String companyId) async {
+    try {
+      await _client.rpc<dynamic>('leave_company', params: {'cid': companyId});
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+}

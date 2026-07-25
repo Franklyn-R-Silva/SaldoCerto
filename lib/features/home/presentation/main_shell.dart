@@ -29,6 +29,7 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/offline_banner.dart';
 import '../../budget/presentation/categories_screen.dart';
 import '../../budget/presentation/category_form_sheet.dart';
+import '../../company/presentation/mode_switch_button.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
 import '../../profile/data/plan_mirror.dart';
@@ -740,7 +741,7 @@ class _MainShellState extends ConsumerState<MainShell>
               semanticsLabel: titleSemantics,
               style: const TextStyle(fontWeight: FontWeight.w700)),
         ),
-        actions: _actions(),
+        actions: [..._actions(), const ModeSwitchButton()],
       ),
       body: Column(
         children: [

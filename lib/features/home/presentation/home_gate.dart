@@ -6,9 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
+import '../../../core/session/app_context.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../../../core/widgets/async_value_view.dart';
 import '../../auth/presentation/password_reset.dart';
+import '../../company/presentation/company_shell.dart';
 import '../../onboarding/presentation/onboarding_screen.dart';
 import '../../profile/data/profile_repository.dart';
 import 'main_shell.dart';
@@ -39,6 +41,12 @@ class _HomeGateState extends ConsumerState<HomeGate> {
             .whenComplete(() => _passwordSheetOpen = false);
       }
     });
+
+    // "Two apps in one": in company mode, show the company shell and bypass the
+    // personal onboarding/profile gate entirely (company data is isolated).
+    if (ref.watch(activeContextProvider).isCompany) {
+      return const CompanyShell();
+    }
 
     final profile = ref.watch(profileProvider);
     return Scaffold(

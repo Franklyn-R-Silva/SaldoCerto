@@ -3242,4 +3242,208 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reportThanks => 'Abriendo el correo para enviar el reporte…';
+
+  @override
+  String get companySwitchTooltip => 'Cambiar Personal / Empresa';
+
+  @override
+  String get companyPersonal => 'Personal';
+
+  @override
+  String get companyNew => 'Nueva empresa';
+
+  @override
+  String get companyNameLabel => 'Nombre de la empresa';
+
+  @override
+  String get companyCnpjLabel => 'CNPJ (opcional)';
+
+  @override
+  String get companyTaxRegimeLabel => 'Régimen tributario';
+
+  @override
+  String get companyRegimeNone => 'Prefiero no indicar';
+
+  @override
+  String get companyRegimeMei => 'MEI';
+
+  @override
+  String get companyRegimeSimples => 'Simples Nacional';
+
+  @override
+  String get companyCreate => 'Crear empresa';
+
+  @override
+  String get companyFallbackTitle => 'Empresa';
+
+  @override
+  String get companyTabHome => 'Inicio';
+
+  @override
+  String get companyTabEntries => 'Movimientos';
+
+  @override
+  String get companyTabPayablesFull => 'Por pagar/cobrar';
+
+  @override
+  String get companyTabPayables => 'Por pagar';
+
+  @override
+  String get companyTabManage => 'Gestión';
+
+  @override
+  String get companyNoneTitle => 'Aún no hay empresa';
+
+  @override
+  String get companyNoneBody => 'Crea tu primera empresa para empezar a controlar el flujo de caja.';
+
+  @override
+  String get companyNoEntries => 'Sin movimientos este mes.';
+
+  @override
+  String get companyNothingPending => 'Nada pendiente. 🎉';
+
+  @override
+  String companyDueOn(String date) {
+    return 'Vence el $date';
+  }
+
+  @override
+  String get companyNoDueDate => 'Sin vencimiento';
+
+  @override
+  String get companyMarkReceived => 'Cobrado';
+
+  @override
+  String get companyMarkPaid => 'Pagado';
+
+  @override
+  String get companyEntryNew => 'Nuevo movimiento';
+
+  @override
+  String get companyOut => 'Salida';
+
+  @override
+  String get companyIn => 'Entrada';
+
+  @override
+  String get companyAmount => 'Importe';
+
+  @override
+  String get companyDescription => 'Descripción';
+
+  @override
+  String get companyIsPayable => 'Es una cuenta por pagar/cobrar (pendiente)';
+
+  @override
+  String get companySetDueDate => 'Definir vencimiento';
+
+  @override
+  String get companySave => 'Guardar';
+
+  @override
+  String get companyCashFlowTitle => 'Flujo de caja del mes';
+
+  @override
+  String get companyInflows => 'Entradas';
+
+  @override
+  String get companyOutflows => 'Salidas';
+
+  @override
+  String get companyOperatingBalance => 'Saldo operativo';
+
+  @override
+  String get companyMonthResult => 'Resultado del mes';
+
+  @override
+  String get companyMargin => 'Margen';
+
+  @override
+  String get companyPayablesTitle => 'Por pagar/cobrar';
+
+  @override
+  String get companyNoPending => 'Sin movimientos pendientes.';
+
+  @override
+  String get companyToPay => 'Por pagar';
+
+  @override
+  String get companyToReceive => 'Por cobrar';
+
+  @override
+  String companyBillingTitle(String regime) {
+    return 'Facturación e impuestos · $regime';
+  }
+
+  @override
+  String get companyMonthRevenue => 'Ingresos del mes';
+
+  @override
+  String companyAnnualProjection(String annualized, String ceiling) {
+    return 'Proyección anual $annualized de $ceiling';
+  }
+
+  @override
+  String get companyTaxReserve => 'Reserva de impuestos (estimada)';
+
+  @override
+  String get companyEstimateDisclaimer => 'Estimación aproximada — no es un cálculo oficial.';
+
+  @override
+  String get companyMembersTitle => 'Miembros';
+
+  @override
+  String get companyRoleOwner => 'Dueño';
+
+  @override
+  String get companyRoleAdmin => 'Administrador';
+
+  @override
+  String get companyRoleMember => 'Miembro';
+
+  @override
+  String get companyYou => '(tú)';
+
+  @override
+  String get companyGenerateInvite => 'Generar invitación';
+
+  @override
+  String get companyInviteCodeTitle => 'Código de invitación';
+
+  @override
+  String get companyInviteCodeHint => 'Comparte este código. Caduca en 7 días.';
+
+  @override
+  String get companyCopyCode => 'Copiar código';
+
+  @override
+  String get companyCodeCopied => 'Código copiado.';
+
+  @override
+  String get companyLeave => 'Salir de la empresa';
+
+  @override
+  String get companyLeaveConfirm => '¿Salir de esta empresa? Perderás el acceso a sus datos.';
+
+  @override
+  String get companyJoinByCode => 'Unirse con código';
+
+  @override
+  String get companyJoinTitle => 'Unirse a una empresa';
+
+  @override
+  String get companyJoinCodeLabel => 'Código de invitación';
+
+  @override
+  String get companyJoin => 'Unirse';
+
+  @override
+  String get companyJoined => 'Te uniste a la empresa.';
+
+  @override
+  String get companyInviteInvalid => 'Invitación inválida o caducada.';
+
+  @override
+  String get cancel => 'Cancelar';
 }

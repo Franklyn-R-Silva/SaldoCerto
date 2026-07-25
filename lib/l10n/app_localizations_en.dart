@@ -3237,4 +3237,208 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportThanks => 'Opening email to send the report…';
+
+  @override
+  String get companySwitchTooltip => 'Switch Personal / Company';
+
+  @override
+  String get companyPersonal => 'Personal';
+
+  @override
+  String get companyNew => 'New company';
+
+  @override
+  String get companyNameLabel => 'Company name';
+
+  @override
+  String get companyCnpjLabel => 'Tax ID (optional)';
+
+  @override
+  String get companyTaxRegimeLabel => 'Tax regime';
+
+  @override
+  String get companyRegimeNone => 'Prefer not to say';
+
+  @override
+  String get companyRegimeMei => 'MEI';
+
+  @override
+  String get companyRegimeSimples => 'Simples Nacional';
+
+  @override
+  String get companyCreate => 'Create company';
+
+  @override
+  String get companyFallbackTitle => 'Company';
+
+  @override
+  String get companyTabHome => 'Home';
+
+  @override
+  String get companyTabEntries => 'Entries';
+
+  @override
+  String get companyTabPayablesFull => 'Payables/Receivables';
+
+  @override
+  String get companyTabPayables => 'Payables';
+
+  @override
+  String get companyTabManage => 'Manage';
+
+  @override
+  String get companyNoneTitle => 'No company yet';
+
+  @override
+  String get companyNoneBody => 'Create your first company to start tracking cash flow.';
+
+  @override
+  String get companyNoEntries => 'No entries this month.';
+
+  @override
+  String get companyNothingPending => 'Nothing pending. 🎉';
+
+  @override
+  String companyDueOn(String date) {
+    return 'Due on $date';
+  }
+
+  @override
+  String get companyNoDueDate => 'No due date';
+
+  @override
+  String get companyMarkReceived => 'Received';
+
+  @override
+  String get companyMarkPaid => 'Paid';
+
+  @override
+  String get companyEntryNew => 'New entry';
+
+  @override
+  String get companyOut => 'Out';
+
+  @override
+  String get companyIn => 'In';
+
+  @override
+  String get companyAmount => 'Amount';
+
+  @override
+  String get companyDescription => 'Description';
+
+  @override
+  String get companyIsPayable => 'It\'s a payable/receivable (pending)';
+
+  @override
+  String get companySetDueDate => 'Set due date';
+
+  @override
+  String get companySave => 'Save';
+
+  @override
+  String get companyCashFlowTitle => 'Cash flow this month';
+
+  @override
+  String get companyInflows => 'Inflows';
+
+  @override
+  String get companyOutflows => 'Outflows';
+
+  @override
+  String get companyOperatingBalance => 'Operating balance';
+
+  @override
+  String get companyMonthResult => 'Result this month';
+
+  @override
+  String get companyMargin => 'Margin';
+
+  @override
+  String get companyPayablesTitle => 'Payables/Receivables';
+
+  @override
+  String get companyNoPending => 'No pending entries.';
+
+  @override
+  String get companyToPay => 'To pay';
+
+  @override
+  String get companyToReceive => 'To receive';
+
+  @override
+  String companyBillingTitle(String regime) {
+    return 'Revenue and taxes · $regime';
+  }
+
+  @override
+  String get companyMonthRevenue => 'Revenue this month';
+
+  @override
+  String companyAnnualProjection(String annualized, String ceiling) {
+    return 'Annual projection $annualized of $ceiling';
+  }
+
+  @override
+  String get companyTaxReserve => 'Tax reserve (estimated)';
+
+  @override
+  String get companyEstimateDisclaimer => 'Rough estimate — not an official calculation.';
+
+  @override
+  String get companyMembersTitle => 'Members';
+
+  @override
+  String get companyRoleOwner => 'Owner';
+
+  @override
+  String get companyRoleAdmin => 'Admin';
+
+  @override
+  String get companyRoleMember => 'Member';
+
+  @override
+  String get companyYou => '(you)';
+
+  @override
+  String get companyGenerateInvite => 'Generate invite';
+
+  @override
+  String get companyInviteCodeTitle => 'Invite code';
+
+  @override
+  String get companyInviteCodeHint => 'Share this code. It expires in 7 days.';
+
+  @override
+  String get companyCopyCode => 'Copy code';
+
+  @override
+  String get companyCodeCopied => 'Code copied.';
+
+  @override
+  String get companyLeave => 'Leave company';
+
+  @override
+  String get companyLeaveConfirm => 'Leave this company? You will lose access to its data.';
+
+  @override
+  String get companyJoinByCode => 'Join with code';
+
+  @override
+  String get companyJoinTitle => 'Join a company';
+
+  @override
+  String get companyJoinCodeLabel => 'Invite code';
+
+  @override
+  String get companyJoin => 'Join';
+
+  @override
+  String get companyJoined => 'You joined the company.';
+
+  @override
+  String get companyInviteInvalid => 'Invalid or expired invite.';
+
+  @override
+  String get cancel => 'Cancel';
 }
