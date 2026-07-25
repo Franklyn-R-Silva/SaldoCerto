@@ -6261,6 +6261,12 @@ abstract class AppLocalizations {
   /// **'Excluir'**
   String get companyDelete;
 
+  /// No description provided for @companyEditEntry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar lançamento'**
+  String get companyEditEntry;
+
   /// No description provided for @cancel.
   ///
   /// In pt, this message translates to:

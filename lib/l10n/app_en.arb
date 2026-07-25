@@ -1071,5 +1071,6 @@
   "companyNoCategory": "No category",
   "companyCategoryLabel": "Category (optional)",
   "companyDelete": "Delete",
+  "companyEditEntry": "Edit entry",
   "cancel": "Cancel"
 }

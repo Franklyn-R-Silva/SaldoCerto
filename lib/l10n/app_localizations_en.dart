@@ -3461,5 +3461,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyDelete => 'Delete';
 
   @override
+  String get companyEditEntry => 'Edit entry';
+
+  @override
   String get cancel => 'Cancel';
 }

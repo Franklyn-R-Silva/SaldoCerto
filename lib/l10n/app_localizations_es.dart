@@ -3466,5 +3466,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get companyDelete => 'Eliminar';
 
   @override
+  String get companyEditEntry => 'Editar movimiento';
+
+  @override
   String get cancel => 'Cancelar';
 }

@@ -1158,5 +1158,6 @@
   "companyNoCategory": "Sem categoria",
   "companyCategoryLabel": "Categoria (opcional)",
   "companyDelete": "Excluir",
+  "companyEditEntry": "Editar lançamento",
   "cancel": "Cancelar"
 }
