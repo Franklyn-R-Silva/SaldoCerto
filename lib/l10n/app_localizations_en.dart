@@ -3464,5 +3464,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyEditEntry => 'Edit entry';
 
   @override
+  String get companyInviteByEmail => 'Invite by e-mail';
+
+  @override
+  String get companyInviteEmailLabel => 'Guest e-mail';
+
+  @override
+  String get companyInviteSent => 'Invite sent by e-mail.';
+
+  @override
   String get cancel => 'Cancel';
 }

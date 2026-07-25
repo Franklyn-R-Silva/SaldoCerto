@@ -1072,5 +1072,8 @@
   "companyCategoryLabel": "Category (optional)",
   "companyDelete": "Delete",
   "companyEditEntry": "Edit entry",
+  "companyInviteByEmail": "Invite by e-mail",
+  "companyInviteEmailLabel": "Guest e-mail",
+  "companyInviteSent": "Invite sent by e-mail.",
   "cancel": "Cancel"
 }

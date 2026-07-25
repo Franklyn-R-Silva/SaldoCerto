@@ -68,12 +68,19 @@ class CompanyMembersScreen extends ConsumerWidget {
                   : null,
             ),
           const SizedBox(height: AppSpacing.md),
-          if (myRole != null && myRole.canManageMembers)
+          if (myRole != null && myRole.canManageMembers) ...[
             FilledButton.icon(
+              onPressed: () => _inviteByEmail(context, ref),
+              icon: const Icon(Icons.mail_outline_rounded),
+              label: Text(l10n.companyInviteByEmail),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            OutlinedButton.icon(
               onPressed: () => _generateInvite(context, ref),
               icon: const Icon(Icons.person_add_rounded),
               label: Text(l10n.companyGenerateInvite),
             ),
+          ],
           if (myRole != null && myRole != CompanyRole.owner) ...[
             const SizedBox(height: AppSpacing.sm),
             OutlinedButton.icon(
@@ -132,6 +139,69 @@ class CompanyMembersScreen extends ConsumerWidget {
           ],
         ),
       );
+    } catch (e) {
+      if (context.mounted) showErrorSnackBar(context, localizeError(context, e));
+    }
+  }
+
+  Future<void> _inviteByEmail(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final cid = ref.read(activeContextProvider).companyId;
+    if (cid == null) return;
+    final controller = TextEditingController();
+    final email = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.companyInviteByEmail),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.emailAddress,
+          decoration: InputDecoration(labelText: l10n.companyInviteEmailLabel),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(controller.text.trim()),
+            child: Text(l10n.companyJoin),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (email == null || !email.contains('@')) return;
+    try {
+      final result =
+          await ref.read(companyRepositoryProvider).inviteByEmail(
+                cid,
+                email,
+                CompanyRole.member,
+              );
+      if (!context.mounted) return;
+      if (result.emailSent) {
+        showSuccessSnackBar(context, l10n.companyInviteSent);
+      } else {
+        // E-mail provider not configured / failed: show the code to share.
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(l10n.companyInviteCodeTitle),
+            content: SelectableText(result.code,
+                style: Theme.of(dialogContext).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700, letterSpacing: 2)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(l10n.cancel),
+              ),
+            ],
+          ),
+        );
+      }
     } catch (e) {
       if (context.mounted) showErrorSnackBar(context, localizeError(context, e));
     }

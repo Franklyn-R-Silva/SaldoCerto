@@ -6267,6 +6267,24 @@ abstract class AppLocalizations {
   /// **'Editar lançamento'**
   String get companyEditEntry;
 
+  /// No description provided for @companyInviteByEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convidar por e-mail'**
+  String get companyInviteByEmail;
+
+  /// No description provided for @companyInviteEmailLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail do convidado'**
+  String get companyInviteEmailLabel;
+
+  /// No description provided for @companyInviteSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite enviado por e-mail.'**
+  String get companyInviteSent;
+
   /// No description provided for @cancel.
   ///
   /// In pt, this message translates to:
