@@ -14,7 +14,10 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/async_value_view.dart';
 import '../../settings/presentation/premium_screen.dart';
 import '../../transactions/domain/transaction.dart' show TxType;
+import '../domain/company_category.dart';
 import '../domain/company_tx.dart';
+import 'company_categories_controller.dart';
+import 'company_categories_screen.dart';
 import 'company_home_screen.dart';
 import 'company_members_screen.dart';
 import 'company_providers.dart';
@@ -61,7 +64,17 @@ class _CompanyShellState extends ConsumerState<CompanyShell> {
       appBar: AppBar(
         title: Text(_index == 0 ? company.name : titles[_index],
             style: const TextStyle(fontWeight: FontWeight.w700)),
-        actions: const [ModeSwitchButton()],
+        actions: [
+          IconButton(
+            tooltip: l10n.companyCategories,
+            icon: const Icon(Icons.category_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                  builder: (_) => const CompanyCategoriesScreen()),
+            ),
+          ),
+          const ModeSwitchButton(),
+        ],
       ),
       floatingActionButton: _index < 3
           ? FloatingActionButton(
@@ -247,6 +260,7 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
   final _amount = TextEditingController();
   final _desc = TextEditingController();
   TxType _type = TxType.expense;
+  String? _categoryId;
   bool _pending = false;
   final DateTime _date = DateTime.now();
   DateTime? _due;
@@ -265,6 +279,7 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
     setState(() => _saving = true);
     try {
       await ref.read(companyTransactionsControllerProvider.notifier).add(
+            categoryId: _categoryId,
             amount: amount,
             description: _desc.text.trim(),
             occurredOn: _date,
@@ -285,6 +300,9 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final viewInsets = MediaQuery.of(context).viewInsets;
+    final cats =
+        ref.watch(companyCategoriesControllerProvider).asData?.value ??
+            const <CompanyCategory>[];
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md,
           viewInsets.bottom + AppSpacing.md),
@@ -316,6 +334,21 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(labelText: l10n.companyDescription),
           ),
+          if (cats.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            DropdownButtonFormField<String?>(
+              initialValue: _categoryId,
+              decoration:
+                  InputDecoration(labelText: l10n.companyCategoryLabel),
+              items: [
+                DropdownMenuItem<String?>(
+                    value: null, child: Text(l10n.companyNoCategory)),
+                for (final c in cats)
+                  DropdownMenuItem<String?>(value: c.id, child: Text(c.name)),
+              ],
+              onChanged: (v) => setState(() => _categoryId = v),
+            ),
+          ],
           const SizedBox(height: AppSpacing.sm),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
