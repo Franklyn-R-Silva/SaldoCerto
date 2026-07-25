@@ -16,7 +16,7 @@ import 'appearance_settings_screen.dart';
 import 'data_management_settings_screen.dart';
 import 'notification_settings_screen.dart';
 import 'privacy_settings_screen.dart';
-import 'plans_screen.dart';
+import 'premium_screen.dart';
 import 'region_settings_screen.dart';
 import 'settings_widgets.dart';
 
@@ -51,7 +51,7 @@ class SettingsScreen extends ConsumerWidget {
           PlanTier.noAds => l10n.planNoAdsTitle,
           PlanTier.free => l10n.settingsPlansDesc,
         },
-        onTap: () => _open(context, const PlansScreen()),
+        onTap: () => _open(context, const PremiumScreen()),
       ),
       (
         icon: Icons.palette_outlined,

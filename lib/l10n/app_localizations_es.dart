@@ -1483,7 +1483,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingSubtitle =>
-      'Para calcular tu saldo disponible en tiempo real, necesitamos saber cuál es tu ingreso mensual.';
+      'Dinos tu ingreso mensual y SaldoCerto te muestra cuánto puedes gastar hoy sin pasarte del mes.';
 
   @override
   String get onboardingPrivacyNote => 'Privado: nunca te pedimos acceso a tu banco.';
@@ -2910,6 +2910,48 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plansReassurance => 'Compra única · Sin suscripción · Restaura cuando quieras';
+
+  @override
+  String get premiumTitle => 'Hazte Premium';
+
+  @override
+  String get premiumSubtitle => 'Desbloquea todo lo que se acumula con el tiempo — sin anuncios, sin pedir tu banco.';
+
+  @override
+  String get premiumAlready => 'Ya eres Premium. ¡Gracias! 💚';
+
+  @override
+  String get premiumPriceLabel => 'pago único';
+
+  @override
+  String get premiumPixTitle => 'Pagar con Pix';
+
+  @override
+  String get premiumPixHint => 'Copia el código y pégalo en la app de tu banco (Pix copia y pega).';
+
+  @override
+  String get premiumCopyCode => 'Copiar código Pix';
+
+  @override
+  String get premiumCopied => '¡Código Pix copiado!';
+
+  @override
+  String get premiumStripeButton => 'Pagar con tarjeta (Stripe)';
+
+  @override
+  String get premiumManualNote => 'Tras el pago, tu acceso Premium se activa en hasta 24h.';
+
+  @override
+  String get premiumFeatureReports => 'Informes anuales e historial completo';
+
+  @override
+  String get premiumFeatureGoals => 'Metas y reservas ilimitadas';
+
+  @override
+  String get premiumFeatureCategories => 'Categorías ilimitadas';
+
+  @override
+  String get premiumFeatureExport => 'Exporta tus datos (CSV/PDF)';
 
   @override
   String get planFreeFeature1 => 'Todas las funciones esenciales';

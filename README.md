@@ -44,7 +44,7 @@
 - 📴 **Offline-first**: espelho local **sqflite** + fila de sincronização; **connectivity_plus**
 - 📊 **fl_chart** (gráficos), 🔤 **google_fonts** (IBM Plex Sans), 🌎 **intl** (pt-BR / en / es)
 - 🔒 **local_auth** (bloqueio biométrico), 🔔 **flutter_local_notifications**
-- 📣 **google_mobile_ads** (AdMob) + **in_app_purchase** (remover anúncios / Pro)
+- 💳 **Freemium via Pix/Stripe** (0% de corte, **sem anúncios**) — `in_app_purchase`/AdMob legados, desligados por padrão
 - 🐞 **firebase_crashlytics** (relatório de erros — grátis; ativado com `google-services.json`)
 - 🤖 **Assistente de IA** ("Pergunte ao SaldoCerto") — cascata de LLMs grátis (Groq → OpenRouter → palavra-chave) + cálculo determinístico sob RLS ([seção dedicada](#assistente-de-ia--pergunte-ao-saldocerto))
 
@@ -95,8 +95,14 @@ cp .env.example .env
 SUPABASE_URL=https://<seu-ref>.supabase.co
 SUPABASE_ANON_KEY=sb_publishable_...      # chave PUBLICÁVEL (anon), nunca a secret
 GOOGLE_WEB_CLIENT_ID=...apps.googleusercontent.com   # opcional (login Google)
-ADMOB_BANNER_ID=                          # opcional (AdMob); vazio = teste no debug, nada no release
+ADMOB_BANNER_ID=                          # anúncios DESATIVADOS (kAdsEnabled=false); só usado se religados
 LAUNCH_OFFER=                             # opcional (true) — badge "Oferta de lançamento" na página de planos
+# Freemium via Pix/Stripe (0% de corte de loja). A chave Pix não é segredo (é um
+# endereço de recebimento) — tem default no código; sobrescreva aqui se quiser.
+PIX_KEY=                                  # chave Pix que recebe o Premium (EVP/e-mail/telefone/CPF)
+PIX_MERCHANT_NAME=                        # nome do recebedor (ASCII, ≤25 chars) mostrado no app do banco
+PIX_MERCHANT_CITY=                        # cidade do recebedor (ASCII, ≤15 chars)
+STRIPE_PAYMENT_LINK=                      # opcional — Stripe Payment Link (vazio esconde o botão de cartão)
 ```
 
 > Crash reporting usa **Firebase Crashlytics** (grátis) — não vai no `.env`; é
@@ -248,14 +254,38 @@ Google não reconhece o app até você **cadastrar o SHA-1 daquele PC** no clien
 > SHA-1 fica **igual em todas as máquinas** e você cadastra uma vez só. É seguro para uma
 > keystore de *debug* (não é a de release). Peça ajuda se quiser configurar isso.
 
-## Anúncios e versão premium
+## Versão premium (freemium via Pix/Stripe)
 
-O app mostra um **banner AdMob** no rodapé e oferece **duas compras únicas**:
-`premium_remove_ads` (**R$ 4,99** — remove os anúncios) e `premium_pro`
-(**R$ 9,99** — remove os anúncios **e** libera recursos futuros). Estado em
-`lib/core/ads/` (banner) e `lib/core/purchases/` (IAP). O banner some para quem
-tem qualquer um dos dois (`isPremiumProvider`); `isProProvider` fica pronto para
-liberar recursos Pro no futuro.
+O modelo de receita segue o **Conselho de LLMs** (ver `conselho-monetizacao-saldocerto.md`):
+**sem anúncios** e cobrança direta **fora da loja** (Pix/Stripe, 0% de corte),
+não Play Billing.
+
+- **Anúncios desativados** — `kAdsEnabled = false` em `lib/core/config/feature_flags.dart`.
+  O banner (`lib/core/ads/`) e o card de upsell renderizam nada. Religar = inverter o booleano.
+- **Premium é cobrado por Pix** (Copia-e-Cola gerado em código, `lib/core/purchases/pix_payload.dart`,
+  com CRC16 válido) **ou Stripe Payment Link** opcional. Preço-âncora de validação: **R$ 9,90**
+  (pagamento único). Tela em `lib/features/settings/presentation/premium_screen.dart`.
+- **Concessão manual (MVP):** após o Pix cair, marque `profiles.plan = 'pro'` no Supabase.
+  O entitlement (`premiumUnlockedProvider` em `core/purchases/premium_access.dart`) lê
+  `profiles.plan == 'pro'` **ou** uma compra de loja legada — então os gates liberam sozinhos.
+- **Gatilhos de paywall (grátis × pago):** relatórios anuais / histórico completo, metas
+  ilimitadas (grátis = 1), categorias ilimitadas (grátis = 8), export. Limites em
+  `premium_access.dart` (`kFreeGoalLimit`/`kFreeCategoryLimit`).
+- **Kill switch:** `kFreemiumEnabled = false` desbloqueia tudo para todos (reverter o paywall).
+
+> A chave Pix é um **endereço de recebimento** (não é segredo): tem default no código e
+> pode ser sobrescrita por `PIX_KEY`/`PIX_MERCHANT_NAME`/`PIX_MERCHANT_CITY` no `.env`.
+> O Stripe entra com `STRIPE_PAYMENT_LINK`.
+
+### Play Billing legado (opcional)
+
+A infra de **in-app purchase** (`lib/core/purchases/premium_controller.dart`,
+`premium_remove_ads`/`premium_pro`) continua no código e é honrada pelo entitlement,
+mas **não é o caminho primário** — o Conselho preferiu Pix/Stripe. Os detalhes de
+AdMob/Play Billing abaixo valem só se você religar esse caminho.
+
+<details>
+<summary>Detalhes AdMob + Play Billing (legado)</summary>
 
 **AdMob** (`google_mobile_ads`):
 - O **App ID** fica no `AndroidManifest.xml` (`com.google.android.gms.ads.APPLICATION_ID`)
@@ -285,6 +315,8 @@ liberar recursos Pro no futuro.
   uma **service account** com acesso ao app e guarde a chave:
   `supabase secrets set GOOGLE_SERVICE_ACCOUNT_JSON="$(cat sa.json)"`, depois
   `supabase functions deploy verify-purchase`. (Detalhes no cabeçalho do arquivo.)
+
+</details>
 
 ## Assistente de IA — "Pergunte ao SaldoCerto"
 

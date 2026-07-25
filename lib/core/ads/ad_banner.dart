@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 // Project imports:
+import '../config/feature_flags.dart';
 import '../purchases/premium_controller.dart';
 import 'ad_config.dart';
 
@@ -31,7 +32,7 @@ class _AdBannerState extends ConsumerState<AdBanner> {
   }
 
   void _maybeLoad() {
-    if (kIsWeb) return;
+    if (!kAdsEnabled || kIsWeb) return;
     // Don't even request an ad for premium users.
     if (ref.read(isPremiumProvider)) return;
     final unitId = AdConfig.bannerUnitId;
@@ -60,6 +61,7 @@ class _AdBannerState extends ConsumerState<AdBanner> {
 
   @override
   Widget build(BuildContext context) {
+    if (!kAdsEnabled) return const SizedBox.shrink();
     // If the user becomes premium (buys mid-session), drop the ad.
     final premium = ref.watch(isPremiumProvider);
     if (premium) {
