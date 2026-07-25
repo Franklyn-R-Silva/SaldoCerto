@@ -1,15 +1,10 @@
-// Dart imports:
 import 'dart:async';
 
-// Flutter imports:
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-
-// Package imports:
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
-// Project imports:
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
 import 'app_localizations_pt.dart';
@@ -6223,6 +6218,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Convite inválido ou expirado.'**
   String get companyInviteInvalid;
+
+  /// No description provided for @companyInviteByEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convidar por e-mail'**
+  String get companyInviteByEmail;
+
+  /// No description provided for @companyInviteEmailLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail do convidado'**
+  String get companyInviteEmailLabel;
+
+  /// No description provided for @companyInviteSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite enviado por e-mail.'**
+  String get companyInviteSent;
 
   /// No description provided for @cancel.
   ///

@@ -1,9 +1,5 @@
 // ignore: unused_import
-
-// Package imports:
 import 'package:intl/intl.dart' as intl;
-
-// Project imports:
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3442,6 +3438,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get companyInviteInvalid => 'Invalid or expired invite.';
+
+  @override
+  String get companyInviteByEmail => 'Invite by e-mail';
+
+  @override
+  String get companyInviteEmailLabel => 'Guest e-mail';
+
+  @override
+  String get companyInviteSent => 'Invite sent by e-mail.';
 
   @override
   String get cancel => 'Cancel';

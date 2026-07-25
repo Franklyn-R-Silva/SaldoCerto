@@ -1151,5 +1151,8 @@
   "companyJoin": "Entrar",
   "companyJoined": "Você entrou na empresa.",
   "companyInviteInvalid": "Convite inválido ou expirado.",
+  "companyInviteByEmail": "Convidar por e-mail",
+  "companyInviteEmailLabel": "E-mail do convidado",
+  "companyInviteSent": "Convite enviado por e-mail.",
   "cancel": "Cancelar"
 }

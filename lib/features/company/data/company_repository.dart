@@ -106,6 +106,29 @@ class CompanyRepository {
     }
   }
 
+  /// Invites [email] to [companyId] via the `company-invite-email` Edge
+  /// Function (which generates the code server-side and e-mails it). Returns the
+  /// code and whether the e-mail actually went out — the app falls back to
+  /// showing the code when [emailSent] is false (function not deployed / no
+  /// e-mail provider configured).
+  Future<({String code, bool emailSent})> inviteByEmail(
+      String companyId, String email, CompanyRole role) async {
+    try {
+      final res = await _client.functions.invoke('company-invite-email', body: {
+        'companyId': companyId,
+        'email': email,
+        'role': role == CompanyRole.admin ? 'admin' : 'member',
+      });
+      final data = (res.data as Map).cast<String, dynamic>();
+      return (
+        code: data['code'] as String,
+        emailSent: (data['emailSent'] as bool?) ?? false,
+      );
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
   /// Redeems an invite [code], joining its company. Returns the company id.
   Future<String> redeemInvite(String code) async {
     try {
