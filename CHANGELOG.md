@@ -8,6 +8,13 @@ daqui, o [Release Please](https://github.com/googleapis/release-please) escreve 
 seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
 este arquivo à mão.
 
+## [1.40.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.39.1...v1.40.0) (2026-07-17)
+
+
+### Features
+
+* assistente cria lançamentos por linguagem natural (com confirmação) ([c99c717](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c99c71732030fff266bcc63bd3846bd8af13c172))
+
 ## [1.39.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.39.0...v1.39.1) (2026-07-17)
 
 
