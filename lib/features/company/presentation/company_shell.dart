@@ -306,6 +306,7 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
       if (existing != null) {
         await notifier.edit(
           id: existing.id,
+          categoryId: _categoryId,
           amount: amount,
           description: _desc.text.trim(),
           occurredOn: _date,
@@ -315,6 +316,7 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
         );
       } else {
         await notifier.add(
+          categoryId: _categoryId,
           amount: amount,
           description: _desc.text.trim(),
           occurredOn: _date,

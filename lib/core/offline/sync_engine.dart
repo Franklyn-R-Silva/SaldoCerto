@@ -93,10 +93,15 @@ class SyncEngine {
   Future<void> pull(String userId) async {
     for (final entity in kOfflineEntities) {
       try {
-        final rows = await _client
-            .from(entity.table)
-            .select()
-            .eq(entity.userColumn, userId);
+        // Company-shared tables have no user column: RLS already scopes the
+        // select to the companies this user belongs to. User-owned tables filter
+        // by their user column. Either way the mirror is stored under [userId].
+        final rows = entity.companyScoped
+            ? await _client.from(entity.table).select()
+            : await _client
+                .from(entity.table)
+                .select()
+                .eq(entity.userColumn, userId);
         final docs = rows.cast<Map<String, dynamic>>();
         final protected = await _store.pendingIds(entity.table);
         await _store.replaceEntity(

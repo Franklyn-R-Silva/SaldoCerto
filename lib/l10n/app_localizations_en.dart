@@ -3440,6 +3440,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyInviteInvalid => 'Invalid or expired invite.';
 
   @override
+  String get companyCategories => 'Categories';
+
+  @override
+  String get companyNewCategory => 'New category';
+
+  @override
+  String get companyCategoryName => 'Category name';
+
+  @override
+  String get companyNoCategories => 'No categories yet.';
+
+  @override
+  String get companyNoCategory => 'No category';
+
+  @override
+  String get companyCategoryLabel => 'Category (optional)';
+
+  @override
+  String get companyDelete => 'Delete';
+
+  @override
+  String get companyEditEntry => 'Edit entry';
+
+  @override
   String get companyInviteByEmail => 'Invite by e-mail';
 
   @override
