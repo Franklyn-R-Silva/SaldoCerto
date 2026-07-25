@@ -9,8 +9,10 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/purchases/premium_access.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../settings/presentation/premium_screen.dart';
 import '../../transactions/domain/transaction.dart' show TxType;
 import '../domain/company_tx.dart';
 import 'company_home_screen.dart';
@@ -117,7 +119,12 @@ class _NoCompanyView extends ConsumerWidget {
                 style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: AppSpacing.lg),
             FilledButton.icon(
-              onPressed: () => showCreateCompanySheet(context, ref),
+              onPressed: () {
+                if (ensurePremiumAccess(context,
+                    allowed: ref.read(premiumUnlockedProvider))) {
+                  showCreateCompanySheet(context, ref);
+                }
+              },
               icon: const Icon(Icons.add_business_rounded),
               label: Text(l10n.companyCreate),
             ),
