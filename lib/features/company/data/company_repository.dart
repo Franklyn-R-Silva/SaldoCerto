@@ -77,6 +77,30 @@ class CompanyRepository {
     }
   }
 
+  /// The roster of [companyId] enriched with each member's e-mail (RPC; only
+  /// callable by a member of the company).
+  Future<List<CompanyMemberDetail>> fetchMembersDetailed(
+      String companyId) async {
+    try {
+      final rows = await _client
+          .rpc<dynamic>('company_members_detailed', params: {'cid': companyId});
+      return (rows as List)
+          .cast<Map<String, dynamic>>()
+          .map(CompanyMemberDetail.fromMap)
+          .toList();
+    } on PostgrestException {
+      // The identity RPC may be absent (migration 0032 not applied, or reverted
+      // by 0033). Degrade gracefully to a role-only roster instead of erroring.
+      final members = await fetchMembers(companyId);
+      return [
+        for (final m in members)
+          CompanyMemberDetail(userId: m.userId, role: m.role, email: ''),
+      ];
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
   /// The signed-in user's role in [companyId], or null if not a member.
   Future<CompanyRole?> myRole(String companyId) async {
     try {

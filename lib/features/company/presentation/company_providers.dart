@@ -82,6 +82,30 @@ class CompanyTransactionsController extends AsyncNotifier<List<CompanyTx>> {
     return id;
   }
 
+  Future<void> edit({
+    required String id,
+    String? categoryId,
+    required double amount,
+    required String description,
+    required DateTime occurredOn,
+    required TxType type,
+    DateTime? dueDate,
+    CompanyTxStatus status = CompanyTxStatus.settled,
+  }) async {
+    await _repo.update(
+      id: id,
+      categoryId: categoryId,
+      amount: amount,
+      description: description,
+      occurredOn: occurredOn,
+      type: type,
+      dueDate: dueDate,
+      status: status,
+    );
+    ref.invalidate(companyPendingProvider);
+    await _reload();
+  }
+
   Future<void> settle(String id) async {
     await _repo.settle(id);
     ref.invalidate(companyPendingProvider);
