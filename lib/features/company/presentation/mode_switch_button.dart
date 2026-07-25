@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import '../../../app/theme/app_theme.dart';
@@ -11,6 +12,7 @@ import '../../../core/session/app_context.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../data/company_repository.dart';
 import '../domain/company.dart';
+import 'company_members_screen.dart' show showJoinCompanySheet;
 import 'company_providers.dart';
 
 /// App-bar action that switches between the personal app and the company app
@@ -21,9 +23,10 @@ class ModeSwitchButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final ctx = ref.watch(activeContextProvider);
     return IconButton(
-      tooltip: 'Alternar Pessoal / Empresa',
+      tooltip: l10n.companySwitchTooltip,
       icon: Icon(ctx.isCompany
           ? Icons.business_center_rounded
           : Icons.person_rounded),
@@ -32,6 +35,7 @@ class ModeSwitchButton extends ConsumerWidget {
   }
 
   Future<void> _openMenu(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final companies = ref.read(myCompaniesProvider).asData?.value ?? const [];
     final active = ref.read(activeContextProvider);
     await showModalBottomSheet<void>(
@@ -43,7 +47,7 @@ class ModeSwitchButton extends ConsumerWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.person_rounded),
-              title: const Text('Pessoal'),
+              title: Text(l10n.companyPersonal),
               trailing: !active.isCompany
                   ? const Icon(Icons.check_rounded, color: AppColors.income)
                   : null,
@@ -67,10 +71,18 @@ class ModeSwitchButton extends ConsumerWidget {
               ),
             ListTile(
               leading: const Icon(Icons.add_business_rounded),
-              title: const Text('Nova empresa'),
+              title: Text(l10n.companyNew),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 showCreateCompanySheet(context, ref);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.key_rounded),
+              title: Text(l10n.companyJoinByCode),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                showJoinCompanySheet(context, ref);
               },
             ),
           ],
@@ -132,6 +144,7 @@ class _CreateCompanyFormState extends ConsumerState<_CreateCompanyForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final viewInsets = MediaQuery.of(context).viewInsets;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md,
@@ -140,29 +153,31 @@ class _CreateCompanyFormState extends ConsumerState<_CreateCompanyForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Nova empresa', style: Theme.of(context).textTheme.titleLarge),
+          Text(l10n.companyNew, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSpacing.md),
           TextField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: 'Nome da empresa'),
+            decoration: InputDecoration(labelText: l10n.companyNameLabel),
           ),
           const SizedBox(height: AppSpacing.sm),
           TextField(
             controller: _cnpj,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'CNPJ (opcional)'),
+            decoration: InputDecoration(labelText: l10n.companyCnpjLabel),
           ),
           const SizedBox(height: AppSpacing.sm),
           DropdownButtonFormField<TaxRegime>(
             initialValue: _regime,
-            decoration: const InputDecoration(labelText: 'Regime tributário'),
-            items: const [
+            decoration: InputDecoration(labelText: l10n.companyTaxRegimeLabel),
+            items: [
               DropdownMenuItem(
-                  value: TaxRegime.none, child: Text('Não informar')),
-              DropdownMenuItem(value: TaxRegime.mei, child: Text('MEI')),
+                  value: TaxRegime.none, child: Text(l10n.companyRegimeNone)),
               DropdownMenuItem(
-                  value: TaxRegime.simples, child: Text('Simples Nacional')),
+                  value: TaxRegime.mei, child: Text(l10n.companyRegimeMei)),
+              DropdownMenuItem(
+                  value: TaxRegime.simples,
+                  child: Text(l10n.companyRegimeSimples)),
             ],
             onChanged: (v) => setState(() => _regime = v ?? TaxRegime.none),
           ),
@@ -174,7 +189,7 @@ class _CreateCompanyFormState extends ConsumerState<_CreateCompanyForm> {
                     height: 20,
                     width: 20,
                     child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Criar empresa'),
+                : Text(l10n.companyCreate),
           ),
         ],
       ),
