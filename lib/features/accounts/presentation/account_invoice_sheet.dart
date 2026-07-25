@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/privacy/privacy_provider.dart';
-import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/animations/animated_number.dart';
+import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../budget/domain/category_icons.dart';
 import '../../budget/presentation/categories_controller.dart';
 import '../../transactions/presentation/transactions_controller.dart';

@@ -5,13 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/formatting/month_range.dart';
 import '../../../core/session/app_context.dart';
 import '../../../core/supabase/supabase_providers.dart';
-import '../../transactions/presentation/transactions_controller.dart'
-    show selectedMonthProvider;
 import '../../transactions/domain/transaction.dart' show TxType;
 import '../data/company_repository.dart';
 import '../data/company_transaction_repository.dart';
 import '../domain/company.dart';
 import '../domain/company_tx.dart';
+
+import '../../transactions/presentation/transactions_controller.dart'
+    show selectedMonthProvider;
 
 /// Companies the signed-in user belongs to. Re-keyed on the account so it never
 /// serves the previous user's companies after a log-out → log-in.

@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/privacy/privacy_provider.dart';
+import '../../../core/purchases/premium_access.dart';
 import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
@@ -19,10 +20,9 @@ import '../../../core/widgets/info_hint.dart';
 import '../../../core/widgets/list_skeleton.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
+import '../../settings/presentation/premium_screen.dart';
 import '../domain/goal_pace.dart';
 import '../domain/savings_goal.dart';
-import '../../../core/purchases/premium_access.dart';
-import '../../settings/presentation/premium_screen.dart';
 import 'emergency_fund_provider.dart';
 import 'goal_form_sheet.dart';
 import 'goals_controller.dart';

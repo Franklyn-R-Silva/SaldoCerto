@@ -1,10 +1,8 @@
 // Flutter imports:
 import 'package:flutter/material.dart';
 
-// Package imports:
-import 'package:saldocerto/l10n/app_localizations.dart';
-
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../budget/domain/category.dart';
 import '../../../budget/domain/category_icons.dart';

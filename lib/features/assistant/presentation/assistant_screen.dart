@@ -8,10 +8,10 @@ import 'package:flutter/services.dart';
 // Package imports:
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 import 'package:spring_bottom_sheet/spring_bottom_sheet.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../accounts/presentation/accounts_controller.dart';

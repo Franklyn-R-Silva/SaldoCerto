@@ -6,13 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/router/app_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/config/env.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../../core/widgets/password_field.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 import 'auth_controller.dart';
 import 'password_reset.dart';
 import 'widgets/auth_scaffold.dart';

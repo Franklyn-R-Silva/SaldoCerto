@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/privacy/privacy_provider.dart';
@@ -13,7 +14,6 @@ import '../../../../core/widgets/animations/animated_press_card.dart';
 import '../../../../core/widgets/info_hint.dart';
 import '../../../budget/domain/category_icons.dart';
 import '../dashboard_providers.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// How many category tiles show before the list collapses behind "ver mais".
 /// Keeps the dashboard scannable when a user has many categories, while still

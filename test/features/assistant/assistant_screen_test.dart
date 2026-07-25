@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
@@ -18,6 +17,7 @@ import 'package:saldocerto/features/assistant/presentation/assistant_screen.dart
 import 'package:saldocerto/features/budget/domain/category.dart';
 import 'package:saldocerto/features/budget/presentation/categories_controller.dart';
 import 'package:saldocerto/features/dashboard/presentation/dashboard_providers.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 class _MockRepo extends Mock implements AssistantRepository {}
 

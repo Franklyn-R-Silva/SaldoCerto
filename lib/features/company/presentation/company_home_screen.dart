@@ -3,15 +3,16 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
-import '../../transactions/presentation/transactions_controller.dart'
-    show selectedMonthProvider;
 import '../domain/company.dart';
 import 'company_providers.dart';
+
+import '../../transactions/presentation/transactions_controller.dart'
+    show selectedMonthProvider;
 
 /// The company (business) home — a different dashboard from the personal
 /// "saldo seguro": cash flow, profit/margin, payables/receivables and a rough

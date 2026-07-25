@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/privacy/privacy_provider.dart';
 import '../../../../core/widgets/animations/animated_number.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
 import '../../../../core/widgets/info_hint.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// The hero card: how much is left this month, with a breakdown of income,
 /// fixed bills and variable spending. Tapping the edit icon changes the salary.

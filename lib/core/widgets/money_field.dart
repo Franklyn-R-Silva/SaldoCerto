@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 // Project imports:
 import 'package:saldocerto/l10n/app_localizations.dart';
 import '../formatting/formatters.dart';
+
 export 'app_snackbar.dart';
 
 /// A text field for monetary input. Accepts pt-BR style amounts (`1.234,56`)

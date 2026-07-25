@@ -6,6 +6,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/widgets/animations/animated_number.dart';
@@ -13,7 +14,6 @@ import '../../../../core/widgets/animations/animated_press_card.dart';
 import '../../../../core/widgets/info_hint.dart';
 import '../dashboard_providers.dart';
 import '../dashboard_view_prefs.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// One slice's worth of chart data.
 class _Slice {
