@@ -77,6 +77,22 @@ class CompanyRepository {
     }
   }
 
+  /// The roster of [companyId] enriched with each member's e-mail (RPC; only
+  /// callable by a member of the company).
+  Future<List<CompanyMemberDetail>> fetchMembersDetailed(
+      String companyId) async {
+    try {
+      final rows = await _client
+          .rpc<dynamic>('company_members_detailed', params: {'cid': companyId});
+      return (rows as List)
+          .cast<Map<String, dynamic>>()
+          .map(CompanyMemberDetail.fromMap)
+          .toList();
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
   /// The signed-in user's role in [companyId], or null if not a member.
   Future<CompanyRole?> myRole(String companyId) async {
     try {
