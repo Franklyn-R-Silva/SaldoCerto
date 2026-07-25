@@ -1,9 +1,5 @@
 // ignore: unused_import
-
-// Package imports:
 import 'package:intl/intl.dart' as intl;
-
-// Project imports:
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3447,6 +3443,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get companyInviteInvalid => 'Convite inválido ou expirado.';
+
+  @override
+  String get companyEditEntry => 'Editar lançamento';
 
   @override
   String get cancel => 'Cancelar';

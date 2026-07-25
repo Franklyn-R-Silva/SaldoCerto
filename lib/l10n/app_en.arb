@@ -1064,5 +1064,6 @@
   "companyJoin": "Join",
   "companyJoined": "You joined the company.",
   "companyInviteInvalid": "Invalid or expired invite.",
+  "companyEditEntry": "Edit entry",
   "cancel": "Cancel"
 }
