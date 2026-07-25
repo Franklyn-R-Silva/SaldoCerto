@@ -98,7 +98,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               validator: (v) {
                 final value = v?.trim() ?? '';
                 if (value.isEmpty) return l10n.authEmailRequired;
-                if (!value.contains('@') || !value.contains('.')) {
+                // Reject near-misses like `a@`, `@b.c`, `a@b` that the old
+                // contains('@')/contains('.') check let through.
+                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
                   return l10n.authEmailInvalid;
                 }
                 return null;

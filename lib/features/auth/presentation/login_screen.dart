@@ -129,9 +129,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
+/// A pragmatic email shape: non-space local part, a single `@`, a dotted
+/// domain. Rejects the near-misses the old `contains('@') && contains('.')`
+/// check let through (`a@`, `@b.c`, `a@b`), without over-engineering RFC 5322.
+final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
 String? _validateEmail(String? value, AppLocalizations l10n) {
   final v = value?.trim() ?? '';
   if (v.isEmpty) return l10n.authEmailRequired;
-  if (!v.contains('@') || !v.contains('.')) return l10n.authEmailInvalid;
+  if (!_emailPattern.hasMatch(v)) return l10n.authEmailInvalid;
   return null;
 }
