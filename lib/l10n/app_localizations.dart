@@ -1,15 +1,10 @@
-// Dart imports:
 import 'dart:async';
 
-// Flutter imports:
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-
-// Package imports:
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
-// Project imports:
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
 import 'app_localizations_pt.dart';
@@ -6223,6 +6218,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Convite inválido ou expirado.'**
   String get companyInviteInvalid;
+
+  /// No description provided for @companyCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categorias'**
+  String get companyCategories;
+
+  /// No description provided for @companyNewCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova categoria'**
+  String get companyNewCategory;
+
+  /// No description provided for @companyCategoryName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome da categoria'**
+  String get companyCategoryName;
+
+  /// No description provided for @companyNoCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma categoria ainda.'**
+  String get companyNoCategories;
+
+  /// No description provided for @companyNoCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem categoria'**
+  String get companyNoCategory;
+
+  /// No description provided for @companyCategoryLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categoria (opcional)'**
+  String get companyCategoryLabel;
+
+  /// No description provided for @companyDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir'**
+  String get companyDelete;
 
   /// No description provided for @cancel.
   ///
