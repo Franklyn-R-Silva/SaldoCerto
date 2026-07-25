@@ -3445,7 +3445,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get companyInviteInvalid => 'Convite inválido ou expirado.';
 
   @override
-  String get companyEditEntry => 'Editar lançamento';
+  String get companyInviteByEmail => 'Convidar por e-mail';
+
+  @override
+  String get companyInviteEmailLabel => 'E-mail do convidado';
+
+  @override
+  String get companyInviteSent => 'Convite enviado por e-mail.';
 
   @override
   String get cancel => 'Cancelar';

@@ -3440,7 +3440,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyInviteInvalid => 'Invalid or expired invite.';
 
   @override
-  String get companyEditEntry => 'Edit entry';
+  String get companyInviteByEmail => 'Invite by e-mail';
+
+  @override
+  String get companyInviteEmailLabel => 'Guest e-mail';
+
+  @override
+  String get companyInviteSent => 'Invite sent by e-mail.';
 
   @override
   String get cancel => 'Cancel';

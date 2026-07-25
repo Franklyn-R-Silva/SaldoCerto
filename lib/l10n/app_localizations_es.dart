@@ -3445,7 +3445,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get companyInviteInvalid => 'Invitación inválida o caducada.';
 
   @override
-  String get companyEditEntry => 'Editar movimiento';
+  String get companyInviteByEmail => 'Invitar por correo';
+
+  @override
+  String get companyInviteEmailLabel => 'Correo del invitado';
+
+  @override
+  String get companyInviteSent => 'Invitación enviada por correo.';
 
   @override
   String get cancel => 'Cancelar';

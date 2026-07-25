@@ -6219,11 +6219,23 @@ abstract class AppLocalizations {
   /// **'Convite inválido ou expirado.'**
   String get companyInviteInvalid;
 
-  /// No description provided for @companyEditEntry.
+  /// No description provided for @companyInviteByEmail.
   ///
   /// In pt, this message translates to:
-  /// **'Editar lançamento'**
-  String get companyEditEntry;
+  /// **'Convidar por e-mail'**
+  String get companyInviteByEmail;
+
+  /// No description provided for @companyInviteEmailLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail do convidado'**
+  String get companyInviteEmailLabel;
+
+  /// No description provided for @companyInviteSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite enviado por e-mail.'**
+  String get companyInviteSent;
 
   /// No description provided for @cancel.
   ///
