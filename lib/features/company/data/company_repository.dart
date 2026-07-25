@@ -88,6 +88,14 @@ class CompanyRepository {
           .cast<Map<String, dynamic>>()
           .map(CompanyMemberDetail.fromMap)
           .toList();
+    } on PostgrestException {
+      // The identity RPC may be absent (migration 0032 not applied, or reverted
+      // by 0033). Degrade gracefully to a role-only roster instead of erroring.
+      final members = await fetchMembers(companyId);
+      return [
+        for (final m in members)
+          CompanyMemberDetail(userId: m.userId, role: m.role, email: ''),
+      ];
     } catch (e, s) {
       throw mapError(e, s);
     }

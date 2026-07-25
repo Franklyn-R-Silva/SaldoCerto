@@ -60,8 +60,8 @@ class CompanyMembersScreen extends ConsumerWidget {
           for (final m in members)
             ListTile(
               leading: const Icon(Icons.person_rounded),
-              title: Text(m.email.isEmpty ? m.userId : m.email),
-              subtitle: Text(roleLabel(l10n, m.role)),
+              title: Text(m.email.isEmpty ? roleLabel(l10n, m.role) : m.email),
+              subtitle: m.email.isEmpty ? null : Text(roleLabel(l10n, m.role)),
               trailing: m.userId == myUid
                   ? Text(l10n.companyYou,
                       style: Theme.of(context).textTheme.bodySmall)
