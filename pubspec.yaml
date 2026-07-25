@@ -49,10 +49,6 @@ dependencies:
   google_mobile_ads: ^9.0.0
   google_sign_in: ^7.2.0
   home_widget: ^0.9.3
-  import_sorter:
-    git:
-      url: https://github.com/Franklyn-R-Silva/import_sorter.git
-      ref: feat/sort-pubspec
   in_app_purchase: ^3.3.0
   intl: ^0.20.2
   local_auth: ^3.0.1
@@ -67,6 +63,7 @@ dependencies:
   spring_bottom_sheet: ^1.0.2
   sqflite: ^2.4.3
   supabase_flutter: ^2.15.2
+  tidy_imports: ^1.0.0
   timezone: ^0.11.1
   url_launcher: ^6.3.2
   uuid: ^4.5.3

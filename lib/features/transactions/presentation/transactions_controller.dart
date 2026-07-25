@@ -166,6 +166,8 @@ class TransactionsController extends AsyncNotifier<List<Tx>> {
       destAccountId: destAccountId,
       sourceDescription: sourceDescription,
       destDescription: destDescription,
+      sourceClosingDay: _closingDayFor(sourceAccountId),
+      destClosingDay: _closingDayFor(destAccountId),
     );
     await _reload();
   }

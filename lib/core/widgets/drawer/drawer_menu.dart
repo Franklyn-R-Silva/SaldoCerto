@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../features/about/presentation/about_screen.dart';
 import '../../../features/accounts/presentation/accounts_screen.dart';
 import '../../../features/assistant/presentation/assistant_screen.dart';

@@ -6,13 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/router/app_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/config/env.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../../core/widgets/password_field.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 import 'auth_controller.dart';
 import 'password_reset.dart';
 import 'widgets/auth_scaffold.dart';
@@ -129,9 +129,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
+/// A pragmatic email shape: non-space local part, a single `@`, a dotted
+/// domain. Rejects the near-misses the old `contains('@') && contains('.')`
+/// check let through (`a@`, `@b.c`, `a@b`), without over-engineering RFC 5322.
+final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
 String? _validateEmail(String? value, AppLocalizations l10n) {
   final v = value?.trim() ?? '';
   if (v.isEmpty) return l10n.authEmailRequired;
-  if (!v.contains('@') || !v.contains('.')) return l10n.authEmailInvalid;
+  if (!_emailPattern.hasMatch(v)) return l10n.authEmailInvalid;
   return null;
 }

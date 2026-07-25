@@ -15,8 +15,8 @@ import 'account_settings_screen.dart';
 import 'appearance_settings_screen.dart';
 import 'data_management_settings_screen.dart';
 import 'notification_settings_screen.dart';
-import 'privacy_settings_screen.dart';
 import 'premium_screen.dart';
+import 'privacy_settings_screen.dart';
 import 'region_settings_screen.dart';
 import 'settings_widgets.dart';
 

@@ -19,11 +19,20 @@ class MonthTotal {
     required this.month,
     required this.spent,
     required this.income,
+    this.variableSpent = 0,
   });
 
   final DateTime month;
+
+  /// Full monthly burn: variable expense transactions + active fixed bills.
   final double spent;
   final double income;
+
+  /// The variable (transaction) part of [spent], excluding fixed bills. Lets
+  /// consumers tell a month with real logged activity apart from one that only
+  /// carries recurring bills (e.g. months before the user started using the
+  /// app), which matters when averaging a representative monthly expense.
+  final double variableSpent;
 }
 
 /// Totals for the last 6 months (oldest → newest), for the trend chart.
@@ -86,6 +95,7 @@ final monthlyTotalsProvider = FutureProvider<List<MonthTotal>>((ref) async {
           month: m,
           spent: (spent[k] ?? 0) + recurringExpense,
           income: (income[k] ?? 0) + recurringIncome + salary,
+          variableSpent: spent[k] ?? 0,
         );
       }(),
   ];

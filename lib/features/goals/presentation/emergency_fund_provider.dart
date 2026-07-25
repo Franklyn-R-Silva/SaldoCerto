@@ -55,14 +55,19 @@ class EmergencyGoalId extends Notifier<String?> {
 final emergencyGoalIdProvider =
     NotifierProvider<EmergencyGoalId, String?>(EmergencyGoalId.new);
 
-/// Average monthly expense over the last 6 months (only months with any spend,
-/// so brand-new users aren't diluted by empty months). Reuses the reports
-/// [monthlyTotalsProvider]. Returns 0 until there is data.
+/// Average monthly burn over the last 6 months, used to size the emergency
+/// reserve (× 6). The burn is the full cost of living — variable spend + fixed
+/// bills ([MonthTotal.spent]) — but the average is taken only over months that
+/// had real logged activity ([MonthTotal.variableSpent] > 0). Fixed bills recur
+/// every month, so without this filter months before the user started using the
+/// app (bills but no transactions) would be counted as low-spend months and
+/// deflate the average, making the recommended reserve too small. Returns 0
+/// until there is at least one active month.
 final avgMonthlyExpensesProvider = Provider<double>((ref) {
   final totals = ref.watch(monthlyTotalsProvider).asData?.value ?? const [];
-  final withSpend = totals.where((t) => t.spent > 0).toList();
-  if (withSpend.isEmpty) return 0;
-  return withSpend.fold<double>(0, (s, t) => s + t.spent) / withSpend.length;
+  final active = totals.where((t) => t.variableSpent > 0).toList();
+  if (active.isEmpty) return 0;
+  return active.fold<double>(0, (s, t) => s + t.spent) / active.length;
 });
 
 /// The emergency reserve status: how many months of expenses are saved and the

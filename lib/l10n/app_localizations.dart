@@ -1,10 +1,15 @@
+// Dart imports:
 import 'dart:async';
 
+// Flutter imports:
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+
+// Package imports:
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+// Project imports:
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
 import 'app_localizations_pt.dart';
@@ -2558,6 +2563,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Receita'**
   String get txIncome;
+
+  /// No description provided for @txTransfer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Transferência'**
+  String get txTransfer;
+
+  /// Accessibility label for a color swatch in the picker.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cor {index}'**
+  String a11yColorOption(int index);
 
   /// No description provided for @txAmountTotal.
   ///
@@ -5816,6 +5833,402 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Abrindo o e-mail para o report…'**
   String get reportThanks;
+
+  /// No description provided for @companySwitchTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alternar Pessoal / Empresa'**
+  String get companySwitchTooltip;
+
+  /// No description provided for @companyPersonal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pessoal'**
+  String get companyPersonal;
+
+  /// No description provided for @companyNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova empresa'**
+  String get companyNew;
+
+  /// No description provided for @companyNameLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome da empresa'**
+  String get companyNameLabel;
+
+  /// No description provided for @companyCnpjLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'CNPJ (opcional)'**
+  String get companyCnpjLabel;
+
+  /// No description provided for @companyTaxRegimeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Regime tributário'**
+  String get companyTaxRegimeLabel;
+
+  /// No description provided for @companyRegimeNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não informar'**
+  String get companyRegimeNone;
+
+  /// No description provided for @companyRegimeMei.
+  ///
+  /// In pt, this message translates to:
+  /// **'MEI'**
+  String get companyRegimeMei;
+
+  /// No description provided for @companyRegimeSimples.
+  ///
+  /// In pt, this message translates to:
+  /// **'Simples Nacional'**
+  String get companyRegimeSimples;
+
+  /// No description provided for @companyCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar empresa'**
+  String get companyCreate;
+
+  /// No description provided for @companyFallbackTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Empresa'**
+  String get companyFallbackTitle;
+
+  /// No description provided for @companyTabHome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Início'**
+  String get companyTabHome;
+
+  /// No description provided for @companyTabEntries.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançamentos'**
+  String get companyTabEntries;
+
+  /// No description provided for @companyTabPayablesFull.
+  ///
+  /// In pt, this message translates to:
+  /// **'A pagar/receber'**
+  String get companyTabPayablesFull;
+
+  /// No description provided for @companyTabPayables.
+  ///
+  /// In pt, this message translates to:
+  /// **'A pagar'**
+  String get companyTabPayables;
+
+  /// No description provided for @companyTabManage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gestão'**
+  String get companyTabManage;
+
+  /// No description provided for @companyNoneTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma empresa ainda'**
+  String get companyNoneTitle;
+
+  /// No description provided for @companyNoneBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crie a primeira empresa para começar a controlar o caixa.'**
+  String get companyNoneBody;
+
+  /// No description provided for @companyNoEntries.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum lançamento neste mês.'**
+  String get companyNoEntries;
+
+  /// No description provided for @companyNothingPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada pendente. 🎉'**
+  String get companyNothingPending;
+
+  /// No description provided for @companyDueOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vence em {date}'**
+  String companyDueOn(String date);
+
+  /// No description provided for @companyNoDueDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem vencimento'**
+  String get companyNoDueDate;
+
+  /// No description provided for @companyMarkReceived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recebido'**
+  String get companyMarkReceived;
+
+  /// No description provided for @companyMarkPaid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pago'**
+  String get companyMarkPaid;
+
+  /// No description provided for @companyEntryNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo lançamento'**
+  String get companyEntryNew;
+
+  /// No description provided for @companyOut.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saída'**
+  String get companyOut;
+
+  /// No description provided for @companyIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrada'**
+  String get companyIn;
+
+  /// No description provided for @companyAmount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor'**
+  String get companyAmount;
+
+  /// No description provided for @companyDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descrição'**
+  String get companyDescription;
+
+  /// No description provided for @companyIsPayable.
+  ///
+  /// In pt, this message translates to:
+  /// **'É conta a pagar/receber (pendente)'**
+  String get companyIsPayable;
+
+  /// No description provided for @companySetDueDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Definir vencimento'**
+  String get companySetDueDate;
+
+  /// No description provided for @companySave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get companySave;
+
+  /// No description provided for @companyCashFlowTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fluxo de caixa do mês'**
+  String get companyCashFlowTitle;
+
+  /// No description provided for @companyInflows.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entradas'**
+  String get companyInflows;
+
+  /// No description provided for @companyOutflows.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saídas'**
+  String get companyOutflows;
+
+  /// No description provided for @companyOperatingBalance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saldo operacional'**
+  String get companyOperatingBalance;
+
+  /// No description provided for @companyMonthResult.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resultado do mês'**
+  String get companyMonthResult;
+
+  /// No description provided for @companyMargin.
+  ///
+  /// In pt, this message translates to:
+  /// **'Margem'**
+  String get companyMargin;
+
+  /// No description provided for @companyPayablesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas a pagar/receber'**
+  String get companyPayablesTitle;
+
+  /// No description provided for @companyNoPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum lançamento pendente.'**
+  String get companyNoPending;
+
+  /// No description provided for @companyToPay.
+  ///
+  /// In pt, this message translates to:
+  /// **'A pagar'**
+  String get companyToPay;
+
+  /// No description provided for @companyToReceive.
+  ///
+  /// In pt, this message translates to:
+  /// **'A receber'**
+  String get companyToReceive;
+
+  /// No description provided for @companyBillingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faturamento e impostos · {regime}'**
+  String companyBillingTitle(String regime);
+
+  /// No description provided for @companyMonthRevenue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receita do mês'**
+  String get companyMonthRevenue;
+
+  /// No description provided for @companyAnnualProjection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeção anual {annualized} de {ceiling}'**
+  String companyAnnualProjection(String annualized, String ceiling);
+
+  /// No description provided for @companyTaxReserve.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reserva de imposto (estimada)'**
+  String get companyTaxReserve;
+
+  /// No description provided for @companyEstimateDisclaimer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estimativa aproximada — não é cálculo oficial.'**
+  String get companyEstimateDisclaimer;
+
+  /// No description provided for @companyMembersTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Membros'**
+  String get companyMembersTitle;
+
+  /// No description provided for @companyRoleOwner.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dono'**
+  String get companyRoleOwner;
+
+  /// No description provided for @companyRoleAdmin.
+  ///
+  /// In pt, this message translates to:
+  /// **'Administrador'**
+  String get companyRoleAdmin;
+
+  /// No description provided for @companyRoleMember.
+  ///
+  /// In pt, this message translates to:
+  /// **'Membro'**
+  String get companyRoleMember;
+
+  /// No description provided for @companyYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'(você)'**
+  String get companyYou;
+
+  /// No description provided for @companyGenerateInvite.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerar convite'**
+  String get companyGenerateInvite;
+
+  /// No description provided for @companyInviteCodeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código de convite'**
+  String get companyInviteCodeTitle;
+
+  /// No description provided for @companyInviteCodeHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhe este código. Ele expira em 7 dias.'**
+  String get companyInviteCodeHint;
+
+  /// No description provided for @companyCopyCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar código'**
+  String get companyCopyCode;
+
+  /// No description provided for @companyCodeCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código copiado.'**
+  String get companyCodeCopied;
+
+  /// No description provided for @companyLeave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da empresa'**
+  String get companyLeave;
+
+  /// No description provided for @companyLeaveConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair desta empresa? Você perderá o acesso aos dados dela.'**
+  String get companyLeaveConfirm;
+
+  /// No description provided for @companyJoinByCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar com código'**
+  String get companyJoinByCode;
+
+  /// No description provided for @companyJoinTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar em uma empresa'**
+  String get companyJoinTitle;
+
+  /// No description provided for @companyJoinCodeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código do convite'**
+  String get companyJoinCodeLabel;
+
+  /// No description provided for @companyJoin.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar'**
+  String get companyJoin;
+
+  /// No description provided for @companyJoined.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você entrou na empresa.'**
+  String get companyJoined;
+
+  /// No description provided for @companyInviteInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite inválido ou expirado.'**
+  String get companyInviteInvalid;
+
+  /// No description provided for @cancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get cancel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

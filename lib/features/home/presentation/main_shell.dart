@@ -9,26 +9,29 @@ import 'package:flutter/material.dart';
 import 'package:convex_bottom_bar/convex_bottom_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:quick_actions/quick_actions.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 // Project imports:
 import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../core/ads/ad_banner.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/notifications/notifications_provider.dart';
 import '../../../core/privacy/privacy_provider.dart';
+import '../../../core/purchases/premium_access.dart';
 import '../../../core/purchases/premium_controller.dart';
 import '../../../core/security/app_lock_provider.dart';
 import '../../../core/support/bug_report.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/app_drawer.dart';
-import '../../../core/widgets/drawer/drawer_providers.dart';
 import '../../../core/widgets/app_snackbar.dart';
+import '../../../core/widgets/drawer/drawer_providers.dart';
 import '../../../core/widgets/offline_banner.dart';
+import '../../budget/presentation/categories_controller.dart';
 import '../../budget/presentation/categories_screen.dart';
 import '../../budget/presentation/category_form_sheet.dart';
+import '../../company/presentation/mode_switch_button.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
 import '../../profile/data/plan_mirror.dart';
@@ -36,16 +39,14 @@ import '../../profile/data/profile_repository.dart';
 import '../../recurring/presentation/recurring_controller.dart';
 import '../../recurring/presentation/recurring_form_sheet.dart';
 import '../../recurring/presentation/recurring_screen.dart';
+import '../../settings/presentation/plans_screen.dart';
+import '../../settings/presentation/premium_screen.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../transactions/domain/tx_template.dart';
 import '../../transactions/presentation/add_transaction_sheet.dart';
 import '../../transactions/presentation/transactions_controller.dart';
 import '../../transactions/presentation/transactions_screen.dart';
 import '../../transactions/presentation/tx_templates_provider.dart';
-import '../../settings/presentation/plans_screen.dart';
-import '../../budget/presentation/categories_controller.dart';
-import '../../../core/purchases/premium_access.dart';
-import '../../settings/presentation/premium_screen.dart';
 import '../../widget/saldo_home_widget.dart';
 import 'biometric_prompt_provider.dart';
 import 'budget_method_prompt_provider.dart';
@@ -740,7 +741,7 @@ class _MainShellState extends ConsumerState<MainShell>
               semanticsLabel: titleSemantics,
               style: const TextStyle(fontWeight: FontWeight.w700)),
         ),
-        actions: _actions(),
+        actions: [..._actions(), const ModeSwitchButton()],
       ),
       body: Column(
         children: [

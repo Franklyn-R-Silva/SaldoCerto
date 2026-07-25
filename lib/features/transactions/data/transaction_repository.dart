@@ -356,6 +356,12 @@ class TransactionRepository {
 
   /// Inserts the two legs of a transfer (expense on source, income on dest)
   /// sharing a [transfer_group] so they can be deleted as a pair.
+  ///
+  /// [sourceClosingDay]/[destClosingDay] are the credit-card closing days of the
+  /// respective accounts (null for non-cards), so a transfer leg on a card lands
+  /// on the card's invoice month — the same competence rule every other card
+  /// movement follows (see [competenceFor]). Without this a card leg silently
+  /// defaulted to its purchase month and showed in the wrong month.
   Future<void> addTransfer({
     required double amount,
     required DateTime occurredOn,
@@ -363,6 +369,8 @@ class TransactionRepository {
     required String destAccountId,
     required String sourceDescription,
     required String destDescription,
+    int? sourceClosingDay,
+    int? destClosingDay,
   }) {
     final groupId = const Uuid().v4();
     return _gateway.insertMany(kEntityTransactions, _uid, [
@@ -372,6 +380,7 @@ class TransactionRepository {
         amount: amount,
         description: sourceDescription,
         occurredOn: occurredOn,
+        competenceDate: competenceFor(occurredOn, sourceClosingDay),
         type: TxType.expense,
         accountId: sourceAccountId,
         transferGroup: groupId,
@@ -382,6 +391,7 @@ class TransactionRepository {
         amount: amount,
         description: destDescription,
         occurredOn: occurredOn,
+        competenceDate: competenceFor(occurredOn, destClosingDay),
         type: TxType.income,
         accountId: destAccountId,
         transferGroup: groupId,

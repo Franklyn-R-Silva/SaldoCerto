@@ -6,11 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../../core/widgets/password_field.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
 import 'auth_controller.dart';
 import 'widgets/auth_scaffold.dart';
@@ -98,7 +98,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               validator: (v) {
                 final value = v?.trim() ?? '';
                 if (value.isEmpty) return l10n.authEmailRequired;
-                if (!value.contains('@') || !value.contains('.')) {
+                // Reject near-misses like `a@`, `@b.c`, `a@b` that the old
+                // contains('@')/contains('.') check let through.
+                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
                   return l10n.authEmailInvalid;
                 }
                 return null;

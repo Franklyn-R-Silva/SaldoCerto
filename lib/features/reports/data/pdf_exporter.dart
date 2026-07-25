@@ -27,11 +27,15 @@ Future<void> exportTransactionsPdf({
 }) async {
   final doc = pw.Document();
 
+  // Transfers move money between accounts — they are neither income nor
+  // expense, so they must not inflate the summary totals (each transfer writes
+  // two equal legs). This mirrors the dashboard/reports providers, which all
+  // exclude `isTransfer` from spend/earn figures.
   final expense = txs
-      .where((t) => t.type == TxType.expense)
+      .where((t) => t.type == TxType.expense && !t.isTransfer)
       .fold<double>(0, (s, t) => s + t.amount);
   final income = txs
-      .where((t) => t.type == TxType.income)
+      .where((t) => t.type == TxType.income && !t.isTransfer)
       .fold<double>(0, (s, t) => s + t.amount);
 
   pw.Widget stat(String label, String value) => pw.Column(
@@ -99,7 +103,9 @@ Future<void> exportTransactionsPdf({
                 Formatters.date(t.occurredOn),
                 t.description,
                 categories[t.categoryId]?.name ?? '',
-                t.type == TxType.expense ? l10n.txExpense : l10n.txIncome,
+                t.isTransfer
+                    ? l10n.txTransfer
+                    : (t.type == TxType.expense ? l10n.txExpense : l10n.txIncome),
                 Formatters.money(t.amount),
               ],
           ],

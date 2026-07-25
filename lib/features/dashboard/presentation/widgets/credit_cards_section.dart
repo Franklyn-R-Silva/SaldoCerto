@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/privacy/privacy_provider.dart';
@@ -15,7 +16,6 @@ import '../../../accounts/domain/account.dart';
 import '../../../accounts/presentation/account_invoice_sheet.dart';
 import '../../../accounts/presentation/accounts_controller.dart';
 import '../../../accounts/presentation/accounts_providers.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// Credit cards with their month invoice and limit usage.
 class CreditCardsSection extends ConsumerWidget {

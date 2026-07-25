@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 
 // Project imports:
 import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../features/transactions/presentation/transactions_controller.dart';
 import '../formatting/formatters.dart';
 import 'animations/animated_press_card.dart';

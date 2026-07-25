@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/animations/animated_press_card.dart';
 import '../../../insights/presentation/insights_controller.dart';
 import '../../../insights/presentation/insights_screen.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 
 class SmartAssistantBanner extends ConsumerWidget {
   const SmartAssistantBanner({super.key});

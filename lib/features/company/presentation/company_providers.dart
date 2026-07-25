@@ -1,0 +1,199 @@
+// Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+// Project imports:
+import '../../../core/formatting/month_range.dart';
+import '../../../core/session/app_context.dart';
+import '../../../core/supabase/supabase_providers.dart';
+import '../../transactions/domain/transaction.dart' show TxType;
+import '../data/company_repository.dart';
+import '../data/company_transaction_repository.dart';
+import '../domain/company.dart';
+import '../domain/company_tx.dart';
+
+import '../../transactions/presentation/transactions_controller.dart'
+    show selectedMonthProvider;
+
+/// Companies the signed-in user belongs to. Re-keyed on the account so it never
+/// serves the previous user's companies after a log-out → log-in.
+final myCompaniesProvider = FutureProvider<List<Company>>((ref) {
+  ref.watch(authUserIdProvider);
+  return ref.watch(companyRepositoryProvider).fetchMyCompanies();
+});
+
+/// The company whose books are currently open, or null when in personal mode or
+/// before the list has loaded.
+final activeCompanyProvider = Provider<Company?>((ref) {
+  final id = ref.watch(activeContextProvider).companyId;
+  if (id == null) return null;
+  final companies = ref.watch(myCompaniesProvider).asData?.value ?? const [];
+  for (final c in companies) {
+    if (c.id == id) return c;
+  }
+  return null;
+});
+
+/// The active company's ledger for the selected month. Watches both re-keying
+/// axes (account + active context) plus the month, so it refetches whenever any
+/// of them changes and never mixes personal ↔ company or company A ↔ company B.
+final companyTransactionsControllerProvider =
+    AsyncNotifierProvider<CompanyTransactionsController, List<CompanyTx>>(
+        CompanyTransactionsController.new);
+
+class CompanyTransactionsController extends AsyncNotifier<List<CompanyTx>> {
+  CompanyTransactionRepository get _repo =>
+      ref.read(companyTransactionRepositoryProvider);
+
+  String? get _companyId => ref.read(activeContextProvider).companyId;
+
+  @override
+  Future<List<CompanyTx>> build() {
+    ref.watch(authUserIdProvider);
+    final companyId = ref.watch(activeContextProvider).companyId;
+    final month = ref.watch(selectedMonthProvider);
+    if (companyId == null) return Future.value(const []);
+    return _repo.fetchForMonth(companyId, MonthRange(month));
+  }
+
+  Future<String> add({
+    String? categoryId,
+    required double amount,
+    required String description,
+    required DateTime occurredOn,
+    TxType type = TxType.expense,
+    DateTime? dueDate,
+    CompanyTxStatus status = CompanyTxStatus.settled,
+  }) async {
+    final companyId = _companyId;
+    if (companyId == null) {
+      throw StateError('Nenhuma empresa ativa para lançar.');
+    }
+    final id = await _repo.add(
+      companyId: companyId,
+      categoryId: categoryId,
+      amount: amount,
+      description: description,
+      occurredOn: occurredOn,
+      type: type,
+      dueDate: dueDate,
+      status: status,
+    );
+    await _reload();
+    return id;
+  }
+
+  Future<void> settle(String id) async {
+    await _repo.settle(id);
+    ref.invalidate(companyPendingProvider);
+    await _reload();
+  }
+
+  Future<void> remove(String id) async {
+    await _repo.delete(id);
+    ref.invalidate(companyPendingProvider);
+    await _reload();
+  }
+
+  Future<void> _reload() async {
+    final companyId = _companyId;
+    final month = ref.read(selectedMonthProvider);
+    if (companyId == null) return;
+    state = await AsyncValue.guard(
+        () => _repo.fetchForMonth(companyId, MonthRange(month)));
+  }
+}
+
+/// Pending payables/receivables of the active company (all months).
+final companyPendingProvider = FutureProvider<List<CompanyTx>>((ref) {
+  ref.watch(authUserIdProvider);
+  final companyId = ref.watch(activeContextProvider).companyId;
+  if (companyId == null) return Future.value(const []);
+  return ref.watch(companyTransactionRepositoryProvider).fetchPending(companyId);
+});
+
+// --- Derived dashboard values (settled entries in the selected month) --------
+
+List<CompanyTx> _settledMonthTx(Ref ref) {
+  final txs =
+      ref.watch(companyTransactionsControllerProvider).asData?.value ?? const [];
+  return [for (final t in txs) if (!t.isPending) t];
+}
+
+/// Money in this month (settled income).
+final companyIncomeProvider = Provider<double>((ref) {
+  return _settledMonthTx(ref)
+      .where((t) => t.isIncome)
+      .fold<double>(0, (sum, t) => sum + t.amount);
+});
+
+/// Money out this month (settled expenses).
+final companyExpenseProvider = Provider<double>((ref) {
+  return _settledMonthTx(ref)
+      .where((t) => t.isExpense)
+      .fold<double>(0, (sum, t) => sum + t.amount);
+});
+
+/// Operating result this month (income − expense) — the profit/margin figure.
+final companyNetProvider = Provider<double>((ref) {
+  return ref.watch(companyIncomeProvider) - ref.watch(companyExpenseProvider);
+});
+
+/// Profit margin over revenue (0 when there is no revenue).
+final companyMarginProvider = Provider<double>((ref) {
+  final income = ref.watch(companyIncomeProvider);
+  if (income <= 0) return 0;
+  return ref.watch(companyNetProvider) / income;
+});
+
+/// A rough revenue/tax snapshot for the active company's regime.
+///
+/// Approximation (labeled as such in the UI): annualizes the current month's
+/// revenue (×12) against the regime's yearly ceiling, and estimates a tax
+/// reserve. NOT an official tax calculation — a planning hint only.
+class CompanyBilling {
+  const CompanyBilling({
+    required this.regime,
+    required this.monthRevenue,
+    required this.annualizedRevenue,
+    required this.annualCeiling,
+    required this.taxReserve,
+  });
+
+  final TaxRegime regime;
+  final double monthRevenue;
+  final double annualizedRevenue;
+
+  /// Yearly revenue ceiling for the regime, or null when not applicable.
+  final double? annualCeiling;
+
+  /// Estimated amount to set aside for taxes this month (rough).
+  final double taxReserve;
+
+  double get ceilingUsage => (annualCeiling == null || annualCeiling! <= 0)
+      ? 0
+      : (annualizedRevenue / annualCeiling!).clamp(0.0, 1.0);
+}
+
+final companyBillingProvider = Provider<CompanyBilling>((ref) {
+  final regime = ref.watch(activeCompanyProvider)?.taxRegime ?? TaxRegime.none;
+  final monthRevenue = ref.watch(companyIncomeProvider);
+  final annualized = monthRevenue * 12;
+  // Yearly ceilings (BRL): MEI R$81.000; Simples Nacional R$4.800.000.
+  final ceiling = switch (regime) {
+    TaxRegime.mei => 81000.0,
+    TaxRegime.simples => 4800000.0,
+    TaxRegime.none => null,
+  };
+  // Rough reserve: MEI pays a fixed monthly DAS (not %), so 0 here; Simples ~6%.
+  final reserve = switch (regime) {
+    TaxRegime.simples => monthRevenue * 0.06,
+    _ => 0.0,
+  };
+  return CompanyBilling(
+    regime: regime,
+    monthRevenue: monthRevenue,
+    annualizedRevenue: annualized,
+    annualCeiling: ceiling,
+    taxReserve: reserve,
+  );
+});

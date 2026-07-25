@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/privacy/privacy_provider.dart';
@@ -13,7 +14,6 @@ import '../../../../core/widgets/animations/animated_press_card.dart';
 import '../../../../core/widgets/info_hint.dart';
 import '../../../budget/domain/category_icons.dart';
 import '../dashboard_providers.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// How many category tiles show before the list collapses behind "ver mais".
 /// Keeps the dashboard scannable when a user has many categories, while still
@@ -189,12 +189,25 @@ class _BudgetTile extends ConsumerWidget {
                           : Formatters.money(spend.available)),
                       style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
                     ),
-                    Text(
-                      l10n.dashboardPercentUsed((pct * 100).round()),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: over ? AppColors.expense : color,
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Over-budget is otherwise signaled only by the red
+                        // color; add a warning icon so it reads for colorblind
+                        // users too (mirrors the categories screen's text cue).
+                        if (over) ...[
+                          const Icon(Icons.warning_amber_rounded,
+                              size: 14, color: AppColors.expense),
+                          const SizedBox(width: 3),
+                        ],
+                        Text(
+                          l10n.dashboardPercentUsed((pct * 100).round()),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: over ? AppColors.expense : color,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
