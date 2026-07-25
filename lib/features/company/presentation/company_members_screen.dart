@@ -18,11 +18,11 @@ import '../domain/company_member.dart';
 
 /// Roster of the active company, invited via share-a-code. Owners/admins can
 /// generate invite codes; non-owners can leave.
-final companyMembersProvider = FutureProvider<List<CompanyMember>>((ref) {
+final companyMembersProvider = FutureProvider<List<CompanyMemberDetail>>((ref) {
   ref.watch(authUserIdProvider);
   final cid = ref.watch(activeContextProvider).companyId;
   if (cid == null) return Future.value(const []);
-  return ref.watch(companyRepositoryProvider).fetchMembers(cid);
+  return ref.watch(companyRepositoryProvider).fetchMembersDetailed(cid);
 });
 
 final companyMyRoleProvider = FutureProvider<CompanyRole?>((ref) {
@@ -48,7 +48,7 @@ class CompanyMembersScreen extends ConsumerWidget {
     final myRole = ref.watch(companyMyRoleProvider).asData?.value;
     final myUid = ref.watch(authUserIdProvider);
 
-    return AsyncValueView<List<CompanyMember>>(
+    return AsyncValueView<List<CompanyMemberDetail>>(
       value: membersAsync,
       onRetry: () => ref.invalidate(companyMembersProvider),
       data: (members) => ListView(
@@ -60,7 +60,8 @@ class CompanyMembersScreen extends ConsumerWidget {
           for (final m in members)
             ListTile(
               leading: const Icon(Icons.person_rounded),
-              title: Text(roleLabel(l10n, m.role)),
+              title: Text(m.email.isEmpty ? roleLabel(l10n, m.role) : m.email),
+              subtitle: m.email.isEmpty ? null : Text(roleLabel(l10n, m.role)),
               trailing: m.userId == myUid
                   ? Text(l10n.companyYou,
                       style: Theme.of(context).textTheme.bodySmall)

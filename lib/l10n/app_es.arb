@@ -1064,12 +1064,6 @@
   "companyJoin": "Unirse",
   "companyJoined": "Te uniste a la empresa.",
   "companyInviteInvalid": "Invitación inválida o caducada.",
-  "companyCategories": "Categorías",
-  "companyNewCategory": "Nueva categoría",
-  "companyCategoryName": "Nombre de la categoría",
-  "companyNoCategories": "Aún no hay categorías.",
-  "companyNoCategory": "Sin categoría",
-  "companyCategoryLabel": "Categoría (opcional)",
-  "companyDelete": "Eliminar",
+  "companyEditEntry": "Editar movimiento",
   "cancel": "Cancelar"
 }

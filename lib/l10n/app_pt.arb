@@ -1151,12 +1151,6 @@
   "companyJoin": "Entrar",
   "companyJoined": "Você entrou na empresa.",
   "companyInviteInvalid": "Convite inválido ou expirado.",
-  "companyCategories": "Categorias",
-  "companyNewCategory": "Nova categoria",
-  "companyCategoryName": "Nome da categoria",
-  "companyNoCategories": "Nenhuma categoria ainda.",
-  "companyNoCategory": "Sem categoria",
-  "companyCategoryLabel": "Categoria (opcional)",
-  "companyDelete": "Excluir",
+  "companyEditEntry": "Editar lançamento",
   "cancel": "Cancelar"
 }

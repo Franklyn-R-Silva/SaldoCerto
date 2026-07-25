@@ -3445,25 +3445,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get companyInviteInvalid => 'Convite inválido ou expirado.';
 
   @override
-  String get companyCategories => 'Categorias';
-
-  @override
-  String get companyNewCategory => 'Nova categoria';
-
-  @override
-  String get companyCategoryName => 'Nome da categoria';
-
-  @override
-  String get companyNoCategories => 'Nenhuma categoria ainda.';
-
-  @override
-  String get companyNoCategory => 'Sem categoria';
-
-  @override
-  String get companyCategoryLabel => 'Categoria (opcional)';
-
-  @override
-  String get companyDelete => 'Excluir';
+  String get companyEditEntry => 'Editar lançamento';
 
   @override
   String get cancel => 'Cancelar';

@@ -1064,12 +1064,6 @@
   "companyJoin": "Join",
   "companyJoined": "You joined the company.",
   "companyInviteInvalid": "Invalid or expired invite.",
-  "companyCategories": "Categories",
-  "companyNewCategory": "New category",
-  "companyCategoryName": "Category name",
-  "companyNoCategories": "No categories yet.",
-  "companyNoCategory": "No category",
-  "companyCategoryLabel": "Category (optional)",
-  "companyDelete": "Delete",
+  "companyEditEntry": "Edit entry",
   "cancel": "Cancel"
 }

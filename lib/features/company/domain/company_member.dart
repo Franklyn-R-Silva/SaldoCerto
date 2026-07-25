@@ -34,3 +34,25 @@ class CompanyMember {
     );
   }
 }
+
+/// A member row enriched with the person's e-mail (from the
+/// `company_members_detailed` RPC), so the roster shows who each member is.
+class CompanyMemberDetail {
+  const CompanyMemberDetail({
+    required this.userId,
+    required this.role,
+    required this.email,
+  });
+
+  final String userId;
+  final CompanyRole role;
+  final String email;
+
+  factory CompanyMemberDetail.fromMap(Map<String, dynamic> map) {
+    return CompanyMemberDetail(
+      userId: map['user_id'] as String,
+      role: CompanyRole.fromName(map['role'] as String?),
+      email: (map['email'] as String?) ?? '',
+    );
+  }
+}

@@ -8,8 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
+import '../../../core/purchases/premium_access.dart';
 import '../../../core/session/app_context.dart';
 import '../../../core/widgets/app_snackbar.dart';
+import '../../settings/presentation/premium_screen.dart';
 import '../data/company_repository.dart';
 import '../domain/company.dart';
 import 'company_members_screen.dart' show showJoinCompanySheet;
@@ -74,7 +76,10 @@ class ModeSwitchButton extends ConsumerWidget {
               title: Text(l10n.companyNew),
               onTap: () {
                 Navigator.of(sheetContext).pop();
-                showCreateCompanySheet(context, ref);
+                if (ensurePremiumAccess(context,
+                    allowed: ref.read(premiumUnlockedProvider))) {
+                  showCreateCompanySheet(context, ref);
+                }
               },
             ),
             ListTile(
@@ -82,7 +87,10 @@ class ModeSwitchButton extends ConsumerWidget {
               title: Text(l10n.companyJoinByCode),
               onTap: () {
                 Navigator.of(sheetContext).pop();
-                showJoinCompanySheet(context, ref);
+                if (ensurePremiumAccess(context,
+                    allowed: ref.read(premiumUnlockedProvider))) {
+                  showJoinCompanySheet(context, ref);
+                }
               },
             ),
           ],

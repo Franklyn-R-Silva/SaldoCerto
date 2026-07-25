@@ -6219,47 +6219,11 @@ abstract class AppLocalizations {
   /// **'Convite inválido ou expirado.'**
   String get companyInviteInvalid;
 
-  /// No description provided for @companyCategories.
+  /// No description provided for @companyEditEntry.
   ///
   /// In pt, this message translates to:
-  /// **'Categorias'**
-  String get companyCategories;
-
-  /// No description provided for @companyNewCategory.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nova categoria'**
-  String get companyNewCategory;
-
-  /// No description provided for @companyCategoryName.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nome da categoria'**
-  String get companyCategoryName;
-
-  /// No description provided for @companyNoCategories.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhuma categoria ainda.'**
-  String get companyNoCategories;
-
-  /// No description provided for @companyNoCategory.
-  ///
-  /// In pt, this message translates to:
-  /// **'Sem categoria'**
-  String get companyNoCategory;
-
-  /// No description provided for @companyCategoryLabel.
-  ///
-  /// In pt, this message translates to:
-  /// **'Categoria (opcional)'**
-  String get companyCategoryLabel;
-
-  /// No description provided for @companyDelete.
-  ///
-  /// In pt, this message translates to:
-  /// **'Excluir'**
-  String get companyDelete;
+  /// **'Editar lançamento'**
+  String get companyEditEntry;
 
   /// No description provided for @cancel.
   ///

@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
 import '../../../core/error/error_mapper.dart';
+import '../../../core/formatting/formatters.dart';
 import '../../../core/formatting/month_range.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../../transactions/domain/transaction.dart' show TxType;
@@ -83,6 +84,32 @@ class CompanyTransactionRepository {
           .select('id')
           .single();
       return row['id'] as String;
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
+  /// Updates the editable fields of a single entry.
+  Future<void> update({
+    required String id,
+    String? categoryId,
+    required double amount,
+    required String description,
+    required DateTime occurredOn,
+    required TxType type,
+    DateTime? dueDate,
+    CompanyTxStatus status = CompanyTxStatus.settled,
+  }) async {
+    try {
+      await _client.from('company_transactions').update({
+        'category_id': categoryId,
+        'amount': amount,
+        'description': description,
+        'occurred_on': Formatters.isoDate(occurredOn),
+        'type': type.name,
+        'due_date': dueDate != null ? Formatters.isoDate(dueDate) : null,
+        'status': status.name,
+      }).eq('id', id);
     } catch (e, s) {
       throw mapError(e, s);
     }

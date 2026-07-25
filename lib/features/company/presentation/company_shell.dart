@@ -9,8 +9,10 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/purchases/premium_access.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../settings/presentation/premium_screen.dart';
 import '../../transactions/domain/transaction.dart' show TxType;
 import '../domain/company_category.dart';
 import '../domain/company_tx.dart';
@@ -130,7 +132,12 @@ class _NoCompanyView extends ConsumerWidget {
                 style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: AppSpacing.lg),
             FilledButton.icon(
-              onPressed: () => showCreateCompanySheet(context, ref),
+              onPressed: () {
+                if (ensurePremiumAccess(context,
+                    allowed: ref.read(premiumUnlockedProvider))) {
+                  showCreateCompanySheet(context, ref);
+                }
+              },
               icon: const Icon(Icons.add_business_rounded),
               label: Text(l10n.companyCreate),
             ),
@@ -171,6 +178,7 @@ class _EntriesList extends ConsumerWidget {
               subtitle: Text(Formatters.date(t.occurredOn)),
               trailing: Text(Formatters.money(t.amount),
                   style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+              onTap: () => showCompanyEntrySheet(context, existing: t),
               onLongPress: () => ref
                   .read(companyTransactionsControllerProvider.notifier)
                   .remove(t.id),
@@ -232,18 +240,21 @@ class _PendingList extends ConsumerWidget {
   }
 }
 
-/// Bottom-sheet form to record a company entry (settled or a pending payable).
-Future<void> showCompanyEntrySheet(BuildContext context) {
+/// Bottom-sheet form to record a company entry (settled or a pending payable),
+/// or to edit [existing] when provided.
+Future<void> showCompanyEntrySheet(BuildContext context, {CompanyTx? existing}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => const _CompanyEntryForm(),
+    builder: (_) => _CompanyEntryForm(existing: existing),
   );
 }
 
 class _CompanyEntryForm extends ConsumerStatefulWidget {
-  const _CompanyEntryForm();
+  const _CompanyEntryForm({this.existing});
+
+  final CompanyTx? existing;
 
   @override
   ConsumerState<_CompanyEntryForm> createState() => _CompanyEntryFormState();
@@ -255,9 +266,25 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
   TxType _type = TxType.expense;
   String? _categoryId;
   bool _pending = false;
-  final DateTime _date = DateTime.now();
+  DateTime _date = DateTime.now();
   DateTime? _due;
   bool _saving = false;
+
+  bool get _isEdit => widget.existing != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.existing;
+    if (e != null) {
+      _amount.text = e.amount.toStringAsFixed(2).replaceAll('.', ',');
+      _desc.text = e.description;
+      _type = e.type;
+      _pending = e.isPending;
+      _date = e.occurredOn;
+      _due = e.dueDate;
+    }
+  }
 
   @override
   void dispose() {
@@ -270,17 +297,32 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
     final amount = Formatters.parseAmount(_amount.text);
     if (amount == null || amount <= 0 || _saving) return;
     setState(() => _saving = true);
+    final notifier = ref.read(companyTransactionsControllerProvider.notifier);
+    final status =
+        _pending ? CompanyTxStatus.pending : CompanyTxStatus.settled;
+    final dueDate = _pending ? (_due ?? _date) : null;
     try {
-      await ref.read(companyTransactionsControllerProvider.notifier).add(
-            categoryId: _categoryId,
-            amount: amount,
-            description: _desc.text.trim(),
-            occurredOn: _date,
-            type: _type,
-            dueDate: _pending ? (_due ?? _date) : null,
-            status:
-                _pending ? CompanyTxStatus.pending : CompanyTxStatus.settled,
-          );
+      final existing = widget.existing;
+      if (existing != null) {
+        await notifier.edit(
+          id: existing.id,
+          amount: amount,
+          description: _desc.text.trim(),
+          occurredOn: _date,
+          type: _type,
+          dueDate: dueDate,
+          status: status,
+        );
+      } else {
+        await notifier.add(
+          amount: amount,
+          description: _desc.text.trim(),
+          occurredOn: _date,
+          type: _type,
+          dueDate: dueDate,
+          status: status,
+        );
+      }
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
@@ -303,7 +345,7 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.companyEntryNew,
+          Text(_isEdit ? l10n.companyEditEntry : l10n.companyEntryNew,
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSpacing.md),
           SegmentedButton<TxType>(
