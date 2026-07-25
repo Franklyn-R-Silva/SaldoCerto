@@ -1064,5 +1064,6 @@
   "companyJoin": "Unirse",
   "companyJoined": "Te uniste a la empresa.",
   "companyInviteInvalid": "Invitación inválida o caducada.",
+  "companyEditEntry": "Editar movimiento",
   "cancel": "Cancelar"
 }

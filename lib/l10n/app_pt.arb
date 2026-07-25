@@ -1151,5 +1151,6 @@
   "companyJoin": "Entrar",
   "companyJoined": "Você entrou na empresa.",
   "companyInviteInvalid": "Convite inválido ou expirado.",
+  "companyEditEntry": "Editar lançamento",
   "cancel": "Cancelar"
 }
