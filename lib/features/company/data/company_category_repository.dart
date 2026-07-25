@@ -3,64 +3,65 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/error/error_mapper.dart';
+import '../../../core/offline/offline_entities.dart';
+import '../../../core/offline/offline_gateway.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../domain/company_category.dart';
 
 final companyCategoryRepositoryProvider =
     Provider<CompanyCategoryRepository>((ref) {
-  return CompanyCategoryRepository(ref.watch(supabaseClientProvider));
+  return CompanyCategoryRepository(
+      ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
-/// Reads/writes a company's categories. Scoped by `company_id`; RLS enforces
-/// membership server-side. Online-only.
+/// Reads/writes a company's categories through the [OfflineGateway] (mirror
+/// fallback offline, queued writes). Reads filter the mirror by `company_id`.
 class CompanyCategoryRepository {
-  CompanyCategoryRepository(this._client);
+  CompanyCategoryRepository(this._gateway, this._client);
 
+  final OfflineGateway _gateway;
   final SupabaseClient _client;
+  String get _uid => requireUserId(_client);
 
-  Future<List<CompanyCategory>> fetchForCompany(String companyId) async {
-    try {
-      final rows = await _client
-          .from('company_categories')
-          .select()
-          .eq('company_id', companyId)
-          .order('name');
-      return rows
-          .cast<Map<String, dynamic>>()
-          .map(CompanyCategory.fromMap)
-          .toList();
-    } catch (e, s) {
-      throw mapError(e, s);
-    }
+  Future<List<CompanyCategory>> fetchForCompany(String companyId) {
+    return _gateway.readList(
+      entity: kEntityCompanyCategories,
+      userId: _uid,
+      remote: () async {
+        final rows = await _client
+            .from('company_categories')
+            .select()
+            .eq('company_id', companyId)
+            .order('name');
+        return rows.cast<Map<String, dynamic>>();
+      },
+      cached: () async {
+        final docs = await _gateway.cachedDocs(kEntityCompanyCategories, _uid);
+        return docs.where((d) => d['company_id'] == companyId).toList()
+          ..sort((a, b) =>
+              ((a['name'] as String?) ?? '').compareTo((b['name'] as String?) ?? ''));
+      },
+      fromMap: CompanyCategory.fromMap,
+      idOf: (d) => d['id'] as String,
+    );
   }
 
   Future<String> add({
     required String companyId,
     required String name,
     double? monthlyLimit,
-  }) async {
-    try {
-      final row = await _client
-          .from('company_categories')
-          .insert(CompanyCategory.insertMap(
-            companyId: companyId,
-            name: name,
-            monthlyLimit: monthlyLimit,
-          ))
-          .select('id')
-          .single();
-      return row['id'] as String;
-    } catch (e, s) {
-      throw mapError(e, s);
-    }
+  }) {
+    return _gateway.insert(
+      kEntityCompanyCategories,
+      _uid,
+      CompanyCategory.insertMap(
+        companyId: companyId,
+        name: name,
+        monthlyLimit: monthlyLimit,
+      ),
+    );
   }
 
-  Future<void> delete(String id) async {
-    try {
-      await _client.from('company_categories').delete().eq('id', id);
-    } catch (e, s) {
-      throw mapError(e, s);
-    }
-  }
+  Future<void> delete(String id) =>
+      _gateway.delete(kEntityCompanyCategories, id);
 }

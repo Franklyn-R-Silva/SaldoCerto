@@ -4,37 +4,51 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
 import '../../../core/error/error_mapper.dart';
+import '../../../core/offline/offline_entities.dart';
+import '../../../core/offline/offline_gateway.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../domain/company.dart';
 import '../domain/company_member.dart';
 
 final companyRepositoryProvider = Provider<CompanyRepository>((ref) {
-  return CompanyRepository(ref.watch(supabaseClientProvider));
+  return CompanyRepository(
+      ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
-/// Reads/writes companies and their membership. Company mode is online-only for
-/// now (no offline mirror), so calls hit Supabase directly and translate
-/// low-level errors into a [Failure] via [mapError], like the personal repos.
+/// Reads/writes companies and their membership. The company LIST is mirrored
+/// offline via the [OfflineGateway] so the app can resolve the active company
+/// without a network; the write actions (create/invite/leave) and the member
+/// roster stay online-only and hit Supabase directly, translating errors into a
+/// [Failure] via [mapError].
 class CompanyRepository {
-  CompanyRepository(this._client);
+  CompanyRepository(this._gateway, this._client);
 
+  final OfflineGateway _gateway;
   final SupabaseClient _client;
   String get _uid => requireUserId(_client);
 
   /// Every company the signed-in user is a member of (RLS scopes it), by name.
-  Future<List<Company>> fetchMyCompanies() async {
-    try {
-      final rows = await _client
-          .from('companies')
-          .select()
-          .order('created_at', ascending: true);
-      return rows
-          .cast<Map<String, dynamic>>()
-          .map(Company.fromMap)
-          .toList();
-    } catch (e, s) {
-      throw mapError(e, s);
-    }
+  /// Served from the local mirror when offline.
+  Future<List<Company>> fetchMyCompanies() {
+    return _gateway.readList(
+      entity: kEntityCompanies,
+      userId: _uid,
+      remote: () async {
+        final rows = await _client
+            .from('companies')
+            .select()
+            .order('created_at', ascending: true);
+        return rows.cast<Map<String, dynamic>>();
+      },
+      cached: () async {
+        final docs = await _gateway.cachedDocs(kEntityCompanies, _uid);
+        return docs
+          ..sort((a, b) => ((a['created_at'] as String?) ?? '')
+              .compareTo((b['created_at'] as String?) ?? ''));
+      },
+      fromMap: Company.fromMap,
+      idOf: (d) => d['id'] as String,
+    );
   }
 
   /// Creates a company owned by the signed-in user. A DB trigger inserts the
