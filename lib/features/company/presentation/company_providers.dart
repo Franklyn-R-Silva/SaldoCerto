@@ -135,6 +135,34 @@ final companyPendingProvider = FutureProvider<List<CompanyTx>>((ref) {
   return ref.watch(companyTransactionRepositoryProvider).fetchPending(companyId);
 });
 
+/// Aging of the active company's open items: total to pay, total to receive and
+/// the slice already past its due date. `overdue` separates an old unpaid bill
+/// from what is merely upcoming, instead of lumping every month together.
+typedef CompanyAging = ({double payable, double receivable, double overdue});
+
+/// Pure aging computation over [pending], relative to [asOf] (date-only). Kept
+/// side-effect free so it is directly unit-testable; the provider feeds it
+/// `DateTime.now()`.
+CompanyAging computeCompanyAging(List<CompanyTx> pending, DateTime asOf) {
+  final today = DateTime(asOf.year, asOf.month, asOf.day);
+  var payable = 0.0, receivable = 0.0, overdue = 0.0;
+  for (final t in pending) {
+    if (t.isExpense) {
+      payable += t.amount;
+    } else {
+      receivable += t.amount;
+    }
+    final due = t.dueDate;
+    if (due != null && due.isBefore(today)) overdue += t.amount;
+  }
+  return (payable: payable, receivable: receivable, overdue: overdue);
+}
+
+final companyAgingProvider = Provider<CompanyAging>((ref) {
+  final pending = ref.watch(companyPendingProvider).asData?.value ?? const [];
+  return computeCompanyAging(pending, DateTime.now());
+});
+
 // --- Derived dashboard values (settled entries in the selected month) --------
 
 List<CompanyTx> _settledMonthTx(Ref ref) {

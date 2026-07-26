@@ -3469,6 +3469,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get companyEditEntry => 'Editar movimiento';
 
   @override
+  String get companyOverdue => 'Vencidas';
+
+  @override
+  String get companyDeleteEntry => '¿Eliminar este movimiento? No se puede deshacer.';
+
+  @override
+  String get companyEntryDeleted => 'Movimiento eliminado.';
+
+  @override
+  String get companyPreviousMonth => 'Mes anterior';
+
+  @override
+  String get companyNextMonth => 'Mes siguiente';
+
+  @override
   String get companyInviteByEmail => 'Invitar por correo';
 
   @override

@@ -6267,6 +6267,36 @@ abstract class AppLocalizations {
   /// **'Editar lançamento'**
   String get companyEditEntry;
 
+  /// No description provided for @companyOverdue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vencidas'**
+  String get companyOverdue;
+
+  /// No description provided for @companyDeleteEntry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir este lançamento? Esta ação não pode ser desfeita.'**
+  String get companyDeleteEntry;
+
+  /// No description provided for @companyEntryDeleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançamento excluído.'**
+  String get companyEntryDeleted;
+
+  /// No description provided for @companyPreviousMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mês anterior'**
+  String get companyPreviousMonth;
+
+  /// No description provided for @companyNextMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo mês'**
+  String get companyNextMonth;
+
   /// No description provided for @companyInviteByEmail.
   ///
   /// In pt, this message translates to:

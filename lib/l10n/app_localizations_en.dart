@@ -3464,6 +3464,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyEditEntry => 'Edit entry';
 
   @override
+  String get companyOverdue => 'Overdue';
+
+  @override
+  String get companyDeleteEntry => 'Delete this entry? This can\'t be undone.';
+
+  @override
+  String get companyEntryDeleted => 'Entry deleted.';
+
+  @override
+  String get companyPreviousMonth => 'Previous month';
+
+  @override
+  String get companyNextMonth => 'Next month';
+
+  @override
   String get companyInviteByEmail => 'Invite by e-mail';
 
   @override

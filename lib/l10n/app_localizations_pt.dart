@@ -3469,6 +3469,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get companyEditEntry => 'Editar lançamento';
 
   @override
+  String get companyOverdue => 'Vencidas';
+
+  @override
+  String get companyDeleteEntry => 'Excluir este lançamento? Esta ação não pode ser desfeita.';
+
+  @override
+  String get companyEntryDeleted => 'Lançamento excluído.';
+
+  @override
+  String get companyPreviousMonth => 'Mês anterior';
+
+  @override
+  String get companyNextMonth => 'Próximo mês';
+
+  @override
   String get companyInviteByEmail => 'Convidar por e-mail';
 
   @override
