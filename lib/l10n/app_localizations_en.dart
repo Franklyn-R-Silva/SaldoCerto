@@ -3522,5 +3522,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyOnlyOwnerEdit => 'Only the owner or an admin can edit the company details.';
 
   @override
+  String get companyRecurringNew => 'New recurring bill';
+
+  @override
+  String get companyRecurringNameLabel => 'Name';
+
+  @override
+  String get companyRecurringEmpty => 'No recurring bills yet.';
+
+  @override
+  String get companyRecurringDueDay => 'Due day';
+
+  @override
+  String get companyRecurringGenerate => 'Generate this month\'s entries';
+
+  @override
+  String get companyRecurringNothing => 'Nothing to generate this month.';
+
+  @override
+  String get companyRecurringGeneratedOk => 'This month\'s entries generated.';
+
+  @override
+  String get companyDreTitle => 'Income statement (managerial)';
+
+  @override
+  String get companyDreGrossRevenue => 'Gross revenue';
+
+  @override
+  String get companyDreExpenses => 'Expenses';
+
+  @override
+  String get companyDreResult => 'Result';
+
+  @override
+  String get companyDreEmpty => 'No entries this month.';
+
+  @override
+  String get companyDreTaxNote => 'Taxes not deducted — see the estimate on the company panel.';
+
+  @override
   String get cancel => 'Cancel';
 }

@@ -12,6 +12,8 @@ import '../domain/company.dart';
 import 'company_categories_screen.dart';
 import 'company_members_screen.dart';
 import 'company_providers.dart';
+import 'company_recurring_screen.dart';
+import 'company_reports_screen.dart';
 import 'company_settings_screen.dart';
 
 /// The company-mode navigation drawer — the single home for everything that
@@ -46,17 +48,26 @@ class CompanyDrawer extends ConsumerWidget {
             _NavTile(
               icon: Icons.autorenew_rounded,
               label: l10n.companyRecurring,
-              onTap: () => _comingSoon(context, l10n),
+              onTap: () => _push(context, const CompanyRecurringScreen()),
             ),
             _NavTile(
               icon: Icons.bar_chart_rounded,
               label: l10n.companyReports,
-              onTap: () => _comingSoon(context, l10n),
+              onTap: () => _push(context, const CompanyReportsScreen()),
             ),
             _NavTile(
               icon: Icons.groups_rounded,
               label: l10n.companyMembers,
-              onTap: () => _push(context, const CompanyMembersScreen()),
+              // CompanyMembersScreen renders a bare ListView (it is normally a
+              // tab body inside the shell's Scaffold). Pushed as a route it has
+              // no Material ancestor, so wrap it in a Scaffold + AppBar here.
+              onTap: () => _push(
+                context,
+                Scaffold(
+                  appBar: AppBar(title: Text(l10n.companyMembers)),
+                  body: const CompanyMembersScreen(),
+                ),
+              ),
             ),
             _NavTile(
               icon: Icons.settings_rounded,
@@ -107,12 +118,6 @@ class CompanyDrawer extends ConsumerWidget {
     Navigator.of(context).pop();
     Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => screen));
-  }
-
-  void _comingSoon(BuildContext context, AppLocalizations l10n) {
-    final messenger = ScaffoldMessenger.of(context);
-    Navigator.of(context).pop();
-    messenger.showSnackBar(SnackBar(content: Text(l10n.companyComingSoon)));
   }
 }
 
