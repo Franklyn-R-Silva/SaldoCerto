@@ -136,9 +136,13 @@ of A's."
   `LoadingView`, `ErrorView`, `EmptyView`); reuse these instead of ad-hoc spinners.
 - Semantic colors: `AppColors.income` (green), `AppColors.expense` (red),
   `AppColors.warning` (amber) from `app/theme/app_theme.dart`. Spacing via `AppSpacing`.
-- Keep analyze at zero issues (repo uses `flutter_lints`). Note the wildcard-param
-  lint: use `(_, _)` for unused two-arg callbacks, not `(_, __)`; and `await` (or
-  `unawaited`) futures inside async callbacks (`unawaited_futures`).
+- Keep analyze at zero issues (repo uses `flutter_lints` + a strict
+  `analysis_options.yaml`). Note the wildcard-param lint: use `(_, _)` for unused
+  two-arg callbacks, not `(_, __)`; and `await` (or `unawaited`) futures inside
+  async callbacks (`unawaited_futures`).
+- **Avoid the `!` bang operator** (not lint-enforced): prefer `?.`, `??`, an early
+  `if (x == null) return ...` guard, or a Dart 3 `switch`/pattern. Reserve `!` only
+  where null is a genuine programming error and crashing is the correct behavior.
 - **Logging:** use `log` from `core/logging/app_logger.dart` (the `logger` package),
   never `print`. `mapError` already logs the root cause of every `Failure`, so
   repositories don't need extra logging. Logger is verbose in debug, warnings+ only
