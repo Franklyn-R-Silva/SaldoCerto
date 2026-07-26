@@ -19,6 +19,7 @@ class Company {
     required this.ownerId,
     required this.name,
     this.cnpj,
+    this.cnae,
     this.taxRegime = TaxRegime.none,
   });
 
@@ -26,6 +27,9 @@ class Company {
   final String ownerId;
   final String name;
   final String? cnpj;
+
+  /// CNAE (main economic activity code); added in migration 0035, nullable.
+  final String? cnae;
   final TaxRegime taxRegime;
 
   factory Company.fromMap(Map<String, dynamic> map) {
@@ -34,6 +38,7 @@ class Company {
       ownerId: map['owner_id'] as String,
       name: (map['name'] as String?) ?? '',
       cnpj: map['cnpj'] as String?,
+      cnae: map['cnae'] as String?,
       taxRegime: TaxRegime.fromName(map['tax_regime'] as String?),
     );
   }
@@ -53,12 +58,14 @@ class Company {
     };
   }
 
-  Company copyWith({String? name, String? cnpj, TaxRegime? taxRegime}) {
+  Company copyWith(
+      {String? name, String? cnpj, String? cnae, TaxRegime? taxRegime}) {
     return Company(
       id: id,
       ownerId: ownerId,
       name: name ?? this.name,
       cnpj: cnpj ?? this.cnpj,
+      cnae: cnae ?? this.cnae,
       taxRegime: taxRegime ?? this.taxRegime,
     );
   }

@@ -29,6 +29,7 @@ class CompanySettingsScreen extends ConsumerStatefulWidget {
 class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
   final _name = TextEditingController();
   final _cnpj = TextEditingController();
+  final _cnae = TextEditingController();
   TaxRegime _regime = TaxRegime.none;
   bool _saving = false;
   CompanyRole? _role;
@@ -40,6 +41,7 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
     if (company != null) {
       _name.text = company.name;
       _cnpj.text = company.cnpj ?? '';
+      _cnae.text = company.cnae ?? '';
       _regime = company.taxRegime;
     }
     _loadRole();
@@ -60,6 +62,7 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
   void dispose() {
     _name.dispose();
     _cnpj.dispose();
+    _cnae.dispose();
     super.dispose();
   }
 
@@ -74,6 +77,7 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
             id: company.id,
             name: name,
             cnpj: _cnpj.text.trim(),
+            cnae: _cnae.text.trim(),
             taxRegime: _regime,
           );
       ref.invalidate(myCompaniesProvider);
@@ -119,6 +123,12 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
             enabled: canEdit,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(labelText: l10n.companyCnpjLabel),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            controller: _cnae,
+            enabled: canEdit,
+            decoration: InputDecoration(labelText: l10n.companyCnaeLabel),
           ),
           const SizedBox(height: AppSpacing.sm),
           DropdownButtonFormField<TaxRegime>(

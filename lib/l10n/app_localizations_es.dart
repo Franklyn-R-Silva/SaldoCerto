@@ -3566,5 +3566,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get companyDreTaxNote => 'Impuestos no deducidos — ver la estimación en el panel de la empresa.';
 
   @override
+  String get companyCnaeLabel => 'CNAE (opcional)';
+
+  @override
+  String get companyMonthlyDas => 'DAS mensual (estimación)';
+
+  @override
   String get cancel => 'Cancelar';
 }

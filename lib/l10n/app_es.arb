@@ -1105,5 +1105,7 @@
   "companyDreResult": "Resultado",
   "companyDreEmpty": "Sin movimientos este mes.",
   "companyDreTaxNote": "Impuestos no deducidos — ver la estimación en el panel de la empresa.",
+  "companyCnaeLabel": "CNAE (opcional)",
+  "companyMonthlyDas": "DAS mensual (estimación)",
   "cancel": "Cancelar"
 }

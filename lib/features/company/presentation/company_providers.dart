@@ -7,8 +7,10 @@ import '../../../core/session/app_context.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../../transactions/domain/transaction.dart' show TxType;
 import '../data/company_repository.dart';
+import '../data/company_tax_rate_repository.dart';
 import '../data/company_transaction_repository.dart';
 import '../domain/company.dart';
+import '../domain/company_tax_rate.dart';
 import '../domain/company_tx.dart';
 
 import '../../transactions/presentation/transactions_controller.dart'
@@ -261,6 +263,7 @@ class CompanyBilling {
     required this.annualizedRevenue,
     required this.annualCeiling,
     required this.taxReserve,
+    this.monthlyDas = 0,
   });
 
   final TaxRegime regime;
@@ -273,10 +276,21 @@ class CompanyBilling {
   /// Estimated amount to set aside for taxes this month (rough).
   final double taxReserve;
 
+  /// Fixed monthly tax in BRL (the MEI DAS); 0 for percentage-based regimes.
+  final double monthlyDas;
+
   double get ceilingUsage => (annualCeiling == null || annualCeiling! <= 0)
       ? 0
       : (annualizedRevenue / annualCeiling!).clamp(0.0, 1.0);
 }
+
+/// Active tax-rate estimates by regime. A DB row (migration 0035) overrides the
+/// built-in fallback via [taxRateFor]; reference data, so a plain FutureProvider.
+final companyTaxRatesProvider =
+    FutureProvider<Map<TaxRegime, CompanyTaxRate>>((ref) async {
+  final rows = await ref.watch(companyTaxRateRepositoryProvider).fetchActive();
+  return {for (final r in rows) r.regime: r};
+});
 
 final companyBillingProvider = Provider<CompanyBilling>((ref) {
   final regime = ref.watch(activeCompanyProvider)?.taxRegime ?? TaxRegime.none;
@@ -285,22 +299,18 @@ final companyBillingProvider = Provider<CompanyBilling>((ref) {
   // projection is still loading so the card never shows a blank ceiling.
   final projection = ref.watch(companyRevenueProjectionProvider).asData?.value;
   final annualized = projection?.projectedAnnual ?? (monthRevenue * 12);
-  // Yearly ceilings (BRL): MEI R$81.000; Simples Nacional R$4.800.000.
-  final ceiling = switch (regime) {
-    TaxRegime.mei => 81000.0,
-    TaxRegime.simples => 4800000.0,
-    TaxRegime.none => null,
-  };
-  // Rough reserve: MEI pays a fixed monthly DAS (not %), so 0 here; Simples ~6%.
-  final reserve = switch (regime) {
-    TaxRegime.simples => monthRevenue * 0.06,
-    _ => 0.0,
-  };
+  // The regime's estimate comes from `company_tax_rates` when present, else the
+  // built-in fallback. Still an ESTIMATE (labeled in the UI): MEI pays a fixed
+  // monthly DAS (no %), Simples an approximate rate over revenue.
+  final rates = ref.watch(companyTaxRatesProvider).asData?.value ??
+      const <TaxRegime, CompanyTaxRate>{};
+  final rate = taxRateFor(regime, rates);
   return CompanyBilling(
     regime: regime,
     monthRevenue: monthRevenue,
     annualizedRevenue: annualized,
-    annualCeiling: ceiling,
-    taxReserve: reserve,
+    annualCeiling: rate?.annualCeiling,
+    taxReserve: rate == null ? 0.0 : monthRevenue * rate.rate,
+    monthlyDas: rate?.monthlyFixed ?? 0.0,
   );
 });

@@ -75,7 +75,7 @@ class CompanyRepository {
     }
   }
 
-  /// Updates [id]'s cadastro (name, CNPJ, tax regime). RLS on `companies`
+  /// Updates [id]'s cadastro (name, CNPJ, CNAE, tax regime). RLS on `companies`
   /// allows only the owner/admin to write; other members get a [Failure]. The
   /// company list is mirrored offline, so callers should invalidate
   /// `myCompaniesProvider` afterwards to refresh it.
@@ -83,12 +83,14 @@ class CompanyRepository {
     required String id,
     required String name,
     String? cnpj,
+    String? cnae,
     TaxRegime taxRegime = TaxRegime.none,
   }) async {
     try {
       await _client.from('companies').update({
         'name': name,
         'cnpj': (cnpj == null || cnpj.isEmpty) ? null : cnpj,
+        'cnae': (cnae == null || cnae.isEmpty) ? null : cnae,
         'tax_regime': taxRegime.name,
       }).eq('id', id);
     } catch (e, s) {
