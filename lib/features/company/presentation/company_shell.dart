@@ -24,6 +24,17 @@ import 'company_month_bar.dart';
 import 'company_providers.dart';
 import 'mode_switch_button.dart';
 
+/// Human label for a payment method (pt-BR domain vocabulary).
+String paymentMethodLabel(PaymentMethod m) => switch (m) {
+      PaymentMethod.dinheiro => 'Dinheiro',
+      PaymentMethod.pix => 'Pix',
+      PaymentMethod.debito => 'Débito',
+      PaymentMethod.credito => 'Crédito',
+      PaymentMethod.boleto => 'Boleto',
+      PaymentMethod.transferencia => 'Transferência',
+      PaymentMethod.cheque => 'Cheque',
+    };
+
 /// The company app shell: a distinct home + tabs from the personal shell. Shown
 /// by [HomeGate] whenever the active context is a company.
 class CompanyShell extends ConsumerStatefulWidget {
@@ -206,7 +217,11 @@ class _EntriesList extends ConsumerWidget {
                             : Icons.north_east_rounded,
                         color: color),
                     title: Text(t.description.isEmpty ? '—' : t.description),
-                    subtitle: Text(Formatters.date(t.occurredOn)),
+                    subtitle: Text(switch (t.paymentMethod) {
+                      final m? =>
+                        '${Formatters.date(t.occurredOn)} · ${paymentMethodLabel(m)}',
+                      null => Formatters.date(t.occurredOn),
+                    }),
                     trailing: Text(Formatters.money(t.amount),
                         style: TextStyle(
                             color: color, fontWeight: FontWeight.w600)),
@@ -302,6 +317,8 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
   DateTime _date = DateTime.now();
   DateTime? _due;
   bool _saving = false;
+  PaymentMethod? _payment;
+  bool _proLabore = false;
 
   bool get _isEdit => widget.existing != null;
 
@@ -316,6 +333,8 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
       _pending = e.isPending;
       _date = e.occurredOn;
       _due = e.dueDate;
+      _payment = e.paymentMethod;
+      _proLabore = e.isProLabore;
     }
   }
 
@@ -346,6 +365,8 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
           type: _type,
           dueDate: dueDate,
           status: status,
+          paymentMethod: _payment,
+          isProLabore: _type == TxType.expense && _proLabore,
         );
       } else {
         await notifier.add(
@@ -356,6 +377,8 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
           type: _type,
           dueDate: dueDate,
           status: status,
+          paymentMethod: _payment,
+          isProLabore: _type == TxType.expense && _proLabore,
         );
       }
       if (mounted) Navigator.of(context).pop();
@@ -419,6 +442,27 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
               onChanged: (v) => setState(() => _categoryId = v),
             ),
           ],
+          const SizedBox(height: AppSpacing.sm),
+          DropdownButtonFormField<PaymentMethod?>(
+            initialValue: _payment,
+            decoration:
+                InputDecoration(labelText: l10n.companyPaymentMethod),
+            items: [
+              DropdownMenuItem<PaymentMethod?>(
+                  value: null, child: Text(l10n.companyPaymentNone)),
+              for (final m in PaymentMethod.values)
+                DropdownMenuItem<PaymentMethod?>(
+                    value: m, child: Text(paymentMethodLabel(m))),
+            ],
+            onChanged: (v) => setState(() => _payment = v),
+          ),
+          if (_type == TxType.expense)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _proLabore,
+              onChanged: (v) => setState(() => _proLabore = v),
+              title: Text(l10n.companyProLabore),
+            ),
           const SizedBox(height: AppSpacing.sm),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,

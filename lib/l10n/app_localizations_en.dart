@@ -3567,5 +3567,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyMonthlyDas => 'Monthly DAS (estimate)';
 
   @override
+  String get companyPaymentMethod => 'Payment method';
+
+  @override
+  String get companyPaymentNone => 'Not specified';
+
+  @override
+  String get companyProLabore => 'Pro-labore (owner pay)';
+
+  @override
+  String get companyProLaboreIncluded => 'Pro-labore (included)';
+
+  @override
   String get cancel => 'Cancel';
 }

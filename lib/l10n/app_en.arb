@@ -1107,5 +1107,9 @@
   "companyDreTaxNote": "Taxes not deducted — see the estimate on the company panel.",
   "companyCnaeLabel": "CNAE (optional)",
   "companyMonthlyDas": "Monthly DAS (estimate)",
+  "companyPaymentMethod": "Payment method",
+  "companyPaymentNone": "Not specified",
+  "companyProLabore": "Pro-labore (owner pay)",
+  "companyProLaboreIncluded": "Pro-labore (included)",
   "cancel": "Cancel"
 }

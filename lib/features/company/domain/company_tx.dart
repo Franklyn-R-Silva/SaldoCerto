@@ -12,6 +12,28 @@ enum CompanyTxStatus {
       raw == 'pending' ? CompanyTxStatus.pending : CompanyTxStatus.settled;
 }
 
+/// How the money moved. Persisted as its [name]; null when unspecified.
+enum PaymentMethod {
+  dinheiro,
+  pix,
+  debito,
+  credito,
+  boleto,
+  transferencia,
+  cheque;
+
+  static PaymentMethod? fromName(String? raw) => switch (raw) {
+        'dinheiro' => PaymentMethod.dinheiro,
+        'pix' => PaymentMethod.pix,
+        'debito' => PaymentMethod.debito,
+        'credito' => PaymentMethod.credito,
+        'boleto' => PaymentMethod.boleto,
+        'transferencia' => PaymentMethod.transferencia,
+        'cheque' => PaymentMethod.cheque,
+        _ => null,
+      };
+}
+
 /// A company ledger entry (expense or income), optionally with a due date for
 /// accounts payable/receivable. Mirrors `company_transactions`.
 class CompanyTx {
@@ -26,6 +48,8 @@ class CompanyTx {
     this.type = TxType.expense,
     this.dueDate,
     this.status = CompanyTxStatus.settled,
+    this.paymentMethod,
+    this.isProLabore = false,
   });
 
   final String id;
@@ -38,6 +62,13 @@ class CompanyTx {
   final TxType type;
   final DateTime? dueDate;
   final CompanyTxStatus status;
+
+  /// How the money moved (migration 0036); null when unspecified.
+  final PaymentMethod? paymentMethod;
+
+  /// Whether this expense is a pró-labore withdrawal (migration 0036). Kept
+  /// distinct from ordinary expenses and from profit distribution.
+  final bool isProLabore;
 
   bool get isExpense => type == TxType.expense;
   bool get isIncome => type == TxType.income;
@@ -57,6 +88,8 @@ class CompanyTx {
           ? DateTime.parse(map['due_date'] as String)
           : null,
       status: CompanyTxStatus.fromName(map['status'] as String?),
+      paymentMethod: PaymentMethod.fromName(map['payment_method'] as String?),
+      isProLabore: (map['is_pro_labore'] as bool?) ?? false,
     );
   }
 
@@ -71,6 +104,8 @@ class CompanyTx {
     TxType type = TxType.expense,
     DateTime? dueDate,
     CompanyTxStatus status = CompanyTxStatus.settled,
+    PaymentMethod? paymentMethod,
+    bool isProLabore = false,
   }) {
     return {
       'company_id': companyId,
@@ -82,6 +117,8 @@ class CompanyTx {
       'type': type.name,
       if (dueDate != null) 'due_date': Formatters.isoDate(dueDate),
       'status': status.name,
+      'payment_method': ?paymentMethod?.name,
+      'is_pro_labore': isProLabore,
     };
   }
 }

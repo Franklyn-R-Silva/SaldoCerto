@@ -6465,6 +6465,30 @@ abstract class AppLocalizations {
   /// **'DAS mensal (estimativa)'**
   String get companyMonthlyDas;
 
+  /// No description provided for @companyPaymentMethod.
+  ///
+  /// In pt, this message translates to:
+  /// **'Forma de pagamento'**
+  String get companyPaymentMethod;
+
+  /// No description provided for @companyPaymentNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não informar'**
+  String get companyPaymentNone;
+
+  /// No description provided for @companyProLabore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pró-labore'**
+  String get companyProLabore;
+
+  /// No description provided for @companyProLaboreIncluded.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pró-labore (incluído)'**
+  String get companyProLaboreIncluded;
+
   /// No description provided for @cancel.
   ///
   /// In pt, this message translates to:

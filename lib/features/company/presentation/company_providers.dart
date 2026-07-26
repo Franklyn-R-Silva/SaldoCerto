@@ -65,6 +65,8 @@ class CompanyTransactionsController extends AsyncNotifier<List<CompanyTx>> {
     TxType type = TxType.expense,
     DateTime? dueDate,
     CompanyTxStatus status = CompanyTxStatus.settled,
+    PaymentMethod? paymentMethod,
+    bool isProLabore = false,
   }) async {
     final companyId = _companyId;
     if (companyId == null) {
@@ -79,6 +81,8 @@ class CompanyTransactionsController extends AsyncNotifier<List<CompanyTx>> {
       type: type,
       dueDate: dueDate,
       status: status,
+      paymentMethod: paymentMethod,
+      isProLabore: isProLabore,
     );
     await _reload();
     return id;
@@ -93,6 +97,8 @@ class CompanyTransactionsController extends AsyncNotifier<List<CompanyTx>> {
     required TxType type,
     DateTime? dueDate,
     CompanyTxStatus status = CompanyTxStatus.settled,
+    PaymentMethod? paymentMethod,
+    bool isProLabore = false,
   }) async {
     await _repo.update(
       id: id,
@@ -103,6 +109,8 @@ class CompanyTransactionsController extends AsyncNotifier<List<CompanyTx>> {
       type: type,
       dueDate: dueDate,
       status: status,
+      paymentMethod: paymentMethod,
+      isProLabore: isProLabore,
     );
     ref.invalidate(companyPendingProvider);
     await _reload();
@@ -236,6 +244,15 @@ final companyIncomeProvider = Provider<double>((ref) {
 final companyExpenseProvider = Provider<double>((ref) {
   return _settledMonthTx(ref)
       .where((t) => t.isExpense)
+      .fold<double>(0, (sum, t) => sum + t.amount);
+});
+
+/// Pró-labore withdrawn this month (settled expenses flagged as pró-labore).
+/// Shown apart from ordinary expenses because it carries INSS/IRRF effects and
+/// is distinct from a profit distribution.
+final companyProLaboreProvider = Provider<double>((ref) {
+  return _settledMonthTx(ref)
+      .where((t) => t.isExpense && t.isProLabore)
       .fold<double>(0, (sum, t) => sum + t.amount);
 });
 
