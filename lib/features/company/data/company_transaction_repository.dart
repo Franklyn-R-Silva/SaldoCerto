@@ -63,6 +63,43 @@ class CompanyTransactionRepository {
     );
   }
 
+  /// Settled income entries of [companyId] in the year-to-date window
+  /// [Jan 1 of asOf's year, first day after asOf's month), used to project
+  /// annual revenue from the actual run rate instead of one month × 12.
+  Future<List<CompanyTx>> fetchSettledIncomeYtd(String companyId, DateTime asOf) {
+    final startIso = Formatters.isoDate(DateTime(asOf.year, 1, 1));
+    final endIso = Formatters.isoDate(DateTime(asOf.year, asOf.month + 1, 1));
+    return _gateway.readList(
+      entity: kEntityCompanyTransactions,
+      userId: _uid,
+      remote: () async {
+        final rows = await _client
+            .from('company_transactions')
+            .select()
+            .eq('company_id', companyId)
+            .eq('status', 'settled')
+            .eq('type', 'income')
+            .gte('occurred_on', startIso)
+            .lt('occurred_on', endIso);
+        return rows.cast<Map<String, dynamic>>();
+      },
+      cached: () async {
+        final docs =
+            await _gateway.cachedDocs(kEntityCompanyTransactions, _uid);
+        return docs.where((d) {
+          if (d['company_id'] != companyId) return false;
+          if (d['status'] != 'settled' || d['type'] != 'income') return false;
+          final on = d['occurred_on'] as String?;
+          return on != null &&
+              on.compareTo(startIso) >= 0 &&
+              on.compareTo(endIso) < 0;
+        }).toList();
+      },
+      fromMap: CompanyTx.fromMap,
+      idOf: (d) => d['id'] as String,
+    );
+  }
+
   /// Pending payables/receivables of [companyId] (earliest due date first).
   Future<List<CompanyTx>> fetchPending(String companyId) {
     return _gateway.readList(

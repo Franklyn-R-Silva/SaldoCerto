@@ -3391,6 +3391,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get companyEstimateDisclaimer => 'Estimativa aproximada — não é cálculo oficial.';
 
   @override
+  String companyCeilingWarning(String pct) {
+    return 'Projeção anual em $pct% do teto do regime.';
+  }
+
+  @override
+  String companyCeilingExceeded(String pct) {
+    return 'Projeção anual acima do teto do regime ($pct%).';
+  }
+
+  @override
   String get companyMembersTitle => 'Membros';
 
   @override

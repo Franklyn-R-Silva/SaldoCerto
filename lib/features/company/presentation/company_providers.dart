@@ -163,6 +163,42 @@ final companyAgingProvider = Provider<CompanyAging>((ref) {
   return computeCompanyAging(pending, DateTime.now());
 });
 
+/// Year-to-date revenue and a run-rate annual projection: instead of naively
+/// multiplying one month by 12, it averages the revenue booked so far this year
+/// over the months elapsed and scales that to 12. `monthsElapsed` is the number
+/// of calendar months from January through the selected month (min 1).
+typedef RevenueProjection = ({
+  double ytdRevenue,
+  int monthsElapsed,
+  double projectedAnnual,
+});
+
+/// Pure projection so it is unit-testable without a container. [monthsElapsed]
+/// is clamped to at least 1 to avoid a divide-by-zero.
+RevenueProjection projectAnnualRevenue(double ytdRevenue, int monthsElapsed) {
+  final months = monthsElapsed <= 0 ? 1 : monthsElapsed;
+  return (
+    ytdRevenue: ytdRevenue,
+    monthsElapsed: months,
+    projectedAnnual: ytdRevenue / months * 12,
+  );
+}
+
+/// Settled income booked from January through the selected month, projected to
+/// a full year. Re-keyed on account + active context + month.
+final companyRevenueProjectionProvider =
+    FutureProvider<RevenueProjection>((ref) async {
+  ref.watch(authUserIdProvider);
+  final companyId = ref.watch(activeContextProvider).companyId;
+  final month = ref.watch(selectedMonthProvider);
+  if (companyId == null) return projectAnnualRevenue(0, month.month);
+  final ytd = await ref
+      .watch(companyTransactionRepositoryProvider)
+      .fetchSettledIncomeYtd(companyId, month);
+  final revenue = ytd.fold<double>(0, (sum, t) => sum + t.amount);
+  return projectAnnualRevenue(revenue, month.month);
+});
+
 // --- Derived dashboard values (settled entries in the selected month) --------
 
 List<CompanyTx> _settledMonthTx(Ref ref) {
@@ -199,9 +235,9 @@ final companyMarginProvider = Provider<double>((ref) {
 
 /// A rough revenue/tax snapshot for the active company's regime.
 ///
-/// Approximation (labeled as such in the UI): annualizes the current month's
-/// revenue (×12) against the regime's yearly ceiling, and estimates a tax
-/// reserve. NOT an official tax calculation — a planning hint only.
+/// Approximation (labeled as such in the UI): projects annual revenue from the
+/// year-to-date run rate against the regime's yearly ceiling, and estimates a
+/// tax reserve. NOT an official tax calculation — a planning hint only.
 class CompanyBilling {
   const CompanyBilling({
     required this.regime,
@@ -229,7 +265,10 @@ class CompanyBilling {
 final companyBillingProvider = Provider<CompanyBilling>((ref) {
   final regime = ref.watch(activeCompanyProvider)?.taxRegime ?? TaxRegime.none;
   final monthRevenue = ref.watch(companyIncomeProvider);
-  final annualized = monthRevenue * 12;
+  // Project from the year-to-date run rate; fall back to month × 12 while the
+  // projection is still loading so the card never shows a blank ceiling.
+  final projection = ref.watch(companyRevenueProjectionProvider).asData?.value;
+  final annualized = projection?.projectedAnnual ?? (monthRevenue * 12);
   // Yearly ceilings (BRL): MEI R$81.000; Simples Nacional R$4.800.000.
   final ceiling = switch (regime) {
     TaxRegime.mei => 81000.0,

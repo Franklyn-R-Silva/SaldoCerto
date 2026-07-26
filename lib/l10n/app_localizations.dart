@@ -6111,6 +6111,18 @@ abstract class AppLocalizations {
   /// **'Estimativa aproximada — não é cálculo oficial.'**
   String get companyEstimateDisclaimer;
 
+  /// No description provided for @companyCeilingWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeção anual em {pct}% do teto do regime.'**
+  String companyCeilingWarning(String pct);
+
+  /// No description provided for @companyCeilingExceeded.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeção anual acima do teto do regime ({pct}%).'**
+  String companyCeilingExceeded(String pct);
+
   /// No description provided for @companyMembersTitle.
   ///
   /// In pt, this message translates to:
