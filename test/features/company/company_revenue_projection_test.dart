@@ -44,4 +44,30 @@ void main() {
       expect(p.projectedAnnual, 0);
     });
   });
+
+  group('monthsElapsedFor', () {
+    final now = DateTime(2026, 7, 15);
+
+    test('a current-year month counts January through that month', () {
+      expect(monthsElapsedFor(DateTime(2026, 3), now), 3);
+      expect(monthsElapsedFor(DateTime(2026, 7), now), 7);
+    });
+
+    test('a not-yet-reached month this year is capped at the current month', () {
+      // Viewing December while it is only July: real data spans 7 months, so the
+      // denominator must not jump to 12.
+      expect(monthsElapsedFor(DateTime(2026, 12), now), 7);
+    });
+
+    test('a prior year is complete → 12 months (no over-projection)', () {
+      // Regression: viewing March 2025 used to divide a full year's revenue by 3
+      // and ×12 (4× too high). A finished year projects to itself.
+      expect(monthsElapsedFor(DateTime(2025, 3), now), 12);
+      expect(monthsElapsedFor(DateTime(2025, 12), now), 12);
+    });
+
+    test('a future year has not started → clamp to 1 (revenue is 0 anyway)', () {
+      expect(monthsElapsedFor(DateTime(2027, 1), now), 1);
+    });
+  });
 }

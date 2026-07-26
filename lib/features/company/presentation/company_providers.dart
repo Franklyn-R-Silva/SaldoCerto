@@ -184,6 +184,21 @@ RevenueProjection projectAnnualRevenue(double ytdRevenue, int monthsElapsed) {
   );
 }
 
+/// How many months of real data the year containing [selected] has, as of
+/// [now] — the denominator for the run-rate projection.
+///
+/// A past year is already complete (12), so viewing e.g. March of last year no
+/// longer divides a full year's revenue by 3 and multiplies by 12 (a 4× overshoot
+/// — the Fase 1 bug). The current year counts January through the earlier of the
+/// selected or current month, so a settled month in the past scales from its own
+/// partial YTD while a not-yet-reached month is capped at today. A future year
+/// hasn't started (1; revenue is 0 then anyway).
+int monthsElapsedFor(DateTime selected, DateTime now) {
+  if (selected.year < now.year) return 12;
+  if (selected.year > now.year) return 1;
+  return selected.month < now.month ? selected.month : now.month;
+}
+
 /// Settled income booked from January through the selected month, projected to
 /// a full year. Re-keyed on account + active context + month.
 final companyRevenueProjectionProvider =
@@ -191,12 +206,13 @@ final companyRevenueProjectionProvider =
   ref.watch(authUserIdProvider);
   final companyId = ref.watch(activeContextProvider).companyId;
   final month = ref.watch(selectedMonthProvider);
-  if (companyId == null) return projectAnnualRevenue(0, month.month);
+  final months = monthsElapsedFor(month, DateTime.now());
+  if (companyId == null) return projectAnnualRevenue(0, months);
   final ytd = await ref
       .watch(companyTransactionRepositoryProvider)
       .fetchSettledIncomeYtd(companyId, month);
   final revenue = ytd.fold<double>(0, (sum, t) => sum + t.amount);
-  return projectAnnualRevenue(revenue, month.month);
+  return projectAnnualRevenue(revenue, months);
 });
 
 // --- Derived dashboard values (settled entries in the selected month) --------
