@@ -6489,6 +6489,72 @@ abstract class AppLocalizations {
   /// **'Pró-labore (incluído)'**
   String get companyProLaboreIncluded;
 
+  /// No description provided for @companyEditCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar categoria'**
+  String get companyEditCategory;
+
+  /// No description provided for @companyCategoryLimitField.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limite mensal (opcional)'**
+  String get companyCategoryLimitField;
+
+  /// No description provided for @companyCategoryLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limite: {value}'**
+  String companyCategoryLimit(String value);
+
+  /// No description provided for @companyCashFlowProjectionTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fluxo de caixa projetado'**
+  String get companyCashFlowProjectionTitle;
+
+  /// No description provided for @companyCashFlowOverdue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vencidos'**
+  String get companyCashFlowOverdue;
+
+  /// No description provided for @companyCashFlowNext7.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximos 7 dias'**
+  String get companyCashFlowNext7;
+
+  /// No description provided for @companyCashFlowNext30.
+  ///
+  /// In pt, this message translates to:
+  /// **'8 a 30 dias'**
+  String get companyCashFlowNext30;
+
+  /// No description provided for @companyCashFlowLater.
+  ///
+  /// In pt, this message translates to:
+  /// **'Após 30 dias'**
+  String get companyCashFlowLater;
+
+  /// No description provided for @companyCashFlowNoDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem vencimento'**
+  String get companyCashFlowNoDate;
+
+  /// No description provided for @companyCashFlowNet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saldo projetado'**
+  String get companyCashFlowNet;
+
+  /// No description provided for @companyCashFlowNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estimativa com base nos lançamentos pendentes.'**
+  String get companyCashFlowNote;
+
   /// No description provided for @cancel.
   ///
   /// In pt, this message translates to:

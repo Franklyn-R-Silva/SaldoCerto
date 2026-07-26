@@ -10,8 +10,11 @@ import '../data/company_repository.dart';
 import '../data/company_tax_rate_repository.dart';
 import '../data/company_transaction_repository.dart';
 import '../domain/company.dart';
+import '../domain/company_cash_flow.dart';
+import '../domain/company_category_spend.dart';
 import '../domain/company_tax_rate.dart';
 import '../domain/company_tx.dart';
+import 'company_categories_controller.dart';
 
 import '../../transactions/presentation/transactions_controller.dart'
     show selectedMonthProvider;
@@ -173,6 +176,14 @@ final companyAgingProvider = Provider<CompanyAging>((ref) {
   return computeCompanyAging(pending, DateTime.now());
 });
 
+/// Projected cash flow of the active company's open items, bucketed by due-date
+/// horizon (overdue / 7d / 30d / later / no date) relative to today. A planning
+/// hint drawn from the same pending payables/receivables as the aging figure.
+final companyCashFlowProvider = Provider<CashFlowProjection>((ref) {
+  final pending = ref.watch(companyPendingProvider).asData?.value ?? const [];
+  return projectCashFlow(pending, DateTime.now());
+});
+
 /// Year-to-date revenue and a run-rate annual projection: instead of naively
 /// multiplying one month by 12, it averages the revenue booked so far this year
 /// over the months elapsed and scales that to 12. `monthsElapsed` is the number
@@ -254,6 +265,16 @@ final companyProLaboreProvider = Provider<double>((ref) {
   return _settledMonthTx(ref)
       .where((t) => t.isExpense && t.isProLabore)
       .fold<double>(0, (sum, t) => sum + t.amount);
+});
+
+/// Spent-per-category for the selected month (settled expenses), joined to the
+/// active company's categories and sorted by spend. Drives the per-category
+/// limit bars on the categories screen.
+final companyCategorySpendProvider =
+    Provider<List<CompanyCategorySpend>>((ref) {
+  final cats =
+      ref.watch(companyCategoriesControllerProvider).asData?.value ?? const [];
+  return buildCategorySpend(cats, _settledMonthTx(ref));
 });
 
 /// Operating result this month (income − expense) — the profit/margin figure.

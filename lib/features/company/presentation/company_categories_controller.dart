@@ -36,6 +36,15 @@ class CompanyCategoriesController
     await _reload();
   }
 
+  Future<void> editCategory({
+    required String id,
+    required String name,
+    double? monthlyLimit,
+  }) async {
+    await _repo.update(id: id, name: name, monthlyLimit: monthlyLimit);
+    await _reload();
+  }
+
   Future<void> remove(String id) async {
     await _repo.delete(id);
     await _reload();

@@ -3579,5 +3579,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyProLaboreIncluded => 'Pro-labore (included)';
 
   @override
+  String get companyEditCategory => 'Edit category';
+
+  @override
+  String get companyCategoryLimitField => 'Monthly limit (optional)';
+
+  @override
+  String companyCategoryLimit(String value) {
+    return 'Limit: $value';
+  }
+
+  @override
+  String get companyCashFlowProjectionTitle => 'Projected cash flow';
+
+  @override
+  String get companyCashFlowOverdue => 'Overdue';
+
+  @override
+  String get companyCashFlowNext7 => 'Next 7 days';
+
+  @override
+  String get companyCashFlowNext30 => '8 to 30 days';
+
+  @override
+  String get companyCashFlowLater => 'After 30 days';
+
+  @override
+  String get companyCashFlowNoDate => 'No due date';
+
+  @override
+  String get companyCashFlowNet => 'Projected balance';
+
+  @override
+  String get companyCashFlowNote => 'Estimate based on pending entries.';
+
+  @override
   String get cancel => 'Cancel';
 }

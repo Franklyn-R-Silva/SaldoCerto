@@ -1111,5 +1111,17 @@
   "companyPaymentNone": "Not specified",
   "companyProLabore": "Pro-labore (owner pay)",
   "companyProLaboreIncluded": "Pro-labore (included)",
+  "companyEditCategory": "Edit category",
+  "companyCategoryLimitField": "Monthly limit (optional)",
+  "companyCategoryLimit": "Limit: {value}",
+  "@companyCategoryLimit": { "placeholders": { "value": { "type": "String" } } },
+  "companyCashFlowProjectionTitle": "Projected cash flow",
+  "companyCashFlowOverdue": "Overdue",
+  "companyCashFlowNext7": "Next 7 days",
+  "companyCashFlowNext30": "8 to 30 days",
+  "companyCashFlowLater": "After 30 days",
+  "companyCashFlowNoDate": "No due date",
+  "companyCashFlowNet": "Projected balance",
+  "companyCashFlowNote": "Estimate based on pending entries.",
   "cancel": "Cancel"
 }
