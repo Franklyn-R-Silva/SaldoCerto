@@ -3498,5 +3498,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyInviteSent => 'Invite sent by e-mail.';
 
   @override
+  String get companyRecurring => 'Recurring';
+
+  @override
+  String get companyReports => 'Reports';
+
+  @override
+  String get companyMembers => 'Members';
+
+  @override
+  String get companySettings => 'Company settings';
+
+  @override
+  String get companySwitchCompany => 'Switch company';
+
+  @override
+  String get companyComingSoon => 'Coming soon';
+
+  @override
+  String get companySettingsSaved => 'Company updated.';
+
+  @override
+  String get companyOnlyOwnerEdit => 'Only the owner or an admin can edit the company details.';
+
+  @override
   String get cancel => 'Cancel';
 }

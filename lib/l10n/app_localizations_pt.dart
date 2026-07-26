@@ -3503,5 +3503,29 @@ class AppLocalizationsPt extends AppLocalizations {
   String get companyInviteSent => 'Convite enviado por e-mail.';
 
   @override
+  String get companyRecurring => 'Recorrentes';
+
+  @override
+  String get companyReports => 'Relatórios';
+
+  @override
+  String get companyMembers => 'Membros';
+
+  @override
+  String get companySettings => 'Configurações da empresa';
+
+  @override
+  String get companySwitchCompany => 'Trocar empresa';
+
+  @override
+  String get companyComingSoon => 'Em breve';
+
+  @override
+  String get companySettingsSaved => 'Empresa atualizada.';
+
+  @override
+  String get companyOnlyOwnerEdit => 'Apenas o proprietário ou administrador pode editar os dados da empresa.';
+
+  @override
   String get cancel => 'Cancelar';
 }

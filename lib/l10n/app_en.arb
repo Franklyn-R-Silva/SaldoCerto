@@ -1084,5 +1084,13 @@
   "companyInviteByEmail": "Invite by e-mail",
   "companyInviteEmailLabel": "Guest e-mail",
   "companyInviteSent": "Invite sent by e-mail.",
+  "companyRecurring": "Recurring",
+  "companyReports": "Reports",
+  "companyMembers": "Members",
+  "companySettings": "Company settings",
+  "companySwitchCompany": "Switch company",
+  "companyComingSoon": "Coming soon",
+  "companySettingsSaved": "Company updated.",
+  "companyOnlyOwnerEdit": "Only the owner or an admin can edit the company details.",
   "cancel": "Cancel"
 }

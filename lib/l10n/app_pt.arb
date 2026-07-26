@@ -1171,5 +1171,13 @@
   "companyInviteByEmail": "Convidar por e-mail",
   "companyInviteEmailLabel": "E-mail do convidado",
   "companyInviteSent": "Convite enviado por e-mail.",
+  "companyRecurring": "Recorrentes",
+  "companyReports": "Relatórios",
+  "companyMembers": "Membros",
+  "companySettings": "Configurações da empresa",
+  "companySwitchCompany": "Trocar empresa",
+  "companyComingSoon": "Em breve",
+  "companySettingsSaved": "Empresa atualizada.",
+  "companyOnlyOwnerEdit": "Apenas o proprietário ou administrador pode editar os dados da empresa.",
   "cancel": "Cancelar"
 }
