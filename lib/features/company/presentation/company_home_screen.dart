@@ -9,10 +9,8 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
 import '../domain/company.dart';
+import 'company_month_bar.dart';
 import 'company_providers.dart';
-
-import '../../transactions/presentation/transactions_controller.dart'
-    show selectedMonthProvider;
 
 /// The company (business) home — a different dashboard from the personal
 /// "saldo seguro": cash flow, profit/margin, payables/receivables and a rough
@@ -25,28 +23,19 @@ class CompanyHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final company = ref.watch(activeCompanyProvider);
-    final month = ref.watch(selectedMonthProvider);
     final income = ref.watch(companyIncomeProvider);
     final expense = ref.watch(companyExpenseProvider);
     final net = ref.watch(companyNetProvider);
     final margin = ref.watch(companyMarginProvider);
     final billing = ref.watch(companyBillingProvider);
     final pending = ref.watch(companyPendingProvider).asData?.value ?? const [];
-
-    var payable = 0.0, receivable = 0.0;
-    for (final t in pending) {
-      if (t.isExpense) {
-        payable += t.amount;
-      } else {
-        receivable += t.amount;
-      }
-    }
+    final aging = ref.watch(companyAgingProvider);
 
     return ListView(
       controller: scrollController,
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        _MonthRow(month: month, ref: ref),
+        const CompanyMonthBar(),
         const SizedBox(height: AppSpacing.md),
         _CashFlowCard(income: income, expense: expense, net: net),
         const SizedBox(height: AppSpacing.md),
@@ -54,40 +43,12 @@ class CompanyHomeScreen extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         _PayablesCard(
             pendingCount: pending.length,
-            payable: payable,
-            receivable: receivable),
+            payable: aging.payable,
+            receivable: aging.receivable,
+            overdue: aging.overdue),
         const SizedBox(height: AppSpacing.md),
         if ((company?.taxRegime ?? TaxRegime.none) != TaxRegime.none)
           _BillingCard(billing: billing),
-      ],
-    );
-  }
-}
-
-class _MonthRow extends StatelessWidget {
-  const _MonthRow({required this.month, required this.ref});
-  final DateTime month;
-  final WidgetRef ref;
-
-  @override
-  Widget build(BuildContext context) {
-    final ctrl = ref.read(selectedMonthProvider.notifier);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        IconButton(
-          icon: const Icon(Icons.chevron_left_rounded),
-          onPressed: ctrl.previous,
-        ),
-        Text(Formatters.monthYear(month),
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700)),
-        IconButton(
-          icon: const Icon(Icons.chevron_right_rounded),
-          onPressed: ctrl.next,
-        ),
       ],
     );
   }
@@ -187,10 +148,12 @@ class _PayablesCard extends StatelessWidget {
   const _PayablesCard(
       {required this.pendingCount,
       required this.payable,
-      required this.receivable});
+      required this.receivable,
+      required this.overdue});
   final int pendingCount;
   final double payable;
   final double receivable;
+  final double overdue;
 
   @override
   Widget build(BuildContext context) {
@@ -216,6 +179,14 @@ class _PayablesCard extends StatelessWidget {
                   label: l10n.companyToReceive,
                   value: receivable,
                   color: AppColors.income),
+              if (overdue > 0) ...[
+                const Divider(height: AppSpacing.lg),
+                _Line(
+                    label: l10n.companyOverdue,
+                    value: overdue,
+                    color: AppColors.warning,
+                    bold: true),
+              ],
             ],
           ],
         ),

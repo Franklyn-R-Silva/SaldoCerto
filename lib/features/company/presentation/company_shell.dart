@@ -20,6 +20,7 @@ import 'company_categories_controller.dart';
 import 'company_categories_screen.dart';
 import 'company_home_screen.dart';
 import 'company_members_screen.dart';
+import 'company_month_bar.dart';
 import 'company_providers.dart';
 import 'mode_switch_button.dart';
 
@@ -151,41 +152,82 @@ class _NoCompanyView extends ConsumerWidget {
 class _EntriesList extends ConsumerWidget {
   const _EntriesList();
 
+  /// Long-press deletes an entry, but only after an explicit confirmation so a
+  /// stray press can't silently drop a ledger row. Confirms with a snackbar.
+  Future<void> _confirmDelete(
+      BuildContext context, WidgetRef ref, CompanyTx t) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        content: Text(l10n.companyDeleteEntry),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.companyDelete),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await ref
+        .read(companyTransactionsControllerProvider.notifier)
+        .remove(t.id);
+    if (context.mounted) {
+      showSuccessSnackBar(context, l10n.companyEntryDeleted);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final async = ref.watch(companyTransactionsControllerProvider);
-    return AsyncValueView<List<CompanyTx>>(
-      value: async,
-      onRetry: () => ref.invalidate(companyTransactionsControllerProvider),
-      data: (txs) {
-        if (txs.isEmpty) {
-          return Center(child: Text(l10n.companyNoEntries));
-        }
-        return ListView.separated(
-          itemCount: txs.length,
-          separatorBuilder: (_, _) => const Divider(height: 1),
-          itemBuilder: (context, i) {
-            final t = txs[i];
-            final color = t.isIncome ? AppColors.income : AppColors.expense;
-            return ListTile(
-              leading: Icon(
-                  t.isIncome
-                      ? Icons.south_west_rounded
-                      : Icons.north_east_rounded,
-                  color: color),
-              title: Text(t.description.isEmpty ? '—' : t.description),
-              subtitle: Text(Formatters.date(t.occurredOn)),
-              trailing: Text(Formatters.money(t.amount),
-                  style: TextStyle(color: color, fontWeight: FontWeight.w600)),
-              onTap: () => showCompanyEntrySheet(context, existing: t),
-              onLongPress: () => ref
-                  .read(companyTransactionsControllerProvider.notifier)
-                  .remove(t.id),
-            );
-          },
-        );
-      },
+    return Column(
+      children: [
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: CompanyMonthBar(),
+        ),
+        Expanded(
+          child: AsyncValueView<List<CompanyTx>>(
+            value: async,
+            onRetry: () =>
+                ref.invalidate(companyTransactionsControllerProvider),
+            data: (txs) {
+              if (txs.isEmpty) {
+                return Center(child: Text(l10n.companyNoEntries));
+              }
+              return ListView.separated(
+                itemCount: txs.length,
+                separatorBuilder: (_, _) => const Divider(height: 1),
+                itemBuilder: (context, i) {
+                  final t = txs[i];
+                  final color =
+                      t.isIncome ? AppColors.income : AppColors.expense;
+                  return ListTile(
+                    leading: Icon(
+                        t.isIncome
+                            ? Icons.south_west_rounded
+                            : Icons.north_east_rounded,
+                        color: color),
+                    title: Text(t.description.isEmpty ? '—' : t.description),
+                    subtitle: Text(Formatters.date(t.occurredOn)),
+                    trailing: Text(Formatters.money(t.amount),
+                        style: TextStyle(
+                            color: color, fontWeight: FontWeight.w600)),
+                    onTap: () => showCompanyEntrySheet(context, existing: t),
+                    onLongPress: () => _confirmDelete(context, ref, t),
+                  );
+                },
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
