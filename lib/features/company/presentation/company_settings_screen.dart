@@ -1,0 +1,154 @@
+// Flutter imports:
+import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+// Project imports:
+import 'package:saldocerto/l10n/app_localizations.dart';
+import '../../../app/theme/app_theme.dart';
+import '../../../core/error/error_mapper.dart';
+import '../../../core/widgets/app_snackbar.dart';
+import '../data/company_repository.dart';
+import '../domain/company.dart';
+import '../domain/company_member.dart';
+import 'company_providers.dart';
+
+/// Edits the active company's cadastro: name, CNPJ and tax regime. Only the
+/// owner or an admin can save — the fields are read-only for other members. The
+/// CNAE field arrives in Fase 2 (migration 0035) and is intentionally absent
+/// here so this screen needs no schema change.
+class CompanySettingsScreen extends ConsumerStatefulWidget {
+  const CompanySettingsScreen({super.key});
+
+  @override
+  ConsumerState<CompanySettingsScreen> createState() =>
+      _CompanySettingsScreenState();
+}
+
+class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
+  final _name = TextEditingController();
+  final _cnpj = TextEditingController();
+  TaxRegime _regime = TaxRegime.none;
+  bool _saving = false;
+  CompanyRole? _role;
+
+  @override
+  void initState() {
+    super.initState();
+    final company = ref.read(activeCompanyProvider);
+    if (company != null) {
+      _name.text = company.name;
+      _cnpj.text = company.cnpj ?? '';
+      _regime = company.taxRegime;
+    }
+    _loadRole();
+  }
+
+  Future<void> _loadRole() async {
+    final company = ref.read(activeCompanyProvider);
+    if (company == null) return;
+    try {
+      final role = await ref.read(companyRepositoryProvider).myRole(company.id);
+      if (mounted) setState(() => _role = role);
+    } catch (_) {
+      // A failed role read just leaves the form read-only; not fatal.
+    }
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _cnpj.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final company = ref.read(activeCompanyProvider);
+    final name = _name.text.trim();
+    if (company == null || name.isEmpty || _saving) return;
+    setState(() => _saving = true);
+    final l10n = AppLocalizations.of(context);
+    try {
+      await ref.read(companyRepositoryProvider).updateCompany(
+            id: company.id,
+            name: name,
+            cnpj: _cnpj.text.trim(),
+            taxRegime: _regime,
+          );
+      ref.invalidate(myCompaniesProvider);
+      if (!mounted) return;
+      showSuccessSnackBar(context, l10n.companySettingsSaved);
+      Navigator.of(context).pop();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showErrorSnackBar(context, localizeError(context, e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final canEdit = _role?.canManageMembers ?? false;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.companySettings)),
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        children: [
+          if (!canEdit)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: Text(
+                l10n.companyOnlyOwnerEdit,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(color: AppColors.warning),
+              ),
+            ),
+          TextField(
+            controller: _name,
+            enabled: canEdit,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(labelText: l10n.companyNameLabel),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            controller: _cnpj,
+            enabled: canEdit,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: l10n.companyCnpjLabel),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          DropdownButtonFormField<TaxRegime>(
+            initialValue: _regime,
+            decoration: InputDecoration(labelText: l10n.companyTaxRegimeLabel),
+            items: [
+              DropdownMenuItem(
+                  value: TaxRegime.none, child: Text(l10n.companyRegimeNone)),
+              DropdownMenuItem(
+                  value: TaxRegime.mei, child: Text(l10n.companyRegimeMei)),
+              DropdownMenuItem(
+                  value: TaxRegime.simples,
+                  child: Text(l10n.companyRegimeSimples)),
+            ],
+            onChanged: canEdit
+                ? (v) => setState(() => _regime = v ?? TaxRegime.none)
+                : null,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton(
+            onPressed: (!canEdit || _saving) ? null : _submit,
+            child: _saving
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : Text(l10n.companySave),
+          ),
+        ],
+      ),
+    );
+  }
+}

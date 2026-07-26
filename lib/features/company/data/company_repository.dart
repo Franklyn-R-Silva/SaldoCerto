@@ -75,6 +75,27 @@ class CompanyRepository {
     }
   }
 
+  /// Updates [id]'s cadastro (name, CNPJ, tax regime). RLS on `companies`
+  /// allows only the owner/admin to write; other members get a [Failure]. The
+  /// company list is mirrored offline, so callers should invalidate
+  /// `myCompaniesProvider` afterwards to refresh it.
+  Future<void> updateCompany({
+    required String id,
+    required String name,
+    String? cnpj,
+    TaxRegime taxRegime = TaxRegime.none,
+  }) async {
+    try {
+      await _client.from('companies').update({
+        'name': name,
+        'cnpj': (cnpj == null || cnpj.isEmpty) ? null : cnpj,
+        'tax_regime': taxRegime.name,
+      }).eq('id', id);
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
   /// The membership roster of [companyId] (RLS: only members can read it).
   Future<List<CompanyMember>> fetchMembers(String companyId) async {
     try {

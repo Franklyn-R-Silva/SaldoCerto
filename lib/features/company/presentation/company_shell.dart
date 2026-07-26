@@ -17,7 +17,7 @@ import '../../transactions/domain/transaction.dart' show TxType;
 import '../domain/company_category.dart';
 import '../domain/company_tx.dart';
 import 'company_categories_controller.dart';
-import 'company_categories_screen.dart';
+import 'company_drawer.dart';
 import 'company_home_screen.dart';
 import 'company_members_screen.dart';
 import 'company_month_bar.dart';
@@ -62,20 +62,11 @@ class _CompanyShellState extends ConsumerState<CompanyShell> {
       l10n.companyTabManage,
     ];
     return Scaffold(
+      drawer: const CompanyDrawer(),
       appBar: AppBar(
         title: Text(_index == 0 ? company.name : titles[_index],
             style: const TextStyle(fontWeight: FontWeight.w700)),
-        actions: [
-          IconButton(
-            tooltip: l10n.companyCategories,
-            icon: const Icon(Icons.category_rounded),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                  builder: (_) => const CompanyCategoriesScreen()),
-            ),
-          ),
-          const ModeSwitchButton(),
-        ],
+        actions: const [ModeSwitchButton()],
       ),
       floatingActionButton: _index < 3
           ? FloatingActionButton(

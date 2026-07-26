@@ -3386,6 +3386,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyEstimateDisclaimer => 'Rough estimate — not an official calculation.';
 
   @override
+  String companyCeilingWarning(String pct) {
+    return 'Annual projection at $pct% of the regime ceiling.';
+  }
+
+  @override
+  String companyCeilingExceeded(String pct) {
+    return 'Annual projection above the regime ceiling ($pct%).';
+  }
+
+  @override
   String get companyMembersTitle => 'Members';
 
   @override
@@ -3486,6 +3496,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get companyInviteSent => 'Invite sent by e-mail.';
+
+  @override
+  String get companyRecurring => 'Recurring';
+
+  @override
+  String get companyReports => 'Reports';
+
+  @override
+  String get companyMembers => 'Members';
+
+  @override
+  String get companySettings => 'Company settings';
+
+  @override
+  String get companySwitchCompany => 'Switch company';
+
+  @override
+  String get companyComingSoon => 'Coming soon';
+
+  @override
+  String get companySettingsSaved => 'Company updated.';
+
+  @override
+  String get companyOnlyOwnerEdit => 'Only the owner or an admin can edit the company details.';
 
   @override
   String get cancel => 'Cancel';

@@ -6111,6 +6111,18 @@ abstract class AppLocalizations {
   /// **'Estimativa aproximada — não é cálculo oficial.'**
   String get companyEstimateDisclaimer;
 
+  /// No description provided for @companyCeilingWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeção anual em {pct}% do teto do regime.'**
+  String companyCeilingWarning(String pct);
+
+  /// No description provided for @companyCeilingExceeded.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeção anual acima do teto do regime ({pct}%).'**
+  String companyCeilingExceeded(String pct);
+
   /// No description provided for @companyMembersTitle.
   ///
   /// In pt, this message translates to:
@@ -6314,6 +6326,54 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Convite enviado por e-mail.'**
   String get companyInviteSent;
+
+  /// No description provided for @companyRecurring.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recorrentes'**
+  String get companyRecurring;
+
+  /// No description provided for @companyReports.
+  ///
+  /// In pt, this message translates to:
+  /// **'Relatórios'**
+  String get companyReports;
+
+  /// No description provided for @companyMembers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Membros'**
+  String get companyMembers;
+
+  /// No description provided for @companySettings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurações da empresa'**
+  String get companySettings;
+
+  /// No description provided for @companySwitchCompany.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar empresa'**
+  String get companySwitchCompany;
+
+  /// No description provided for @companyComingSoon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em breve'**
+  String get companyComingSoon;
+
+  /// No description provided for @companySettingsSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Empresa atualizada.'**
+  String get companySettingsSaved;
+
+  /// No description provided for @companyOnlyOwnerEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apenas o proprietário ou administrador pode editar os dados da empresa.'**
+  String get companyOnlyOwnerEdit;
 
   /// No description provided for @cancel.
   ///

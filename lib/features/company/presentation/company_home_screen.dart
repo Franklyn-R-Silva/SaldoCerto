@@ -218,20 +218,40 @@ class _BillingCard extends StatelessWidget {
                 label: l10n.companyMonthRevenue,
                 value: billing.monthRevenue,
                 color: AppColors.income),
-            if (billing.annualCeiling != null) ...[
+            if (billing.annualCeiling case final ceiling?) ...[
               const SizedBox(height: AppSpacing.sm),
               LinearProgressIndicator(
                 value: billing.ceilingUsage,
                 minHeight: 8,
                 borderRadius: BorderRadius.circular(4),
+                color: billing.annualizedRevenue >= ceiling
+                    ? AppColors.expense
+                    : (billing.ceilingUsage >= 0.8 ? AppColors.warning : null),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 l10n.companyAnnualProjection(
                     Formatters.money(billing.annualizedRevenue),
-                    Formatters.money(billing.annualCeiling!)),
+                    Formatters.money(ceiling)),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+              if (billing.ceilingUsage >= 0.8) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  billing.annualizedRevenue >= ceiling
+                      ? l10n.companyCeilingExceeded(
+                          (billing.annualizedRevenue / ceiling * 100)
+                              .toStringAsFixed(0))
+                      : l10n.companyCeilingWarning(
+                          (billing.annualizedRevenue / ceiling * 100)
+                              .toStringAsFixed(0)),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: billing.annualizedRevenue >= ceiling
+                          ? AppColors.expense
+                          : AppColors.warning,
+                      fontWeight: FontWeight.w600),
+                ),
+              ],
             ],
             if (billing.taxReserve > 0) ...[
               const SizedBox(height: AppSpacing.sm),
