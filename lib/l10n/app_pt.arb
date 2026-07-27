@@ -1198,5 +1198,17 @@
   "companyPaymentNone": "Não informar",
   "companyProLabore": "Pró-labore",
   "companyProLaboreIncluded": "Pró-labore (incluído)",
+  "companyEditCategory": "Editar categoria",
+  "companyCategoryLimitField": "Limite mensal (opcional)",
+  "companyCategoryLimit": "Limite: {value}",
+  "@companyCategoryLimit": { "placeholders": { "value": { "type": "String" } } },
+  "companyCashFlowProjectionTitle": "Fluxo de caixa projetado",
+  "companyCashFlowOverdue": "Vencidos",
+  "companyCashFlowNext7": "Próximos 7 dias",
+  "companyCashFlowNext30": "8 a 30 dias",
+  "companyCashFlowLater": "Após 30 dias",
+  "companyCashFlowNoDate": "Sem vencimento",
+  "companyCashFlowNet": "Saldo projetado",
+  "companyCashFlowNote": "Estimativa com base nos lançamentos pendentes.",
   "cancel": "Cancelar"
 }

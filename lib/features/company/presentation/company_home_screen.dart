@@ -9,6 +9,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
 import '../domain/company.dart';
+import '../domain/company_cash_flow.dart';
 import 'company_month_bar.dart';
 import 'company_providers.dart';
 
@@ -31,6 +32,7 @@ class CompanyHomeScreen extends ConsumerWidget {
     final billing = ref.watch(companyBillingProvider);
     final pending = ref.watch(companyPendingProvider).asData?.value ?? const [];
     final aging = ref.watch(companyAgingProvider);
+    final cashFlow = ref.watch(companyCashFlowProvider);
 
     return ListView(
       controller: scrollController,
@@ -48,6 +50,10 @@ class CompanyHomeScreen extends ConsumerWidget {
             payable: aging.payable,
             receivable: aging.receivable,
             overdue: aging.overdue),
+        if (pending.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          _CashFlowProjectionCard(projection: cashFlow),
+        ],
         const SizedBox(height: AppSpacing.md),
         if ((company?.taxRegime ?? TaxRegime.none) != TaxRegime.none)
           _BillingCard(billing: billing),
@@ -202,6 +208,62 @@ class _PayablesCard extends StatelessWidget {
                     bold: true),
               ],
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Projected cash flow: pending payables/receivables bucketed by due-date
+/// horizon, with the net expected movement in each. A planning hint, not a
+/// guaranteed forecast — it only reflects items already logged as pending.
+class _CashFlowProjectionCard extends StatelessWidget {
+  const _CashFlowProjectionCard({required this.projection});
+  final CashFlowProjection projection;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final rows = <(String, CashFlowBucket, Color?)>[
+      (l10n.companyCashFlowOverdue, projection.overdue, AppColors.warning),
+      (l10n.companyCashFlowNext7, projection.next7, null),
+      (l10n.companyCashFlowNext30, projection.next30, null),
+      (l10n.companyCashFlowLater, projection.later, null),
+      (l10n.companyCashFlowNoDate, projection.noDate, null),
+    ];
+    final net = projection.netTotal;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.companyCashFlowProjectionTitle,
+                style: theme.textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.sm),
+            for (final (label, bucket, accent) in rows)
+              if (!bucket.isEmpty)
+                _Line(
+                  label: label,
+                  value: bucket.net,
+                  color: accent ??
+                      (bucket.net >= 0
+                          ? AppColors.income
+                          : AppColors.expense),
+                ),
+            const Divider(height: AppSpacing.lg),
+            _Line(
+              label: l10n.companyCashFlowNet,
+              value: net,
+              color: net >= 0 ? AppColors.income : AppColors.expense,
+              bold: true,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(l10n.companyCashFlowNote,
+                style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant)),
           ],
         ),
       ),

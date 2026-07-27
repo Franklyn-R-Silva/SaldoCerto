@@ -62,6 +62,21 @@ class CompanyCategoryRepository {
     );
   }
 
+  /// Updates a category's name and monthly limit. A null [monthlyLimit] clears
+  /// the limit (persisted as NULL).
+  Future<void> update({
+    required String id,
+    required String name,
+    double? monthlyLimit,
+  }) {
+    return _gateway.update(
+      kEntityCompanyCategories,
+      _uid,
+      id,
+      {'name': name, 'monthly_limit': monthlyLimit},
+    );
+  }
+
   Future<void> delete(String id) =>
       _gateway.delete(kEntityCompanyCategories, id);
 }
