@@ -5,14 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
+import 'package:saldocerto/core/privacy/privacy_provider.dart';
+import 'package:saldocerto/core/widgets/animations/animated_number.dart';
+import 'package:saldocerto/core/widgets/animations/animated_press_card.dart';
+import 'package:saldocerto/core/widgets/info_hint.dart';
+import 'package:saldocerto/features/dashboard/application/dashboard_providers.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
-import '../../../../app/theme/app_theme.dart';
-import '../../../../core/formatting/formatters.dart';
-import '../../../../core/privacy/privacy_provider.dart';
-import '../../../../core/widgets/animations/animated_number.dart';
-import '../../../../core/widgets/animations/animated_press_card.dart';
-import '../../../../core/widgets/info_hint.dart';
-import '../dashboard_providers.dart';
 
 /// "Hoje" and "Esta semana" spending — only meaningful for the current month.
 class PeriodSpendingCards extends ConsumerWidget {
@@ -110,17 +110,13 @@ class _PeriodCard extends ConsumerWidget {
                     ? Text(
                         Formatters.masked(),
                         key: ValueKey('hidden_$label'),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                       )
                     : AnimatedNumber(
                         key: ValueKey('visible_$label'),
                         value: value,
                         formatter: Formatters.money,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                       ),
               ),
             ],

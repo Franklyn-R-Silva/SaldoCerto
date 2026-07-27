@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
-import '../supabase/supabase_providers.dart';
-import 'user_scoped_prefs.dart';
+import 'package:saldocerto/core/session/user_scoped_prefs.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
 
 /// The app runs as "two apps in one": the personal finance app, and the company
 /// (business) app. [AppContext] is the currently active one — a second
@@ -18,9 +18,9 @@ sealed class AppContext {
 
   /// The active company id, or null when in personal mode.
   String? get companyId => switch (this) {
-        PersonalContext() => null,
-        CompanyContext(:final id) => id,
-      };
+    PersonalContext() => null,
+    CompanyContext(:final id) => id,
+  };
 
   bool get isCompany => this is CompanyContext;
 }
@@ -42,8 +42,7 @@ final class CompanyContext extends AppContext {
 /// on account change (see CLAUDE.md § "Account isolation"), so the selected
 /// company never carries over to another account on a shared device. A slow
 /// async read can't clobber a newer account — the load bails if the key changed.
-final activeContextProvider =
-    NotifierProvider<ActiveContext, AppContext>(ActiveContext.new);
+final activeContextProvider = NotifierProvider<ActiveContext, AppContext>(ActiveContext.new);
 
 class ActiveContext extends Notifier<AppContext> {
   static const _base = 'active_context';

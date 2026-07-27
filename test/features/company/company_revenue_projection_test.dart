@@ -2,7 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/company/presentation/company_providers.dart';
+import 'package:saldocerto/features/company/application/company_providers.dart';
 
 void main() {
   group('projectAnnualRevenue', () {

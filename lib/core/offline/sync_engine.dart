@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../logging/app_logger.dart';
-import '../supabase/supabase_providers.dart';
-import 'local_store.dart';
-import 'offline_entities.dart';
-import 'outbox_op.dart';
+import 'package:saldocerto/core/logging/app_logger.dart';
+import 'package:saldocerto/core/offline/local_store.dart';
+import 'package:saldocerto/core/offline/offline_entities.dart';
+import 'package:saldocerto/core/offline/outbox_op.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
 
 /// The on-device store, or null where offline persistence is unavailable
 /// (web, and tests that don't opt in). Overridden in `main()` on mobile after
@@ -98,19 +98,10 @@ class SyncEngine {
         // by their user column. Either way the mirror is stored under [userId].
         final rows = entity.companyScoped
             ? await _client.from(entity.table).select()
-            : await _client
-                .from(entity.table)
-                .select()
-                .eq(entity.userColumn, userId);
+            : await _client.from(entity.table).select().eq(entity.userColumn, userId);
         final docs = rows.cast<Map<String, dynamic>>();
         final protected = await _store.pendingIds(entity.table);
-        await _store.replaceEntity(
-          entity.table,
-          userId,
-          docs,
-          idOf: (d) => d['id'] as String,
-          protectedIds: protected,
-        );
+        await _store.replaceEntity(entity.table, userId, docs, idOf: (d) => d['id'] as String, protectedIds: protected);
       } catch (e) {
         // A single table failing (e.g. a not-yet-applied migration) must not
         // abort the whole pull; the rest still refresh.

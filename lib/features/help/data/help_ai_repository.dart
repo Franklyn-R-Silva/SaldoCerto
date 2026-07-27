@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/error/error_mapper.dart';
-import '../../../core/supabase/supabase_providers.dart';
+import 'package:saldocerto/core/error/error_mapper.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
 
 /// The AI's reply: the textual [answer] plus an optional [screen] id the app
 /// knows how to open (see `help_navigation.dart`). [screen] is null when the
@@ -21,8 +21,7 @@ class HelpAiRepository {
 
   Future<HelpAnswer> ask(String question) async {
     try {
-      final res = await _client.functions
-          .invoke('help', body: {'question': question});
+      final res = await _client.functions.invoke('help', body: {'question': question});
       final data = (res.data as Map?)?.cast<String, dynamic>() ?? const {};
       final screen = (data['screen'] as String?)?.trim();
       return (
@@ -36,4 +35,5 @@ class HelpAiRepository {
 }
 
 final helpAiRepositoryProvider = Provider<HelpAiRepository>(
-    (ref) => HelpAiRepository(ref.watch(supabaseClientProvider)));
+  (ref) => HelpAiRepository(ref.watch(supabaseClientProvider)),
+);

@@ -6,14 +6,14 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
-import '../core/formatting/currency_provider.dart';
-import '../core/security/lock_gate.dart';
-import '../l10n/app_localizations.dart';
-import 'locale_provider.dart';
-import 'router/app_router.dart';
-import 'theme/accent_color_provider.dart';
-import 'theme/app_theme.dart';
-import 'theme/theme_mode_provider.dart';
+import 'package:saldocerto/app/locale_provider.dart';
+import 'package:saldocerto/app/router/app_router.dart';
+import 'package:saldocerto/app/theme/accent_color_provider.dart';
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/app/theme/theme_mode_provider.dart';
+import 'package:saldocerto/core/formatting/currency_provider.dart';
+import 'package:saldocerto/core/security/lock_gate.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 class SaldoCertoApp extends ConsumerWidget {
   const SaldoCertoApp({super.key});
@@ -34,8 +34,7 @@ class SaldoCertoApp extends ConsumerWidget {
       routerConfig: router,
       // Above the router so the lock also covers login/onboarding; inside
       // MaterialApp so Theme/MediaQuery/Localizations are in scope.
-      builder: (context, child) =>
-          LockGate(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => LockGate(child: child ?? const SizedBox.shrink()),
       // `null` locale follows the system language (among the supported ones).
       locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,

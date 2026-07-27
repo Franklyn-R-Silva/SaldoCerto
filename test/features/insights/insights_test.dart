@@ -2,11 +2,11 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/budget/domain/category.dart';
-import 'package:saldocerto/features/insights/presentation/insights_controller.dart';
-import 'package:saldocerto/features/profile/domain/profile.dart';
-import 'package:saldocerto/features/recurring/domain/recurring_bill.dart';
-import 'package:saldocerto/features/transactions/domain/transaction.dart';
+import 'package:saldocerto/features/budget/domain/models/category.dart';
+import 'package:saldocerto/features/insights/application/insights_controller.dart';
+import 'package:saldocerto/features/profile/domain/models/profile.dart';
+import 'package:saldocerto/features/recurring/domain/models/recurring_bill.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
 
 final _month = DateTime(2026, 7, 1);
 

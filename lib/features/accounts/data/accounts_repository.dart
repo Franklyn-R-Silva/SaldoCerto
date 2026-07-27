@@ -3,17 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/error/error_mapper.dart';
-import '../../../core/error/failure.dart';
-import '../../../core/offline/offline_entities.dart';
-import '../../../core/offline/offline_gateway.dart';
-import '../../../core/offline/offline_sort.dart';
-import '../../../core/supabase/supabase_providers.dart';
-import '../domain/account.dart';
+import 'package:saldocerto/core/error/error_mapper.dart';
+import 'package:saldocerto/core/error/failure.dart';
+import 'package:saldocerto/core/offline/offline_entities.dart';
+import 'package:saldocerto/core/offline/offline_gateway.dart';
+import 'package:saldocerto/core/offline/offline_sort.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/accounts/domain/models/account.dart';
 
 final accountsRepositoryProvider = Provider<AccountsRepository>((ref) {
-  return AccountsRepository(
-      ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
+  return AccountsRepository(ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
 class AccountsRepository {
@@ -28,11 +27,7 @@ class AccountsRepository {
       entity: kEntityAccounts,
       userId: _uid,
       remote: () async {
-        final rows = await _client
-            .from('accounts')
-            .select()
-            .eq('user_id', _uid)
-            .order('created_at');
+        final rows = await _client.from('accounts').select().eq('user_id', _uid).order('created_at');
         return rows.cast<Map<String, dynamic>>();
       },
       cached: () async {
@@ -53,14 +48,8 @@ class AccountsRepository {
   /// in Dart from the cached `accounts` and `transactions` tables.
   Future<Map<String, double>> fetchBalances() async {
     try {
-      final rows = await _client
-          .from('account_balances')
-          .select('account_id, balance')
-          .eq('user_id', _uid);
-      return {
-        for (final r in rows)
-          r['account_id'] as String: (r['balance'] as num?)?.toDouble() ?? 0,
-      };
+      final rows = await _client.from('account_balances').select('account_id, balance').eq('user_id', _uid);
+      return {for (final r in rows) r['account_id'] as String: (r['balance'] as num?)?.toDouble() ?? 0};
     } catch (e) {
       final failure = mapError(e);
       if (failure.code != FailureCode.network || !_gateway.isOfflineCapable) {
@@ -76,8 +65,7 @@ class AccountsRepository {
     final accounts = await _gateway.cachedDocs(kEntityAccounts, _uid);
     final txs = await _gateway.cachedDocs(kEntityTransactions, _uid);
     final balances = <String, double>{
-      for (final a in accounts)
-        a['id'] as String: (a['opening_balance'] as num?)?.toDouble() ?? 0,
+      for (final a in accounts) a['id'] as String: (a['opening_balance'] as num?)?.toDouble() ?? 0,
     };
     for (final t in txs) {
       final accountId = t['account_id'] as String?;
@@ -92,9 +80,7 @@ class AccountsRepository {
     return balances;
   }
 
-  Future<void> create(Account account) =>
-      _gateway.insert(kEntityAccounts, _uid, account.toInsert(_uid));
+  Future<void> create(Account account) => _gateway.insert(kEntityAccounts, _uid, account.toInsert(_uid));
 
-  Future<void> update(Account account) =>
-      _gateway.update(kEntityAccounts, _uid, account.id, account.toUpdate());
+  Future<void> update(Account account) => _gateway.update(kEntityAccounts, _uid, account.id, account.toUpdate());
 }

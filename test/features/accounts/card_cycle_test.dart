@@ -2,8 +2,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/accounts/domain/account.dart';
-import 'package:saldocerto/features/accounts/presentation/accounts_providers.dart';
+import 'package:saldocerto/features/accounts/application/accounts_providers.dart';
+import 'package:saldocerto/features/accounts/domain/models/account.dart';
 
 Account _card({int? closing, int? due}) => Account(
       id: 'c',

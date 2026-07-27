@@ -2,8 +2,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/company/domain/company.dart';
-import 'package:saldocerto/features/company/domain/company_tax_rate.dart';
+import 'package:saldocerto/features/company/domain/models/company.dart';
+import 'package:saldocerto/features/company/domain/models/company_tax_rate.dart';
 
 void main() {
   group('taxRateFor', () {

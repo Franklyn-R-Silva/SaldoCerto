@@ -5,16 +5,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
-import 'package:saldocerto/features/calendar/presentation/calendar_view_prefs.dart';
-import 'package:saldocerto/features/dashboard/presentation/dashboard_view_prefs.dart';
-import 'package:saldocerto/features/home/presentation/biometric_prompt_provider.dart';
-import 'package:saldocerto/features/home/presentation/first_transaction_provider.dart';
-import 'package:saldocerto/features/home/presentation/plans_intro_provider.dart';
-import 'package:saldocerto/features/transactions/domain/transaction.dart';
-import 'package:saldocerto/features/transactions/domain/tx_template.dart';
-import 'package:saldocerto/features/transactions/presentation/transactions_controller.dart';
-import 'package:saldocerto/features/transactions/presentation/transactions_view_prefs.dart';
-import 'package:saldocerto/features/transactions/presentation/tx_templates_provider.dart';
+import 'package:saldocerto/features/calendar/application/calendar_view_prefs.dart';
+import 'package:saldocerto/features/dashboard/application/dashboard_view_prefs.dart';
+import 'package:saldocerto/features/home/application/biometric_prompt_provider.dart';
+import 'package:saldocerto/features/home/application/first_transaction_provider.dart';
+import 'package:saldocerto/features/home/application/plans_intro_provider.dart';
+import 'package:saldocerto/features/transactions/application/transactions_controller.dart';
+import 'package:saldocerto/features/transactions/application/transactions_view_prefs.dart';
+import 'package:saldocerto/features/transactions/application/tx_templates_provider.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
+import 'package:saldocerto/features/transactions/domain/models/tx_template.dart';
 
 /// A controllable stand-in for the signed-in user id, to simulate logging out of
 /// one account and into another on the same device.

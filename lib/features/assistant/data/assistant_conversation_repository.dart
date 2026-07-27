@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/error/error_mapper.dart';
-import '../../../core/supabase/supabase_providers.dart';
-import '../domain/conversation.dart';
+import 'package:saldocerto/core/error/error_mapper.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/assistant/domain/models/conversation.dart';
 
-final assistantConversationRepositoryProvider =
-    Provider<AssistantConversationRepository>(
-        (ref) => AssistantConversationRepository(ref.watch(supabaseClientProvider)));
+final assistantConversationRepositoryProvider = Provider<AssistantConversationRepository>(
+  (ref) => AssistantConversationRepository(ref.watch(supabaseClientProvider)),
+);
 
 /// Syncs the assistant conversation history to Supabase (table
 /// `assistant_conversations`, migration 0025) so it follows the account across

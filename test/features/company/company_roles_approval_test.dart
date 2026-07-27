@@ -2,10 +2,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/company/domain/company.dart';
-import 'package:saldocerto/features/company/domain/company_cost_center.dart';
-import 'package:saldocerto/features/company/domain/company_member.dart';
-import 'package:saldocerto/features/company/domain/company_tx.dart';
+import 'package:saldocerto/features/company/domain/models/company.dart';
+import 'package:saldocerto/features/company/domain/models/company_cost_center.dart';
+import 'package:saldocerto/features/company/domain/models/company_member.dart';
+import 'package:saldocerto/features/company/domain/models/company_tx.dart';
 
 void main() {
   group('CompanyRole', () {

@@ -3,15 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/offline/offline_entities.dart';
-import '../../../core/offline/offline_gateway.dart';
-import '../../../core/offline/offline_sort.dart';
-import '../../../core/supabase/supabase_providers.dart';
-import '../domain/category.dart';
+import 'package:saldocerto/core/offline/offline_entities.dart';
+import 'package:saldocerto/core/offline/offline_gateway.dart';
+import 'package:saldocerto/core/offline/offline_sort.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/budget/domain/models/category.dart';
 
 final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
-  return CategoryRepository(
-      ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
+  return CategoryRepository(ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
 /// The account's dedicated savings category (bucket = savings + savings icon),
@@ -35,11 +34,7 @@ class CategoryRepository {
       entity: kEntityCategories,
       userId: _uid,
       remote: () async {
-        final rows = await _client
-            .from('categories')
-            .select()
-            .eq('user_id', _uid)
-            .order('created_at');
+        final rows = await _client.from('categories').select().eq('user_id', _uid).order('created_at');
         return rows.cast<Map<String, dynamic>>();
       },
       cached: () async {
@@ -52,8 +47,7 @@ class CategoryRepository {
     );
   }
 
-  Future<void> create(Category category) =>
-      _gateway.insert(kEntityCategories, _uid, category.toInsert(_uid));
+  Future<void> create(Category category) => _gateway.insert(kEntityCategories, _uid, category.toInsert(_uid));
 
   /// The id of the account's savings category, creating one named [name] if it
   /// doesn't exist yet. Goal deposits attribute to it so the money lands in the
@@ -72,18 +66,13 @@ class CategoryRepository {
     return _gateway.insert(kEntityCategories, _uid, category.toInsert(_uid));
   }
 
-  Future<void> update(Category category) => _gateway.update(
-      kEntityCategories, _uid, category.id, category.toUpdate());
+  Future<void> update(Category category) => _gateway.update(kEntityCategories, _uid, category.id, category.toUpdate());
 
   Future<void> delete(String id) => _gateway.delete(kEntityCategories, id);
 
   /// Bulk insert used during onboarding for starter categories.
   Future<void> createMany(List<Category> categories) async {
     if (categories.isEmpty) return;
-    await _gateway.insertMany(
-      kEntityCategories,
-      _uid,
-      categories.map((c) => c.toInsert(_uid)).toList(),
-    );
+    await _gateway.insertMany(kEntityCategories, _uid, categories.map((c) => c.toInsert(_uid)).toList());
   }
 }

@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
+import 'package:saldocerto/core/privacy/privacy_provider.dart';
+import 'package:saldocerto/core/widgets/animations/animated_number.dart';
+import 'package:saldocerto/core/widgets/info_hint.dart';
+import 'package:saldocerto/features/dashboard/application/dashboard_providers.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
-import '../../../../app/theme/app_theme.dart';
-import '../../../../core/formatting/formatters.dart';
-import '../../../../core/privacy/privacy_provider.dart';
-import '../../../../core/widgets/animations/animated_number.dart';
-import '../../../../core/widgets/info_hint.dart';
-import '../dashboard_providers.dart';
 
 /// "Saldo seguro hoje" — the opinionated answer to the one question the app is
 /// repositioning around: *quanto ainda posso gastar hoje sem furar o mês?*
@@ -36,9 +36,7 @@ class SafeToSpendCard extends ConsumerWidget {
     final spentOut = !overBudget && data.remainingToday <= 0;
     // Green while there's headroom today; amber once the day's allowance is
     // used up; red when the whole month is already over budget.
-    final accent = overBudget
-        ? AppColors.expense
-        : (spentOut ? AppColors.warning : AppColors.income);
+    final accent = overBudget ? AppColors.expense : (spentOut ? AppColors.warning : AppColors.income);
 
     final String message;
     if (overBudget) {
@@ -80,12 +78,7 @@ class SafeToSpendCard extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              InfoHint(
-                title: l10n.infoSafeTitle,
-                message: l10n.infoSafeBody,
-                color: scheme.onSurfaceVariant,
-                size: 16,
-              ),
+              InfoHint(title: l10n.infoSafeTitle, message: l10n.infoSafeBody, color: scheme.onSurfaceVariant, size: 16),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -112,13 +105,7 @@ class SafeToSpendCard extends ConsumerWidget {
                   ),
           ),
           const SizedBox(height: 4),
-          Text(
-            message,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
-              height: 1.35,
-            ),
-          ),
+          Text(message, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant, height: 1.35)),
         ],
       ),
     );

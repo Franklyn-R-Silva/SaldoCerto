@@ -2,7 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/accounts/domain/account.dart';
+import 'package:saldocerto/features/accounts/domain/models/account.dart';
 
 void main() {
   group('Account.iconData', () {

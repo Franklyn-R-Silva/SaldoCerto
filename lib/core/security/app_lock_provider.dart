@@ -4,7 +4,7 @@ import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
-import '../logging/app_logger.dart';
+import 'package:saldocerto/core/logging/app_logger.dart';
 
 /// SharedPreferences key for the app-lock flag (shared with `main.dart`, which
 /// preloads it).
@@ -19,8 +19,7 @@ final appLockInitialProvider = Provider<bool>((_) => false);
 /// launch and whenever it returns from the background. Seeded from
 /// [appLockInitialProvider] (so it's correct at first frame — a security-
 /// sensitive requirement: an async load would leave content briefly unlocked).
-final appLockEnabledProvider =
-    NotifierProvider<AppLockController, bool>(AppLockController.new);
+final appLockEnabledProvider = NotifierProvider<AppLockController, bool>(AppLockController.new);
 
 class AppLockController extends Notifier<bool> {
   @override

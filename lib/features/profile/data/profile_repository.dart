@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/offline/offline_entities.dart';
-import '../../../core/offline/offline_gateway.dart';
-import '../../../core/supabase/supabase_providers.dart';
-import '../domain/profile.dart';
+import 'package:saldocerto/core/offline/offline_entities.dart';
+import 'package:saldocerto/core/offline/offline_gateway.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/profile/domain/models/profile.dart';
 
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
   return ProfileRepository(ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
@@ -62,8 +62,7 @@ class ProfileRepository {
 
   /// Mirrors the purchased plan (`free`/`no_ads`/`pro`) into the profile, so the
   /// entitlement is known server-side. Rides the offline gateway.
-  Future<void> setPlan(String plan) =>
-      _gateway.update(kEntityProfiles, _uid, _uid, {'plan': plan});
+  Future<void> setPlan(String plan) => _gateway.update(kEntityProfiles, _uid, _uid, {'plan': plan});
 
   /// Sets the active budgeting method (`none` / `m503020`). Rides the offline
   /// gateway; callers invalidate [profileProvider] to refresh.

@@ -5,19 +5,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/app/theme/theme_mode_provider.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/core/version/app_version.dart';
+import 'package:saldocerto/core/widgets/animations/animated_press_card.dart';
+import 'package:saldocerto/core/widgets/drawer/drawer_menu.dart';
+import 'package:saldocerto/core/widgets/drawer/drawer_model.dart';
+import 'package:saldocerto/core/widgets/drawer/drawer_providers.dart';
+import 'package:saldocerto/core/widgets/user_avatar.dart';
+import 'package:saldocerto/features/auth/application/auth_controller.dart';
+import 'package:saldocerto/features/profile/data/profile_repository.dart';
+import 'package:saldocerto/features/profile/presentation/widgets/edit_name_dialog.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
-import '../../app/theme/app_theme.dart';
-import '../../app/theme/theme_mode_provider.dart';
-import '../../features/auth/presentation/auth_controller.dart';
-import '../../features/profile/data/profile_repository.dart';
-import '../../features/profile/presentation/edit_name_dialog.dart';
-import '../supabase/supabase_providers.dart';
-import '../version/app_version.dart';
-import 'animations/animated_press_card.dart';
-import 'drawer/drawer_menu.dart';
-import 'drawer/drawer_model.dart';
-import 'drawer/drawer_providers.dart';
-import 'user_avatar.dart';
 
 const double _kRailWidth = 76;
 const double _kExpandedWidth = 300;
@@ -34,15 +34,13 @@ class AppDrawer extends ConsumerStatefulWidget {
   /// [buildDrawerSections]; the company shell passes its own builder so the
   /// chrome (header, search, rail, footer) stays identical between modes and
   /// only the destinations change — switching modes shows no visible difference.
-  final List<DrawerEntry> Function(
-      BuildContext context, WidgetRef ref, AppLocalizations l10n)? sectionsBuilder;
+  final List<DrawerEntry> Function(BuildContext context, WidgetRef ref, AppLocalizations l10n)? sectionsBuilder;
 
   /// Supplies WHO the drawer belongs to. Defaults to
   /// [buildPersonalDrawerHeader] (avatar + name + e-mail of the signed-in
   /// user); the company drawer passes the active company instead (logo + name
   /// + CNPJ). The layout around it is drawn by this widget either way.
-  final DrawerHeaderData Function(
-      BuildContext context, WidgetRef ref, AppLocalizations l10n)? headerBuilder;
+  final DrawerHeaderData Function(BuildContext context, WidgetRef ref, AppLocalizations l10n)? headerBuilder;
 
   @override
   ConsumerState<AppDrawer> createState() => _AppDrawerState();
@@ -94,13 +92,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
       decoration: BoxDecoration(
         color: scheme.surface,
         borderRadius: const BorderRadius.horizontal(right: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 16,
-            offset: const Offset(2, 0),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 16, offset: const Offset(2, 0))],
       ),
       // Lay the content out at its natural width regardless of the animating
       // container width, so the width tween never under-constrains it (no
@@ -131,10 +123,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 
   // ---- Header --------------------------------------------------------------
 
-  Widget _buildHeader(
-      bool collapsed, ColorScheme scheme, AppLocalizations l10n) {
-    final data =
-        (widget.headerBuilder ?? buildPersonalDrawerHeader)(context, ref, l10n);
+  Widget _buildHeader(bool collapsed, ColorScheme scheme, AppLocalizations l10n) {
+    final data = (widget.headerBuilder ?? buildPersonalDrawerHeader)(context, ref, l10n);
 
     if (collapsed) {
       return Padding(
@@ -146,8 +136,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
             IconButton(
               tooltip: l10n.drawerExpand,
               icon: const Icon(Icons.chevron_right_rounded),
-              onPressed: () =>
-                  ref.read(drawerCollapsedProvider.notifier).set(false),
+              onPressed: () => ref.read(drawerCollapsedProvider.notifier).set(false),
             ),
           ],
         ),
@@ -156,8 +145,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 
     final subtitle = data.subtitle ?? '';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md, AppSpacing.md, AppSpacing.sm, AppSpacing.sm),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.sm, AppSpacing.sm),
       child: Row(
         children: [
           Hero(tag: data.heroTag, child: data.avatar(24)),
@@ -174,16 +162,14 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                     data.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 16),
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
                   ),
                   if (subtitle.isNotEmpty)
                     Text(
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          color: scheme.onSurfaceVariant, fontSize: 12),
+                      style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
                     ),
                 ],
               ),
@@ -192,8 +178,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           IconButton(
             tooltip: l10n.drawerCollapse,
             icon: const Icon(Icons.chevron_left_rounded),
-            onPressed: () =>
-                ref.read(drawerCollapsedProvider.notifier).set(true),
+            onPressed: () => ref.read(drawerCollapsedProvider.notifier).set(true),
           ),
         ],
       ),
@@ -202,8 +187,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 
   // ---- Search --------------------------------------------------------------
 
-  Widget _buildSearch(
-      bool collapsed, ColorScheme scheme, AppLocalizations l10n) {
+  Widget _buildSearch(bool collapsed, ColorScheme scheme, AppLocalizations l10n) {
     if (collapsed) {
       return Padding(
         padding: const EdgeInsets.only(bottom: AppSpacing.xs),
@@ -212,15 +196,13 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           icon: const Icon(Icons.search_rounded),
           onPressed: () {
             ref.read(drawerCollapsedProvider.notifier).set(false);
-            WidgetsBinding.instance.addPostFrameCallback(
-                (_) => _searchFocus.requestFocus());
+            WidgetsBinding.instance.addPostFrameCallback((_) => _searchFocus.requestFocus());
           },
         ),
       );
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
       child: TextField(
         controller: _searchController,
         focusNode: _searchFocus,
@@ -241,10 +223,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                     setState(() => _query = '');
                   },
                 ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppRadii.md),
-            borderSide: BorderSide.none,
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadii.md), borderSide: BorderSide.none),
         ),
       ),
     );
@@ -252,10 +231,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 
   // ---- Menu ----------------------------------------------------------------
 
-  Widget _buildMenu(
-      bool collapsed, ColorScheme scheme, AppLocalizations l10n) {
-    final entries =
-        (widget.sectionsBuilder ?? buildDrawerSections)(context, ref, l10n);
+  Widget _buildMenu(bool collapsed, ColorScheme scheme, AppLocalizations l10n) {
+    final entries = (widget.sectionsBuilder ?? buildDrawerSections)(context, ref, l10n);
     final selected = ref.watch(drawerSelectedProvider);
 
     // Search mode: flatten to matching links (sections/group headers dropped).
@@ -272,77 +249,64 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
         return Center(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Text(l10n.drawerNoResults,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: scheme.onSurfaceVariant)),
+            child: Text(
+              l10n.drawerNoResults,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
           ),
         );
       }
       return ListView(
-        padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-        children: [
-          for (final link in matches)
-            _linkTile(link, selected == link.id, scheme, indent: false),
-        ],
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+        children: [for (final link in matches) _linkTile(link, selected == link.id, scheme, indent: false)],
       );
     }
 
     return ListView(
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-      children: [
-        for (final e in entries) _entry(e, collapsed, selected, scheme, l10n),
-      ],
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+      children: [for (final e in entries) _entry(e, collapsed, selected, scheme, l10n)],
     );
   }
 
-  Widget _entry(DrawerEntry e, bool collapsed, String? selected,
-      ColorScheme scheme, AppLocalizations l10n) {
+  Widget _entry(DrawerEntry e, bool collapsed, String? selected, ColorScheme scheme, AppLocalizations l10n) {
     return switch (e) {
-      DrawerSection(:final label) => collapsed
-          ? const Padding(
-              padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-              child: Divider(height: 1),
-            )
-          : Padding(
-              padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.sm, AppSpacing.md, AppSpacing.sm, AppSpacing.xs),
-              child: Text(
-                label.toUpperCase(),
-                style: TextStyle(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 11,
-                  letterSpacing: 1.0,
+      DrawerSection(:final label) =>
+        collapsed
+            ? const Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                child: Divider(height: 1),
+              )
+            : Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.md, AppSpacing.sm, AppSpacing.xs),
+                child: Text(
+                  label.toUpperCase(),
+                  style: TextStyle(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 11,
+                    letterSpacing: 1.0,
+                  ),
                 ),
               ),
-            ),
-      DrawerLink() => collapsed
-          ? _railLink(e, selected == e.id, scheme)
-          : _linkTile(e, selected == e.id, scheme, indent: false),
-      DrawerGroup() => collapsed
-          ? _railGroup(e, selected, scheme)
-          : _groupTile(e, selected, scheme),
+      DrawerLink() =>
+        collapsed ? _railLink(e, selected == e.id, scheme) : _linkTile(e, selected == e.id, scheme, indent: false),
+      DrawerGroup() => collapsed ? _railGroup(e, selected, scheme) : _groupTile(e, selected, scheme),
     };
   }
 
   // ---- Expanded tiles ------------------------------------------------------
 
-  Widget _linkTile(DrawerLink link, bool isSelected, ColorScheme scheme,
-      {required bool indent}) {
+  Widget _linkTile(DrawerLink link, bool isSelected, ColorScheme scheme, {required bool indent}) {
     final tint = link.danger ? scheme.error : scheme.onSurface;
     final fg = isSelected ? scheme.onPrimary : tint;
     return Padding(
-      padding: EdgeInsets.only(
-          bottom: 2, left: indent ? AppSpacing.lg : 0),
+      padding: EdgeInsets.only(bottom: 2, left: indent ? AppSpacing.lg : 0),
       child: AnimatedPressCard(
         onTap: () => _openLink(link),
         borderRadius: const BorderRadius.all(Radius.circular(AppRadii.md)),
         child: Container(
-          padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 12),
           decoration: BoxDecoration(
             color: isSelected ? scheme.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadii.md),
@@ -356,10 +320,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                   link.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: fg,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.w600, color: fg),
                 ),
               ),
               if (link.badge != null) _badge(link.badge!, isSelected, scheme),
@@ -378,14 +339,11 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           padding: const EdgeInsets.only(bottom: 2),
           child: AnimatedPressCard(
             onTap: () => setState(() {
-              open
-                  ? _expandedGroups.remove(group.id)
-                  : _expandedGroups.add(group.id);
+              open ? _expandedGroups.remove(group.id) : _expandedGroups.add(group.id);
             }),
             borderRadius: const BorderRadius.all(Radius.circular(AppRadii.md)),
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 12),
               child: Row(
                 children: [
                   Icon(group.icon, size: 20, color: scheme.onSurface),
@@ -398,13 +356,11 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
-                  if (group.badge != null)
-                    _badge(group.badge!, false, scheme),
+                  if (group.badge != null) _badge(group.badge!, false, scheme),
                   AnimatedRotation(
                     turns: open ? 0.5 : 0,
                     duration: AppMotion.base,
-                    child: Icon(Icons.keyboard_arrow_down_rounded,
-                        color: scheme.onSurfaceVariant),
+                    child: Icon(Icons.keyboard_arrow_down_rounded, color: scheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -418,9 +374,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           child: open
               ? Column(
                   children: [
-                    for (final child in group.children)
-                      _linkTile(child, selected == child.id, scheme,
-                          indent: true),
+                    for (final child in group.children) _linkTile(child, selected == child.id, scheme, indent: true),
                   ],
                 )
               : const SizedBox(width: double.infinity),
@@ -446,18 +400,14 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
   Widget _railGroup(DrawerGroup group, String? selected, ColorScheme scheme) {
     return MenuAnchor(
       style: MenuStyle(
-        backgroundColor:
-            WidgetStatePropertyAll(scheme.surfaceContainerHigh),
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.md))),
-        padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(vertical: AppSpacing.xs)),
+        backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerHigh),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md))),
+        padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: AppSpacing.xs)),
       ),
       menuChildren: [
         // Group name as a non-interactive header, like the reference flyout.
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md, AppSpacing.sm, AppSpacing.md, 4),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 4),
           child: Text(
             group.label,
             style: TextStyle(
@@ -489,16 +439,11 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 
   // ---- Footer --------------------------------------------------------------
 
-  Widget _buildFooter(
-      bool collapsed, ColorScheme scheme, AppLocalizations l10n) {
+  Widget _buildFooter(bool collapsed, ColorScheme scheme, AppLocalizations l10n) {
     final mode = ref.watch(themeModeProvider);
-    final platformDark =
-        MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-    final isDark =
-        mode == ThemeMode.dark || (mode == ThemeMode.system && platformDark);
-    void toggleTheme() => ref
-        .read(themeModeProvider.notifier)
-        .setMode(isDark ? ThemeMode.light : ThemeMode.dark);
+    final platformDark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    final isDark = mode == ThemeMode.dark || (mode == ThemeMode.system && platformDark);
+    void toggleTheme() => ref.read(themeModeProvider.notifier).setMode(isDark ? ThemeMode.light : ThemeMode.dark);
 
     if (collapsed) {
       return Padding(
@@ -507,9 +452,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           children: [
             IconButton(
               tooltip: l10n.drawerDarkMode,
-              icon: Icon(isDark
-                  ? Icons.dark_mode_rounded
-                  : Icons.light_mode_rounded),
+              icon: Icon(isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded),
               onPressed: toggleTheme,
             ),
             IconButton(
@@ -526,20 +469,17 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
           child: Row(
             children: [
               Icon(
-                  isDark
-                      ? Icons.dark_mode_rounded
-                      : Icons.light_mode_rounded,
-                  size: 20,
-                  color: scheme.onSurfaceVariant),
+                isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                size: 20,
+                color: scheme.onSurfaceVariant,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Text(l10n.drawerDarkMode,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                child: Text(l10n.drawerDarkMode, style: const TextStyle(fontWeight: FontWeight.w600)),
               ),
               Switch(value: isDark, onChanged: (_) => toggleTheme()),
             ],
@@ -551,15 +491,15 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
             onTap: _confirmSignOut,
             borderRadius: const BorderRadius.all(Radius.circular(AppRadii.md)),
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 12),
               child: Row(
                 children: [
                   Icon(Icons.logout_rounded, size: 20, color: scheme.error),
                   const SizedBox(width: AppSpacing.md),
-                  Text(l10n.drawerLogout,
-                      style: TextStyle(
-                          fontWeight: FontWeight.w600, color: scheme.error)),
+                  Text(
+                    l10n.drawerLogout,
+                    style: TextStyle(fontWeight: FontWeight.w600, color: scheme.error),
+                  ),
                 ],
               ),
             ),
@@ -569,8 +509,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           padding: const EdgeInsets.only(bottom: 8, top: 4),
           child: Text(
             version.isEmpty ? 'SaldoCerto' : 'SaldoCerto $version',
-            style: TextStyle(
-                color: scheme.onSurfaceVariant, fontSize: 11),
+            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 11),
           ),
         ),
       ],
@@ -594,14 +533,10 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     return Container(
       margin: const EdgeInsets.only(left: AppSpacing.sm),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(999),
-      ),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
       child: Text(
         label,
-        style: TextStyle(
-            color: fg, fontSize: 11, fontWeight: FontWeight.w800),
+        style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w800),
       ),
     );
   }
@@ -619,14 +554,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
         title: Text(l10n.drawerLogoutTitle),
         content: Text(l10n.drawerLogoutBody),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogCtx, false),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogCtx, true),
-            child: Text(l10n.drawerLogout),
-          ),
+          TextButton(onPressed: () => Navigator.pop(dialogCtx, false), child: Text(l10n.commonCancel)),
+          FilledButton(onPressed: () => Navigator.pop(dialogCtx, true), child: Text(l10n.drawerLogout)),
         ],
       ),
     );
@@ -640,8 +569,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 /// e-mail, with a tap that opens the rename dialog. This is [AppDrawer]'s
 /// default header — the company drawer supplies its own (see
 /// `buildCompanyDrawerHeader`) and the surrounding layout is shared.
-DrawerHeaderData buildPersonalDrawerHeader(
-    BuildContext context, WidgetRef ref, AppLocalizations l10n) {
+DrawerHeaderData buildPersonalDrawerHeader(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
   final name = ref.watch(profileProvider).asData?.value.fullName ?? '';
   final email = ref.watch(currentUserProvider)?.email ?? '';
   return DrawerHeaderData(
@@ -676,9 +604,7 @@ class _RailButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected
-        ? scheme.onPrimary
-        : (danger ? scheme.error : scheme.onSurface);
+    final fg = selected ? scheme.onPrimary : (danger ? scheme.error : scheme.onSurface);
     final showDot = badge?.label != null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 10),
@@ -705,9 +631,7 @@ class _RailButton extends StatelessWidget {
                       width: 8,
                       height: 8,
                       decoration: BoxDecoration(
-                        color: badge!.isCount
-                            ? AppColors.expense
-                            : scheme.primary,
+                        color: badge!.isCount ? AppColors.expense : scheme.primary,
                         shape: BoxShape.circle,
                         border: Border.all(color: scheme.surface, width: 1.5),
                       ),

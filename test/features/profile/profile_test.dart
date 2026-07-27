@@ -2,7 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/profile/domain/profile.dart';
+import 'package:saldocerto/features/profile/domain/models/profile.dart';
 
 void main() {
   group('Profile.fromMap tutorial fields', () {

@@ -6,18 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import 'package:saldocerto/app/theme/app_theme.dart';
-import '../../features/profile/data/profile_repository.dart';
-import '../supabase/supabase_providers.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/profile/data/profile_repository.dart';
 
 /// Renders the user's Google/OAuth profile picture (`avatar_url` or `picture`).
 /// Falls back to initials if no photo is available or if network fails.
 class UserAvatar extends ConsumerWidget {
-  const UserAvatar({
-    super.key,
-    this.radius = 28,
-    this.style,
-    this.showBorder = true,
-  });
+  const UserAvatar({super.key, this.radius = 28, this.style, this.showBorder = true});
 
   final double radius;
   final TextStyle? style;
@@ -34,8 +29,7 @@ class UserAvatar extends ConsumerWidget {
     final initials = _getInitials(name, email);
 
     final metadata = user?.userMetadata;
-    final avatarUrl =
-        (metadata?['avatar_url'] ?? metadata?['picture'])?.toString().trim();
+    final avatarUrl = (metadata?['avatar_url'] ?? metadata?['picture'])?.toString().trim();
 
     final fallbackContent = Container(
       width: radius * 2,
@@ -45,21 +39,14 @@ class UserAvatar extends ConsumerWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            scheme.primaryContainer,
-            Color.lerp(scheme.primaryContainer, scheme.primary, 0.25)!,
-          ],
+          colors: [scheme.primaryContainer, Color.lerp(scheme.primaryContainer, scheme.primary, 0.25)!],
         ),
       ),
       alignment: Alignment.center,
       child: Text(
         initials,
-        style: style ??
-            TextStyle(
-              color: scheme.onPrimaryContainer,
-              fontWeight: FontWeight.w800,
-              fontSize: radius * 0.75,
-            ),
+        style:
+            style ?? TextStyle(color: scheme.onPrimaryContainer, fontWeight: FontWeight.w800, fontSize: radius * 0.75),
       ),
     );
 
@@ -88,20 +75,9 @@ class UserAvatar extends ConsumerWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         boxShadow: showBorder
-            ? [
-                BoxShadow(
-                  color: scheme.primary.withValues(alpha: 0.15),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ]
+            ? [BoxShadow(color: scheme.primary.withValues(alpha: 0.15), blurRadius: 12, offset: const Offset(0, 4))]
             : null,
-        border: showBorder
-            ? Border.all(
-                color: scheme.surface,
-                width: 2.5,
-              )
-            : null,
+        border: showBorder ? Border.all(color: scheme.surface, width: 2.5) : null,
       ),
       child: avatarContent,
     );

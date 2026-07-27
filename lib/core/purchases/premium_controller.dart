@@ -9,9 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 // Project imports:
-import '../config/env.dart';
-import '../logging/app_logger.dart';
-import '../supabase/supabase_providers.dart';
+import 'package:saldocerto/core/config/env.dart';
+import 'package:saldocerto/core/logging/app_logger.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
 
 /// Play/App Store product ids. Both are **non-consumable** (one-time) purchases
 /// created in the Play Console; both remove ads, and [kProProductId] also
@@ -60,21 +60,19 @@ class PremiumState {
     bool? loading,
     bool? purchasePending,
     Object? error,
-  }) =>
-      PremiumState(
-        adsRemoved: adsRemoved ?? this.adsRemoved,
-        isPro: isPro ?? this.isPro,
-        available: available ?? this.available,
-        removeAdsPrice: removeAdsPrice ?? this.removeAdsPrice,
-        proPrice: proPrice ?? this.proPrice,
-        loading: loading ?? this.loading,
-        purchasePending: purchasePending ?? this.purchasePending,
-        error: error,
-      );
+  }) => PremiumState(
+    adsRemoved: adsRemoved ?? this.adsRemoved,
+    isPro: isPro ?? this.isPro,
+    available: available ?? this.available,
+    removeAdsPrice: removeAdsPrice ?? this.removeAdsPrice,
+    proPrice: proPrice ?? this.proPrice,
+    loading: loading ?? this.loading,
+    purchasePending: purchasePending ?? this.purchasePending,
+    error: error,
+  );
 }
 
-final premiumControllerProvider =
-    NotifierProvider<PremiumController, PremiumState>(PremiumController.new);
+final premiumControllerProvider = NotifierProvider<PremiumController, PremiumState>(PremiumController.new);
 
 /// Owns the in-app purchase lifecycle for the remove-ads and Pro products:
 /// queries the store, restores past purchases, and drives buy/restore. Play
@@ -105,11 +103,9 @@ class PremiumController extends Notifier<PremiumState> {
     if (!kDebugMode) return null;
     switch (Env.forcePlan) {
       case 'pro':
-        return const PremiumState(
-            loading: false, available: true, isPro: true, adsRemoved: true);
+        return const PremiumState(loading: false, available: true, isPro: true, adsRemoved: true);
       case 'no_ads':
-        return const PremiumState(
-            loading: false, available: true, adsRemoved: true);
+        return const PremiumState(loading: false, available: true, adsRemoved: true);
       case 'free':
         return const PremiumState(loading: false, available: true);
       default:
@@ -127,10 +123,7 @@ class PremiumController extends Notifier<PremiumState> {
         state = const PremiumState(loading: false, available: false);
         return;
       }
-      _sub = _iap.purchaseStream.listen(
-        _onPurchases,
-        onError: (Object e) => state = state.copyWith(error: e),
-      );
+      _sub = _iap.purchaseStream.listen(_onPurchases, onError: (Object e) => state = state.copyWith(error: e));
       final resp = await _iap.queryProductDetails(_productIds);
       for (final p in resp.productDetails) {
         _products[p.id] = p;
@@ -151,19 +144,16 @@ class PremiumController extends Notifier<PremiumState> {
 
   Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
     for (final p in purchases) {
-      final owned = p.status == PurchaseStatus.purchased ||
-          p.status == PurchaseStatus.restored;
+      final owned = p.status == PurchaseStatus.purchased || p.status == PurchaseStatus.restored;
       // Server-side validation (when enabled): the edge function checks the
       // token with Google Play and writes profiles.plan authoritatively.
       if (owned && Env.verifyPurchases) {
         unawaited(_verifyOnServer(p));
       }
       if (p.productID == kProProductId && owned) {
-        state = state.copyWith(
-            isPro: true, adsRemoved: true, purchasePending: false, loading: false);
+        state = state.copyWith(isPro: true, adsRemoved: true, purchasePending: false, loading: false);
       } else if (p.productID == kRemoveAdsProductId && owned) {
-        state = state.copyWith(
-            adsRemoved: true, purchasePending: false, loading: false);
+        state = state.copyWith(adsRemoved: true, purchasePending: false, loading: false);
       } else if (p.status == PurchaseStatus.error) {
         state = state.copyWith(purchasePending: false, error: p.error);
       } else if (p.status == PurchaseStatus.canceled) {
@@ -183,8 +173,7 @@ class PremiumController extends Notifier<PremiumState> {
     if (product == null) return;
     state = state.copyWith(purchasePending: true, error: null);
     try {
-      await _iap.buyNonConsumable(
-          purchaseParam: PurchaseParam(productDetails: product));
+      await _iap.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: product));
     } catch (e) {
       state = state.copyWith(purchasePending: false, error: e);
     }
@@ -198,13 +187,13 @@ class PremiumController extends Notifier<PremiumState> {
   /// a failure (function not deployed, offline) is logged, not surfaced.
   Future<void> _verifyOnServer(PurchaseDetails p) async {
     try {
-      await ref.read(supabaseClientProvider).functions.invoke(
-        'verify-purchase',
-        body: {
-          'productId': p.productID,
-          'purchaseToken': p.verificationData.serverVerificationData,
-        },
-      );
+      await ref
+          .read(supabaseClientProvider)
+          .functions
+          .invoke(
+            'verify-purchase',
+            body: {'productId': p.productID, 'purchaseToken': p.verificationData.serverVerificationData},
+          );
     } catch (e) {
       log.w('Verificação de compra no servidor indisponível: $e');
     }
@@ -212,13 +201,11 @@ class PremiumController extends Notifier<PremiumState> {
 }
 
 /// Whether ads should be hidden (owns remove-ads or Pro).
-final isPremiumProvider =
-    Provider<bool>((ref) => ref.watch(premiumControllerProvider).adsRemoved);
+final isPremiumProvider = Provider<bool>((ref) => ref.watch(premiumControllerProvider).adsRemoved);
 
 /// Whether Pro (future premium features) is unlocked. Not gating anything yet —
 /// ready for upcoming features to check `ref.watch(isProProvider)`.
-final isProProvider =
-    Provider<bool>((ref) => ref.watch(premiumControllerProvider).isPro);
+final isProProvider = Provider<bool>((ref) => ref.watch(premiumControllerProvider).isPro);
 
 /// The user's current plan tier (derived from what they own).
 enum PlanTier { free, noAds, pro }

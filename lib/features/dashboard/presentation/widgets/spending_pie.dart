@@ -6,14 +6,14 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
+import 'package:saldocerto/core/widgets/animations/animated_number.dart';
+import 'package:saldocerto/core/widgets/animations/animated_press_card.dart';
+import 'package:saldocerto/core/widgets/info_hint.dart';
+import 'package:saldocerto/features/dashboard/application/dashboard_providers.dart';
+import 'package:saldocerto/features/dashboard/application/dashboard_view_prefs.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
-import '../../../../app/theme/app_theme.dart';
-import '../../../../core/formatting/formatters.dart';
-import '../../../../core/widgets/animations/animated_number.dart';
-import '../../../../core/widgets/animations/animated_press_card.dart';
-import '../../../../core/widgets/info_hint.dart';
-import '../dashboard_providers.dart';
-import '../dashboard_view_prefs.dart';
 
 /// One slice's worth of chart data.
 class _Slice {
@@ -45,16 +45,12 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
     // Categorized slices use CategorySpend.spent (transactions + fixed bills), so
     // the uncategorized slice must also add uncategorized fixed bills — otherwise
     // the total and every percentage are computed off an inconsistent basis.
-    final uncategorized =
-        (byCategory[null] ?? 0) + (billsByCategory[null] ?? 0);
+    final uncategorized = (byCategory[null] ?? 0) + (billsByCategory[null] ?? 0);
 
     final slices = <_Slice>[
       for (final s in categorySpends)
-        if (s.spent > 0)
-          _Slice(s.category.name, s.spent, Color(s.category.colorValue)),
-      if (uncategorized > 0)
-        _Slice(l10n.dashboardUncategorized, uncategorized,
-            theme.colorScheme.outline),
+        if (s.spent > 0) _Slice(s.category.name, s.spent, Color(s.category.colorValue)),
+      if (uncategorized > 0) _Slice(l10n.dashboardUncategorized, uncategorized, theme.colorScheme.outline),
     ]..sort((a, b) => b.value.compareTo(a.value));
 
     final total = slices.fold<double>(0, (sum, s) => sum + s.value);
@@ -63,9 +59,7 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
       pressedScale: 0.99,
       borderRadius: const BorderRadius.all(Radius.circular(AppRadii.xl)),
       child: Card(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.xl),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.xl)),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
@@ -73,37 +67,24 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
             children: [
               Row(
                 children: [
-                  Icon(
-                    Icons.pie_chart_rounded,
-                    color: theme.colorScheme.primary,
-                    size: 22,
-                  ),
+                  Icon(Icons.pie_chart_rounded, color: theme.colorScheme.primary, size: 22),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       l10n.dashboardSpendingByCategory,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  InfoHint(
-                    title: l10n.infoSpendingByCategoryTitle,
-                    message: l10n.infoSpendingByCategoryBody,
-                    size: 16,
-                  ),
+                  InfoHint(title: l10n.infoSpendingByCategoryTitle, message: l10n.infoSpendingByCategoryBody, size: 16),
                   if (slices.isNotEmpty)
                     IconButton(
                       visualDensity: VisualDensity.compact,
                       tooltip: l10n.dashboardToggleLegend,
                       icon: Icon(
                         Icons.legend_toggle_rounded,
-                        color: showLegend
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurfaceVariant,
+                        color: showLegend ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
                       ),
-                      onPressed: () =>
-                          ref.read(pieShowLegendProvider.notifier).toggle(),
+                      onPressed: () => ref.read(pieShowLegendProvider.notifier).toggle(),
                     ),
                 ],
               ),
@@ -114,17 +95,11 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
                   child: Center(
                     child: Column(
                       children: [
-                        Icon(
-                          Icons.donut_large_outlined,
-                          size: 42,
-                          color: theme.colorScheme.outlineVariant,
-                        ),
+                        Icon(Icons.donut_large_outlined, size: 42, color: theme.colorScheme.outlineVariant),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           l10n.dashboardNoSpending,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
+                          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -154,8 +129,7 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
                         for (int i = 0; i < slices.length; i++)
                           _LegendRow(
                             slice: slices[i],
-                            percent:
-                                total == 0 ? 0 : slices[i].value / total,
+                            percent: total == 0 ? 0 : slices[i].value / total,
                             isHighlighted: _touchedIndex == i,
                           ),
                       ],
@@ -191,12 +165,7 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
 /// Donut interativo: tocar numa fatia a seleciona (fixa), escurece as demais e
 /// mostra categoria + valor + % no centro. Tocar de novo (ou fora) limpa.
 class _Donut extends StatelessWidget {
-  const _Donut({
-    required this.slices,
-    required this.total,
-    required this.touchedIndex,
-    required this.onTouch,
-  });
+  const _Donut({required this.slices, required this.total, required this.touchedIndex, required this.onTouch});
 
   final List<_Slice> slices;
   final double total;
@@ -207,17 +176,14 @@ class _Donut extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final selected = touchedIndex >= 0 && touchedIndex < slices.length
-        ? slices[touchedIndex]
-        : null;
+    final selected = touchedIndex >= 0 && touchedIndex < slices.length ? slices[touchedIndex] : null;
 
     return Semantics(
       // O donut é decorativo para leitores de tela; expomos o detalhamento
       // textual para os dados não ficarem apenas em cores.
-      label: l10n.dashboardChartSemantics([
-        for (final s in slices)
-          '${s.label}: ${total == 0 ? 0 : (s.value / total * 100).round()}%',
-      ].join(', ')),
+      label: l10n.dashboardChartSemantics(
+        [for (final s in slices) '${s.label}: ${total == 0 ? 0 : (s.value / total * 100).round()}%'].join(', '),
+      ),
       excludeSemantics: true,
       child: SizedBox(
         height: 170,
@@ -230,12 +196,10 @@ class _Donut extends StatelessWidget {
                 pieTouchData: PieTouchData(
                   touchCallback: (event, response) {
                     // Só reage ao "soltar" o toque, para a seleção ser fixa.
-                    if (event is! FlTapUpEvent &&
-                        event is! FlLongPressEnd) {
+                    if (event is! FlTapUpEvent && event is! FlLongPressEnd) {
                       return;
                     }
-                    final idx =
-                        response?.touchedSection?.touchedSectionIndex ?? -1;
+                    final idx = response?.touchedSection?.touchedSectionIndex ?? -1;
                     onTouch(idx == touchedIndex ? -1 : idx);
                   },
                 ),
@@ -268,9 +232,7 @@ class _Donut extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                      style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -302,11 +264,7 @@ class _Donut extends StatelessWidget {
 }
 
 class _LegendRow extends StatelessWidget {
-  const _LegendRow({
-    required this.slice,
-    required this.percent,
-    required this.isHighlighted,
-  });
+  const _LegendRow({required this.slice, required this.percent, required this.isHighlighted});
 
   final _Slice slice;
   final double percent;
@@ -319,9 +277,7 @@ class _LegendRow extends StatelessWidget {
       duration: AppMotion.base,
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
       decoration: BoxDecoration(
-        color: isHighlighted
-            ? slice.color.withValues(alpha: 0.12)
-            : Colors.transparent,
+        color: isHighlighted ? slice.color.withValues(alpha: 0.12) : Colors.transparent,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -330,10 +286,7 @@ class _LegendRow extends StatelessWidget {
             duration: AppMotion.base,
             width: isHighlighted ? 14 : 10,
             height: isHighlighted ? 14 : 10,
-            decoration: BoxDecoration(
-              color: slice.color,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: slice.color, shape: BoxShape.circle),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -343,9 +296,7 @@ class _LegendRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(
                 fontWeight: isHighlighted ? FontWeight.w700 : FontWeight.normal,
-                color: isHighlighted
-                    ? theme.colorScheme.onSurface
-                    : theme.colorScheme.onSurfaceVariant,
+                color: isHighlighted ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -354,9 +305,7 @@ class _LegendRow extends StatelessWidget {
             formatter: (v) => '${v.round()}%',
             style: theme.textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w700,
-              color: isHighlighted
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.onSurface,
+              color: isHighlighted ? theme.colorScheme.primary : theme.colorScheme.onSurface,
             ),
           ),
         ],

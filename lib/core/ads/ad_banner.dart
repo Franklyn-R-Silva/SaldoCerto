@@ -7,9 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 // Project imports:
-import '../config/feature_flags.dart';
-import '../purchases/premium_controller.dart';
-import 'ad_config.dart';
+import 'package:saldocerto/core/ads/ad_config.dart';
+import 'package:saldocerto/core/config/feature_flags.dart';
+import 'package:saldocerto/core/purchases/premium_controller.dart';
 
 /// A bottom AdMob banner. Renders nothing when the user is premium (ads
 /// removed), on web, when no ad unit id is configured, or while the ad is still

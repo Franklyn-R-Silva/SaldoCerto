@@ -13,11 +13,11 @@ import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/error/error_mapper.dart';
-import '../../../core/offline/local_store.dart';
-import '../../../core/offline/offline_entities.dart';
-import '../../../core/offline/sync_engine.dart';
-import '../../../core/supabase/supabase_providers.dart';
+import 'package:saldocerto/core/error/error_mapper.dart';
+import 'package:saldocerto/core/offline/local_store.dart';
+import 'package:saldocerto/core/offline/offline_entities.dart';
+import 'package:saldocerto/core/offline/sync_engine.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
 
 /// Exports every mirrored table to a single JSON file (a full local backup) and
 /// restores one back by upserting into the current account. Reuses the offline
@@ -40,8 +40,7 @@ class BackupService {
       try {
         final rows = store != null
             ? await store.allDocs(e.table, _uid)
-            : (await _client.from(e.table).select().eq(e.userColumn, _uid))
-                .cast<Map<String, dynamic>>();
+            : (await _client.from(e.table).select().eq(e.userColumn, _uid)).cast<Map<String, dynamic>>();
         data[e.table] = rows;
       } catch (err, st) {
         throw mapError(err, st);
@@ -53,12 +52,7 @@ class BackupService {
   /// Serializes the whole dataset to pretty JSON with a small metadata header.
   Future<String> buildJson() async {
     final payload = <String, dynamic>{
-      'meta': {
-        'app': 'SaldoCerto',
-        'schema': 1,
-        'exportedAt': DateTime.now().toIso8601String(),
-        'user': _uid,
-      },
+      'meta': {'app': 'SaldoCerto', 'schema': 1, 'exportedAt': DateTime.now().toIso8601String(), 'user': _uid},
       'data': await _collect(),
     };
     return const JsonEncoder.withIndent('  ').convert(payload);
@@ -73,18 +67,12 @@ class BackupService {
   /// Writes the backup to a temp file and opens the system share sheet.
   Future<void> exportAndShare({required String shareText}) async {
     final json = await buildJson();
-    final stamp = DateTime.now()
-        .toIso8601String()
-        .replaceAll(RegExp(r'[:.]'), '-');
+    final stamp = DateTime.now().toIso8601String().replaceAll(RegExp(r'[:.]'), '-');
     final fileName = 'saldocerto_backup_$stamp.json';
 
     final XFile file;
     if (kIsWeb) {
-      file = XFile.fromData(
-        Uint8List.fromList(utf8.encode(json)),
-        name: fileName,
-        mimeType: 'application/json',
-      );
+      file = XFile.fromData(Uint8List.fromList(utf8.encode(json)), name: fileName, mimeType: 'application/json');
     } else {
       final dir = await getTemporaryDirectory();
       final path = '${dir.path}/$fileName';
@@ -111,8 +99,7 @@ class BackupService {
       if (raw is! List || raw.isEmpty) continue;
       final rows = [
         for (final r in raw)
-          if (r is Map)
-            {...r.cast<String, dynamic>(), e.userColumn: _uid},
+          if (r is Map) {...r.cast<String, dynamic>(), e.userColumn: _uid},
       ];
       if (rows.isEmpty) continue;
       try {
@@ -128,9 +115,7 @@ class BackupService {
   // --- CSV de transações -----------------------------------------------------
 
   String _csvField(String v) =>
-      (v.contains(';') || v.contains('"') || v.contains('\n') || v.contains('\r'))
-          ? '"${v.replaceAll('"', '""')}"'
-          : v;
+      (v.contains(';') || v.contains('"') || v.contains('\n') || v.contains('\r')) ? '"${v.replaceAll('"', '""')}"' : v;
 
   String _csvLine(List<String> fields) => fields.map(_csvField).join(';');
 
@@ -152,38 +137,32 @@ class BackupService {
   }) async {
     final data = await _collect();
     final txs = List<Map<String, dynamic>>.from(data['transactions'] ?? const []);
-    final catName = {
-      for (final c in (data['categories'] ?? const []))
-        c['id'] as String: (c['name'] ?? '').toString(),
-    };
-    final accName = {
-      for (final a in (data['accounts'] ?? const []))
-        a['id'] as String: (a['name'] ?? '').toString(),
-    };
+    final catName = {for (final c in (data['categories'] ?? const [])) c['id'] as String: (c['name'] ?? '').toString()};
+    final accName = {for (final a in (data['accounts'] ?? const [])) a['id'] as String: (a['name'] ?? '').toString()};
     txs.sort((a, b) => '${a['occurred_on']}'.compareTo('${b['occurred_on']}'));
 
     final lines = <String>[_csvLine(header)];
     for (final t in txs) {
-      lines.add(_csvLine([
-        '${t['occurred_on'] ?? ''}',
-        '${t['description'] ?? ''}',
-        catName[t['category_id']] ?? '',
-        accName[t['account_id']] ?? '',
-        typeLabels['${t['type']}'] ?? '${t['type'] ?? ''}',
-        _amount(t['amount']),
-        _tags(t['tags']),
-      ]));
+      lines.add(
+        _csvLine([
+          '${t['occurred_on'] ?? ''}',
+          '${t['description'] ?? ''}',
+          catName[t['category_id']] ?? '',
+          accName[t['account_id']] ?? '',
+          typeLabels['${t['type']}'] ?? '${t['type'] ?? ''}',
+          _amount(t['amount']),
+          _tags(t['tags']),
+        ]),
+      );
     }
     // UTF-8 BOM (﻿) so Excel opens accents correctly.
     final csv = '﻿${lines.join('\r\n')}';
 
-    final stamp =
-        DateTime.now().toIso8601String().replaceAll(RegExp(r'[:.]'), '-');
+    final stamp = DateTime.now().toIso8601String().replaceAll(RegExp(r'[:.]'), '-');
     final fileName = 'saldocerto_transacoes_$stamp.csv';
     final XFile file;
     if (kIsWeb) {
-      file = XFile.fromData(Uint8List.fromList(utf8.encode(csv)),
-          name: fileName, mimeType: 'text/csv');
+      file = XFile.fromData(Uint8List.fromList(utf8.encode(csv)), name: fileName, mimeType: 'text/csv');
     } else {
       final dir = await getTemporaryDirectory();
       final path = '${dir.path}/$fileName';
@@ -195,6 +174,5 @@ class BackupService {
 }
 
 final backupServiceProvider = Provider<BackupService>((ref) {
-  return BackupService(
-      ref.watch(localStoreProvider), ref.watch(supabaseClientProvider));
+  return BackupService(ref.watch(localStoreProvider), ref.watch(supabaseClientProvider));
 });

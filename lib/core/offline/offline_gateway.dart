@@ -4,15 +4,15 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 // Project imports:
-import '../error/error_mapper.dart';
-import '../error/failure.dart';
-import '../logging/app_logger.dart';
-import '../supabase/supabase_providers.dart';
-import 'connectivity_provider.dart';
-import 'local_store.dart';
-import 'outbox_op.dart';
-import 'sync_controller.dart';
-import 'sync_engine.dart';
+import 'package:saldocerto/core/error/error_mapper.dart';
+import 'package:saldocerto/core/error/failure.dart';
+import 'package:saldocerto/core/logging/app_logger.dart';
+import 'package:saldocerto/core/offline/connectivity_provider.dart';
+import 'package:saldocerto/core/offline/local_store.dart';
+import 'package:saldocerto/core/offline/outbox_op.dart';
+import 'package:saldocerto/core/offline/sync_controller.dart';
+import 'package:saldocerto/core/offline/sync_engine.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
 
 /// Repository-facing offline policy — the single place that decides, per call,
 /// whether a read/write hits Supabase, serves the local mirror, or is queued
@@ -28,8 +28,7 @@ import 'sync_engine.dart';
 /// `gen_random_uuid()` but happily accept a supplied uuid, so the online and
 /// offline paths produce identical rows.
 class OfflineGateway {
-  OfflineGateway(this._client, this._store,
-      {required this.online, this.onQueued});
+  OfflineGateway(this._client, this._store, {required this.online, this.onQueued});
 
   final SupabaseClient _client;
 
@@ -57,8 +56,7 @@ class OfflineGateway {
 
   /// Cached docs of [entity] for [userId] (empty when there is no mirror). The
   /// caller filters and sorts these to match its remote query before mapping.
-  Future<List<Map<String, dynamic>>> cachedDocs(
-      String entity, String userId) async {
+  Future<List<Map<String, dynamic>>> cachedDocs(String entity, String userId) async {
     final store = _store;
     if (store == null) return const [];
     return store.allDocs(entity, userId);
@@ -144,11 +142,7 @@ class OfflineGateway {
   /// Online: inserts remotely, then mirrors the row. If the insert fails with a
   /// network error, the row is mirrored and queued for replay instead (the
   /// write "succeeds" locally). Offline: straight to mirror + queue.
-  Future<String> insert(
-    String entity,
-    String userId,
-    Map<String, dynamic> row,
-  ) async {
+  Future<String> insert(String entity, String userId, Map<String, dynamic> row) async {
     final withId = {...row, 'id': row['id'] ?? _uuid.v4()};
     await insertMany(entity, userId, [withId]);
     return withId['id'] as String;
@@ -158,11 +152,7 @@ class OfflineGateway {
   /// legs). Each row is stamped with an `id` if it lacks one. Online it's a
   /// single batch call; offline (or on network failure) each row becomes its
   /// own queued op so replay stays row-at-a-time.
-  Future<void> insertMany(
-    String entity,
-    String userId,
-    List<Map<String, dynamic>> rows,
-  ) async {
+  Future<void> insertMany(String entity, String userId, List<Map<String, dynamic>> rows) async {
     final stamped = [
       for (final r in rows) {...r, 'id': r['id'] ?? _uuid.v4()},
     ];
@@ -202,12 +192,7 @@ class OfflineGateway {
 
   /// Applies a partial [patch] to `(entity, id)`. Mirror is kept via a
   /// read-merge-write so the cached doc reflects the edit even offline.
-  Future<void> update(
-    String entity,
-    String userId,
-    String id,
-    Map<String, dynamic> patch,
-  ) async {
+  Future<void> update(String entity, String userId, String id, Map<String, dynamic> patch) async {
     final store = _store;
     if (store == null) {
       try {
@@ -286,12 +271,7 @@ class OfflineGateway {
   /// Deletes every row of [entity] where [column] equals [value] (group deletes:
   /// installment plans, transfer pairs). Offline the member ids come from the
   /// mirror, so each becomes its own queued delete.
-  Future<void> deleteBy(
-    String entity,
-    String userId,
-    String column,
-    Object? value,
-  ) async {
+  Future<void> deleteBy(String entity, String userId, String column, Object? value) async {
     final store = _store;
     if (store == null) {
       try {

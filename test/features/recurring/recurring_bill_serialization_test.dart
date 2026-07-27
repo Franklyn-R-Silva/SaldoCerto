@@ -2,7 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/recurring/domain/recurring_bill.dart';
+import 'package:saldocerto/features/recurring/domain/models/recurring_bill.dart';
 
 void main() {
   group('RecurringBill.fromMap', () {

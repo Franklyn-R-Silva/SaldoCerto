@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/company/domain/company.dart';
-import 'package:saldocerto/features/company/domain/company_member.dart';
-import 'package:saldocerto/features/company/domain/company_tx.dart';
-import 'package:saldocerto/features/company/presentation/company_providers.dart';
-import 'package:saldocerto/features/transactions/domain/transaction.dart'
+import 'package:saldocerto/features/company/application/company_providers.dart';
+import 'package:saldocerto/features/company/domain/models/company.dart';
+import 'package:saldocerto/features/company/domain/models/company_member.dart';
+import 'package:saldocerto/features/company/domain/models/company_tx.dart';
+
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart'
     show TxType;
 
 /// A controller stub that yields a fixed list — lets the derived cash-flow /

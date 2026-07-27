@@ -18,16 +18,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import 'app/app.dart';
-import 'core/analytics/analytics_service.dart';
-import 'core/config/env.dart';
-import 'core/logging/app_logger.dart';
-import 'core/notifications/notification_service.dart';
-import 'core/offline/local_store.dart';
-import 'core/offline/sync_engine.dart';
-import 'core/security/app_lock_provider.dart';
-import 'core/support/bug_report.dart';
-import 'l10n/app_localizations.dart';
+import 'package:saldocerto/app/app.dart';
+import 'package:saldocerto/core/analytics/analytics_service.dart';
+import 'package:saldocerto/core/config/env.dart';
+import 'package:saldocerto/core/logging/app_logger.dart';
+import 'package:saldocerto/core/notifications/notification_service.dart';
+import 'package:saldocerto/core/offline/local_store.dart';
+import 'package:saldocerto/core/offline/sync_engine.dart';
+import 'package:saldocerto/core/security/app_lock_provider.dart';
+import 'package:saldocerto/core/support/bug_report.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// True once Firebase is initialized (google-services.json present), so the
 /// error handlers know whether Crashlytics reporting is available.
@@ -50,8 +50,7 @@ void main() {
 
       FlutterError.onError = (details) {
         FlutterError.presentError(details);
-        log.e('Erro de UI não tratado',
-            error: details.exception, stackTrace: details.stack);
+        log.e('Erro de UI não tratado', error: details.exception, stackTrace: details.stack);
         if (_crashlyticsReady) {
           unawaited(FirebaseCrashlytics.instance.recordFlutterError(details));
         }
@@ -60,8 +59,7 @@ void main() {
         log.e('Erro assíncrono não tratado', error: error, stackTrace: stack);
         unawaited(saveLastCrash(error, stack));
         if (_crashlyticsReady) {
-          unawaited(FirebaseCrashlytics.instance
-              .recordError(error, stack, fatal: true));
+          unawaited(FirebaseCrashlytics.instance.recordError(error, stack, fatal: true));
         }
         return true;
       };
@@ -144,23 +142,22 @@ void main() {
         log.w('Falha ao ler o bloqueio do app: $e');
       }
 
-      runApp(ProviderScope(
-        overrides: [
-          if (localStore != null)
-            localStoreProvider.overrideWithValue(localStore),
-          if (analytics != null)
-            analyticsProvider.overrideWithValue(analytics),
-          appLockInitialProvider.overrideWithValue(appLockEnabled),
-        ],
-        child: const SaldoCertoApp(),
-      ));
+      runApp(
+        ProviderScope(
+          overrides: [
+            if (localStore != null) localStoreProvider.overrideWithValue(localStore),
+            if (analytics != null) analyticsProvider.overrideWithValue(analytics),
+            appLockInitialProvider.overrideWithValue(appLockEnabled),
+          ],
+          child: const SaldoCertoApp(),
+        ),
+      );
     },
     (error, stack) {
       log.e('Erro fatal não capturado', error: error, stackTrace: stack);
       unawaited(saveLastCrash(error, stack));
       if (_crashlyticsReady) {
-        unawaited(
-            FirebaseCrashlytics.instance.recordError(error, stack, fatal: true));
+        unawaited(FirebaseCrashlytics.instance.recordError(error, stack, fatal: true));
       }
     },
   );
@@ -210,10 +207,7 @@ class _MisconfiguredApp extends StatelessWidget {
             child: Builder(
               builder: (context) {
                 final l10n = AppLocalizations.of(context);
-                return Text(
-                  '${l10n.configMissingTitle}\n\n${l10n.configMissingBody}',
-                  textAlign: TextAlign.center,
-                );
+                return Text('${l10n.configMissingTitle}\n\n${l10n.configMissingBody}', textAlign: TextAlign.center);
               },
             ),
           ),

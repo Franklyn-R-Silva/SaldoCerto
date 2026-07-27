@@ -11,7 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:saldocerto/app/app.dart';
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
 import 'package:saldocerto/features/auth/data/auth_repository.dart';
-import 'package:saldocerto/features/auth/presentation/login_screen.dart';
+import 'package:saldocerto/features/auth/presentation/screens/login_screen.dart';
 
 class _MockClient extends Mock implements SupabaseClient {}
 

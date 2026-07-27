@@ -2,10 +2,10 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/features/budget/domain/category_icons.dart';
+import 'package:saldocerto/features/budget/domain/models/category.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
-import '../../../../app/theme/app_theme.dart';
-import '../../../budget/domain/category.dart';
-import '../../../budget/domain/category_icons.dart';
 
 /// A form-styled field that shows the selected category (icon + name) and, when
 /// tapped, opens a searchable bottom sheet to pick one. Replaces a plain
@@ -13,12 +13,7 @@ import '../../../budget/domain/category_icons.dart';
 /// scrolling a long menu. `null` is a first-class value ("no category"), matching
 /// the app's support for uncategorized expenses.
 class CategoryPickerField extends StatelessWidget {
-  const CategoryPickerField({
-    super.key,
-    required this.categories,
-    required this.selectedId,
-    required this.onChanged,
-  });
+  const CategoryPickerField({super.key, required this.categories, required this.selectedId, required this.onChanged});
 
   final List<Category> categories;
   final String? selectedId;
@@ -46,37 +41,23 @@ class CategoryPickerField extends StatelessWidget {
           useSafeArea: true,
           showDragHandle: true,
           shape: const RoundedRectangleBorder(
-            borderRadius:
-                BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
           ),
-          builder: (_) => _CategorySearchSheet(
-            categories: categories,
-            selectedId: selectedId,
-          ),
+          builder: (_) => _CategorySearchSheet(categories: categories, selectedId: selectedId),
         );
         if (result != null) onChanged(result.id);
       },
       child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: l10n.txCategoryLabel,
-          suffixIcon: const Icon(Icons.expand_more_rounded),
-        ),
+        decoration: InputDecoration(labelText: l10n.txCategoryLabel, suffixIcon: const Icon(Icons.expand_more_rounded)),
         child: Row(
           children: [
             if (selected != null) ...[
-              Icon(CategoryIcons.resolve(selected.iconKey),
-                  size: 20, color: Color(selected.colorValue)),
+              Icon(CategoryIcons.resolve(selected.iconKey), size: 20, color: Color(selected.colorValue)),
               const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(selected.name,
-                    maxLines: 1, overflow: TextOverflow.ellipsis),
-              ),
+              Expanded(child: Text(selected.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
             ] else
               Expanded(
-                child: Text(
-                  l10n.txNoCategory,
-                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-                ),
+                child: Text(l10n.txNoCategory, style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
               ),
           ],
         ),
@@ -93,10 +74,7 @@ class _Picked {
 }
 
 class _CategorySearchSheet extends StatefulWidget {
-  const _CategorySearchSheet({
-    required this.categories,
-    required this.selectedId,
-  });
+  const _CategorySearchSheet({required this.categories, required this.selectedId});
 
   final List<Category> categories;
   final String? selectedId;
@@ -117,29 +95,19 @@ class _CategorySearchSheetState extends State<_CategorySearchSheet> {
     final q = _query.trim().toLowerCase();
     final matches = q.isEmpty
         ? widget.categories
-        : widget.categories
-            .where((c) => c.name.toLowerCase().contains(q))
-            .toList();
+        : widget.categories.where((c) => c.name.toLowerCase().contains(q)).toList();
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg + bottomInset),
+      padding: EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg + bottomInset),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l10n.txCategoryLabel,
-            style: theme.textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700),
-          ),
+          Text(l10n.txCategoryLabel, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpacing.md),
           TextField(
             autofocus: true,
-            decoration: InputDecoration(
-              hintText: l10n.drawerSearchHint,
-              prefixIcon: const Icon(Icons.search_rounded),
-            ),
+            decoration: InputDecoration(hintText: l10n.drawerSearchHint, prefixIcon: const Icon(Icons.search_rounded)),
             onChanged: (v) => setState(() => _query = v),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -203,12 +171,11 @@ class _CategoryTile extends StatelessWidget {
         ),
         child: Icon(icon, color: color, size: 20),
       ),
-      title: Text(label,
-          style: theme.textTheme.bodyLarge?.copyWith(
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
-      trailing: selected
-          ? Icon(Icons.check_rounded, color: theme.colorScheme.primary)
-          : null,
+      title: Text(
+        label,
+        style: theme.textTheme.bodyLarge?.copyWith(fontWeight: selected ? FontWeight.w700 : FontWeight.w500),
+      ),
+      trailing: selected ? Icon(Icons.check_rounded, color: theme.colorScheme.primary) : null,
       onTap: onTap,
     );
   }

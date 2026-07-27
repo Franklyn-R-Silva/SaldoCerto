@@ -3,13 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/error/error_mapper.dart';
-import '../../../core/supabase/supabase_providers.dart';
-import '../domain/company_expense_event.dart';
-import '../domain/company_tx.dart';
+import 'package:saldocerto/core/error/error_mapper.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/company/domain/models/company_expense_event.dart';
+import 'package:saldocerto/features/company/domain/models/company_tx.dart';
 
-final companyApprovalRepositoryProvider =
-    Provider<CompanyApprovalRepository>((ref) {
+final companyApprovalRepositoryProvider = Provider<CompanyApprovalRepository>((ref) {
   return CompanyApprovalRepository(ref.watch(supabaseClientProvider));
 });
 
@@ -35,14 +34,8 @@ class CompanyApprovalRepository {
   /// approve this one?" filter — the limit rule lives in one place, the server.
   Future<List<CompanyTx>> pendingApprovals(String companyId) async {
     try {
-      final rows = await _client.rpc<dynamic>(
-        'company_expenses_to_approve',
-        params: {'p_cid': companyId},
-      );
-      return (rows as List)
-          .cast<Map<String, dynamic>>()
-          .map(CompanyTx.fromMap)
-          .toList();
+      final rows = await _client.rpc<dynamic>('company_expenses_to_approve', params: {'p_cid': companyId});
+      return (rows as List).cast<Map<String, dynamic>>().map(CompanyTx.fromMap).toList();
     } catch (e, s) {
       throw mapError(e, s);
     }
@@ -72,17 +65,13 @@ class CompanyApprovalRepository {
           .select()
           .eq('expense_id', expenseId)
           .order('created_at');
-      return rows
-          .cast<Map<String, dynamic>>()
-          .map(CompanyExpenseEvent.fromMap)
-          .toList();
+      return rows.cast<Map<String, dynamic>>().map(CompanyExpenseEvent.fromMap).toList();
     } catch (e, s) {
       throw mapError(e, s);
     }
   }
 
-  Future<void> submit(String expenseId) =>
-      _call('company_expense_submit', {'p_tx': expenseId});
+  Future<void> submit(String expenseId) => _call('company_expense_submit', {'p_tx': expenseId});
 
   Future<void> approve(String expenseId, {String? note}) =>
       _call('company_expense_approve', {'p_tx': expenseId, 'p_note': note});
@@ -94,8 +83,7 @@ class CompanyApprovalRepository {
 
   /// Closes the loop: marks the expense paid AND settles it in the ledger, so
   /// the DRE and cash flow pick it up.
-  Future<void> markPaid(String expenseId) =>
-      _call('company_expense_mark_paid', {'p_tx': expenseId});
+  Future<void> markPaid(String expenseId) => _call('company_expense_mark_paid', {'p_tx': expenseId});
 
   Future<void> _call(String fn, Map<String, dynamic> params) async {
     try {

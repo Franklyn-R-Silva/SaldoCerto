@@ -5,26 +5,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/core/support/bug_report.dart';
+import 'package:saldocerto/core/widgets/drawer/drawer_model.dart';
+import 'package:saldocerto/features/about/presentation/screens/about_screen.dart';
+import 'package:saldocerto/features/accounts/presentation/screens/accounts_screen.dart';
+import 'package:saldocerto/features/assistant/presentation/screens/assistant_screen.dart';
+import 'package:saldocerto/features/calendar/presentation/screens/calendar_screen.dart';
+import 'package:saldocerto/features/goals/presentation/screens/goals_screen.dart';
+import 'package:saldocerto/features/help/presentation/screens/help_screen.dart';
+import 'package:saldocerto/features/home/application/tutorial_provider.dart';
+import 'package:saldocerto/features/home/presentation/widgets/page_tutorial.dart';
+import 'package:saldocerto/features/insights/application/insights_controller.dart';
+import 'package:saldocerto/features/insights/presentation/screens/insights_screen.dart';
+import 'package:saldocerto/features/profile/presentation/screens/profile_screen.dart';
+import 'package:saldocerto/features/reports/presentation/screens/annual_recap_screen.dart';
+import 'package:saldocerto/features/reports/presentation/screens/category_trend_screen.dart';
+import 'package:saldocerto/features/reports/presentation/screens/reports_screen.dart';
+import 'package:saldocerto/features/reports/presentation/screens/tag_report_screen.dart';
+import 'package:saldocerto/features/settings/presentation/screens/plans_screen.dart';
+import 'package:saldocerto/features/settings/presentation/screens/settings_screen.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
-import '../../../features/about/presentation/about_screen.dart';
-import '../../../features/accounts/presentation/accounts_screen.dart';
-import '../../../features/assistant/presentation/assistant_screen.dart';
-import '../../../features/calendar/presentation/calendar_screen.dart';
-import '../../../features/goals/presentation/goals_screen.dart';
-import '../../../features/help/presentation/help_screen.dart';
-import '../../../features/home/presentation/page_tutorial.dart';
-import '../../../features/home/presentation/tutorial_provider.dart';
-import '../../../features/insights/presentation/insights_controller.dart';
-import '../../../features/insights/presentation/insights_screen.dart';
-import '../../../features/profile/presentation/profile_screen.dart';
-import '../../../features/reports/presentation/annual_recap_screen.dart';
-import '../../../features/reports/presentation/category_trend_screen.dart';
-import '../../../features/reports/presentation/reports_screen.dart';
-import '../../../features/reports/presentation/tag_report_screen.dart';
-import '../../../features/settings/presentation/plans_screen.dart';
-import '../../../features/settings/presentation/settings_screen.dart';
-import '../../support/bug_report.dart';
-import 'drawer_model.dart';
 
 /// Closes the drawer, then pushes [page]. Mirrors the old `AppDrawer._open`.
 void _open(BuildContext context, Widget page) {
@@ -34,23 +34,16 @@ void _open(BuildContext context, Widget page) {
 
 /// Wraps a screen with its page tutorial (same as the old drawer did for the
 /// wallets/goals/reports destinations).
-Widget _withTour(String tourId, Widget child) => PageTutorial(
-      id: tourId,
-      contentBuilder: (l10n) => tutorialContentFor(tourId, l10n)!,
-      child: child,
-    );
+Widget _withTour(String tourId, Widget child) =>
+    PageTutorial(id: tourId, contentBuilder: (l10n) => tutorialContentFor(tourId, l10n)!, child: child);
 
 /// The declarative drawer content: sections, links and expandable groups. Kept
 /// separate from the UI so the layout (rail vs. expanded, search, flyouts) stays
 /// generic and the destinations live in one readable list.
-List<DrawerEntry> buildDrawerSections(
-    BuildContext context, WidgetRef ref, AppLocalizations l10n) {
+List<DrawerEntry> buildDrawerSections(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
   // Real badge: number of on-screen "warning" insights (over-budget, atypical
   // spend, expenses over income…). 0 hides the badge.
-  final warnings = ref
-      .watch(insightsControllerProvider)
-      .where((i) => i.severity == InsightSeverity.warning)
-      .length;
+  final warnings = ref.watch(insightsControllerProvider).where((i) => i.severity == InsightSeverity.warning).length;
 
   return [
     DrawerSection(l10n.drawerSectionAccount),
@@ -82,8 +75,7 @@ List<DrawerEntry> buildDrawerSections(
           id: 'reports_overview',
           icon: Icons.insights_rounded,
           label: l10n.drawerReportsOverview,
-          onOpen: (c) =>
-              _open(c, _withTour(TourIds.reports, const ReportsScreen())),
+          onOpen: (c) => _open(c, _withTour(TourIds.reports, const ReportsScreen())),
         ),
         DrawerLink(
           id: 'reports_trend',

@@ -52,12 +52,26 @@ the matching `fromMap`/`toInsert`/`toUpdate` in the relevant `domain/` model.
 
 ## Architecture
 
-Feature-first. Each feature under `lib/features/<name>/` has up to three layers:
+Feature-first. Each feature under `lib/features/<name>/` has up to four layers.
+The dependency direction is always `presentation → application → data → domain`,
+never the reverse. See `ARCHITECTURE.md` for the full rationale.
 
-- `domain/` — plain immutable models (`copyWith` + `fromMap`/`toInsert`; no freezed/codegen).
+- `domain/models/` — plain immutable models (`copyWith` + `fromMap`/`toInsert`; no
+  freezed/codegen). Pure Dart: no Flutter, no Supabase. Pure-function libraries and
+  lookup registries (`goal_pace.dart`, `installment_math.dart`, `competence.dart`,
+  `category_icons.dart`, `company_logos.dart`) stay at the root of `domain/`.
 - `data/` — a repository wrapping the Supabase client. Repositories catch low-level
-  errors and rethrow a `Failure` via `mapError` (`core/error/`).
-- `presentation/` — Riverpod controllers + screens/widgets.
+  errors and rethrow a `Failure` via `mapError` (`core/error/`). The repository's own
+  DI provider is declared in the same file (e.g. `transactionRepositoryProvider`).
+- `application/` — Riverpod controllers (`AsyncNotifier`), derived providers and
+  services. This is where business logic lives; it must not import widgets.
+- `presentation/screens/` and `presentation/widgets/` — UI only. Reads state via
+  `ref.watch(...)` and calls the controller; never calls a repository directly.
+
+**Put new files in the right layer.** A `*_controller.dart` / `*_providers.dart` /
+`*_view_prefs.dart` belongs in `application/`, a `*_screen.dart` in
+`presentation/screens/`, and every other widget (sheets, dialogs, cards) in
+`presentation/widgets/`.
 
 Shared code is in `lib/core/` (supabase client providers, `Formatters` for pt-BR
 money/date, error types, shared widgets) and `lib/app/` (`MaterialApp.router`, theme,
@@ -70,10 +84,10 @@ router).
 - **Riverpod 3 has no `valueOrNull`.** Read a provider's current data with
   `ref.watch(x).asData?.value` (used throughout — keep this pattern).
 - Derived/computed values are plain `Provider`s that read `asData?.value` of the
-  async providers (see `features/dashboard/presentation/dashboard_providers.dart`:
+  async providers (see `features/dashboard/application/dashboard_providers.dart`:
   `totalSpentProvider`, `remainingProvider`, `categorySpendProvider`).
 - The selected month is a `NotifierProvider<SelectedMonth, DateTime>`
-  (`transactions/presentation/transactions_controller.dart`); the transactions
+  (`transactions/application/transactions_controller.dart`); the transactions
   controller `build()` watches it, so changing the month refetches automatically.
 
 ### Navigation & auth flow
@@ -81,7 +95,7 @@ router).
 - `app/router/app_router.dart`: go_router guards everything behind auth. It rebuilds
   on auth changes via a `ValueNotifier` bumped from `authStateChangesProvider`.
   After sign-in/out the redirect handles navigation — screens generally don't push routes.
-- `features/home/presentation/home_gate.dart` decides the post-login destination:
+- `features/home/presentation/screens/home_gate.dart` decides the post-login destination:
   onboarding until `profile.hasSalary`, otherwise `MainShell` (bottom-nav with
   Dashboard / Transactions / Budget / Recurring). Add/edit flows are modal bottom
   sheets (`show*FormSheet`) and dialogs, not routes.

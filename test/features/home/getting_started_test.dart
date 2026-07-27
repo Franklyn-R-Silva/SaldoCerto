@@ -2,7 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/home/presentation/getting_started_provider.dart';
+import 'package:saldocerto/features/home/application/getting_started_provider.dart';
 
 void main() {
   GettingStartedState state({

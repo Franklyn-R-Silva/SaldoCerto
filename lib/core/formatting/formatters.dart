@@ -2,7 +2,7 @@
 import 'package:intl/intl.dart';
 
 // Project imports:
-import 'currency.dart';
+import 'package:saldocerto/core/formatting/currency.dart';
 
 /// pt-BR money and date formatting used across the app.
 ///
@@ -17,10 +17,8 @@ class Formatters {
   static NumberFormat _currency = _buildCurrency(AppCurrency.brl);
   static NumberFormat _compactCurrency = _buildCompact(AppCurrency.brl);
 
-  static NumberFormat _buildCurrency(AppCurrency c) =>
-      NumberFormat.currency(locale: 'pt_BR', symbol: c.symbol);
-  static NumberFormat _buildCompact(AppCurrency c) =>
-      NumberFormat.compactCurrency(locale: 'pt_BR', symbol: c.symbol);
+  static NumberFormat _buildCurrency(AppCurrency c) => NumberFormat.currency(locale: 'pt_BR', symbol: c.symbol);
+  static NumberFormat _buildCompact(AppCurrency c) => NumberFormat.compactCurrency(locale: 'pt_BR', symbol: c.symbol);
 
   /// The currency used to format money. Changing it rebuilds the formatters.
   static AppCurrency get currency => _currencyInfo;
@@ -59,7 +57,8 @@ class Formatters {
 
   /// `2026-07-31` — ISO date-only (`yyyy-MM-dd`) for Postgres `date` columns and
   /// range filters. Locale-independent; the single source for this format.
-  static String isoDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
+  static String isoDate(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
 

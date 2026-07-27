@@ -6,11 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/assistant/application/assistant_controller.dart';
 import 'package:saldocerto/features/assistant/data/assistant_conversation_repository.dart';
 import 'package:saldocerto/features/assistant/data/assistant_repository.dart';
-import 'package:saldocerto/features/assistant/domain/chat_message.dart';
-import 'package:saldocerto/features/assistant/domain/conversation.dart';
-import 'package:saldocerto/features/assistant/presentation/assistant_controller.dart';
+import 'package:saldocerto/features/assistant/domain/models/chat_message.dart';
+import 'package:saldocerto/features/assistant/domain/models/conversation.dart';
 
 class _MockRepo extends Mock implements AssistantRepository {}
 

@@ -2,8 +2,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/search/presentation/search_controller.dart';
-import 'package:saldocerto/features/transactions/domain/transaction.dart';
+import 'package:saldocerto/features/search/application/search_controller.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
 
 Tx _tx({
   TxType type = TxType.expense,

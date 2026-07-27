@@ -2,7 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/goals/presentation/emergency_fund_provider.dart';
+import 'package:saldocerto/features/goals/application/emergency_fund_provider.dart';
 
 void main() {
   group('EmergencyStatus', () {

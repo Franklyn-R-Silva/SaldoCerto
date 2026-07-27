@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
 import 'package:saldocerto/features/transactions/domain/competence.dart';
-import 'package:saldocerto/features/transactions/domain/transaction.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
 
 void main() {
   group('competenceFor', () {

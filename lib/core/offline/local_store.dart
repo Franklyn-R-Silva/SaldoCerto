@@ -5,8 +5,8 @@ import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 
 // Project imports:
-import '../logging/app_logger.dart';
-import 'outbox_op.dart';
+import 'package:saldocerto/core/logging/app_logger.dart';
+import 'package:saldocerto/core/offline/outbox_op.dart';
 
 /// On-device SQLite mirror of the user's Supabase data plus a mutation queue.
 ///
@@ -61,8 +61,7 @@ class LocalStore {
         PRIMARY KEY (entity, id)
       )
     ''');
-    await db.execute(
-        'CREATE INDEX idx_records_entity_user ON records(entity, user_id)');
+    await db.execute('CREATE INDEX idx_records_entity_user ON records(entity, user_id)');
     await db.execute('''
       CREATE TABLE outbox (
         seq     INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -79,70 +78,55 @@ class LocalStore {
   // ---------------------------------------------------------------------------
 
   /// Inserts or replaces a single mirrored row (clears any tombstone).
-  Future<void> putRecord(
-      String entity, String id, String userId, Map<String, dynamic> doc) async {
-    await _db.insert(
-      'records',
-      {
-        'entity': entity,
-        'id': id,
-        'user_id': userId,
-        'doc': jsonEncode(doc),
-        'deleted': 0,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+  Future<void> putRecord(String entity, String id, String userId, Map<String, dynamic> doc) async {
+    await _db.insert('records', {
+      'entity': entity,
+      'id': id,
+      'user_id': userId,
+      'doc': jsonEncode(doc),
+      'deleted': 0,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   /// Batch upsert (used when a server fetch refreshes the mirror).
   Future<void> putRecords(
-      String entity, String userId, List<Map<String, dynamic>> docs,
-      {required String Function(Map<String, dynamic>) idOf}) async {
+    String entity,
+    String userId,
+    List<Map<String, dynamic>> docs, {
+    required String Function(Map<String, dynamic>) idOf,
+  }) async {
     final batch = _db.batch();
     for (final doc in docs) {
-      batch.insert(
-        'records',
-        {
-          'entity': entity,
-          'id': idOf(doc),
-          'user_id': userId,
-          'doc': jsonEncode(doc),
-          'deleted': 0,
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      batch.insert('records', {
+        'entity': entity,
+        'id': idOf(doc),
+        'user_id': userId,
+        'doc': jsonEncode(doc),
+        'deleted': 0,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
     }
     await batch.commit(noResult: true);
   }
 
   /// Marks a row deleted locally (a tombstone kept until the delete is pushed).
   Future<void> markDeleted(String entity, String id) async {
-    await _db.update(
-      'records',
-      {'deleted': 1},
-      where: 'entity = ? AND id = ?',
-      whereArgs: [entity, id],
-    );
+    await _db.update('records', {'deleted': 1}, where: 'entity = ? AND id = ?', whereArgs: [entity, id]);
   }
 
   /// Physically removes a mirrored row (used by sync reconciliation).
   Future<void> removeRecord(String entity, String id) async {
-    await _db.delete('records',
-        where: 'entity = ? AND id = ?', whereArgs: [entity, id]);
+    await _db.delete('records', where: 'entity = ? AND id = ?', whereArgs: [entity, id]);
   }
 
   /// All non-deleted docs of [entity] for [userId], as decoded maps.
-  Future<List<Map<String, dynamic>>> allDocs(
-      String entity, String userId) async {
+  Future<List<Map<String, dynamic>>> allDocs(String entity, String userId) async {
     final rows = await _db.query(
       'records',
       columns: ['doc'],
       where: 'entity = ? AND user_id = ? AND deleted = 0',
       whereArgs: [entity, userId],
     );
-    return rows
-        .map((r) => jsonDecode(r['doc'] as String) as Map<String, dynamic>)
-        .toList();
+    return rows.map((r) => jsonDecode(r['doc'] as String) as Map<String, dynamic>).toList();
   }
 
   /// The stored doc for a single `(entity, id)`, or null if absent (or a
@@ -162,8 +146,7 @@ class LocalStore {
   /// Docs of [entity] for [userId] whose [column] equals [value] (used to expand
   /// a group delete — installments/transfers — into the affected row ids while
   /// offline).
-  Future<List<Map<String, dynamic>>> docsWhere(
-      String entity, String userId, String column, Object? value) async {
+  Future<List<Map<String, dynamic>>> docsWhere(String entity, String userId, String column, Object? value) async {
     final docs = await allDocs(entity, userId);
     return docs.where((d) => d[column] == value).toList();
   }
@@ -182,28 +165,25 @@ class LocalStore {
       final serverIds = serverDocs.map(idOf).toSet();
       // Upsert every server row.
       for (final doc in serverDocs) {
-        await txn.insert(
-          'records',
-          {
-            'entity': entity,
-            'id': idOf(doc),
-            'user_id': userId,
-            'doc': jsonEncode(doc),
-            'deleted': 0,
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+        await txn.insert('records', {
+          'entity': entity,
+          'id': idOf(doc),
+          'user_id': userId,
+          'doc': jsonEncode(doc),
+          'deleted': 0,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       }
       // Drop local rows the server no longer has, unless they're pending.
-      final existing = await txn.query('records',
-          columns: ['id'],
-          where: 'entity = ? AND user_id = ?',
-          whereArgs: [entity, userId]);
+      final existing = await txn.query(
+        'records',
+        columns: ['id'],
+        where: 'entity = ? AND user_id = ?',
+        whereArgs: [entity, userId],
+      );
       for (final row in existing) {
         final id = row['id'] as String;
         if (!serverIds.contains(id) && !protectedIds.contains(id)) {
-          await txn.delete('records',
-              where: 'entity = ? AND id = ?', whereArgs: [entity, id]);
+          await txn.delete('records', where: 'entity = ? AND id = ?', whereArgs: [entity, id]);
         }
       }
     });
@@ -214,8 +194,7 @@ class LocalStore {
   // ---------------------------------------------------------------------------
 
   /// Appends a mutation; returns its assigned [OutboxOp.seq].
-  Future<int> enqueue(String entity, OpKind kind, String id,
-      Map<String, dynamic>? payload) async {
+  Future<int> enqueue(String entity, OpKind kind, String id, Map<String, dynamic>? payload) async {
     return _db.insert('outbox', {
       'entity': entity,
       'op': kind.wire,
@@ -231,15 +210,13 @@ class LocalStore {
   }
 
   Future<int> pendingCount() async {
-    final rows =
-        await _db.rawQuery('SELECT COUNT(*) AS c FROM outbox');
+    final rows = await _db.rawQuery('SELECT COUNT(*) AS c FROM outbox');
     return (rows.first['c'] as int?) ?? 0;
   }
 
   /// Ids of [entity] referenced by any queued op (protected during a pull).
   Future<Set<String>> pendingIds(String entity) async {
-    final rows = await _db.query('outbox',
-        columns: ['id'], where: 'entity = ?', whereArgs: [entity]);
+    final rows = await _db.query('outbox', columns: ['id'], where: 'entity = ?', whereArgs: [entity]);
     return rows.map((r) => r['id'] as String).toSet();
   }
 
@@ -252,13 +229,14 @@ class LocalStore {
   /// the caller then skips enqueuing a delete, since the row never existed
   /// server-side. Returns false when there is a synced row to delete remotely.
   Future<bool> cancelPendingInsert(String entity, String id) async {
-    final inserts = await _db.query('outbox',
-        columns: ['seq'],
-        where: 'entity = ? AND id = ? AND op = ?',
-        whereArgs: [entity, id, OpKind.insert.wire]);
+    final inserts = await _db.query(
+      'outbox',
+      columns: ['seq'],
+      where: 'entity = ? AND id = ? AND op = ?',
+      whereArgs: [entity, id, OpKind.insert.wire],
+    );
     if (inserts.isEmpty) return false;
-    await _db.delete('outbox',
-        where: 'entity = ? AND id = ?', whereArgs: [entity, id]);
+    await _db.delete('outbox', where: 'entity = ? AND id = ?', whereArgs: [entity, id]);
     return true;
   }
 
@@ -269,9 +247,7 @@ class LocalStore {
       entity: row['entity'] as String,
       kind: OpKindName.fromWire(row['op'] as String),
       id: row['id'] as String,
-      payload: rawPayload == null
-          ? null
-          : jsonDecode(rawPayload) as Map<String, dynamic>,
+      payload: rawPayload == null ? null : jsonDecode(rawPayload) as Map<String, dynamic>,
     );
   }
 

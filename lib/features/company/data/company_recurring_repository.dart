@@ -3,13 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/error/error_mapper.dart';
-import '../../../core/supabase/supabase_providers.dart';
-import '../../transactions/domain/transaction.dart' show TxType;
-import '../domain/company_recurring_bill.dart';
+import 'package:saldocerto/core/error/error_mapper.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/company/domain/models/company_recurring_bill.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart' show TxType;
 
-final companyRecurringRepositoryProvider =
-    Provider<CompanyRecurringRepository>((ref) {
+final companyRecurringRepositoryProvider = Provider<CompanyRecurringRepository>((ref) {
   return CompanyRecurringRepository(ref.watch(supabaseClientProvider));
 });
 
@@ -29,10 +28,7 @@ class CompanyRecurringRepository {
           .select()
           .eq('company_id', companyId)
           .order('due_day', ascending: true);
-      return rows
-          .cast<Map<String, dynamic>>()
-          .map(CompanyRecurringBill.fromMap)
-          .toList();
+      return rows.cast<Map<String, dynamic>>().map(CompanyRecurringBill.fromMap).toList();
     } catch (e, s) {
       throw mapError(e, s);
     }
@@ -47,7 +43,9 @@ class CompanyRecurringRepository {
     required int dueDay,
   }) async {
     try {
-      await _client.from('company_recurring_bills').insert(
+      await _client
+          .from('company_recurring_bills')
+          .insert(
             CompanyRecurringBill.insertMap(
               companyId: companyId,
               categoryId: categoryId,
@@ -71,13 +69,10 @@ class CompanyRecurringRepository {
     required int dueDay,
   }) async {
     try {
-      await _client.from('company_recurring_bills').update({
-        'category_id': categoryId,
-        'name': name,
-        'amount': amount,
-        'type': type.name,
-        'due_day': dueDay,
-      }).eq('id', id);
+      await _client
+          .from('company_recurring_bills')
+          .update({'category_id': categoryId, 'name': name, 'amount': amount, 'type': type.name, 'due_day': dueDay})
+          .eq('id', id);
     } catch (e, s) {
       throw mapError(e, s);
     }
@@ -85,9 +80,7 @@ class CompanyRecurringRepository {
 
   Future<void> setActive(String id, bool active) async {
     try {
-      await _client
-          .from('company_recurring_bills')
-          .update({'active': active}).eq('id', id);
+      await _client.from('company_recurring_bills').update({'active': active}).eq('id', id);
     } catch (e, s) {
       throw mapError(e, s);
     }

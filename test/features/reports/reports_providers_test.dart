@@ -10,11 +10,11 @@ import 'package:mocktail/mocktail.dart';
 import 'package:saldocerto/core/formatting/month_range.dart';
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
 import 'package:saldocerto/features/profile/data/profile_repository.dart';
-import 'package:saldocerto/features/profile/domain/profile.dart';
-import 'package:saldocerto/features/reports/presentation/reports_providers.dart';
+import 'package:saldocerto/features/profile/domain/models/profile.dart';
+import 'package:saldocerto/features/reports/application/reports_providers.dart';
+import 'package:saldocerto/features/transactions/application/transactions_controller.dart';
 import 'package:saldocerto/features/transactions/data/transaction_repository.dart';
-import 'package:saldocerto/features/transactions/domain/transaction.dart';
-import 'package:saldocerto/features/transactions/presentation/transactions_controller.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
 
 class _MockTxRepo extends Mock implements TransactionRepository {}
 

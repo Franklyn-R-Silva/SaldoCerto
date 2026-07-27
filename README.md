@@ -264,7 +264,7 @@ não Play Billing.
   O banner (`lib/core/ads/`) e o card de upsell renderizam nada. Religar = inverter o booleano.
 - **Premium é cobrado por Pix** (Copia-e-Cola gerado em código, `lib/core/purchases/pix_payload.dart`,
   com CRC16 válido) **ou Stripe Payment Link** opcional. Preço-âncora de validação: **R$ 9,90**
-  (pagamento único). Tela em `lib/features/settings/presentation/premium_screen.dart`.
+  (pagamento único). Tela em `lib/features/settings/presentation/screens/premium_screen.dart`.
 - **Concessão manual (MVP):** após o Pix cair, marque `profiles.plan = 'pro'` no Supabase.
   O entitlement (`premiumUnlockedProvider` em `core/purchases/premium_access.dart`) lê
   `profiles.plan == 'pro'` **ou** uma compra de loja legada — então os gates liberam sozinhos.

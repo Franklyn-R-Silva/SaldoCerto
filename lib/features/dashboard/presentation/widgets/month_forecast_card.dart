@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
+import 'package:saldocerto/core/privacy/privacy_provider.dart';
+import 'package:saldocerto/core/widgets/info_hint.dart';
+import 'package:saldocerto/features/dashboard/application/dashboard_providers.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
-import '../../../../app/theme/app_theme.dart';
-import '../../../../core/formatting/formatters.dart';
-import '../../../../core/privacy/privacy_provider.dart';
-import '../../../../core/widgets/info_hint.dart';
-import '../dashboard_providers.dart';
 
 /// Projects the month-end balance at the current spending pace. Renders nothing
 /// unless the current month is selected and there is income (see
@@ -27,12 +27,8 @@ class MonthForecastCard extends ConsumerWidget {
     final isPrivate = ref.watch(privacyProvider);
     final negative = forecast.negative;
     final accent = negative ? AppColors.expense : AppColors.income;
-    final amount = isPrivate
-        ? Formatters.masked()
-        : Formatters.money(forecast.projectedBalance.abs());
-    final spend = isPrivate
-        ? Formatters.masked()
-        : Formatters.money(forecast.projectedSpend);
+    final amount = isPrivate ? Formatters.masked() : Formatters.money(forecast.projectedBalance.abs());
+    final spend = isPrivate ? Formatters.masked() : Formatters.money(forecast.projectedSpend);
 
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -51,41 +47,30 @@ class MonthForecastCard extends ConsumerWidget {
                       color: accent.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.trending_up_rounded,
-                        size: 16, color: accent),
+                    child: Icon(Icons.trending_up_rounded, size: 16, color: accent),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Text(l10n.dashboardForecastTitle,
-                      style: theme.textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(width: 6),
-                  InfoHint(
-                    title: l10n.infoForecastTitle,
-                    message: l10n.infoForecastBody,
-                    size: 15,
+                  Text(
+                    l10n.dashboardForecastTitle,
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                   ),
+                  const SizedBox(width: 6),
+                  InfoHint(title: l10n.infoForecastTitle, message: l10n.infoForecastBody, size: 15),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 amount,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: accent,
-                ),
+                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: accent),
               ),
               Text(
-                negative
-                    ? l10n.dashboardForecastShortfallLabel
-                    : l10n.dashboardForecastLeftoverLabel,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                negative ? l10n.dashboardForecastShortfallLabel : l10n.dashboardForecastLeftoverLabel,
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 6),
               Text(
                 l10n.dashboardForecastFooter(forecast.daysLeft, spend),
-                style: theme.textTheme.labelSmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
           ),

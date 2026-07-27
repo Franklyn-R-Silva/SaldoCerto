@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
+import 'package:saldocerto/core/privacy/privacy_provider.dart';
+import 'package:saldocerto/core/widgets/animations/animated_number.dart';
+import 'package:saldocerto/core/widgets/animations/animated_press_card.dart';
+import 'package:saldocerto/core/widgets/info_hint.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
-import '../../../../app/theme/app_theme.dart';
-import '../../../../core/formatting/formatters.dart';
-import '../../../../core/privacy/privacy_provider.dart';
-import '../../../../core/widgets/animations/animated_number.dart';
-import '../../../../core/widgets/animations/animated_press_card.dart';
-import '../../../../core/widgets/info_hint.dart';
 
 /// The hero card: how much is left this month, with a breakdown of income,
 /// fixed bills and variable spending. Tapping the edit icon changes the salary.
@@ -51,17 +51,10 @@ class BalanceCard extends ConsumerWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              scheme.primaryContainer,
-              Color.lerp(scheme.primaryContainer, scheme.surface, 0.15)!,
-            ],
+            colors: [scheme.primaryContainer, Color.lerp(scheme.primaryContainer, scheme.surface, 0.15)!],
           ),
           boxShadow: [
-            BoxShadow(
-              color: scheme.primary.withValues(alpha: 0.08),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
+            BoxShadow(color: scheme.primary.withValues(alpha: 0.08), blurRadius: 16, offset: const Offset(0, 6)),
           ],
         ),
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -75,14 +68,9 @@ class BalanceCard extends ConsumerWidget {
                   children: [
                     Container(
                       padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: onContainer.withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
-                      ),
+                      decoration: BoxDecoration(color: onContainer.withValues(alpha: 0.12), shape: BoxShape.circle),
                       child: Icon(
-                        positive
-                            ? Icons.account_balance_wallet
-                            : Icons.warning_amber_rounded,
+                        positive ? Icons.account_balance_wallet : Icons.warning_amber_rounded,
                         size: 16,
                         color: positive ? onContainer : AppColors.expense,
                       ),
@@ -113,14 +101,10 @@ class BalanceCard extends ConsumerWidget {
                       ),
                       child: IconButton(
                         onPressed: privacyController.toggle,
-                        tooltip: isPrivate
-                            ? l10n.dashboardShowValues
-                            : l10n.dashboardHideValues,
+                        tooltip: isPrivate ? l10n.dashboardShowValues : l10n.dashboardHideValues,
                         visualDensity: VisualDensity.compact,
                         icon: Icon(
-                          isPrivate
-                              ? Icons.visibility_off_rounded
-                              : Icons.visibility_rounded,
+                          isPrivate ? Icons.visibility_off_rounded : Icons.visibility_rounded,
                           color: onContainer,
                           size: 18,
                         ),
@@ -137,8 +121,7 @@ class BalanceCard extends ConsumerWidget {
                           onPressed: onEditSalary,
                           tooltip: l10n.dashboardEditIncome,
                           visualDensity: VisualDensity.compact,
-                          icon: Icon(Icons.edit_outlined,
-                              color: onContainer, size: 18),
+                          icon: Icon(Icons.edit_outlined, color: onContainer, size: 18),
                         ),
                       ),
                     ],
@@ -262,10 +245,7 @@ class _BreakdownRow extends StatelessWidget {
         Container(
           width: 32,
           height: 32,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.18),
-            borderRadius: BorderRadius.circular(10),
-          ),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10)),
           child: Icon(icon, color: color, size: 16),
         ),
         const SizedBox(width: AppSpacing.md),
@@ -280,12 +260,7 @@ class _BreakdownRow extends StatelessWidget {
         ),
         if (infoTitle != null && infoMessage != null) ...[
           const SizedBox(width: 4),
-          InfoHint(
-            title: infoTitle!,
-            message: infoMessage!,
-            color: onContainer.withValues(alpha: 0.85),
-            size: 15,
-          ),
+          InfoHint(title: infoTitle!, message: infoMessage!, color: onContainer.withValues(alpha: 0.85), size: 15),
         ],
         const Spacer(),
         AnimatedSwitcher(
@@ -294,19 +269,13 @@ class _BreakdownRow extends StatelessWidget {
               ? Text(
                   Formatters.masked(),
                   key: ValueKey('hidden_$label'),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: onContainer,
-                  ),
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: onContainer),
                 )
               : AnimatedNumber(
                   key: ValueKey('visible_$label'),
                   value: value,
                   formatter: (v) => '$sign ${Formatters.money(v)}',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: onContainer,
-                  ),
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: onContainer),
                 ),
         ),
       ],

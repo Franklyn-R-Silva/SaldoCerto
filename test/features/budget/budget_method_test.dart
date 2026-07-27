@@ -2,8 +2,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/budget/domain/budget_method.dart';
-import 'package:saldocerto/features/budget/domain/category.dart';
+import 'package:saldocerto/features/budget/domain/models/budget_method.dart';
+import 'package:saldocerto/features/budget/domain/models/category.dart';
 
 void main() {
   group('summarize503020', () {

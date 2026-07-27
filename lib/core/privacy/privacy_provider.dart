@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
-import '../session/user_scoped_prefs.dart';
-import '../supabase/supabase_providers.dart';
+import 'package:saldocerto/core/session/user_scoped_prefs.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
 
 /// Manages privacy mode (hiding balances and sensitive numbers across the app).
 final privacyProvider = NotifierProvider<PrivacyController, bool>(PrivacyController.new);

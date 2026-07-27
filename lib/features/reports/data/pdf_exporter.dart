@@ -11,10 +11,10 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 // Project imports:
-import '../../../core/formatting/formatters.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../budget/domain/category.dart';
-import '../../transactions/domain/transaction.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
+import 'package:saldocerto/features/budget/domain/models/category.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// Builds a PDF report of [txs] (with a summary header) and opens the system
 /// share sheet (or a download on web). Mirrors [exportTransactionsCsv].
@@ -31,23 +31,17 @@ Future<void> exportTransactionsPdf({
   // expense, so they must not inflate the summary totals (each transfer writes
   // two equal legs). This mirrors the dashboard/reports providers, which all
   // exclude `isTransfer` from spend/earn figures.
-  final expense = txs
-      .where((t) => t.type == TxType.expense && !t.isTransfer)
-      .fold<double>(0, (s, t) => s + t.amount);
-  final income = txs
-      .where((t) => t.type == TxType.income && !t.isTransfer)
-      .fold<double>(0, (s, t) => s + t.amount);
+  final expense = txs.where((t) => t.type == TxType.expense && !t.isTransfer).fold<double>(0, (s, t) => s + t.amount);
+  final income = txs.where((t) => t.type == TxType.income && !t.isTransfer).fold<double>(0, (s, t) => s + t.amount);
 
   pw.Widget stat(String label, String value) => pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Text(label, style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
-          pw.SizedBox(height: 2),
-          pw.Text(value,
-              style: const pw.TextStyle(
-                  fontSize: 13, fontWeight: pw.FontWeight.bold)),
-        ],
-      );
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      pw.Text(label, style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
+      pw.SizedBox(height: 2),
+      pw.Text(value, style: const pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
+    ],
+  );
 
   doc.addPage(
     pw.MultiPage(
@@ -56,11 +50,14 @@ Future<void> exportTransactionsPdf({
       header: (context) => pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Text('SaldoCerto',
-              style: const pw.TextStyle(
-                  fontSize: 18,
-                  fontWeight: pw.FontWeight.bold,
-                  color: PdfColor.fromInt(0xFF1E8E5A))),
+          pw.Text(
+            'SaldoCerto',
+            style: const pw.TextStyle(
+              fontSize: 18,
+              fontWeight: pw.FontWeight.bold,
+              color: PdfColor.fromInt(0xFF1E8E5A),
+            ),
+          ),
           pw.Text(title, style: const pw.TextStyle(fontSize: 11, color: PdfColors.grey700)),
           pw.SizedBox(height: 12),
           pw.Row(
@@ -78,11 +75,9 @@ Future<void> exportTransactionsPdf({
       ),
       build: (context) => [
         pw.TableHelper.fromTextArray(
-          headerStyle:
-              const pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10),
+          headerStyle: const pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10),
           cellStyle: const pw.TextStyle(fontSize: 9),
-          headerDecoration:
-              const pw.BoxDecoration(color: PdfColor.fromInt(0xFFE8F5EE)),
+          headerDecoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFFE8F5EE)),
           cellAlignments: {
             0: pw.Alignment.centerLeft,
             1: pw.Alignment.centerLeft,
@@ -103,9 +98,7 @@ Future<void> exportTransactionsPdf({
                 Formatters.date(t.occurredOn),
                 t.description,
                 categories[t.categoryId]?.name ?? '',
-                t.isTransfer
-                    ? l10n.txTransfer
-                    : (t.type == TxType.expense ? l10n.txExpense : l10n.txIncome),
+                t.isTransfer ? l10n.txTransfer : (t.type == TxType.expense ? l10n.txExpense : l10n.txIncome),
                 Formatters.money(t.amount),
               ],
           ],
@@ -126,7 +119,5 @@ Future<void> exportTransactionsPdf({
     file = XFile(path, mimeType: 'application/pdf', name: fileName);
   }
 
-  await SharePlus.instance.share(
-    ShareParams(files: [file], text: l10n.exportPdfShareText),
-  );
+  await SharePlus.instance.share(ShareParams(files: [file], text: l10n.exportPdfShareText));
 }

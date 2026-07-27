@@ -2,10 +2,11 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/company/domain/company_calendar.dart';
-import 'package:saldocerto/features/company/domain/company_recurring_bill.dart';
-import 'package:saldocerto/features/company/domain/company_tx.dart';
-import 'package:saldocerto/features/transactions/domain/transaction.dart'
+import 'package:saldocerto/features/company/domain/models/company_calendar.dart';
+import 'package:saldocerto/features/company/domain/models/company_recurring_bill.dart';
+import 'package:saldocerto/features/company/domain/models/company_tx.dart';
+
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart'
     show TxType;
 
 CompanyTx _tx({

@@ -2,8 +2,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/home/presentation/page_tutorial.dart';
-import 'package:saldocerto/features/home/presentation/tutorial_provider.dart';
+import 'package:saldocerto/features/home/application/tutorial_provider.dart';
+import 'package:saldocerto/features/home/presentation/widgets/page_tutorial.dart';
 import 'package:saldocerto/l10n/app_localizations_pt.dart';
 
 /// Guards against a latent crash: `MainShell._pageFor` and the Help screen call

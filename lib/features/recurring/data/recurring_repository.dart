@@ -3,15 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/offline/offline_entities.dart';
-import '../../../core/offline/offline_gateway.dart';
-import '../../../core/offline/offline_sort.dart';
-import '../../../core/supabase/supabase_providers.dart';
-import '../domain/recurring_bill.dart';
+import 'package:saldocerto/core/offline/offline_entities.dart';
+import 'package:saldocerto/core/offline/offline_gateway.dart';
+import 'package:saldocerto/core/offline/offline_sort.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/recurring/domain/models/recurring_bill.dart';
 
 final recurringRepositoryProvider = Provider<RecurringRepository>((ref) {
-  return RecurringRepository(
-      ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
+  return RecurringRepository(ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
 class RecurringRepository {
@@ -26,11 +25,7 @@ class RecurringRepository {
       entity: kEntityRecurringBills,
       userId: _uid,
       remote: () async {
-        final rows = await _client
-            .from('recurring_bills')
-            .select()
-            .eq('user_id', _uid)
-            .order('due_day');
+        final rows = await _client.from('recurring_bills').select().eq('user_id', _uid).order('due_day');
         return rows.cast<Map<String, dynamic>>();
       },
       cached: () async {
@@ -43,11 +38,9 @@ class RecurringRepository {
     );
   }
 
-  Future<void> create(RecurringBill bill) =>
-      _gateway.insert(kEntityRecurringBills, _uid, bill.toInsert(_uid));
+  Future<void> create(RecurringBill bill) => _gateway.insert(kEntityRecurringBills, _uid, bill.toInsert(_uid));
 
-  Future<void> update(RecurringBill bill) =>
-      _gateway.update(kEntityRecurringBills, _uid, bill.id, bill.toUpdate());
+  Future<void> update(RecurringBill bill) => _gateway.update(kEntityRecurringBills, _uid, bill.id, bill.toUpdate());
 
   Future<void> delete(String id) => _gateway.delete(kEntityRecurringBills, id);
 }

@@ -6,10 +6,10 @@ import 'package:mocktail/mocktail.dart';
 // Project imports:
 import 'package:saldocerto/core/formatting/month_range.dart';
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
-import 'package:saldocerto/features/reports/presentation/category_trend_providers.dart';
+import 'package:saldocerto/features/reports/application/category_trend_providers.dart';
+import 'package:saldocerto/features/transactions/application/transactions_controller.dart';
 import 'package:saldocerto/features/transactions/data/transaction_repository.dart';
-import 'package:saldocerto/features/transactions/domain/transaction.dart';
-import 'package:saldocerto/features/transactions/presentation/transactions_controller.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
 
 class _MockTxRepo extends Mock implements TransactionRepository {}
 

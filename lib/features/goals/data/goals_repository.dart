@@ -3,15 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/offline/offline_entities.dart';
-import '../../../core/offline/offline_gateway.dart';
-import '../../../core/offline/offline_sort.dart';
-import '../../../core/supabase/supabase_providers.dart';
-import '../domain/savings_goal.dart';
+import 'package:saldocerto/core/offline/offline_entities.dart';
+import 'package:saldocerto/core/offline/offline_gateway.dart';
+import 'package:saldocerto/core/offline/offline_sort.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/goals/domain/models/savings_goal.dart';
 
 final goalsRepositoryProvider = Provider<GoalsRepository>((ref) {
-  return GoalsRepository(
-      ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
+  return GoalsRepository(ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
 class GoalsRepository {
@@ -26,11 +25,7 @@ class GoalsRepository {
       entity: kEntitySavingsGoals,
       userId: _uid,
       remote: () async {
-        final rows = await _client
-            .from('savings_goals')
-            .select()
-            .eq('user_id', _uid)
-            .order('created_at');
+        final rows = await _client.from('savings_goals').select().eq('user_id', _uid).order('created_at');
         return rows.cast<Map<String, dynamic>>();
       },
       cached: () async {
@@ -43,11 +38,9 @@ class GoalsRepository {
     );
   }
 
-  Future<void> create(SavingsGoal goal) =>
-      _gateway.insert(kEntitySavingsGoals, _uid, goal.toInsert(_uid));
+  Future<void> create(SavingsGoal goal) => _gateway.insert(kEntitySavingsGoals, _uid, goal.toInsert(_uid));
 
-  Future<void> update(SavingsGoal goal) =>
-      _gateway.update(kEntitySavingsGoals, _uid, goal.id, goal.toUpdate());
+  Future<void> update(SavingsGoal goal) => _gateway.update(kEntitySavingsGoals, _uid, goal.id, goal.toUpdate());
 
   Future<void> delete(String id) => _gateway.delete(kEntitySavingsGoals, id);
 }

@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // Project imports:
-import '../logging/app_logger.dart';
+import 'package:saldocerto/core/logging/app_logger.dart';
 
 /// Where bug reports are sent (matches the privacy policy contact).
 const _supportEmail = 'franklyn.dev.mobile@gmail.com';
@@ -69,7 +69,8 @@ Future<bool> reportBug({String? crashDetails}) async {
   final uri = Uri(
     scheme: 'mailto',
     path: _supportEmail,
-    query: 'subject=${Uri.encodeComponent('Bug — SaldoCerto $version')}'
+    query:
+        'subject=${Uri.encodeComponent('Bug — SaldoCerto $version')}'
         '&body=${Uri.encodeComponent(body.toString())}',
   );
   try {

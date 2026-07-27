@@ -2,8 +2,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/reports/presentation/tag_report_provider.dart';
-import 'package:saldocerto/features/transactions/domain/transaction.dart';
+import 'package:saldocerto/features/reports/application/tag_report_provider.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
 
 Tx _tx({
   required double amount,

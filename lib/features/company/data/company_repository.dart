@@ -7,17 +7,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 // Project imports:
-import '../../../core/error/error_mapper.dart';
-import '../../../core/logging/app_logger.dart';
-import '../../../core/offline/offline_entities.dart';
-import '../../../core/offline/offline_gateway.dart';
-import '../../../core/supabase/supabase_providers.dart';
-import '../domain/company.dart';
-import '../domain/company_member.dart';
+import 'package:saldocerto/core/error/error_mapper.dart';
+import 'package:saldocerto/core/logging/app_logger.dart';
+import 'package:saldocerto/core/offline/offline_entities.dart';
+import 'package:saldocerto/core/offline/offline_gateway.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/company/domain/models/company.dart';
+import 'package:saldocerto/features/company/domain/models/company_member.dart';
 
 final companyRepositoryProvider = Provider<CompanyRepository>((ref) {
-  return CompanyRepository(
-      ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
+  return CompanyRepository(ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
 /// Reads/writes companies and their membership. The company LIST is mirrored
@@ -39,17 +38,12 @@ class CompanyRepository {
       entity: kEntityCompanies,
       userId: _uid,
       remote: () async {
-        final rows = await _client
-            .from('companies')
-            .select()
-            .order('created_at', ascending: true);
+        final rows = await _client.from('companies').select().order('created_at', ascending: true);
         return rows.cast<Map<String, dynamic>>();
       },
       cached: () async {
         final docs = await _gateway.cachedDocs(kEntityCompanies, _uid);
-        return docs
-          ..sort((a, b) => ((a['created_at'] as String?) ?? '')
-              .compareTo((b['created_at'] as String?) ?? ''));
+        return docs..sort((a, b) => ((a['created_at'] as String?) ?? '').compareTo((b['created_at'] as String?) ?? ''));
       },
       fromMap: Company.fromMap,
       idOf: (d) => d['id'] as String,
@@ -58,20 +52,11 @@ class CompanyRepository {
 
   /// Creates a company owned by the signed-in user. A DB trigger inserts the
   /// owner's `company_members` row. Returns the new company's id.
-  Future<String> createCompany({
-    required String name,
-    String? cnpj,
-    TaxRegime taxRegime = TaxRegime.none,
-  }) async {
+  Future<String> createCompany({required String name, String? cnpj, TaxRegime taxRegime = TaxRegime.none}) async {
     try {
       final row = await _client
           .from('companies')
-          .insert(Company.insertMap(
-            ownerId: _uid,
-            name: name,
-            cnpj: cnpj,
-            taxRegime: taxRegime,
-          ))
+          .insert(Company.insertMap(ownerId: _uid, name: name, cnpj: cnpj, taxRegime: taxRegime))
           .select('id')
           .single();
       return row['id'] as String;
@@ -96,16 +81,19 @@ class CompanyRepository {
     bool requireCostCenter = false,
   }) async {
     try {
-      await _client.from('companies').update({
-        'name': name,
-        'cnpj': _orNull(cnpj),
-        'cnae': _orNull(cnae),
-        'tax_regime': taxRegime.name,
-        'email': _orNull(email),
-        'phone': _orNull(phone),
-        'access_mode': accessMode.name,
-        'require_cost_center': requireCostCenter,
-      }).eq('id', id);
+      await _client
+          .from('companies')
+          .update({
+            'name': name,
+            'cnpj': _orNull(cnpj),
+            'cnae': _orNull(cnae),
+            'tax_regime': taxRegime.name,
+            'email': _orNull(email),
+            'phone': _orNull(phone),
+            'access_mode': accessMode.name,
+            'require_cost_center': requireCostCenter,
+          })
+          .eq('id', id);
     } catch (e, s) {
       throw mapError(e, s);
     }
@@ -113,8 +101,7 @@ class CompanyRepository {
 
   /// Empty text means "no value" in these optional columns — never an empty
   /// string, so `is null` checks and the UI fallbacks behave consistently.
-  static String? _orNull(String? v) =>
-      (v == null || v.trim().isEmpty) ? null : v.trim();
+  static String? _orNull(String? v) => (v == null || v.trim().isEmpty) ? null : v.trim();
 
   // --- Logo -----------------------------------------------------------------
 
@@ -126,18 +113,12 @@ class CompanyRepository {
   /// storage policy checks (migration 0039, owner/admin only) and the random
   /// file name means a replaced logo gets a NEW url, so no client keeps showing
   /// the previous image from cache. Callers persist the url via [setLogo].
-  Future<String> uploadLogo({
-    required String companyId,
-    required Uint8List bytes,
-    String extension = 'jpg',
-  }) async {
+  Future<String> uploadLogo({required String companyId, required Uint8List bytes, String extension = 'jpg'}) async {
     try {
       final path = '$companyId/${const Uuid().v4()}.$extension';
-      await _client.storage.from(_logoBucket).uploadBinary(
-            path,
-            bytes,
-            fileOptions: FileOptions(contentType: _mimeFor(extension)),
-          );
+      await _client.storage
+          .from(_logoBucket)
+          .uploadBinary(path, bytes, fileOptions: FileOptions(contentType: _mimeFor(extension)));
       return _client.storage.from(_logoBucket).getPublicUrl(path);
     } catch (e, s) {
       throw mapError(e, s);
@@ -145,26 +126,20 @@ class CompanyRepository {
   }
 
   static String _mimeFor(String extension) => switch (extension.toLowerCase()) {
-        'png' => 'image/png',
-        'webp' => 'image/webp',
-        _ => 'image/jpeg',
-      };
+    'png' => 'image/png',
+    'webp' => 'image/webp',
+    _ => 'image/jpeg',
+  };
 
   /// Sets the company's visual identity. The three columns are written together
   /// and nulls are meaningful: picking a preset clears any uploaded photo, and
   /// uploading a photo clears the preset, so the two can never disagree.
-  Future<void> setLogo({
-    required String id,
-    String? logoUrl,
-    String? logoIcon,
-    int? logoColor,
-  }) async {
+  Future<void> setLogo({required String id, String? logoUrl, String? logoIcon, int? logoColor}) async {
     try {
-      await _client.from('companies').update({
-        'logo_url': logoUrl,
-        'logo_icon': logoIcon,
-        'logo_color': logoColor,
-      }).eq('id', id);
+      await _client
+          .from('companies')
+          .update({'logo_url': logoUrl, 'logo_icon': logoIcon, 'logo_color': logoColor})
+          .eq('id', id);
     } catch (e, s) {
       throw mapError(e, s);
     }
@@ -198,14 +173,8 @@ class CompanyRepository {
   /// The membership roster of [companyId] (RLS: only members can read it).
   Future<List<CompanyMember>> fetchMembers(String companyId) async {
     try {
-      final rows = await _client
-          .from('company_members')
-          .select()
-          .eq('company_id', companyId);
-      return rows
-          .cast<Map<String, dynamic>>()
-          .map(CompanyMember.fromMap)
-          .toList();
+      final rows = await _client.from('company_members').select().eq('company_id', companyId);
+      return rows.cast<Map<String, dynamic>>().map(CompanyMember.fromMap).toList();
     } catch (e, s) {
       throw mapError(e, s);
     }
@@ -217,25 +186,19 @@ class CompanyRepository {
   /// centre and spending limit; the `company_members_detailed` RPC only adds
   /// the e-mail and is optional (migration 0032 creates it, 0033 removes it),
   /// so a missing RPC costs the e-mail column and nothing else.
-  Future<List<CompanyMemberDetail>> fetchMembersDetailed(
-      String companyId) async {
+  Future<List<CompanyMemberDetail>> fetchMembersDetailed(String companyId) async {
     final members = await fetchMembers(companyId);
     final emails = await _memberEmails(companyId);
-    return [
-      for (final m in members)
-        CompanyMemberDetail(member: m, email: emails[m.userId] ?? ''),
-    ];
+    return [for (final m in members) CompanyMemberDetail(member: m, email: emails[m.userId] ?? '')];
   }
 
   /// user id -> e-mail, or an empty map when the identity RPC is not installed.
   Future<Map<String, String>> _memberEmails(String companyId) async {
     try {
-      final rows = await _client
-          .rpc<dynamic>('company_members_detailed', params: {'cid': companyId});
+      final rows = await _client.rpc<dynamic>('company_members_detailed', params: {'cid': companyId});
       return {
         for (final row in (rows as List).cast<Map<String, dynamic>>())
-          if (row['user_id'] is String)
-            row['user_id'] as String: (row['email'] as String?) ?? '',
+          if (row['user_id'] is String) row['user_id'] as String: (row['email'] as String?) ?? '',
       };
     } on PostgrestException {
       return const {};
@@ -260,12 +223,14 @@ class CompanyRepository {
     try {
       await _client
           .from('company_members')
-          .update(CompanyMember.updateMap(
-            role: role,
-            managerId: managerId,
-            costCenterId: costCenterId,
-            approvalLimit: approvalLimit,
-          ))
+          .update(
+            CompanyMember.updateMap(
+              role: role,
+              managerId: managerId,
+              costCenterId: costCenterId,
+              approvalLimit: approvalLimit,
+            ),
+          )
           .eq('company_id', companyId)
           .eq('user_id', userId);
     } catch (e, s) {
@@ -292,10 +257,10 @@ class CompanyRepository {
   /// Generates an invite code for [companyId] with [role] (owner/admin only).
   Future<String> createInvite(String companyId, CompanyRole role) async {
     try {
-      final code = await _client.rpc<dynamic>('create_company_invite', params: {
-        'cid': companyId,
-        'invite_role': role == CompanyRole.admin ? 'admin' : 'member',
-      });
+      final code = await _client.rpc<dynamic>(
+        'create_company_invite',
+        params: {'cid': companyId, 'invite_role': role == CompanyRole.admin ? 'admin' : 'member'},
+      );
       return code as String;
     } catch (e, s) {
       throw mapError(e, s);
@@ -307,19 +272,14 @@ class CompanyRepository {
   /// code and whether the e-mail actually went out — the app falls back to
   /// showing the code when [emailSent] is false (function not deployed / no
   /// e-mail provider configured).
-  Future<({String code, bool emailSent})> inviteByEmail(
-      String companyId, String email, CompanyRole role) async {
+  Future<({String code, bool emailSent})> inviteByEmail(String companyId, String email, CompanyRole role) async {
     try {
-      final res = await _client.functions.invoke('company-invite-email', body: {
-        'companyId': companyId,
-        'email': email,
-        'role': role == CompanyRole.admin ? 'admin' : 'member',
-      });
-      final data = (res.data as Map).cast<String, dynamic>();
-      return (
-        code: data['code'] as String,
-        emailSent: (data['emailSent'] as bool?) ?? false,
+      final res = await _client.functions.invoke(
+        'company-invite-email',
+        body: {'companyId': companyId, 'email': email, 'role': role == CompanyRole.admin ? 'admin' : 'member'},
       );
+      final data = (res.data as Map).cast<String, dynamic>();
+      return (code: data['code'] as String, emailSent: (data['emailSent'] as bool?) ?? false);
     } catch (e, s) {
       throw mapError(e, s);
     }
@@ -328,8 +288,7 @@ class CompanyRepository {
   /// Redeems an invite [code], joining its company. Returns the company id.
   Future<String> redeemInvite(String code) async {
     try {
-      final companyId = await _client
-          .rpc<dynamic>('redeem_company_invite', params: {'invite_code': code});
+      final companyId = await _client.rpc<dynamic>('redeem_company_invite', params: {'invite_code': code});
       return companyId as String;
     } catch (e, s) {
       throw mapError(e, s);

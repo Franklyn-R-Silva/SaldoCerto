@@ -6,22 +6,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
-import '../../app/locale_provider.dart';
-import '../../features/accounts/presentation/accounts_controller.dart';
-import '../../features/recurring/presentation/recurring_controller.dart';
-import '../../l10n/l10n_resolver.dart';
-import '../session/user_scoped_prefs.dart';
-import '../supabase/supabase_providers.dart';
-import 'notification_preferences.dart';
-import 'notification_service.dart';
+import 'package:saldocerto/app/locale_provider.dart';
+import 'package:saldocerto/core/notifications/notification_preferences.dart';
+import 'package:saldocerto/core/notifications/notification_service.dart';
+import 'package:saldocerto/core/session/user_scoped_prefs.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/accounts/application/accounts_controller.dart';
+import 'package:saldocerto/features/recurring/application/recurring_controller.dart';
+import 'package:saldocerto/l10n/l10n_resolver.dart';
 
 /// Manages full notification preferences (master switch, reminder time, days in advance, daily summary).
-final notificationPreferencesProvider =
-    NotifierProvider<NotificationPreferencesController, NotificationPreferences>(
-        NotificationPreferencesController.new);
+final notificationPreferencesProvider = NotifierProvider<NotificationPreferencesController, NotificationPreferences>(
+  NotificationPreferencesController.new,
+);
 
-class NotificationPreferencesController
-    extends Notifier<NotificationPreferences> {
+class NotificationPreferencesController extends Notifier<NotificationPreferences> {
   // Base names; the real SharedPreferences keys are scoped to the signed-in
   // account so one account's notification schedule never bleeds to another on a
   // shared device — see CLAUDE.md § "Account isolation".
@@ -67,8 +66,7 @@ class NotificationPreferencesController
       dailySummaryHour: prefs.getInt(k(_keyDailyHour)) ?? 20,
       dailySummaryMinute: prefs.getInt(k(_keyDailyMinute)) ?? 0,
       budgetAlertsEnabled: prefs.getBool(k(_keyBudgetAlerts)) ?? false,
-      cardInvoiceRemindersEnabled:
-          prefs.getBool(k(_keyCardReminders)) ?? false,
+      cardInvoiceRemindersEnabled: prefs.getBool(k(_keyCardReminders)) ?? false,
       weeklyReviewEnabled: prefs.getBool(k(_keyWeeklyEnabled)) ?? false,
       weeklyReviewHour: prefs.getInt(k(_keyWeeklyHour)) ?? 20,
       weeklyReviewMinute: prefs.getInt(k(_keyWeeklyMinute)) ?? 0,
@@ -119,10 +117,7 @@ class NotificationPreferencesController
 
   /// Updates the custom reminder time for recurring bills.
   Future<void> setReminderTime(TimeOfDay time) async {
-    await _save(state.copyWith(
-      reminderHour: time.hour,
-      reminderMinute: time.minute,
-    ));
+    await _save(state.copyWith(reminderHour: time.hour, reminderMinute: time.minute));
   }
 
   /// Updates how many days in advance recurring bills are alerted.
@@ -138,11 +133,13 @@ class NotificationPreferencesController
       if (!granted) return;
       next = next.copyWith(enabled: true);
     }
-    await _save(next.copyWith(
-      dailySummaryEnabled: enabled ?? state.dailySummaryEnabled,
-      dailySummaryHour: time?.hour ?? state.dailySummaryHour,
-      dailySummaryMinute: time?.minute ?? state.dailySummaryMinute,
-    ));
+    await _save(
+      next.copyWith(
+        dailySummaryEnabled: enabled ?? state.dailySummaryEnabled,
+        dailySummaryHour: time?.hour ?? state.dailySummaryHour,
+        dailySummaryMinute: time?.minute ?? state.dailySummaryMinute,
+      ),
+    );
   }
 
   /// Toggles immediate alerts when a category passes its budget limit.
@@ -175,11 +172,13 @@ class NotificationPreferencesController
       if (!granted) return;
       next = next.copyWith(enabled: true);
     }
-    await _save(next.copyWith(
-      weeklyReviewEnabled: enabled ?? state.weeklyReviewEnabled,
-      weeklyReviewHour: time?.hour ?? state.weeklyReviewHour,
-      weeklyReviewMinute: time?.minute ?? state.weeklyReviewMinute,
-    ));
+    await _save(
+      next.copyWith(
+        weeklyReviewEnabled: enabled ?? state.weeklyReviewEnabled,
+        weeklyReviewHour: time?.hour ?? state.weeklyReviewHour,
+        weeklyReviewMinute: time?.minute ?? state.weeklyReviewMinute,
+      ),
+    );
   }
 
   /// Re-schedules all reminders if notifications are enabled.

@@ -2,8 +2,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
-import '../../features/profile/data/profile_repository.dart';
-import 'premium_controller.dart';
+import 'package:saldocerto/core/purchases/premium_controller.dart';
+import 'package:saldocerto/features/profile/data/profile_repository.dart';
 
 /// Master switch for the freemium paywall. Flip to `false` to unlock every
 /// premium feature for everyone (a one-line, reversible kill switch — e.g. to
@@ -28,12 +28,10 @@ final premiumUnlockedProvider = Provider<bool>((ref) {
 });
 
 /// Whether a free user may still add a category (premium = unlimited).
-bool canAddCategory({required bool premium, required int currentCount}) =>
-    premium || currentCount < kFreeCategoryLimit;
+bool canAddCategory({required bool premium, required int currentCount}) => premium || currentCount < kFreeCategoryLimit;
 
 /// Whether a free user may still add a goal/reserve (premium = unlimited).
-bool canAddGoal({required bool premium, required int currentCount}) =>
-    premium || currentCount < kFreeGoalLimit;
+bool canAddGoal({required bool premium, required int currentCount}) => premium || currentCount < kFreeGoalLimit;
 
 /// Whether history/reports beyond the free window are available.
 bool canViewFullHistory({required bool premium}) => premium;
