@@ -593,6 +593,7 @@
   "recurringTypePermanent": "Permanente",
   "recurringTypePeriod": "Período",
   "recurringStartMonthButton": "Mes inicial: {month}",
+  "recurringActiveSinceButton": "Vigente desde: {month}",
   "recurringMonthsCountLabel": "Cantidad de meses",
   "recurringMonthsOption": "{count, plural, one{{count} mes} other{{count} meses}}",
   "recurringActiveUntil": "Activa hasta {month} ({count, plural, one{{count} cuota} other{{count} cuotas}})",

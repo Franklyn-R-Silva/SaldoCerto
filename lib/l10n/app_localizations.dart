@@ -3513,6 +3513,12 @@ abstract class AppLocalizations {
   /// **'Mês inicial: {month}'**
   String recurringStartMonthButton(String month);
 
+  /// No description provided for @recurringActiveSinceButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vigente desde: {month}'**
+  String recurringActiveSinceButton(String month);
+
   /// No description provided for @recurringMonthsCountLabel.
   ///
   /// In pt, this message translates to:

@@ -1902,6 +1902,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String recurringActiveSinceButton(String month) {
+    return 'Vigente desde: $month';
+  }
+
+  @override
   String get recurringMonthsCountLabel => 'Quantidade de meses';
 
   @override

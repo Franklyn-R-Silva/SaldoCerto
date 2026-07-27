@@ -107,7 +107,10 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
       dueDay: _dueDay,
       active: activeOverride ?? (widget.existing?.active ?? true),
       type: _type,
-      startMonth: _isPeriod ? _startMonth : null,
+      // Também nas permanentes: sem mês de vigência a conta valeria para todo o
+      // histórico, debitando meses anteriores à sua criação (ver
+      // RecurringBill.isActiveInMonth).
+      startMonth: _startMonth,
       totalMonths: _isPeriod ? _months : null,
     );
   }
@@ -269,17 +272,23 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
                 onSelectionChanged: (s) => setState(() => _isPeriod = s.first),
               ),
             ),
-            if (_isPeriod) ...[
-              const SizedBox(height: AppSpacing.md),
-              OutlinedButton.icon(
-                onPressed: _pickStartMonth,
-                icon: const Icon(Icons.calendar_month_outlined),
-                label: Text(l10n.recurringStartMonthButton(Formatters.monthYear(_startMonth))),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                  alignment: Alignment.centerLeft,
-                ),
+            const SizedBox(height: AppSpacing.md),
+            // Vale para os dois modos: a permanente também precisa saber desde
+            // quando vigora, senão conta em meses anteriores à sua criação.
+            OutlinedButton.icon(
+              onPressed: _pickStartMonth,
+              icon: const Icon(Icons.calendar_month_outlined),
+              label: Text(
+                _isPeriod
+                    ? l10n.recurringStartMonthButton(Formatters.monthYear(_startMonth))
+                    : l10n.recurringActiveSinceButton(Formatters.monthYear(_startMonth)),
               ),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                alignment: Alignment.centerLeft,
+              ),
+            ),
+            if (_isPeriod) ...[
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<int>(
                 initialValue: _months,
