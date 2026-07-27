@@ -209,4 +209,16 @@ class CompanyRepository {
       throw mapError(e, s);
     }
   }
+
+  /// Archives [companyId] (soft delete). Only the owner may do it (enforced by
+  /// the `archive_company` RPC). The company then disappears from every member's
+  /// list via RLS, but the rows stay in the database. Callers should invalidate
+  /// `myCompaniesProvider` and switch back to personal mode afterwards.
+  Future<void> archiveCompany(String companyId) async {
+    try {
+      await _client.rpc<dynamic>('archive_company', params: {'cid': companyId});
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
 }
