@@ -1,9 +1,5 @@
 // ignore: unused_import
-
-// Package imports:
 import 'package:intl/intl.dart' as intl;
-
-// Project imports:
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3647,7 +3643,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get companyEditEntry => 'Editar movimiento';
 
   @override
-  String get companyOverdue => 'Vencidas';
+  String get companyOverduePayable => 'Vencidas por pagar';
+
+  @override
+  String get companyOverdueReceivable => 'Vencidas por cobrar';
 
   @override
   String get companyDeleteEntry => '¿Eliminar este movimiento? No se puede deshacer.';

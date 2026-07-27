@@ -49,7 +49,8 @@ class CompanyHomeScreen extends ConsumerWidget {
           pendingCount: pending.length,
           payable: aging.payable,
           receivable: aging.receivable,
-          overdue: aging.overdue,
+          overduePayable: aging.overduePayable,
+          overdueReceivable: aging.overdueReceivable,
         ),
         if (pending.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
@@ -154,12 +155,19 @@ class _PayablesCard extends StatelessWidget {
     required this.pendingCount,
     required this.payable,
     required this.receivable,
-    required this.overdue,
+    required this.overduePayable,
+    required this.overdueReceivable,
   });
   final int pendingCount;
   final double payable;
   final double receivable;
-  final double overdue;
+
+  /// Contas da empresa já vencidas — dívida em atraso.
+  final double overduePayable;
+
+  /// Recebíveis já vencidos — o cliente é quem está atrasado. Cor de receita,
+  /// não de alerta: não é dívida da empresa.
+  final double overdueReceivable;
 
   @override
   Widget build(BuildContext context) {
@@ -177,9 +185,24 @@ class _PayablesCard extends StatelessWidget {
             else ...[
               MoneyLineItem(label: l10n.companyToPay, value: payable, color: AppColors.expense),
               MoneyLineItem(label: l10n.companyToReceive, value: receivable, color: AppColors.income),
-              if (overdue > 0) ...[
+              if (overduePayable > 0 || overdueReceivable > 0) ...[
                 const Divider(height: AppSpacing.lg),
-                MoneyLineItem(label: l10n.companyOverdue, value: overdue, color: AppColors.warning, bold: true),
+                // Separadas por direção: o que a empresa deixou de pagar é
+                // dívida (âmbar); o que o cliente deixou de pagar não é.
+                if (overduePayable > 0)
+                  MoneyLineItem(
+                    label: l10n.companyOverduePayable,
+                    value: overduePayable,
+                    color: AppColors.warning,
+                    bold: true,
+                  ),
+                if (overdueReceivable > 0)
+                  MoneyLineItem(
+                    label: l10n.companyOverdueReceivable,
+                    value: overdueReceivable,
+                    color: AppColors.income,
+                    bold: true,
+                  ),
               ],
             ],
           ],

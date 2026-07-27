@@ -36,7 +36,8 @@ void main() {
       ], asOf);
       expect(aging.payable, 350);
       expect(aging.receivable, 400);
-      expect(aging.overdue, 0);
+      expect(aging.overduePayable, 0);
+      expect(aging.overdueReceivable, 0);
     });
 
     test('counts only items whose due date is strictly before today', () {
@@ -48,10 +49,24 @@ void main() {
         _pending(
             amount: 500, type: TxType.expense, dueDate: DateTime(2026, 8, 1)),
       ], asOf);
-      // Overdue mixes payable + receivable that are past due.
-      expect(aging.overdue, 300);
       expect(aging.payable, 600);
       expect(aging.receivable, 200);
+      // Vencidas separadas por direção: a conta de 100 que a empresa não pagou
+      // e a nota de 200 que o cliente não pagou são problemas opostos.
+      expect(aging.overduePayable, 100);
+      expect(aging.overdueReceivable, 200);
+    });
+
+    test('an overdue receivable is never reported as company debt', () {
+      // Regressão: uma nota a receber atrasada somava em `overdue` e a tela
+      // exibia "Vencidas: R$ 1.000" em âmbar para uma empresa que não devia
+      // nada — o atraso era do cliente.
+      final aging = computeCompanyAging([
+        _pending(
+            amount: 1000, type: TxType.income, dueDate: DateTime(2026, 7, 1)),
+      ], asOf);
+      expect(aging.overduePayable, 0);
+      expect(aging.overdueReceivable, 1000);
     });
 
     test('a due date equal to today is not overdue yet', () {
@@ -59,7 +74,7 @@ void main() {
         _pending(
             amount: 100, type: TxType.expense, dueDate: DateTime(2026, 7, 26)),
       ], asOf);
-      expect(aging.overdue, 0);
+      expect(aging.overduePayable, 0);
     });
 
     test('an item due earlier today (with a time) is still not overdue', () {
@@ -68,21 +83,23 @@ void main() {
         _pending(
             amount: 100, type: TxType.expense, dueDate: DateTime(2026, 7, 26)),
       ], DateTime(2026, 7, 26, 15, 30));
-      expect(aging.overdue, 0);
+      expect(aging.overduePayable, 0);
     });
 
     test('items without a due date never count as overdue', () {
       final aging = computeCompanyAging([
         _pending(amount: 100, type: TxType.expense),
       ], asOf);
-      expect(aging.overdue, 0);
+      expect(aging.overduePayable, 0);
+      expect(aging.overdueReceivable, 0);
     });
 
     test('empty list yields zeros', () {
       final aging = computeCompanyAging(const [], asOf);
       expect(aging.payable, 0);
       expect(aging.receivable, 0);
-      expect(aging.overdue, 0);
+      expect(aging.overduePayable, 0);
+      expect(aging.overdueReceivable, 0);
     });
   });
 }

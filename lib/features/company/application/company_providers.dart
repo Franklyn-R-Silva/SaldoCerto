@@ -210,26 +210,38 @@ final companyPendingProvider = FutureProvider<List<CompanyTx>>((ref) {
 });
 
 /// Aging of the active company's open items: total to pay, total to receive and
-/// the slice already past its due date. `overdue` separates an old unpaid bill
-/// from what is merely upcoming, instead of lumping every month together.
-typedef CompanyAging = ({double payable, double receivable, double overdue});
+/// the slice of each already past its due date, separating an old unpaid item
+/// from what is merely upcoming instead of lumping every month together.
+///
+/// The overdue figures are split by direction on purpose. A bill the company
+/// failed to pay and an invoice a customer failed to pay are opposite problems:
+/// one is a debt in arrears, the other is money owed TO the company. Summing
+/// them produced an alarming "Vencidas" total for a company that owed nothing.
+typedef CompanyAging = ({double payable, double receivable, double overduePayable, double overdueReceivable});
 
 /// Pure aging computation over [pending], relative to [asOf] (date-only). Kept
 /// side-effect free so it is directly unit-testable; the provider feeds it
 /// `DateTime.now()`.
 CompanyAging computeCompanyAging(List<CompanyTx> pending, DateTime asOf) {
   final today = DateTime(asOf.year, asOf.month, asOf.day);
-  var payable = 0.0, receivable = 0.0, overdue = 0.0;
+  var payable = 0.0, receivable = 0.0, overduePayable = 0.0, overdueReceivable = 0.0;
   for (final t in pending) {
+    final due = t.dueDate;
+    final isOverdue = due != null && due.isBefore(today);
     if (t.isExpense) {
       payable += t.amount;
+      if (isOverdue) overduePayable += t.amount;
     } else {
       receivable += t.amount;
+      if (isOverdue) overdueReceivable += t.amount;
     }
-    final due = t.dueDate;
-    if (due != null && due.isBefore(today)) overdue += t.amount;
   }
-  return (payable: payable, receivable: receivable, overdue: overdue);
+  return (
+    payable: payable,
+    receivable: receivable,
+    overduePayable: overduePayable,
+    overdueReceivable: overdueReceivable,
+  );
 }
 
 final companyAgingProvider = Provider<CompanyAging>((ref) {

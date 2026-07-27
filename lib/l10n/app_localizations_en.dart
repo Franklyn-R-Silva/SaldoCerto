@@ -1,9 +1,5 @@
 // ignore: unused_import
-
-// Package imports:
 import 'package:intl/intl.dart' as intl;
-
-// Project imports:
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3641,7 +3637,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyEditEntry => 'Edit entry';
 
   @override
-  String get companyOverdue => 'Overdue';
+  String get companyOverduePayable => 'Overdue payables';
+
+  @override
+  String get companyOverdueReceivable => 'Overdue receivables';
 
   @override
   String get companyDeleteEntry => 'Delete this entry? This can\'t be undone.';
