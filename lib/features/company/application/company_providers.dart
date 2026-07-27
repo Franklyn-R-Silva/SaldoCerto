@@ -285,15 +285,36 @@ int monthsElapsedFor(DateTime selected, DateTime now) {
   return selected.month < now.month ? selected.month : now.month;
 }
 
+/// The last month of the revenue window that feeds the projection — the
+/// numerator's counterpart to [monthsElapsedFor]'s denominator. The two MUST
+/// span the same months, or the run rate is computed over a period the revenue
+/// never covered.
+///
+/// For a finished year that means December, not the selected month: reading
+/// only January–March of 2025 while dividing by 12 reported a quarter's takings
+/// as the whole year. Otherwise the window ends at the selected month, which
+/// [monthsElapsedFor] already caps at today.
+DateTime revenueWindowMonth(DateTime selected, DateTime now) =>
+    selected.year < now.year ? DateTime(selected.year, 12, 1) : selected;
+
 /// Settled income booked from January through the selected month, projected to
 /// a full year. Re-keyed on account + active context + month.
+///
+/// Numerator and denominator must cover the SAME span. `monthsElapsedFor`
+/// returns 12 for a year that is already over, so for a past year the window is
+/// widened to December — otherwise the year's Jan–March revenue was divided by
+/// 12 and multiplied by 12, reporting a quarter's takings as the annual figure.
 final companyRevenueProjectionProvider = FutureProvider<RevenueProjection>((ref) async {
   ref.watch(authUserIdProvider);
   final companyId = ref.watch(activeContextProvider).companyId;
   final month = ref.watch(selectedMonthProvider);
-  final months = monthsElapsedFor(month, DateTime.now());
+  final now = DateTime.now();
+  final months = monthsElapsedFor(month, now);
   if (companyId == null) return projectAnnualRevenue(0, months);
-  final ytd = await ref.watch(companyTransactionRepositoryProvider).fetchSettledIncomeYtd(companyId, month);
+  // A finished year has nothing left to project: read all 12 of its months so
+  // the "projection" is simply what the company actually booked that year.
+  final asOf = revenueWindowMonth(month, now);
+  final ytd = await ref.watch(companyTransactionRepositoryProvider).fetchSettledIncomeYtd(companyId, asOf);
   final revenue = ytd.fold<double>(0, (sum, t) => sum + t.amount);
   return projectAnnualRevenue(revenue, months);
 });
