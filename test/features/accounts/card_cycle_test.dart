@@ -103,6 +103,33 @@ void main() {
       expect(s.dueDate, DateTime(2026, 8, 5));
       expect(s.daysToDue, 10);
     });
+
+    test('into the next month, still owing the invoice that closed on the 25th',
+        () {
+      // Regressão: em 03/08 a fatura fechada em 25/07 vence em 05/08 (2 dias),
+      // enquanto a de agosto ainda acumula. Olhar só o ciclo do mês corrente
+      // reportava "aberta, vence 05/09" e o pagamento sumia da tela.
+      final s = cardStatusNow(card, DateTime(2026, 8, 3))!;
+      expect(s.status, CardStatus.closed);
+      expect(s.dueDate, DateTime(2026, 8, 5));
+      expect(s.daysToDue, 2);
+      expect(s.closingDate, DateTime(2026, 8, 25)); // a fatura aberta agora
+      expect(s.daysToClose, 22);
+    });
+
+    test('on the rolled due day → still closed (due today)', () {
+      final s = cardStatusNow(card, DateTime(2026, 8, 5))!;
+      expect(s.status, CardStatus.closed);
+      expect(s.dueDate, DateTime(2026, 8, 5));
+      expect(s.daysToDue, 0);
+    });
+
+    test('the day after the rolled due → the open invoice takes over', () {
+      final s = cardStatusNow(card, DateTime(2026, 8, 6))!;
+      expect(s.status, CardStatus.open);
+      expect(s.closingDate, DateTime(2026, 8, 25));
+      expect(s.dueDate, DateTime(2026, 9, 5));
+    });
   });
 
   test('cardStatusNow is null without closing/due day', () {
