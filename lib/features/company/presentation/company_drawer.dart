@@ -11,9 +11,11 @@ import '../../../core/session/app_context.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/drawer/drawer_model.dart';
 import '../domain/company.dart';
+import 'company_approvals_screen.dart';
 import 'company_assistant_screen.dart';
 import 'company_avatar.dart';
 import 'company_categories_screen.dart';
+import 'company_cost_centers_screen.dart';
 import 'company_members_screen.dart';
 import 'company_providers.dart';
 import 'company_recurring_screen.dart';
@@ -108,10 +110,25 @@ List<DrawerEntry> buildCompanyDrawerSections(
       onOpen: (c) => _open(c, const CompanyAssistantScreen()),
     ),
     DrawerLink(
+      id: 'company_approvals',
+      icon: Icons.fact_check_outlined,
+      label: l10n.companyApprovalsTitle,
+      // Count badges hide themselves at 0, so a company that never turned on
+      // the hierarchy sees a plain entry.
+      badge: DrawerBadge.count(ref.watch(companyPendingApprovalCountProvider)),
+      onOpen: (c) => _open(c, const CompanyApprovalsScreen()),
+    ),
+    DrawerLink(
       id: 'company_categories',
       icon: Icons.category_rounded,
       label: l10n.companyCategories,
       onOpen: (c) => _open(c, const CompanyCategoriesScreen()),
+    ),
+    DrawerLink(
+      id: 'company_cost_centers',
+      icon: Icons.account_tree_outlined,
+      label: l10n.companyCostCentersTitle,
+      onOpen: (c) => _open(c, const CompanyCostCentersScreen()),
     ),
     DrawerLink(
       id: 'company_recurring',

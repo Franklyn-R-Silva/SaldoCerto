@@ -313,6 +313,7 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
   final _desc = TextEditingController();
   TxType _type = TxType.expense;
   String? _categoryId;
+  String? _costCenterId;
   bool _pending = false;
   DateTime _date = DateTime.now();
   DateTime? _due;
@@ -335,6 +336,7 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
       _due = e.dueDate;
       _payment = e.paymentMethod;
       _proLabore = e.isProLabore;
+      _costCenterId = e.costCenterId;
     }
   }
 
@@ -348,6 +350,14 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
   Future<void> _submit() async {
     final amount = Formatters.parseAmount(_amount.text);
     if (amount == null || amount <= 0 || _saving) return;
+    // The `on_company_tx_cost_center` trigger would reject this anyway; catching
+    // it here turns a server error into the picker's own error text.
+    final requiresCentre =
+        ref.read(activeCompanyProvider)?.requireCostCenter ?? false;
+    if (requiresCentre && _costCenterId == null) {
+      setState(() {});
+      return;
+    }
     setState(() => _saving = true);
     final notifier = ref.read(companyTransactionsControllerProvider.notifier);
     final status =
@@ -367,6 +377,7 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
           status: status,
           paymentMethod: _payment,
           isProLabore: _type == TxType.expense && _proLabore,
+          costCenterId: _costCenterId,
         );
       } else {
         await notifier.add(
@@ -379,6 +390,7 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
           status: status,
           paymentMethod: _payment,
           isProLabore: _type == TxType.expense && _proLabore,
+          costCenterId: _costCenterId,
         );
       }
       if (mounted) Navigator.of(context).pop();
@@ -396,6 +408,9 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
     final cats =
         ref.watch(companyCategoriesControllerProvider).asData?.value ??
             const <CompanyCategory>[];
+    final centres = ref.watch(activeCostCentersProvider);
+    final requiresCentre =
+        ref.watch(activeCompanyProvider)?.requireCostCenter ?? false;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md,
           viewInsets.bottom + AppSpacing.md),
@@ -435,6 +450,29 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
                   DropdownMenuItem<String?>(value: c.id, child: Text(c.name)),
               ],
               onChanged: (v) => setState(() => _categoryId = v),
+            ),
+          ],
+          if (centres.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            DropdownButtonFormField<String?>(
+              initialValue: _costCenterId,
+              decoration: InputDecoration(
+                labelText: l10n.companyMemberCostCenterLabel,
+                // Say it up front when the company demands an allocation,
+                // instead of letting the save bounce off the trigger.
+                errorText: requiresCentre && _costCenterId == null
+                    ? l10n.companyCostCenterRequired
+                    : null,
+              ),
+              items: [
+                if (!requiresCentre)
+                  DropdownMenuItem<String?>(
+                      value: null, child: Text(l10n.companyCostCenterNone)),
+                for (final c in centres)
+                  DropdownMenuItem<String?>(
+                      value: c.id, child: Text(c.label)),
+              ],
+              onChanged: (v) => setState(() => _costCenterId = v),
             ),
           ],
           const SizedBox(height: AppSpacing.sm),

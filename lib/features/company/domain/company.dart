@@ -11,6 +11,22 @@ enum TaxRegime {
       };
 }
 
+/// How much of the books each member sees (migration 0040).
+///
+/// [flat] is what every company had before the hierarchy existed: any member
+/// reads and writes everything. Companies are created in [flat] and only move
+/// to [hierarchy] deliberately, so turning on roles never silently hides
+/// entries from someone who could see them yesterday.
+enum CompanyAccessMode {
+  flat,
+  hierarchy;
+
+  static CompanyAccessMode fromName(String? raw) =>
+      raw == 'hierarchy' ? CompanyAccessMode.hierarchy : CompanyAccessMode.flat;
+
+  bool get isHierarchy => this == CompanyAccessMode.hierarchy;
+}
+
 /// A company (business) whose books are shared with its members. Isolated from
 /// personal data — see `supabase/migrations/0030_companies.sql`.
 class Company {
@@ -26,6 +42,8 @@ class Company {
     this.logoColor,
     this.email,
     this.phone,
+    this.accessMode = CompanyAccessMode.flat,
+    this.requireCostCenter = false,
   });
 
   final String id;
@@ -52,6 +70,13 @@ class Company {
   final String? email;
   final String? phone;
 
+  /// Whether roles, approval and per-member visibility are in force (0040).
+  final CompanyAccessMode accessMode;
+
+  /// When true, no entry can be saved without a cost centre. Enforced by the
+  /// `on_company_tx_cost_center` trigger, not just by the form.
+  final bool requireCostCenter;
+
   /// True when the company has a visual identity of its own (photo or preset);
   /// otherwise the UI falls back to the initials of [name].
   bool get hasLogo =>
@@ -70,6 +95,8 @@ class Company {
       logoColor: (map['logo_color'] as num?)?.toInt(),
       email: map['email'] as String?,
       phone: map['phone'] as String?,
+      accessMode: CompanyAccessMode.fromName(map['access_mode'] as String?),
+      requireCostCenter: (map['require_cost_center'] as bool?) ?? false,
     );
   }
 
@@ -98,6 +125,8 @@ class Company {
     int? logoColor,
     String? email,
     String? phone,
+    CompanyAccessMode? accessMode,
+    bool? requireCostCenter,
   }) {
     return Company(
       id: id,
@@ -111,6 +140,8 @@ class Company {
       logoColor: logoColor ?? this.logoColor,
       email: email ?? this.email,
       phone: phone ?? this.phone,
+      accessMode: accessMode ?? this.accessMode,
+      requireCostCenter: requireCostCenter ?? this.requireCostCenter,
     );
   }
 }

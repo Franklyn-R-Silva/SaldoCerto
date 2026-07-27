@@ -3411,7 +3411,164 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyRoleAdmin => 'Admin';
 
   @override
-  String get companyRoleMember => 'Member';
+  String get companyRoleMember => 'Employee';
+
+  @override
+  String get companyRoleFinanceiro => 'Finance';
+
+  @override
+  String get companyRoleGestor => 'Manager';
+
+  @override
+  String get companyMemberEditTitle => 'Edit member';
+
+  @override
+  String get companyMemberRoleLabel => 'Role';
+
+  @override
+  String get companyMemberManagerLabel => 'Approver';
+
+  @override
+  String get companyMemberManagerNone => 'Owner or admin';
+
+  @override
+  String get companyMemberCostCenterLabel => 'Cost centre';
+
+  @override
+  String get companyMemberApprovalLimitLabel => 'Approval limit';
+
+  @override
+  String get companyMemberApprovalLimitHint => 'Empty = no limit';
+
+  @override
+  String get companyMemberSaved => 'Member updated';
+
+  @override
+  String get companyCostCentersTitle => 'Cost centres';
+
+  @override
+  String get companyCostCenterNew => 'New cost centre';
+
+  @override
+  String get companyCostCenterEdit => 'Edit cost centre';
+
+  @override
+  String get companyCostCenterNameLabel => 'Name';
+
+  @override
+  String get companyCostCenterCodeLabel => 'Code (optional)';
+
+  @override
+  String get companyCostCenterKindLabel => 'Type';
+
+  @override
+  String get companyCostCenterKindDepartment => 'Department';
+
+  @override
+  String get companyCostCenterKindProject => 'Project';
+
+  @override
+  String get companyCostCenterBudgetLabel => 'Monthly budget (optional)';
+
+  @override
+  String get companyCostCenterActiveLabel => 'Active';
+
+  @override
+  String get companyCostCenterInactive => 'Inactive';
+
+  @override
+  String get companyCostCenterEmpty => 'No cost centres yet';
+
+  @override
+  String get companyCostCenterDeleteConfirm => 'Delete this cost centre? Existing entries will be left unallocated.';
+
+  @override
+  String get companyCostCenterNone => 'No cost centre';
+
+  @override
+  String get companyCostCenterRequired => 'Pick a cost centre';
+
+  @override
+  String get companyAccessModeTitle => 'Hierarchy and approval';
+
+  @override
+  String get companyAccessModeFlat => 'Everyone sees everything';
+
+  @override
+  String get companyAccessModeFlatDesc => 'Any member reads and records across the whole company.';
+
+  @override
+  String get companyAccessModeHierarchy => 'By role and reporting line';
+
+  @override
+  String get companyAccessModeHierarchyDesc =>
+      'Employees only see their own entries, and expenses go through approval.';
+
+  @override
+  String get companyRequireCostCenterLabel => 'Require a cost centre';
+
+  @override
+  String get companyRequireCostCenterDesc => 'No entry can be saved without an allocation.';
+
+  @override
+  String get companyApprovalsTitle => 'Approvals';
+
+  @override
+  String get companyApprovalsEmpty => 'Nothing waiting on you';
+
+  @override
+  String get companyApprovalApprove => 'Approve';
+
+  @override
+  String get companyApprovalReject => 'Reject';
+
+  @override
+  String get companyApprovalMarkPaid => 'Mark as paid';
+
+  @override
+  String get companyApprovalSubmit => 'Send for approval';
+
+  @override
+  String get companyApprovalRejectTitle => 'Reject expense';
+
+  @override
+  String get companyApprovalRejectReasonLabel => 'Reason for rejection';
+
+  @override
+  String get companyApprovalApproved => 'Expense approved';
+
+  @override
+  String get companyApprovalRejected => 'Expense rejected';
+
+  @override
+  String get companyApprovalPaid => 'Expense marked as paid';
+
+  @override
+  String get companyApprovalSubmitted => 'Sent for approval';
+
+  @override
+  String get companyApprovalStatusDraft => 'Draft';
+
+  @override
+  String get companyApprovalStatusSubmitted => 'Awaiting approval';
+
+  @override
+  String get companyApprovalStatusApproved => 'Approved';
+
+  @override
+  String get companyApprovalStatusRejected => 'Rejected';
+
+  @override
+  String get companyApprovalStatusPaid => 'Paid';
+
+  @override
+  String get companyApprovalHistoryTitle => 'History';
+
+  @override
+  String get companyMyExpensesTitle => 'My expenses';
+
+  @override
+  String get companyMyExpensesEmpty => 'You have no expenses in the flow';
 
   @override
   String get companyYou => '(you)';

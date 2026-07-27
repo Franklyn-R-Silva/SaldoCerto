@@ -36,6 +36,8 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
   final _email = TextEditingController();
   final _phone = TextEditingController();
   TaxRegime _regime = TaxRegime.none;
+  CompanyAccessMode _accessMode = CompanyAccessMode.flat;
+  bool _requireCostCenter = false;
   bool _saving = false;
   CompanyRole? _role;
 
@@ -50,6 +52,8 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
       _email.text = company.email ?? '';
       _phone.text = company.phone ?? '';
       _regime = company.taxRegime;
+      _accessMode = company.accessMode;
+      _requireCostCenter = company.requireCostCenter;
     }
     _loadRole();
   }
@@ -90,6 +94,8 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
             taxRegime: _regime,
             email: _email.text.trim(),
             phone: _phone.text.trim(),
+            accessMode: _accessMode,
+            requireCostCenter: _requireCostCenter,
           );
       ref.invalidate(myCompaniesProvider);
       if (!mounted) return;
@@ -259,6 +265,51 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
             ],
             onChanged: canEdit
                 ? (v) => setState(() => _regime = v ?? TaxRegime.none)
+                : null,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            l10n.companyAccessModeTitle,
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          // Opt-in, never automatic: switching to hierarchy narrows what every
+          // colaborador can see, so it has to be a deliberate choice.
+          // RadioGroup.onChanged is non-nullable, so read-only is expressed by
+          // swallowing the change and blocking the taps, not by a null handler.
+          IgnorePointer(
+            ignoring: !canEdit,
+            child: RadioGroup<CompanyAccessMode>(
+              groupValue: _accessMode,
+              onChanged: (v) {
+                if (!canEdit) return;
+                setState(() => _accessMode = v ?? _accessMode);
+              },
+              child: Column(
+                children: [
+                  RadioListTile<CompanyAccessMode>(
+                    contentPadding: EdgeInsets.zero,
+                    value: CompanyAccessMode.flat,
+                    title: Text(l10n.companyAccessModeFlat),
+                    subtitle: Text(l10n.companyAccessModeFlatDesc),
+                  ),
+                  RadioListTile<CompanyAccessMode>(
+                    contentPadding: EdgeInsets.zero,
+                    value: CompanyAccessMode.hierarchy,
+                    title: Text(l10n.companyAccessModeHierarchy),
+                    subtitle: Text(l10n.companyAccessModeHierarchyDesc),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.companyRequireCostCenterLabel),
+            subtitle: Text(l10n.companyRequireCostCenterDesc),
+            value: _requireCostCenter,
+            onChanged: canEdit
+                ? (v) => setState(() => _requireCostCenter = v)
                 : null,
           ),
           const SizedBox(height: AppSpacing.lg),

@@ -92,6 +92,8 @@ class CompanyRepository {
     TaxRegime taxRegime = TaxRegime.none,
     String? email,
     String? phone,
+    CompanyAccessMode accessMode = CompanyAccessMode.flat,
+    bool requireCostCenter = false,
   }) async {
     try {
       await _client.from('companies').update({
@@ -101,6 +103,8 @@ class CompanyRepository {
         'tax_regime': taxRegime.name,
         'email': _orNull(email),
         'phone': _orNull(phone),
+        'access_mode': accessMode.name,
+        'require_cost_center': requireCostCenter,
       }).eq('id', id);
     } catch (e, s) {
       throw mapError(e, s);
@@ -207,25 +211,63 @@ class CompanyRepository {
     }
   }
 
-  /// The roster of [companyId] enriched with each member's e-mail (RPC; only
-  /// callable by a member of the company).
+  /// The roster of [companyId] enriched with each member's e-mail.
+  ///
+  /// `company_members` is the source of truth for role, reporting line, cost
+  /// centre and spending limit; the `company_members_detailed` RPC only adds
+  /// the e-mail and is optional (migration 0032 creates it, 0033 removes it),
+  /// so a missing RPC costs the e-mail column and nothing else.
   Future<List<CompanyMemberDetail>> fetchMembersDetailed(
       String companyId) async {
+    final members = await fetchMembers(companyId);
+    final emails = await _memberEmails(companyId);
+    return [
+      for (final m in members)
+        CompanyMemberDetail(member: m, email: emails[m.userId] ?? ''),
+    ];
+  }
+
+  /// user id -> e-mail, or an empty map when the identity RPC is not installed.
+  Future<Map<String, String>> _memberEmails(String companyId) async {
     try {
       final rows = await _client
           .rpc<dynamic>('company_members_detailed', params: {'cid': companyId});
-      return (rows as List)
-          .cast<Map<String, dynamic>>()
-          .map(CompanyMemberDetail.fromMap)
-          .toList();
+      return {
+        for (final row in (rows as List).cast<Map<String, dynamic>>())
+          if (row['user_id'] is String)
+            row['user_id'] as String: (row['email'] as String?) ?? '',
+      };
     } on PostgrestException {
-      // The identity RPC may be absent (migration 0032 not applied, or reverted
-      // by 0033). Degrade gracefully to a role-only roster instead of erroring.
-      final members = await fetchMembers(companyId);
-      return [
-        for (final m in members)
-          CompanyMemberDetail(userId: m.userId, role: m.role, email: ''),
-      ];
+      return const {};
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
+  /// Updates a member's role, reporting line, cost centre and spending limit.
+  ///
+  /// The `members updated by admins` policy (0040) is what actually authorises
+  /// this, and it refuses any row whose role is `owner` — so the owner cannot be
+  /// demoted and nobody can promote themselves to owner.
+  Future<void> updateMember({
+    required String companyId,
+    required String userId,
+    required CompanyRole role,
+    String? managerId,
+    String? costCenterId,
+    double? approvalLimit,
+  }) async {
+    try {
+      await _client
+          .from('company_members')
+          .update(CompanyMember.updateMap(
+            role: role,
+            managerId: managerId,
+            costCenterId: costCenterId,
+            approvalLimit: approvalLimit,
+          ))
+          .eq('company_id', companyId)
+          .eq('user_id', userId);
     } catch (e, s) {
       throw mapError(e, s);
     }

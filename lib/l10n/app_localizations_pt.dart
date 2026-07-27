@@ -3416,7 +3416,164 @@ class AppLocalizationsPt extends AppLocalizations {
   String get companyRoleAdmin => 'Administrador';
 
   @override
-  String get companyRoleMember => 'Membro';
+  String get companyRoleMember => 'Colaborador';
+
+  @override
+  String get companyRoleFinanceiro => 'Financeiro';
+
+  @override
+  String get companyRoleGestor => 'Gestor';
+
+  @override
+  String get companyMemberEditTitle => 'Editar membro';
+
+  @override
+  String get companyMemberRoleLabel => 'Papel';
+
+  @override
+  String get companyMemberManagerLabel => 'Aprovador';
+
+  @override
+  String get companyMemberManagerNone => 'Dono ou administrador';
+
+  @override
+  String get companyMemberCostCenterLabel => 'Centro de custo';
+
+  @override
+  String get companyMemberApprovalLimitLabel => 'Alçada de aprovação';
+
+  @override
+  String get companyMemberApprovalLimitHint => 'Vazio = sem limite';
+
+  @override
+  String get companyMemberSaved => 'Membro atualizado';
+
+  @override
+  String get companyCostCentersTitle => 'Centros de custo';
+
+  @override
+  String get companyCostCenterNew => 'Novo centro de custo';
+
+  @override
+  String get companyCostCenterEdit => 'Editar centro de custo';
+
+  @override
+  String get companyCostCenterNameLabel => 'Nome';
+
+  @override
+  String get companyCostCenterCodeLabel => 'Código (opcional)';
+
+  @override
+  String get companyCostCenterKindLabel => 'Tipo';
+
+  @override
+  String get companyCostCenterKindDepartment => 'Departamento';
+
+  @override
+  String get companyCostCenterKindProject => 'Projeto';
+
+  @override
+  String get companyCostCenterBudgetLabel => 'Orçamento mensal (opcional)';
+
+  @override
+  String get companyCostCenterActiveLabel => 'Ativo';
+
+  @override
+  String get companyCostCenterInactive => 'Inativo';
+
+  @override
+  String get companyCostCenterEmpty => 'Nenhum centro de custo cadastrado';
+
+  @override
+  String get companyCostCenterDeleteConfirm =>
+      'Excluir este centro de custo? Os lançamentos existentes ficam sem alocação.';
+
+  @override
+  String get companyCostCenterNone => 'Sem centro de custo';
+
+  @override
+  String get companyCostCenterRequired => 'Selecione um centro de custo';
+
+  @override
+  String get companyAccessModeTitle => 'Hierarquia e aprovação';
+
+  @override
+  String get companyAccessModeFlat => 'Todos veem tudo';
+
+  @override
+  String get companyAccessModeFlatDesc => 'Qualquer membro lê e lança em toda a empresa.';
+
+  @override
+  String get companyAccessModeHierarchy => 'Por papel e chefia';
+
+  @override
+  String get companyAccessModeHierarchyDesc => 'O colaborador vê só o que lançou, e as despesas passam por aprovação.';
+
+  @override
+  String get companyRequireCostCenterLabel => 'Exigir centro de custo';
+
+  @override
+  String get companyRequireCostCenterDesc => 'Nenhum lançamento pode ser salvo sem alocação.';
+
+  @override
+  String get companyApprovalsTitle => 'Aprovações';
+
+  @override
+  String get companyApprovalsEmpty => 'Nada aguardando sua aprovação';
+
+  @override
+  String get companyApprovalApprove => 'Aprovar';
+
+  @override
+  String get companyApprovalReject => 'Recusar';
+
+  @override
+  String get companyApprovalMarkPaid => 'Marcar como paga';
+
+  @override
+  String get companyApprovalSubmit => 'Enviar para aprovação';
+
+  @override
+  String get companyApprovalRejectTitle => 'Recusar despesa';
+
+  @override
+  String get companyApprovalRejectReasonLabel => 'Motivo da recusa';
+
+  @override
+  String get companyApprovalApproved => 'Despesa aprovada';
+
+  @override
+  String get companyApprovalRejected => 'Despesa recusada';
+
+  @override
+  String get companyApprovalPaid => 'Despesa marcada como paga';
+
+  @override
+  String get companyApprovalSubmitted => 'Enviada para aprovação';
+
+  @override
+  String get companyApprovalStatusDraft => 'Rascunho';
+
+  @override
+  String get companyApprovalStatusSubmitted => 'Em aprovação';
+
+  @override
+  String get companyApprovalStatusApproved => 'Aprovada';
+
+  @override
+  String get companyApprovalStatusRejected => 'Recusada';
+
+  @override
+  String get companyApprovalStatusPaid => 'Paga';
+
+  @override
+  String get companyApprovalHistoryTitle => 'Histórico';
+
+  @override
+  String get companyMyExpensesTitle => 'Minhas despesas';
+
+  @override
+  String get companyMyExpensesEmpty => 'Você não tem despesas em aprovação';
 
   @override
   String get companyYou => '(você)';

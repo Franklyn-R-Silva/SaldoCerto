@@ -6,11 +6,14 @@ import '../../../core/formatting/month_range.dart';
 import '../../../core/session/app_context.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../../transactions/domain/transaction.dart' show TxType;
+import '../data/company_approval_repository.dart';
+import '../data/company_cost_center_repository.dart';
 import '../data/company_repository.dart';
 import '../data/company_tax_rate_repository.dart';
 import '../data/company_transaction_repository.dart';
 import '../domain/company.dart';
 import '../domain/company_cash_flow.dart';
+import '../domain/company_cost_center.dart';
 import '../domain/company_category_spend.dart';
 import '../domain/company_tax_rate.dart';
 import '../domain/company_tx.dart';
@@ -70,6 +73,7 @@ class CompanyTransactionsController extends AsyncNotifier<List<CompanyTx>> {
     CompanyTxStatus status = CompanyTxStatus.settled,
     PaymentMethod? paymentMethod,
     bool isProLabore = false,
+    String? costCenterId,
   }) async {
     final companyId = _companyId;
     if (companyId == null) {
@@ -86,6 +90,7 @@ class CompanyTransactionsController extends AsyncNotifier<List<CompanyTx>> {
       status: status,
       paymentMethod: paymentMethod,
       isProLabore: isProLabore,
+      costCenterId: costCenterId,
     );
     await _reload();
     return id;
@@ -102,6 +107,7 @@ class CompanyTransactionsController extends AsyncNotifier<List<CompanyTx>> {
     CompanyTxStatus status = CompanyTxStatus.settled,
     PaymentMethod? paymentMethod,
     bool isProLabore = false,
+    String? costCenterId,
   }) async {
     await _repo.update(
       id: id,
@@ -114,6 +120,7 @@ class CompanyTransactionsController extends AsyncNotifier<List<CompanyTx>> {
       status: status,
       paymentMethod: paymentMethod,
       isProLabore: isProLabore,
+      costCenterId: costCenterId,
     );
     ref.invalidate(companyPendingProvider);
     await _reload();
@@ -139,6 +146,66 @@ class CompanyTransactionsController extends AsyncNotifier<List<CompanyTx>> {
         () => _repo.fetchForMonth(companyId, MonthRange(month)));
   }
 }
+
+// --- Cost centres (migration 0040) ------------------------------------------
+
+/// Cost centres of the active company. Re-keyed on both the account and the
+/// active company, so switching either never serves the previous one's list.
+final companyCostCentersProvider =
+    FutureProvider<List<CompanyCostCenter>>((ref) {
+  ref.watch(authUserIdProvider);
+  final cid = ref.watch(activeContextProvider).companyId;
+  if (cid == null) return Future.value(const []);
+  return ref.watch(companyCostCenterRepositoryProvider).fetchForCompany(cid);
+});
+
+/// Only what a new entry may be booked against. A deactivated centre stays on
+/// the entries that already reference it — history must not change — but is
+/// kept out of the picker.
+final activeCostCentersProvider = Provider<List<CompanyCostCenter>>((ref) {
+  final all = ref.watch(companyCostCentersProvider).asData?.value ?? const [];
+  return [
+    for (final c in all)
+      if (c.active) c,
+  ];
+});
+
+/// Looks a cost centre up by id, including inactive ones, so an existing entry
+/// can still display the centre it was booked against.
+final costCenterByIdProvider =
+    Provider.family<CompanyCostCenter?, String?>((ref, id) {
+  if (id == null) return null;
+  final all = ref.watch(companyCostCentersProvider).asData?.value ?? const [];
+  for (final c in all) {
+    if (c.id == id) return c;
+  }
+  return null;
+});
+
+// --- Approval flow (migration 0041) -----------------------------------------
+
+/// Expenses waiting on the signed-in user's decision. The server decides what
+/// belongs here — the reporting line and the spending limit are applied by
+/// `company_expenses_to_approve`, never recomputed on the client.
+final companyPendingApprovalsProvider = FutureProvider<List<CompanyTx>>((ref) {
+  ref.watch(authUserIdProvider);
+  final cid = ref.watch(activeContextProvider).companyId;
+  if (cid == null) return Future.value(const []);
+  return ref.watch(companyApprovalRepositoryProvider).pendingApprovals(cid);
+});
+
+/// How many decisions are pending — drives the badge in the drawer.
+final companyPendingApprovalCountProvider = Provider<int>((ref) {
+  return ref.watch(companyPendingApprovalsProvider).asData?.value.length ?? 0;
+});
+
+/// The signed-in user's own expenses that are somewhere in the flow.
+final companyMyExpensesInFlowProvider = FutureProvider<List<CompanyTx>>((ref) {
+  ref.watch(authUserIdProvider);
+  final cid = ref.watch(activeContextProvider).companyId;
+  if (cid == null) return Future.value(const []);
+  return ref.watch(companyApprovalRepositoryProvider).myExpensesInFlow(cid);
+});
 
 /// Pending payables/receivables of the active company (all months).
 final companyPendingProvider = FutureProvider<List<CompanyTx>>((ref) {

@@ -34,6 +34,10 @@ const kOfflineEntities = <OfflineEntity>[
   OfflineEntity('savings_goals'),
   OfflineEntity('companies', companyScoped: true),
   OfflineEntity('company_categories', companyScoped: true),
+  // Before company_transactions on purpose: this list is the replay order, and
+  // an entry can reference a cost centre that was created in the same offline
+  // session.
+  OfflineEntity('company_cost_centers', companyScoped: true),
   OfflineEntity('company_transactions', companyScoped: true),
 ];
 
@@ -47,4 +51,5 @@ const kEntityRecurringBills = 'recurring_bills';
 const kEntitySavingsGoals = 'savings_goals';
 const kEntityCompanies = 'companies';
 const kEntityCompanyCategories = 'company_categories';
+const kEntityCompanyCostCenters = 'company_cost_centers';
 const kEntityCompanyTransactions = 'company_transactions';
