@@ -253,6 +253,13 @@ class _BillingCard extends StatelessWidget {
                 ),
               ],
             ],
+            if (billing.monthlyDas > 0) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _Line(
+                  label: l10n.companyMonthlyDas,
+                  value: billing.monthlyDas,
+                  color: AppColors.warning),
+            ],
             if (billing.taxReserve > 0) ...[
               const SizedBox(height: AppSpacing.sm),
               _Line(

@@ -6453,6 +6453,18 @@ abstract class AppLocalizations {
   /// **'Impostos não deduzidos — estimativa no painel da empresa.'**
   String get companyDreTaxNote;
 
+  /// No description provided for @companyCnaeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'CNAE (opcional)'**
+  String get companyCnaeLabel;
+
+  /// No description provided for @companyMonthlyDas.
+  ///
+  /// In pt, this message translates to:
+  /// **'DAS mensal (estimativa)'**
+  String get companyMonthlyDas;
+
   /// No description provided for @cancel.
   ///
   /// In pt, this message translates to:

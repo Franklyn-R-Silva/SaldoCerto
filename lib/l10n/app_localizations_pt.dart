@@ -3566,5 +3566,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get companyDreTaxNote => 'Impostos não deduzidos — estimativa no painel da empresa.';
 
   @override
+  String get companyCnaeLabel => 'CNAE (opcional)';
+
+  @override
+  String get companyMonthlyDas => 'DAS mensal (estimativa)';
+
+  @override
   String get cancel => 'Cancelar';
 }
