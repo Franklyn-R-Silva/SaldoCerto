@@ -142,6 +142,10 @@ of A's."
 
 ## Conventions
 
+- **Imports are absolute (`package:saldocerto/...`), not relative.** The whole tree
+  was converted when the 4-layer refactor landed: relative imports encode directory
+  depth, so every file move rewrites `../../` in both the moved file and everything
+  importing it. Absolute imports survive moves untouched — keep them.
 - Money input/parsing goes through `MoneyField` + `Formatters.parseAmount` (pt-BR:
   `.` thousands, `,` decimal). Display via `Formatters.money/monthYear/date`.
 - Category colors are stored as ARGB ints (`color bigint` in SQL); icons as stable

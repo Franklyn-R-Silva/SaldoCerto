@@ -67,6 +67,11 @@ Regras de cada camada:
 Código compartilhado por mais de uma feature fica em `lib/core/`; a casca do app
 (tema, rotas, `MaterialApp`) em `lib/app/`; os textos traduzidos em `lib/l10n/`.
 
+Os imports são **absolutos** (`package:saldocerto/...`). Import relativo carrega a
+profundidade do diretório, então mover um arquivo obriga a reescrever `../../` nele
+e em todos que o importam — foi o custo real deste refactor. Import absoluto
+atravessa qualquer mudança de pasta intacto.
+
 Duas exceções deliberadas à convenção:
 
 - **`data/` não tem um `<x>_providers.dart` separado.** O provider de injeção do
