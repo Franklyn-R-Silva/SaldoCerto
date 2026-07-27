@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/money_line_item.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../domain/company.dart';
 import '../domain/company_cash_flow.dart';
@@ -85,24 +86,24 @@ class _CashFlowCard extends StatelessWidget {
             Text(l10n.companyCashFlowTitle,
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
-            _Line(
+            MoneyLineItem(
                 label: l10n.companyInflows,
                 value: income,
                 color: AppColors.income),
-            _Line(
+            MoneyLineItem(
                 label: l10n.companyOutflows,
                 value: expense,
                 color: AppColors.expense),
             if (proLabore > 0)
               Padding(
                 padding: const EdgeInsets.only(left: AppSpacing.md),
-                child: _Line(
+                child: MoneyLineItem(
                     label: l10n.companyProLaboreIncluded,
                     value: proLabore,
                     color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             const Divider(height: AppSpacing.lg),
-            _Line(
+            MoneyLineItem(
               label: l10n.companyOperatingBalance,
               value: net,
               color: net >= 0 ? AppColors.income : AppColors.expense,
@@ -191,17 +192,17 @@ class _PayablesCard extends StatelessWidget {
               Text(l10n.companyNoPending,
                   style: Theme.of(context).textTheme.bodyMedium)
             else ...[
-              _Line(
+              MoneyLineItem(
                   label: l10n.companyToPay,
                   value: payable,
                   color: AppColors.expense),
-              _Line(
+              MoneyLineItem(
                   label: l10n.companyToReceive,
                   value: receivable,
                   color: AppColors.income),
               if (overdue > 0) ...[
                 const Divider(height: AppSpacing.lg),
-                _Line(
+                MoneyLineItem(
                     label: l10n.companyOverdue,
                     value: overdue,
                     color: AppColors.warning,
@@ -245,7 +246,7 @@ class _CashFlowProjectionCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             for (final (label, bucket, accent) in rows)
               if (!bucket.isEmpty)
-                _Line(
+                MoneyLineItem(
                   label: label,
                   value: bucket.net,
                   color: accent ??
@@ -254,7 +255,7 @@ class _CashFlowProjectionCard extends StatelessWidget {
                           : AppColors.expense),
                 ),
             const Divider(height: AppSpacing.lg),
-            _Line(
+            MoneyLineItem(
               label: l10n.companyCashFlowNet,
               value: net,
               color: net >= 0 ? AppColors.income : AppColors.expense,
@@ -290,7 +291,7 @@ class _BillingCard extends StatelessWidget {
             Text(l10n.companyBillingTitle(regimeLabel),
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
-            _Line(
+            MoneyLineItem(
                 label: l10n.companyMonthRevenue,
                 value: billing.monthRevenue,
                 color: AppColors.income),
@@ -331,14 +332,14 @@ class _BillingCard extends StatelessWidget {
             ],
             if (billing.monthlyDas > 0) ...[
               const SizedBox(height: AppSpacing.sm),
-              _Line(
+              MoneyLineItem(
                   label: l10n.companyMonthlyDas,
                   value: billing.monthlyDas,
                   color: AppColors.warning),
             ],
             if (billing.taxReserve > 0) ...[
               const SizedBox(height: AppSpacing.sm),
-              _Line(
+              MoneyLineItem(
                   label: l10n.companyTaxReserve,
                   value: billing.taxReserve,
                   color: AppColors.warning),
@@ -354,33 +355,3 @@ class _BillingCard extends StatelessWidget {
   }
 }
 
-class _Line extends StatelessWidget {
-  const _Line(
-      {required this.label,
-      required this.value,
-      required this.color,
-      this.bold = false});
-  final String label;
-  final double value;
-  final Color color;
-  final bool bold;
-
-  @override
-  Widget build(BuildContext context) {
-    final weight = bold ? FontWeight.w700 : FontWeight.w500;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: Theme.of(context).textTheme.bodyMedium),
-          Text(Formatters.money(value),
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyLarge
-                  ?.copyWith(color: color, fontWeight: weight)),
-        ],
-      ),
-    );
-  }
-}
