@@ -3569,6 +3569,36 @@ class AppLocalizationsEs extends AppLocalizations {
   String get companyCnaeLabel => 'CNAE (opcional)';
 
   @override
+  String get companyEmailLabel => 'Correo de la empresa (opcional)';
+
+  @override
+  String get companyPhoneLabel => 'Teléfono (opcional)';
+
+  @override
+  String get companyLogoTitle => 'Logo de la empresa';
+
+  @override
+  String get companyLogoChange => 'Cambiar logo';
+
+  @override
+  String get companyLogoPresets => 'Iconos predefinidos';
+
+  @override
+  String get companyLogoUpload => 'Subir una foto';
+
+  @override
+  String get companyLogoHint => 'JPG, PNG o WebP, hasta 5 MB. La imagen se reduce antes de subirla.';
+
+  @override
+  String get companyLogoRemove => 'Quitar logo';
+
+  @override
+  String get companyLogoSaved => 'Logo actualizado.';
+
+  @override
+  String get companyLogoTooLarge => 'La imagen supera 5 MB. Elige una más pequeña.';
+
+  @override
   String get companyMonthlyDas => 'DAS mensual (estimación)';
 
   @override

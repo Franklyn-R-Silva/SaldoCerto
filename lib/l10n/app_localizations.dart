@@ -6459,6 +6459,66 @@ abstract class AppLocalizations {
   /// **'CNAE (opcional)'**
   String get companyCnaeLabel;
 
+  /// No description provided for @companyEmailLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail da empresa (opcional)'**
+  String get companyEmailLabel;
+
+  /// No description provided for @companyPhoneLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Telefone (opcional)'**
+  String get companyPhoneLabel;
+
+  /// No description provided for @companyLogoTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Logo da empresa'**
+  String get companyLogoTitle;
+
+  /// No description provided for @companyLogoChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar logo'**
+  String get companyLogoChange;
+
+  /// No description provided for @companyLogoPresets.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ícones prontos'**
+  String get companyLogoPresets;
+
+  /// No description provided for @companyLogoUpload.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar foto'**
+  String get companyLogoUpload;
+
+  /// No description provided for @companyLogoHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'JPG, PNG ou WebP, até 5 MB. A imagem é reduzida antes do envio.'**
+  String get companyLogoHint;
+
+  /// No description provided for @companyLogoRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover logo'**
+  String get companyLogoRemove;
+
+  /// No description provided for @companyLogoSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Logo atualizado.'**
+  String get companyLogoSaved;
+
+  /// No description provided for @companyLogoTooLarge.
+  ///
+  /// In pt, this message translates to:
+  /// **'A imagem passa de 5 MB. Escolha uma menor.'**
+  String get companyLogoTooLarge;
+
   /// No description provided for @companyMonthlyDas.
   ///
   /// In pt, this message translates to:
