@@ -12,6 +12,7 @@ import '../../../core/formatting/formatters.dart';
 import '../../../core/purchases/premium_access.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/month_switcher.dart';
 import '../../settings/presentation/premium_screen.dart';
 import '../../transactions/domain/transaction.dart' show TxType;
 import '../domain/company_category.dart';
@@ -20,7 +21,6 @@ import 'company_calendar_screen.dart';
 import 'company_categories_controller.dart';
 import 'company_drawer.dart';
 import 'company_home_screen.dart';
-import 'company_month_bar.dart';
 import 'company_providers.dart';
 import 'mode_switch_button.dart';
 
@@ -190,7 +190,7 @@ class _EntriesList extends ConsumerWidget {
       children: [
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: CompanyMonthBar(),
+          child: MonthSwitcher(),
         ),
         Expanded(
           child: AsyncValueView<List<CompanyTx>>(

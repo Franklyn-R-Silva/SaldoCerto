@@ -1168,8 +1168,6 @@
   "companyOverdue": "Vencidas",
   "companyDeleteEntry": "Excluir este lançamento? Esta ação não pode ser desfeita.",
   "companyEntryDeleted": "Lançamento excluído.",
-  "companyPreviousMonth": "Mês anterior",
-  "companyNextMonth": "Próximo mês",
   "companyInviteByEmail": "Convidar por e-mail",
   "companyInviteEmailLabel": "E-mail do convidado",
   "companyInviteSent": "Convite enviado por e-mail.",

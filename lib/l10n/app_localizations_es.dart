@@ -3494,12 +3494,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get companyEntryDeleted => 'Movimiento eliminado.';
 
   @override
-  String get companyPreviousMonth => 'Mes anterior';
-
-  @override
-  String get companyNextMonth => 'Mes siguiente';
-
-  @override
   String get companyInviteByEmail => 'Invitar por correo';
 
   @override

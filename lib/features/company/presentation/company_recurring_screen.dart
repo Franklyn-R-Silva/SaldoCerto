@@ -11,11 +11,11 @@ import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/month_switcher.dart';
 import '../../transactions/domain/transaction.dart' show TxType;
 import '../domain/company_category.dart';
 import '../domain/company_recurring_bill.dart';
 import 'company_categories_controller.dart';
-import 'company_month_bar.dart';
 import 'company_recurring_controller.dart';
 
 /// Manages the active company's recurring bills and generates this month's
@@ -77,7 +77,7 @@ class CompanyRecurringScreen extends ConsumerWidget {
         children: [
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: CompanyMonthBar(),
+            child: MonthSwitcher(),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),

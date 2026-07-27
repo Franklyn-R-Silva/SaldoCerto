@@ -8,9 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/month_switcher.dart';
 import '../domain/company.dart';
 import '../domain/company_cash_flow.dart';
-import 'company_month_bar.dart';
 import 'company_providers.dart';
 
 /// The company (business) home — a different dashboard from the personal
@@ -38,7 +38,7 @@ class CompanyHomeScreen extends ConsumerWidget {
       controller: scrollController,
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        const CompanyMonthBar(),
+        const MonthSwitcher(),
         const SizedBox(height: AppSpacing.md),
         _CashFlowCard(
             income: income, expense: expense, net: net, proLabore: proLabore),

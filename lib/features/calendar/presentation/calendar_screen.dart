@@ -11,6 +11,7 @@ import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/calendar/month_calendar_grid.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/accounts_controller.dart';
@@ -114,14 +115,25 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
               billsAsync.asData?.value.where((b) => b.isExpense && b.isActiveInMonth(month)).toList() ??
               const <RecurringBill>[];
 
-          final firstDayOfMonth = DateTime(month.year, month.month, 1);
           final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
           // A bill due on the 31st still falls due on the last day of a shorter
           // month (Feb/April/…), so clamp its due day to the month length.
           int effectiveDueDay(RecurringBill b) =>
               b.dueDay <= daysInMonth ? b.dueDay : daysInMonth;
-          // Weekday in Dart: 1 (Mon) to 7 (Sun). We map Sun -> 0, Mon -> 1, etc.
-          final firstWeekdayOffset = firstDayOfMonth.weekday % 7;
+
+          // Day-cell markers for the shared MonthCalendarGrid.
+          final markers = <int, DayMarkers>{};
+          for (var d = 1; d <= daysInMonth; d++) {
+            final hasIncome = txs
+                .any((t) => t.occurredOn.day == d && t.type == TxType.income);
+            final hasExpense = txs
+                .any((t) => t.occurredOn.day == d && t.type == TxType.expense);
+            final hasBill = bills.any((b) => effectiveDueDay(b) == d);
+            if (hasIncome || hasExpense || hasBill) {
+              markers[d] = DayMarkers(
+                  hasIncome: hasIncome, hasExpense: hasExpense, hasDue: hasBill);
+            }
+          }
 
           final txsForDay = txs
               .where(
@@ -154,117 +166,19 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
                 child: collapsed
                     ? const SizedBox(width: double.infinity)
                     : Column(mainAxisSize: MainAxisSize.min, children: [
-              // Day of week headers
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _WeekDayLabel(l10n.calendarWeekdaySun),
-                    _WeekDayLabel(l10n.calendarWeekdayMon),
-                    _WeekDayLabel(l10n.calendarWeekdayTue),
-                    _WeekDayLabel(l10n.calendarWeekdayWed),
-                    _WeekDayLabel(l10n.calendarWeekdayThu),
-                    _WeekDayLabel(l10n.calendarWeekdayFri),
-                    _WeekDayLabel(l10n.calendarWeekdaySat),
-                  ],
-                ),
-              ),
-              // Calendar Grid
-              tutorialTarget(
-                tutorialSteps(l10n)[1],
-                tutorialScope,
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                  child: GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 7,
-                      mainAxisSpacing: 6,
-                      crossAxisSpacing: 6,
-                      childAspectRatio: 1.0,
-                    ),
-                    itemCount: firstWeekdayOffset + daysInMonth,
-                    itemBuilder: (context, index) {
-                      if (index < firstWeekdayOffset) {
-                        return const SizedBox.shrink();
-                      }
-                      final dayNumber = index - firstWeekdayOffset + 1;
-                      final dayDate = DateTime(month.year, month.month, dayNumber);
-                      final isSelected = dayDate.day == _selectedDate!.day;
-
-                      final hasIncome = txs.any((t) => t.occurredOn.day == dayNumber && t.type == TxType.income);
-                      final hasExpense = txs.any((t) => t.occurredOn.day == dayNumber && t.type == TxType.expense);
-                      final hasBill = bills.any((b) => effectiveDueDay(b) == dayNumber);
-
-                      final isToday =
-                          DateTime.now().year == dayDate.year &&
-                          DateTime.now().month == dayDate.month &&
-                          DateTime.now().day == dayDate.day;
-
-                      return AnimatedPressCard(
-                        pressedScale: 0.88,
-                        borderRadius: BorderRadius.circular(AppRadii.sm),
-                        onTap: () => setState(() => _selectedDate = dayDate),
-                        child: AnimatedContainer(
-                          duration: AppMotion.base,
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? scheme.primary
-                                : (isToday ? scheme.primary.withValues(alpha: 0.12) : scheme.surfaceContainerLow),
-                            borderRadius: BorderRadius.circular(AppRadii.sm),
-                            border: isToday && !isSelected ? Border.all(color: scheme.primary, width: 1.5) : null,
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                '$dayNumber',
-                                style: TextStyle(
-                                  fontWeight: isSelected || isToday ? FontWeight.w800 : FontWeight.w600,
-                                  color: isSelected ? scheme.onPrimary : scheme.onSurface,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  if (hasIncome) _Dot(color: isSelected ? Colors.white : AppColors.income),
-                                  if (hasExpense) _Dot(color: isSelected ? Colors.white : AppColors.expense),
-                                  if (hasBill) _Dot(color: isSelected ? Colors.amberAccent : Colors.orange),
-                                ],
-                              ),
-                            ],
-                          ),
+                      tutorialTarget(
+                        tutorialSteps(l10n)[1],
+                        tutorialScope,
+                        MonthCalendarGrid(
+                          month: month,
+                          markers: markers,
+                          selectedDay: _selectedDate!.day,
+                          onDaySelected: (d) =>
+                              setState(() => _selectedDate = d),
                         ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-              // Legend so the day-cell dots are readable without the tutorial.
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _LegendItem(
-                        color: AppColors.income,
-                        label: l10n.calendarLegendIncome),
-                    const SizedBox(width: AppSpacing.md),
-                    _LegendItem(
-                        color: AppColors.expense,
-                        label: l10n.calendarLegendExpense),
-                    const SizedBox(width: AppSpacing.md),
-                    _LegendItem(
-                        color: Colors.orange, label: l10n.calendarLegendBills),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              const Divider(height: 1),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      const Divider(height: 1),
                     ]),
               ),
               // Day details header
@@ -411,68 +325,3 @@ class _TxDayTile extends StatelessWidget {
   }
 }
 
-class _WeekDayLabel extends StatelessWidget {
-  const _WeekDayLabel(this.label);
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 36,
-      child: Text(
-        label,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
-}
-
-class _Dot extends StatelessWidget {
-  const _Dot({required this.color});
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 5,
-      height: 5,
-      margin: const EdgeInsets.symmetric(horizontal: 1.5),
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-    );
-  }
-}
-
-/// A dot + label pair for the calendar legend explaining the day-cell markers.
-class _LegendItem extends StatelessWidget {
-  const _LegendItem({required this.color, required this.label});
-  final Color color;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 5),
-        Text(
-          label,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    );
-  }
-}

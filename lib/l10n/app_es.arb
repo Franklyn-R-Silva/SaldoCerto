@@ -1081,8 +1081,6 @@
   "companyOverdue": "Vencidas",
   "companyDeleteEntry": "¿Eliminar este movimiento? No se puede deshacer.",
   "companyEntryDeleted": "Movimiento eliminado.",
-  "companyPreviousMonth": "Mes anterior",
-  "companyNextMonth": "Mes siguiente",
   "companyInviteByEmail": "Invitar por correo",
   "companyInviteEmailLabel": "Correo del invitado",
   "companyInviteSent": "Invitación enviada por correo.",

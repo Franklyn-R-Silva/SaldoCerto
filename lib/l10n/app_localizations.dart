@@ -6309,18 +6309,6 @@ abstract class AppLocalizations {
   /// **'Lançamento excluído.'**
   String get companyEntryDeleted;
 
-  /// No description provided for @companyPreviousMonth.
-  ///
-  /// In pt, this message translates to:
-  /// **'Mês anterior'**
-  String get companyPreviousMonth;
-
-  /// No description provided for @companyNextMonth.
-  ///
-  /// In pt, this message translates to:
-  /// **'Próximo mês'**
-  String get companyNextMonth;
-
   /// No description provided for @companyInviteByEmail.
   ///
   /// In pt, this message translates to:

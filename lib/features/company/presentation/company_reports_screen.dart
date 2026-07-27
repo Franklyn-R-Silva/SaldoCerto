@@ -10,12 +10,12 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/month_switcher.dart';
 import '../domain/company_category.dart';
 import '../domain/company_category_spend.dart';
 import '../domain/company_dre.dart';
 import '../domain/company_tx.dart';
 import 'company_categories_controller.dart';
-import 'company_month_bar.dart';
 import 'company_providers.dart';
 
 /// A simplified managerial DRE for the selected month: gross revenue, expenses
@@ -39,7 +39,7 @@ class CompanyReportsScreen extends ConsumerWidget {
         children: [
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: CompanyMonthBar(),
+            child: MonthSwitcher(),
           ),
           Expanded(
             child: AsyncValueView<List<CompanyTx>>(
