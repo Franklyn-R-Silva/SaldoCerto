@@ -11,10 +11,12 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/session/app_context.dart';
 import '../../../core/supabase/supabase_providers.dart';
-import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/formatting/formatters.dart';
+import '../../../core/widgets/money_field.dart';
 import '../data/company_repository.dart';
 import '../domain/company_member.dart';
+import 'company_providers.dart';
 
 /// Roster of the active company, invited via share-a-code. Owners/admins can
 /// generate invite codes; non-owners can leave.
@@ -35,8 +37,20 @@ final companyMyRoleProvider = FutureProvider<CompanyRole?>((ref) {
 String roleLabel(AppLocalizations l10n, CompanyRole role) => switch (role) {
       CompanyRole.owner => l10n.companyRoleOwner,
       CompanyRole.admin => l10n.companyRoleAdmin,
+      CompanyRole.financeiro => l10n.companyRoleFinanceiro,
+      CompanyRole.gestor => l10n.companyRoleGestor,
       CompanyRole.member => l10n.companyRoleMember,
     };
+
+/// Roles an admin may assign. `owner` is absent on purpose: the `members
+/// updated by admins` policy (0040) rejects any write touching an owner row, so
+/// offering it here would only produce a failed request.
+const _assignableRoles = <CompanyRole>[
+  CompanyRole.admin,
+  CompanyRole.financeiro,
+  CompanyRole.gestor,
+  CompanyRole.member,
+];
 
 class CompanyMembersScreen extends ConsumerWidget {
   const CompanyMembersScreen({super.key});
@@ -61,7 +75,14 @@ class CompanyMembersScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.person_rounded),
               title: Text(m.email.isEmpty ? roleLabel(l10n, m.role) : m.email),
-              subtitle: m.email.isEmpty ? null : Text(roleLabel(l10n, m.role)),
+              subtitle:
+                  m.email.isEmpty ? null : Text(_memberSubtitle(ref, l10n, m)),
+              // The owner row is deliberately not editable — the RLS policy
+              // refuses it, so opening the editor would only lead to an error.
+              onTap: (myRole?.canManageMembers ?? false) &&
+                      m.role != CompanyRole.owner
+                  ? () => _editMember(context, ref, m, members)
+                  : null,
               trailing: m.userId == myUid
                   ? Text(l10n.companyYou,
                       style: Theme.of(context).textTheme.bodySmall)
@@ -92,6 +113,37 @@ class CompanyMembersScreen extends ConsumerWidget {
           ],
         ],
       ),
+    );
+  }
+
+  /// Role, plus whatever else is actually configured — a company that never
+  /// turned on the hierarchy shows just the role, exactly as before.
+  String _memberSubtitle(
+      WidgetRef ref, AppLocalizations l10n, CompanyMemberDetail m) {
+    final parts = <String>[roleLabel(l10n, m.role)];
+    final centre = ref.watch(costCenterByIdProvider(m.costCenterId));
+    if (centre != null) parts.add(centre.label);
+    final limit = m.approvalLimit;
+    if (limit != null) parts.add(Formatters.money(limit));
+    return parts.join(' · ');
+  }
+
+  Future<void> _editMember(
+    BuildContext context,
+    WidgetRef ref,
+    CompanyMemberDetail member,
+    List<CompanyMemberDetail> roster,
+  ) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(AppRadii.sheet)),
+      ),
+      builder: (_) => _MemberEditor(member: member, roster: roster),
     );
   }
 
@@ -235,6 +287,161 @@ class CompanyMembersScreen extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) showErrorSnackBar(context, localizeError(context, e));
     }
+  }
+}
+
+/// Editor for one roster row: the member's role, who approves for them, where
+/// they are booked, and how much they may approve.
+///
+/// Everything here is also enforced server-side — the `members updated by
+/// admins` policy authorises the write, and `can_approve_company_tx` re-reads
+/// the limit at decision time. The form is convenience, not the control.
+class _MemberEditor extends ConsumerStatefulWidget {
+  const _MemberEditor({required this.member, required this.roster});
+
+  final CompanyMemberDetail member;
+  final List<CompanyMemberDetail> roster;
+
+  @override
+  ConsumerState<_MemberEditor> createState() => _MemberEditorState();
+}
+
+class _MemberEditorState extends ConsumerState<_MemberEditor> {
+  late CompanyRole _role = widget.member.role;
+  late String? _managerId = widget.member.managerId;
+  late String? _costCenterId = widget.member.costCenterId;
+  late final TextEditingController _limit = TextEditingController(
+    text: switch (widget.member.approvalLimit) {
+      final double v => v.toStringAsFixed(2).replaceAll('.', ','),
+      _ => '',
+    },
+  );
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _limit.dispose();
+    super.dispose();
+  }
+
+  /// Who may be picked as this person's approver: anyone else on the roster
+  /// whose role can approve at all.
+  List<CompanyMemberDetail> get _possibleManagers => [
+        for (final m in widget.roster)
+          if (m.userId != widget.member.userId && m.role.canApprove) m,
+      ];
+
+  Future<void> _submit() async {
+    if (_saving) return;
+    final companyId = ref.read(activeContextProvider).companyId;
+    if (companyId == null) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() => _saving = true);
+    try {
+      await ref.read(companyRepositoryProvider).updateMember(
+            companyId: companyId,
+            userId: widget.member.userId,
+            role: _role,
+            managerId: _managerId,
+            costCenterId: _costCenterId,
+            // An empty field means "no ceiling", which is a real value here —
+            // parseAmount returning null is exactly what we want to persist.
+            approvalLimit: Formatters.parseAmount(_limit.text),
+          );
+      ref.invalidate(companyMembersProvider);
+      if (!mounted) return;
+      // Snackbar before the pop: after the route is gone this context is
+      // deactivated and ScaffoldMessenger.of would throw.
+      showSuccessSnackBar(context, l10n.companyMemberSaved);
+      Navigator.of(context).pop();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showErrorSnackBar(context, localizeError(context, e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final centres = ref.watch(activeCostCentersProvider);
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            widget.member.email.isEmpty
+                ? l10n.companyMemberEditTitle
+                : widget.member.email,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          DropdownButtonFormField<CompanyRole>(
+            initialValue: _role,
+            decoration:
+                InputDecoration(labelText: l10n.companyMemberRoleLabel),
+            items: [
+              for (final r in _assignableRoles)
+                DropdownMenuItem(value: r, child: Text(roleLabel(l10n, r))),
+            ],
+            onChanged: (v) => setState(() => _role = v ?? _role),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          DropdownButtonFormField<String?>(
+            initialValue: _managerId,
+            decoration:
+                InputDecoration(labelText: l10n.companyMemberManagerLabel),
+            items: [
+              DropdownMenuItem(
+                  value: null, child: Text(l10n.companyMemberManagerNone)),
+              for (final m in _possibleManagers)
+                DropdownMenuItem(
+                  value: m.userId,
+                  child: Text(m.email.isEmpty ? roleLabel(l10n, m.role) : m.email),
+                ),
+            ],
+            onChanged: (v) => setState(() => _managerId = v),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          DropdownButtonFormField<String?>(
+            initialValue: _costCenterId,
+            decoration:
+                InputDecoration(labelText: l10n.companyMemberCostCenterLabel),
+            items: [
+              DropdownMenuItem(
+                  value: null, child: Text(l10n.companyCostCenterNone)),
+              for (final c in centres)
+                DropdownMenuItem(value: c.id, child: Text(c.label)),
+            ],
+            onChanged: (v) => setState(() => _costCenterId = v),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          MoneyField(
+            controller: _limit,
+            label: l10n.companyMemberApprovalLimitLabel,
+            hint: l10n.companyMemberApprovalLimitHint,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton(
+            onPressed: _saving ? null : _submit,
+            child: _saving
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : Text(l10n.commonSave),
+          ),
+        ],
+      ),
+    );
   }
 }
 

@@ -1,9 +1,14 @@
+// Dart imports:
+import 'dart:typed_data';
+
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 // Project imports:
 import '../../../core/error/error_mapper.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../core/offline/offline_entities.dart';
 import '../../../core/offline/offline_gateway.dart';
 import '../../../core/supabase/supabase_providers.dart';
@@ -75,27 +80,119 @@ class CompanyRepository {
     }
   }
 
-  /// Updates [id]'s cadastro (name, CNPJ, CNAE, tax regime). RLS on `companies`
-  /// allows only the owner/admin to write; other members get a [Failure]. The
-  /// company list is mirrored offline, so callers should invalidate
-  /// `myCompaniesProvider` afterwards to refresh it.
+  /// Updates [id]'s cadastro (name, CNPJ, CNAE, tax regime, contact). RLS on
+  /// `companies` allows only the owner/admin to write; other members get a
+  /// [Failure]. The company list is mirrored offline, so callers should
+  /// invalidate `myCompaniesProvider` afterwards to refresh it.
   Future<void> updateCompany({
     required String id,
     required String name,
     String? cnpj,
     String? cnae,
     TaxRegime taxRegime = TaxRegime.none,
+    String? email,
+    String? phone,
+    CompanyAccessMode accessMode = CompanyAccessMode.flat,
+    bool requireCostCenter = false,
   }) async {
     try {
       await _client.from('companies').update({
         'name': name,
-        'cnpj': (cnpj == null || cnpj.isEmpty) ? null : cnpj,
-        'cnae': (cnae == null || cnae.isEmpty) ? null : cnae,
+        'cnpj': _orNull(cnpj),
+        'cnae': _orNull(cnae),
         'tax_regime': taxRegime.name,
+        'email': _orNull(email),
+        'phone': _orNull(phone),
+        'access_mode': accessMode.name,
+        'require_cost_center': requireCostCenter,
       }).eq('id', id);
     } catch (e, s) {
       throw mapError(e, s);
     }
+  }
+
+  /// Empty text means "no value" in these optional columns — never an empty
+  /// string, so `is null` checks and the UI fallbacks behave consistently.
+  static String? _orNull(String? v) =>
+      (v == null || v.trim().isEmpty) ? null : v.trim();
+
+  // --- Logo -----------------------------------------------------------------
+
+  static const _logoBucket = 'company-logos';
+
+  /// Uploads [bytes] as the logo of [companyId] and returns its public URL.
+  ///
+  /// The path is `{companyId}/{uuid}.{extension}` — the folder is what the
+  /// storage policy checks (migration 0039, owner/admin only) and the random
+  /// file name means a replaced logo gets a NEW url, so no client keeps showing
+  /// the previous image from cache. Callers persist the url via [setLogo].
+  Future<String> uploadLogo({
+    required String companyId,
+    required Uint8List bytes,
+    String extension = 'jpg',
+  }) async {
+    try {
+      final path = '$companyId/${const Uuid().v4()}.$extension';
+      await _client.storage.from(_logoBucket).uploadBinary(
+            path,
+            bytes,
+            fileOptions: FileOptions(contentType: _mimeFor(extension)),
+          );
+      return _client.storage.from(_logoBucket).getPublicUrl(path);
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
+  static String _mimeFor(String extension) => switch (extension.toLowerCase()) {
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        _ => 'image/jpeg',
+      };
+
+  /// Sets the company's visual identity. The three columns are written together
+  /// and nulls are meaningful: picking a preset clears any uploaded photo, and
+  /// uploading a photo clears the preset, so the two can never disagree.
+  Future<void> setLogo({
+    required String id,
+    String? logoUrl,
+    String? logoIcon,
+    int? logoColor,
+  }) async {
+    try {
+      await _client.from('companies').update({
+        'logo_url': logoUrl,
+        'logo_icon': logoIcon,
+        'logo_color': logoColor,
+      }).eq('id', id);
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
+  /// Best-effort removal of a previously uploaded logo object, given its public
+  /// [url]. Failure is swallowed on purpose: the row already points at the new
+  /// logo, so a leftover object in the bucket must not surface as an error the
+  /// user has to act on.
+  Future<void> deleteLogoObject(String? url) async {
+    final path = _pathFromPublicUrl(url);
+    if (path == null) return;
+    try {
+      await _client.storage.from(_logoBucket).remove([path]);
+    } catch (e) {
+      log.w('Logo antigo não removido do bucket: $e');
+    }
+  }
+
+  /// `.../object/public/company-logos/<companyId>/<file>` -> `<companyId>/<file>`,
+  /// or null when [url] is empty or not one of our bucket urls.
+  static String? _pathFromPublicUrl(String? url) {
+    if (url == null || url.isEmpty) return null;
+    const marker = '/$_logoBucket/';
+    final at = url.indexOf(marker);
+    if (at < 0) return null;
+    final path = Uri.parse(url.substring(at + marker.length)).path;
+    return path.isEmpty ? null : path;
   }
 
   /// The membership roster of [companyId] (RLS: only members can read it).
@@ -114,25 +211,63 @@ class CompanyRepository {
     }
   }
 
-  /// The roster of [companyId] enriched with each member's e-mail (RPC; only
-  /// callable by a member of the company).
+  /// The roster of [companyId] enriched with each member's e-mail.
+  ///
+  /// `company_members` is the source of truth for role, reporting line, cost
+  /// centre and spending limit; the `company_members_detailed` RPC only adds
+  /// the e-mail and is optional (migration 0032 creates it, 0033 removes it),
+  /// so a missing RPC costs the e-mail column and nothing else.
   Future<List<CompanyMemberDetail>> fetchMembersDetailed(
       String companyId) async {
+    final members = await fetchMembers(companyId);
+    final emails = await _memberEmails(companyId);
+    return [
+      for (final m in members)
+        CompanyMemberDetail(member: m, email: emails[m.userId] ?? ''),
+    ];
+  }
+
+  /// user id -> e-mail, or an empty map when the identity RPC is not installed.
+  Future<Map<String, String>> _memberEmails(String companyId) async {
     try {
       final rows = await _client
           .rpc<dynamic>('company_members_detailed', params: {'cid': companyId});
-      return (rows as List)
-          .cast<Map<String, dynamic>>()
-          .map(CompanyMemberDetail.fromMap)
-          .toList();
+      return {
+        for (final row in (rows as List).cast<Map<String, dynamic>>())
+          if (row['user_id'] is String)
+            row['user_id'] as String: (row['email'] as String?) ?? '',
+      };
     } on PostgrestException {
-      // The identity RPC may be absent (migration 0032 not applied, or reverted
-      // by 0033). Degrade gracefully to a role-only roster instead of erroring.
-      final members = await fetchMembers(companyId);
-      return [
-        for (final m in members)
-          CompanyMemberDetail(userId: m.userId, role: m.role, email: ''),
-      ];
+      return const {};
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
+  /// Updates a member's role, reporting line, cost centre and spending limit.
+  ///
+  /// The `members updated by admins` policy (0040) is what actually authorises
+  /// this, and it refuses any row whose role is `owner` — so the owner cannot be
+  /// demoted and nobody can promote themselves to owner.
+  Future<void> updateMember({
+    required String companyId,
+    required String userId,
+    required CompanyRole role,
+    String? managerId,
+    String? costCenterId,
+    double? approvalLimit,
+  }) async {
+    try {
+      await _client
+          .from('company_members')
+          .update(CompanyMember.updateMap(
+            role: role,
+            managerId: managerId,
+            costCenterId: costCenterId,
+            approvalLimit: approvalLimit,
+          ))
+          .eq('company_id', companyId)
+          .eq('user_id', userId);
     } catch (e, s) {
       throw mapError(e, s);
     }

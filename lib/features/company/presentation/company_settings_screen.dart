@@ -13,6 +13,8 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../data/company_repository.dart';
 import '../domain/company.dart';
 import '../domain/company_member.dart';
+import 'company_avatar.dart';
+import 'company_logo_picker_sheet.dart';
 import 'company_providers.dart';
 
 /// Edits the active company's cadastro: name, CNPJ and tax regime. Only the
@@ -31,7 +33,11 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
   final _name = TextEditingController();
   final _cnpj = TextEditingController();
   final _cnae = TextEditingController();
+  final _email = TextEditingController();
+  final _phone = TextEditingController();
   TaxRegime _regime = TaxRegime.none;
+  CompanyAccessMode _accessMode = CompanyAccessMode.flat;
+  bool _requireCostCenter = false;
   bool _saving = false;
   CompanyRole? _role;
 
@@ -43,7 +49,11 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
       _name.text = company.name;
       _cnpj.text = company.cnpj ?? '';
       _cnae.text = company.cnae ?? '';
+      _email.text = company.email ?? '';
+      _phone.text = company.phone ?? '';
       _regime = company.taxRegime;
+      _accessMode = company.accessMode;
+      _requireCostCenter = company.requireCostCenter;
     }
     _loadRole();
   }
@@ -64,6 +74,8 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
     _name.dispose();
     _cnpj.dispose();
     _cnae.dispose();
+    _email.dispose();
+    _phone.dispose();
     super.dispose();
   }
 
@@ -80,6 +92,10 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
             cnpj: _cnpj.text.trim(),
             cnae: _cnae.text.trim(),
             taxRegime: _regime,
+            email: _email.text.trim(),
+            phone: _phone.text.trim(),
+            accessMode: _accessMode,
+            requireCostCenter: _requireCostCenter,
           );
       ref.invalidate(myCompaniesProvider);
       if (!mounted) return;
@@ -164,11 +180,32 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final canEdit = _role?.canManageMembers ?? false;
+    // Watched (not read): the logo picker writes through the repository, so the
+    // preview here has to rebuild when the company list is invalidated.
+    final company = ref.watch(activeCompanyProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.companySettings)),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
+          if (company != null) ...[
+            Center(
+              child: Column(
+                children: [
+                  CompanyAvatar.of(company, radius: 44),
+                  const SizedBox(height: AppSpacing.sm),
+                  TextButton.icon(
+                    onPressed: canEdit
+                        ? () => showCompanyLogoPickerSheet(context)
+                        : null,
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: Text(l10n.companyLogoChange),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           if (!canEdit)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -200,6 +237,20 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
             decoration: InputDecoration(labelText: l10n.companyCnaeLabel),
           ),
           const SizedBox(height: AppSpacing.sm),
+          TextField(
+            controller: _email,
+            enabled: canEdit,
+            keyboardType: TextInputType.emailAddress,
+            decoration: InputDecoration(labelText: l10n.companyEmailLabel),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            controller: _phone,
+            enabled: canEdit,
+            keyboardType: TextInputType.phone,
+            decoration: InputDecoration(labelText: l10n.companyPhoneLabel),
+          ),
+          const SizedBox(height: AppSpacing.sm),
           DropdownButtonFormField<TaxRegime>(
             initialValue: _regime,
             decoration: InputDecoration(labelText: l10n.companyTaxRegimeLabel),
@@ -214,6 +265,51 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
             ],
             onChanged: canEdit
                 ? (v) => setState(() => _regime = v ?? TaxRegime.none)
+                : null,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            l10n.companyAccessModeTitle,
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          // Opt-in, never automatic: switching to hierarchy narrows what every
+          // colaborador can see, so it has to be a deliberate choice.
+          // RadioGroup.onChanged is non-nullable, so read-only is expressed by
+          // swallowing the change and blocking the taps, not by a null handler.
+          IgnorePointer(
+            ignoring: !canEdit,
+            child: RadioGroup<CompanyAccessMode>(
+              groupValue: _accessMode,
+              onChanged: (v) {
+                if (!canEdit) return;
+                setState(() => _accessMode = v ?? _accessMode);
+              },
+              child: Column(
+                children: [
+                  RadioListTile<CompanyAccessMode>(
+                    contentPadding: EdgeInsets.zero,
+                    value: CompanyAccessMode.flat,
+                    title: Text(l10n.companyAccessModeFlat),
+                    subtitle: Text(l10n.companyAccessModeFlatDesc),
+                  ),
+                  RadioListTile<CompanyAccessMode>(
+                    contentPadding: EdgeInsets.zero,
+                    value: CompanyAccessMode.hierarchy,
+                    title: Text(l10n.companyAccessModeHierarchy),
+                    subtitle: Text(l10n.companyAccessModeHierarchyDesc),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.companyRequireCostCenterLabel),
+            subtitle: Text(l10n.companyRequireCostCenterDesc),
+            value: _requireCostCenter,
+            onChanged: canEdit
+                ? (v) => setState(() => _requireCostCenter = v)
                 : null,
           ),
           const SizedBox(height: AppSpacing.lg),

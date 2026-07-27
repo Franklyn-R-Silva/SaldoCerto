@@ -144,6 +144,7 @@ class CompanyTransactionRepository {
     CompanyTxStatus status = CompanyTxStatus.settled,
     PaymentMethod? paymentMethod,
     bool isProLabore = false,
+    String? costCenterId,
   }) {
     return _gateway.insert(
       kEntityCompanyTransactions,
@@ -160,6 +161,7 @@ class CompanyTransactionRepository {
         status: status,
         paymentMethod: paymentMethod,
         isProLabore: isProLabore,
+        costCenterId: costCenterId,
       ),
     );
   }
@@ -176,6 +178,7 @@ class CompanyTransactionRepository {
     CompanyTxStatus status = CompanyTxStatus.settled,
     PaymentMethod? paymentMethod,
     bool isProLabore = false,
+    String? costCenterId,
   }) {
     return _gateway.update(kEntityCompanyTransactions, _uid, id, {
       'category_id': categoryId,
@@ -187,6 +190,9 @@ class CompanyTransactionRepository {
       'status': status.name,
       'payment_method': paymentMethod?.name,
       'is_pro_labore': isProLabore,
+      'cost_center_id': costCenterId,
+      // `approval_status` is never patched from here — only the 0041 RPCs move
+      // it, and the `company tx update` policy rejects edits once submitted.
     });
   }
 

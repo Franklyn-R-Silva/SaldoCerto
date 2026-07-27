@@ -11,6 +11,8 @@ import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
+import '../../../core/widgets/form_fields/due_day_field.dart';
+import '../../../core/widgets/form_fields/form_type_segment.dart';
 import '../../../core/widgets/money_field.dart';
 import '../../budget/domain/category.dart';
 import '../../budget/domain/category_icons.dart';
@@ -205,19 +207,19 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
             // Expense (outflow) vs recurring income (inflow).
             StaggeredItem(
               index: 1,
-              child: SegmentedButton<String>(
+              child: FormTypeSegment<String>(
                 segments: [
-                  ButtonSegment(
+                  FormSegment(
                       value: 'expense',
-                      icon: const Icon(Icons.south_west_rounded),
-                      label: Text(l10n.recurringTypeExpense)),
-                  ButtonSegment(
+                      icon: Icons.south_west_rounded,
+                      label: l10n.recurringTypeExpense),
+                  FormSegment(
                       value: 'income',
-                      icon: const Icon(Icons.north_east_rounded),
-                      label: Text(l10n.recurringTypeIncome)),
+                      icon: Icons.north_east_rounded,
+                      label: l10n.recurringTypeIncome),
                 ],
-                selected: {_type},
-                onSelectionChanged: (s) => setState(() => _type = s.first),
+                selected: _type,
+                onChanged: (v) => setState(() => _type = v),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -239,15 +241,11 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
             const SizedBox(height: AppSpacing.md),
             StaggeredItem(
               index: 4,
-              child: DropdownButtonFormField<int>(
-                initialValue: _dueDay,
-                decoration:
-                    InputDecoration(labelText: l10n.recurringDueDayLabel),
-                items: [
-                  for (var d = 1; d <= 31; d++)
-                    DropdownMenuItem(value: d, child: Text(l10n.recurringDayOption(d))),
-                ],
-                onChanged: (v) => setState(() => _dueDay = v ?? _dueDay),
+              child: DueDayField(
+                value: _dueDay,
+                label: l10n.recurringDueDayLabel,
+                optionLabel: l10n.recurringDayOption,
+                onChanged: (v) => setState(() => _dueDay = v),
               ),
             ),
             const SizedBox(height: AppSpacing.md),

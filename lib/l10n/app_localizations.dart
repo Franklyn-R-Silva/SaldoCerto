@@ -6156,8 +6156,320 @@ abstract class AppLocalizations {
   /// No description provided for @companyRoleMember.
   ///
   /// In pt, this message translates to:
-  /// **'Membro'**
+  /// **'Colaborador'**
   String get companyRoleMember;
+
+  /// No description provided for @companyRoleFinanceiro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Financeiro'**
+  String get companyRoleFinanceiro;
+
+  /// No description provided for @companyRoleGestor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gestor'**
+  String get companyRoleGestor;
+
+  /// No description provided for @companyMemberEditTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar membro'**
+  String get companyMemberEditTitle;
+
+  /// No description provided for @companyMemberRoleLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Papel'**
+  String get companyMemberRoleLabel;
+
+  /// No description provided for @companyMemberManagerLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovador'**
+  String get companyMemberManagerLabel;
+
+  /// No description provided for @companyMemberManagerNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dono ou administrador'**
+  String get companyMemberManagerNone;
+
+  /// No description provided for @companyMemberCostCenterLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Centro de custo'**
+  String get companyMemberCostCenterLabel;
+
+  /// No description provided for @companyMemberApprovalLimitLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alçada de aprovação'**
+  String get companyMemberApprovalLimitLabel;
+
+  /// No description provided for @companyMemberApprovalLimitHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vazio = sem limite'**
+  String get companyMemberApprovalLimitHint;
+
+  /// No description provided for @companyMemberSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Membro atualizado'**
+  String get companyMemberSaved;
+
+  /// No description provided for @companyCostCentersTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Centros de custo'**
+  String get companyCostCentersTitle;
+
+  /// No description provided for @companyCostCenterNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo centro de custo'**
+  String get companyCostCenterNew;
+
+  /// No description provided for @companyCostCenterEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar centro de custo'**
+  String get companyCostCenterEdit;
+
+  /// No description provided for @companyCostCenterNameLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get companyCostCenterNameLabel;
+
+  /// No description provided for @companyCostCenterCodeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código (opcional)'**
+  String get companyCostCenterCodeLabel;
+
+  /// No description provided for @companyCostCenterKindLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo'**
+  String get companyCostCenterKindLabel;
+
+  /// No description provided for @companyCostCenterKindDepartment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Departamento'**
+  String get companyCostCenterKindDepartment;
+
+  /// No description provided for @companyCostCenterKindProject.
+  ///
+  /// In pt, this message translates to:
+  /// **'Projeto'**
+  String get companyCostCenterKindProject;
+
+  /// No description provided for @companyCostCenterBudgetLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Orçamento mensal (opcional)'**
+  String get companyCostCenterBudgetLabel;
+
+  /// No description provided for @companyCostCenterActiveLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativo'**
+  String get companyCostCenterActiveLabel;
+
+  /// No description provided for @companyCostCenterInactive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inativo'**
+  String get companyCostCenterInactive;
+
+  /// No description provided for @companyCostCenterEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum centro de custo cadastrado'**
+  String get companyCostCenterEmpty;
+
+  /// No description provided for @companyCostCenterDeleteConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir este centro de custo? Os lançamentos existentes ficam sem alocação.'**
+  String get companyCostCenterDeleteConfirm;
+
+  /// No description provided for @companyCostCenterNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem centro de custo'**
+  String get companyCostCenterNone;
+
+  /// No description provided for @companyCostCenterRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecione um centro de custo'**
+  String get companyCostCenterRequired;
+
+  /// No description provided for @companyAccessModeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hierarquia e aprovação'**
+  String get companyAccessModeTitle;
+
+  /// No description provided for @companyAccessModeFlat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos veem tudo'**
+  String get companyAccessModeFlat;
+
+  /// No description provided for @companyAccessModeFlatDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qualquer membro lê e lança em toda a empresa.'**
+  String get companyAccessModeFlatDesc;
+
+  /// No description provided for @companyAccessModeHierarchy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por papel e chefia'**
+  String get companyAccessModeHierarchy;
+
+  /// No description provided for @companyAccessModeHierarchyDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'O colaborador vê só o que lançou, e as despesas passam por aprovação.'**
+  String get companyAccessModeHierarchyDesc;
+
+  /// No description provided for @companyRequireCostCenterLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exigir centro de custo'**
+  String get companyRequireCostCenterLabel;
+
+  /// No description provided for @companyRequireCostCenterDesc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum lançamento pode ser salvo sem alocação.'**
+  String get companyRequireCostCenterDesc;
+
+  /// No description provided for @companyApprovalsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovações'**
+  String get companyApprovalsTitle;
+
+  /// No description provided for @companyApprovalsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada aguardando sua aprovação'**
+  String get companyApprovalsEmpty;
+
+  /// No description provided for @companyApprovalApprove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovar'**
+  String get companyApprovalApprove;
+
+  /// No description provided for @companyApprovalReject.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar'**
+  String get companyApprovalReject;
+
+  /// No description provided for @companyApprovalMarkPaid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar como paga'**
+  String get companyApprovalMarkPaid;
+
+  /// No description provided for @companyApprovalSubmit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar para aprovação'**
+  String get companyApprovalSubmit;
+
+  /// No description provided for @companyApprovalRejectTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar despesa'**
+  String get companyApprovalRejectTitle;
+
+  /// No description provided for @companyApprovalRejectReasonLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo da recusa'**
+  String get companyApprovalRejectReasonLabel;
+
+  /// No description provided for @companyApprovalApproved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesa aprovada'**
+  String get companyApprovalApproved;
+
+  /// No description provided for @companyApprovalRejected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesa recusada'**
+  String get companyApprovalRejected;
+
+  /// No description provided for @companyApprovalPaid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesa marcada como paga'**
+  String get companyApprovalPaid;
+
+  /// No description provided for @companyApprovalSubmitted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviada para aprovação'**
+  String get companyApprovalSubmitted;
+
+  /// No description provided for @companyApprovalStatusDraft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rascunho'**
+  String get companyApprovalStatusDraft;
+
+  /// No description provided for @companyApprovalStatusSubmitted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em aprovação'**
+  String get companyApprovalStatusSubmitted;
+
+  /// No description provided for @companyApprovalStatusApproved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovada'**
+  String get companyApprovalStatusApproved;
+
+  /// No description provided for @companyApprovalStatusRejected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusada'**
+  String get companyApprovalStatusRejected;
+
+  /// No description provided for @companyApprovalStatusPaid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Paga'**
+  String get companyApprovalStatusPaid;
+
+  /// No description provided for @companyApprovalHistoryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Histórico'**
+  String get companyApprovalHistoryTitle;
+
+  /// No description provided for @companyMyExpensesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minhas despesas'**
+  String get companyMyExpensesTitle;
+
+  /// No description provided for @companyMyExpensesEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você não tem despesas em aprovação'**
+  String get companyMyExpensesEmpty;
 
   /// No description provided for @companyYou.
   ///
@@ -6309,18 +6621,6 @@ abstract class AppLocalizations {
   /// **'Lançamento excluído.'**
   String get companyEntryDeleted;
 
-  /// No description provided for @companyPreviousMonth.
-  ///
-  /// In pt, this message translates to:
-  /// **'Mês anterior'**
-  String get companyPreviousMonth;
-
-  /// No description provided for @companyNextMonth.
-  ///
-  /// In pt, this message translates to:
-  /// **'Próximo mês'**
-  String get companyNextMonth;
-
   /// No description provided for @companyInviteByEmail.
   ///
   /// In pt, this message translates to:
@@ -6470,6 +6770,66 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'CNAE (opcional)'**
   String get companyCnaeLabel;
+
+  /// No description provided for @companyEmailLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail da empresa (opcional)'**
+  String get companyEmailLabel;
+
+  /// No description provided for @companyPhoneLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Telefone (opcional)'**
+  String get companyPhoneLabel;
+
+  /// No description provided for @companyLogoTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Logo da empresa'**
+  String get companyLogoTitle;
+
+  /// No description provided for @companyLogoChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar logo'**
+  String get companyLogoChange;
+
+  /// No description provided for @companyLogoPresets.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ícones prontos'**
+  String get companyLogoPresets;
+
+  /// No description provided for @companyLogoUpload.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar foto'**
+  String get companyLogoUpload;
+
+  /// No description provided for @companyLogoHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'JPG, PNG ou WebP, até 5 MB. A imagem é reduzida antes do envio.'**
+  String get companyLogoHint;
+
+  /// No description provided for @companyLogoRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover logo'**
+  String get companyLogoRemove;
+
+  /// No description provided for @companyLogoSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Logo atualizado.'**
+  String get companyLogoSaved;
+
+  /// No description provided for @companyLogoTooLarge.
+  ///
+  /// In pt, this message translates to:
+  /// **'A imagem passa de 5 MB. Escolha uma menor.'**
+  String get companyLogoTooLarge;
 
   /// No description provided for @companyMonthlyDas.
   ///

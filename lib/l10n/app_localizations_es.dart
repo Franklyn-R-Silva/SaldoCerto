@@ -3416,7 +3416,165 @@ class AppLocalizationsEs extends AppLocalizations {
   String get companyRoleAdmin => 'Administrador';
 
   @override
-  String get companyRoleMember => 'Miembro';
+  String get companyRoleMember => 'Colaborador';
+
+  @override
+  String get companyRoleFinanceiro => 'Finanzas';
+
+  @override
+  String get companyRoleGestor => 'Gestor';
+
+  @override
+  String get companyMemberEditTitle => 'Editar miembro';
+
+  @override
+  String get companyMemberRoleLabel => 'Rol';
+
+  @override
+  String get companyMemberManagerLabel => 'Aprobador';
+
+  @override
+  String get companyMemberManagerNone => 'Dueño o administrador';
+
+  @override
+  String get companyMemberCostCenterLabel => 'Centro de costo';
+
+  @override
+  String get companyMemberApprovalLimitLabel => 'Límite de aprobación';
+
+  @override
+  String get companyMemberApprovalLimitHint => 'Vacío = sin límite';
+
+  @override
+  String get companyMemberSaved => 'Miembro actualizado';
+
+  @override
+  String get companyCostCentersTitle => 'Centros de costo';
+
+  @override
+  String get companyCostCenterNew => 'Nuevo centro de costo';
+
+  @override
+  String get companyCostCenterEdit => 'Editar centro de costo';
+
+  @override
+  String get companyCostCenterNameLabel => 'Nombre';
+
+  @override
+  String get companyCostCenterCodeLabel => 'Código (opcional)';
+
+  @override
+  String get companyCostCenterKindLabel => 'Tipo';
+
+  @override
+  String get companyCostCenterKindDepartment => 'Departamento';
+
+  @override
+  String get companyCostCenterKindProject => 'Proyecto';
+
+  @override
+  String get companyCostCenterBudgetLabel => 'Presupuesto mensual (opcional)';
+
+  @override
+  String get companyCostCenterActiveLabel => 'Activo';
+
+  @override
+  String get companyCostCenterInactive => 'Inactivo';
+
+  @override
+  String get companyCostCenterEmpty => 'Aún no hay centros de costo';
+
+  @override
+  String get companyCostCenterDeleteConfirm =>
+      '¿Eliminar este centro de costo? Los registros existentes quedarán sin asignación.';
+
+  @override
+  String get companyCostCenterNone => 'Sin centro de costo';
+
+  @override
+  String get companyCostCenterRequired => 'Elige un centro de costo';
+
+  @override
+  String get companyAccessModeTitle => 'Jerarquía y aprobación';
+
+  @override
+  String get companyAccessModeFlat => 'Todos ven todo';
+
+  @override
+  String get companyAccessModeFlatDesc => 'Cualquier miembro lee y registra en toda la empresa.';
+
+  @override
+  String get companyAccessModeHierarchy => 'Por rol y jefatura';
+
+  @override
+  String get companyAccessModeHierarchyDesc =>
+      'El colaborador solo ve lo que registró, y los gastos pasan por aprobación.';
+
+  @override
+  String get companyRequireCostCenterLabel => 'Exigir centro de costo';
+
+  @override
+  String get companyRequireCostCenterDesc => 'Ningún registro puede guardarse sin asignación.';
+
+  @override
+  String get companyApprovalsTitle => 'Aprobaciones';
+
+  @override
+  String get companyApprovalsEmpty => 'Nada esperando tu aprobación';
+
+  @override
+  String get companyApprovalApprove => 'Aprobar';
+
+  @override
+  String get companyApprovalReject => 'Rechazar';
+
+  @override
+  String get companyApprovalMarkPaid => 'Marcar como pagado';
+
+  @override
+  String get companyApprovalSubmit => 'Enviar a aprobación';
+
+  @override
+  String get companyApprovalRejectTitle => 'Rechazar gasto';
+
+  @override
+  String get companyApprovalRejectReasonLabel => 'Motivo del rechazo';
+
+  @override
+  String get companyApprovalApproved => 'Gasto aprobado';
+
+  @override
+  String get companyApprovalRejected => 'Gasto rechazado';
+
+  @override
+  String get companyApprovalPaid => 'Gasto marcado como pagado';
+
+  @override
+  String get companyApprovalSubmitted => 'Enviado a aprobación';
+
+  @override
+  String get companyApprovalStatusDraft => 'Borrador';
+
+  @override
+  String get companyApprovalStatusSubmitted => 'En aprobación';
+
+  @override
+  String get companyApprovalStatusApproved => 'Aprobado';
+
+  @override
+  String get companyApprovalStatusRejected => 'Rechazado';
+
+  @override
+  String get companyApprovalStatusPaid => 'Pagado';
+
+  @override
+  String get companyApprovalHistoryTitle => 'Historial';
+
+  @override
+  String get companyMyExpensesTitle => 'Mis gastos';
+
+  @override
+  String get companyMyExpensesEmpty => 'No tienes gastos en aprobación';
 
   @override
   String get companyYou => '(tú)';
@@ -3494,12 +3652,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get companyEntryDeleted => 'Movimiento eliminado.';
 
   @override
-  String get companyPreviousMonth => 'Mes anterior';
-
-  @override
-  String get companyNextMonth => 'Mes siguiente';
-
-  @override
   String get companyInviteByEmail => 'Invitar por correo';
 
   @override
@@ -3573,6 +3725,36 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get companyCnaeLabel => 'CNAE (opcional)';
+
+  @override
+  String get companyEmailLabel => 'Correo de la empresa (opcional)';
+
+  @override
+  String get companyPhoneLabel => 'Teléfono (opcional)';
+
+  @override
+  String get companyLogoTitle => 'Logo de la empresa';
+
+  @override
+  String get companyLogoChange => 'Cambiar logo';
+
+  @override
+  String get companyLogoPresets => 'Iconos predefinidos';
+
+  @override
+  String get companyLogoUpload => 'Subir una foto';
+
+  @override
+  String get companyLogoHint => 'JPG, PNG o WebP, hasta 5 MB. La imagen se reduce antes de subirla.';
+
+  @override
+  String get companyLogoRemove => 'Quitar logo';
+
+  @override
+  String get companyLogoSaved => 'Logo actualizado.';
+
+  @override
+  String get companyLogoTooLarge => 'La imagen supera 5 MB. Elige una más pequeña.';
 
   @override
   String get companyMonthlyDas => 'DAS mensual (estimación)';

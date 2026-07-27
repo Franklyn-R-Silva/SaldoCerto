@@ -9,13 +9,15 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
-import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/form_fields/due_day_field.dart';
+import '../../../core/widgets/form_fields/form_type_segment.dart';
+import '../../../core/widgets/money_field.dart';
+import '../../../core/widgets/month_switcher.dart';
 import '../../transactions/domain/transaction.dart' show TxType;
 import '../domain/company_category.dart';
 import '../domain/company_recurring_bill.dart';
 import 'company_categories_controller.dart';
-import 'company_month_bar.dart';
 import 'company_recurring_controller.dart';
 
 /// Manages the active company's recurring bills and generates this month's
@@ -77,7 +79,7 @@ class CompanyRecurringScreen extends ConsumerWidget {
         children: [
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: CompanyMonthBar(),
+            child: MonthSwitcher(),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -171,7 +173,7 @@ class _CompanyRecurringForm extends ConsumerStatefulWidget {
 class _CompanyRecurringFormState extends ConsumerState<_CompanyRecurringForm> {
   final _name = TextEditingController();
   final _amount = TextEditingController();
-  final _dueDay = TextEditingController(text: '1');
+  int _dueDay = 1;
   TxType _type = TxType.expense;
   String? _categoryId;
   bool _saving = false;
@@ -185,7 +187,7 @@ class _CompanyRecurringFormState extends ConsumerState<_CompanyRecurringForm> {
     if (e != null) {
       _name.text = e.name;
       _amount.text = e.amount.toStringAsFixed(2).replaceAll('.', ',');
-      _dueDay.text = e.dueDay.toString();
+      _dueDay = e.dueDay;
       _type = e.type;
       _categoryId = e.categoryId;
     }
@@ -195,15 +197,13 @@ class _CompanyRecurringFormState extends ConsumerState<_CompanyRecurringForm> {
   void dispose() {
     _name.dispose();
     _amount.dispose();
-    _dueDay.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     final name = _name.text.trim();
     final amount = Formatters.parseAmount(_amount.text);
-    final day = int.tryParse(_dueDay.text.trim()) ?? 1;
-    final dueDay = day < 1 ? 1 : (day > 31 ? 31 : day);
+    final dueDay = _dueDay;
     if (name.isEmpty || amount == null || amount <= 0 || _saving) return;
     setState(() => _saving = true);
     final notifier = ref.read(companyRecurringControllerProvider.notifier);
@@ -252,13 +252,13 @@ class _CompanyRecurringFormState extends ConsumerState<_CompanyRecurringForm> {
           Text(_isEdit ? l10n.companyEditEntry : l10n.companyRecurringNew,
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSpacing.md),
-          SegmentedButton<TxType>(
+          FormTypeSegment<TxType>(
             segments: [
-              ButtonSegment(value: TxType.expense, label: Text(l10n.companyOut)),
-              ButtonSegment(value: TxType.income, label: Text(l10n.companyIn)),
+              FormSegment(value: TxType.expense, label: l10n.companyOut),
+              FormSegment(value: TxType.income, label: l10n.companyIn),
             ],
-            selected: {_type},
-            onSelectionChanged: (s) => setState(() => _type = s.first),
+            selected: _type,
+            onChanged: (v) => setState(() => _type = v),
           ),
           const SizedBox(height: AppSpacing.sm),
           TextField(
@@ -268,16 +268,12 @@ class _CompanyRecurringFormState extends ConsumerState<_CompanyRecurringForm> {
                 InputDecoration(labelText: l10n.companyRecurringNameLabel),
           ),
           const SizedBox(height: AppSpacing.sm),
-          TextField(
-            controller: _amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: l10n.companyAmount),
-          ),
+          MoneyField(controller: _amount, label: l10n.companyAmount),
           const SizedBox(height: AppSpacing.sm),
-          TextField(
-            controller: _dueDay,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: l10n.companyRecurringDueDay),
+          DueDayField(
+            value: _dueDay,
+            label: l10n.companyRecurringDueDay,
+            onChanged: (v) => setState(() => _dueDay = v),
           ),
           if (cats.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),

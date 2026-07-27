@@ -34,6 +34,46 @@ enum PaymentMethod {
       };
 }
 
+/// Where an expense stands in the approval flow (migration 0041).
+///
+/// This is a SEPARATE axis from [CompanyTxStatus]: that one answers "did the
+/// money move?", this one answers "was the spend authorised?". An expense can
+/// be [approved] and still unpaid. Never conflate the two — the cash-flow,
+/// calendar and DRE screens all read `status`, not this.
+enum ExpenseApproval {
+  /// Outside the flow entirely — every pre-0041 row and every entry in a
+  /// `flat` company.
+  none,
+  draft,
+  submitted,
+  approved,
+  rejected,
+  paid;
+
+  static ExpenseApproval fromName(String? raw) => switch (raw) {
+        'draft' => ExpenseApproval.draft,
+        'submitted' => ExpenseApproval.submitted,
+        'approved' => ExpenseApproval.approved,
+        'rejected' => ExpenseApproval.rejected,
+        'paid' => ExpenseApproval.paid,
+        _ => ExpenseApproval.none,
+      };
+
+  bool get isInFlow => this != ExpenseApproval.none;
+  bool get awaitsDecision => this == ExpenseApproval.submitted;
+
+  /// States the author may still send for approval — mirrors the origin states
+  /// accepted by `company_expense_submit`.
+  bool get canSubmit =>
+      this == ExpenseApproval.none ||
+      this == ExpenseApproval.draft ||
+      this == ExpenseApproval.rejected;
+
+  /// Once submitted, the author can no longer edit the entry; the `company tx
+  /// update` policy enforces the same rule server-side.
+  bool get canAuthorEdit => canSubmit;
+}
+
 /// A company ledger entry (expense or income), optionally with a due date for
 /// accounts payable/receivable. Mirrors `company_transactions`.
 class CompanyTx {
@@ -50,6 +90,12 @@ class CompanyTx {
     this.status = CompanyTxStatus.settled,
     this.paymentMethod,
     this.isProLabore = false,
+    this.costCenterId,
+    this.approval = ExpenseApproval.none,
+    this.submittedAt,
+    this.approvedBy,
+    this.approvedAt,
+    this.rejectionReason,
   });
 
   final String id;
@@ -69,6 +115,20 @@ class CompanyTx {
   /// Whether this expense is a pró-labore withdrawal (migration 0036). Kept
   /// distinct from ordinary expenses and from profit distribution.
   final bool isProLabore;
+
+  /// Department/project this entry is booked against (migration 0040). Null
+  /// unless the company uses cost centres.
+  final String? costCenterId;
+
+  /// Position in the approval flow (migration 0041).
+  final ExpenseApproval approval;
+  final DateTime? submittedAt;
+  final String? approvedBy;
+  final DateTime? approvedAt;
+
+  /// Why the approver turned it down — always set when [approval] is
+  /// `rejected`, since `company_expense_reject` requires a reason.
+  final String? rejectionReason;
 
   bool get isExpense => type == TxType.expense;
   bool get isIncome => type == TxType.income;
@@ -90,7 +150,20 @@ class CompanyTx {
       status: CompanyTxStatus.fromName(map['status'] as String?),
       paymentMethod: PaymentMethod.fromName(map['payment_method'] as String?),
       isProLabore: (map['is_pro_labore'] as bool?) ?? false,
+      costCenterId: map['cost_center_id'] as String?,
+      approval: ExpenseApproval.fromName(map['approval_status'] as String?),
+      submittedAt: _timestamp(map['submitted_at']),
+      approvedBy: map['approved_by'] as String?,
+      approvedAt: _timestamp(map['approved_at']),
+      rejectionReason: map['rejection_reason'] as String?,
     );
+  }
+
+  /// Parses a nullable `timestamptz`. Rows written before 0041 simply have no
+  /// value, so an absent key is normal rather than an error.
+  static DateTime? _timestamp(Object? raw) {
+    if (raw is! String || raw.isEmpty) return null;
+    return DateTime.tryParse(raw);
   }
 
   /// Row for insert. `created_by` is set to the signed-in user by the caller.
@@ -106,6 +179,7 @@ class CompanyTx {
     CompanyTxStatus status = CompanyTxStatus.settled,
     PaymentMethod? paymentMethod,
     bool isProLabore = false,
+    String? costCenterId,
   }) {
     return {
       'company_id': companyId,
@@ -119,6 +193,10 @@ class CompanyTx {
       'status': status.name,
       'payment_method': ?paymentMethod?.name,
       'is_pro_labore': isProLabore,
+      'cost_center_id': ?costCenterId,
+      // `approval_status` is deliberately absent: it defaults to 'none' and only
+      // `company_expense_submit` may move it. A client that could set it here
+      // could approve its own spending.
     };
   }
 }

@@ -8,14 +8,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Project imports:
 import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
-import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/money_line_item.dart';
+import '../../../core/widgets/month_switcher.dart';
 import '../domain/company_category.dart';
 import '../domain/company_category_spend.dart';
 import '../domain/company_dre.dart';
 import '../domain/company_tx.dart';
 import 'company_categories_controller.dart';
-import 'company_month_bar.dart';
 import 'company_providers.dart';
 
 /// A simplified managerial DRE for the selected month: gross revenue, expenses
@@ -39,7 +39,7 @@ class CompanyReportsScreen extends ConsumerWidget {
         children: [
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: CompanyMonthBar(),
+            child: MonthSwitcher(),
           ),
           Expanded(
             child: AsyncValueView<List<CompanyTx>>(
@@ -70,7 +70,7 @@ class CompanyReportsScreen extends ConsumerWidget {
                                 style:
                                     Theme.of(context).textTheme.titleMedium),
                             const SizedBox(height: AppSpacing.sm),
-                            _Line(
+                            MoneyLineItem(
                                 label: l10n.companyDreGrossRevenue,
                                 value: dre.grossRevenue,
                                 color: AppColors.income,
@@ -80,12 +80,12 @@ class CompanyReportsScreen extends ConsumerWidget {
                                 style: Theme.of(context).textTheme.bodySmall),
                             const SizedBox(height: AppSpacing.xs),
                             for (final line in dre.expensesByCategory)
-                              _Line(
+                              MoneyLineItem(
                                   label: line.label,
                                   value: line.amount,
                                   color: AppColors.expense),
                             const Divider(height: AppSpacing.lg),
-                            _Line(
+                            MoneyLineItem(
                               label: l10n.companyDreResult,
                               value: dre.netResult,
                               color: dre.netResult >= 0
@@ -108,40 +108,6 @@ class CompanyReportsScreen extends ConsumerWidget {
               },
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Line extends StatelessWidget {
-  const _Line(
-      {required this.label,
-      required this.value,
-      required this.color,
-      this.bold = false});
-
-  final String label;
-  final double value;
-  final Color color;
-  final bool bold;
-
-  @override
-  Widget build(BuildContext context) {
-    final weight = bold ? FontWeight.w700 : FontWeight.w500;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-              child: Text(label,
-                  style: Theme.of(context).textTheme.bodyMedium)),
-          Text(Formatters.money(value),
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyLarge
-                  ?.copyWith(color: color, fontWeight: weight)),
         ],
       ),
     );

@@ -21,6 +21,40 @@ class DrawerBadge {
   bool get isCount => count != null;
 }
 
+/// The identity block at the top of the drawer: an avatar plus one or two lines
+/// of text. Personal mode shows the signed-in user (photo, name, e-mail);
+/// company mode shows the active company (logo, name, CNPJ).
+///
+/// Only the CONTENT is supplied here — `AppDrawer` keeps drawing the layout
+/// itself (rail avatar + expand button, or avatar + two lines + collapse
+/// button), so the two modes cannot drift apart visually the way two separate
+/// header widgets would.
+class DrawerHeaderData {
+  const DrawerHeaderData({
+    required this.avatar,
+    required this.title,
+    required this.heroTag,
+    this.subtitle,
+    this.onTap,
+  });
+
+  /// Builds the avatar at the radius the drawer asks for (20 in the collapsed
+  /// rail, 24 when expanded).
+  final Widget Function(double radius) avatar;
+
+  final String title;
+
+  /// Second line, hidden when null or empty.
+  final String? subtitle;
+
+  /// Tapping the text block — edit name (personal) / company settings.
+  final VoidCallback? onTap;
+
+  /// Must be unique per mode: a shared tag would make the personal and the
+  /// company avatar fight over the same Hero during a route transition.
+  final String heroTag;
+}
+
 /// One item in the side drawer. Sealed so the UI can switch exhaustively.
 sealed class DrawerEntry {
   const DrawerEntry();

@@ -10,8 +10,11 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/purchases/premium_access.dart';
-import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/form_fields/date_picker_tile.dart';
+import '../../../core/widgets/form_fields/form_type_segment.dart';
+import '../../../core/widgets/money_field.dart';
+import '../../../core/widgets/month_switcher.dart';
 import '../../settings/presentation/premium_screen.dart';
 import '../../transactions/domain/transaction.dart' show TxType;
 import '../domain/company_category.dart';
@@ -20,7 +23,6 @@ import 'company_calendar_screen.dart';
 import 'company_categories_controller.dart';
 import 'company_drawer.dart';
 import 'company_home_screen.dart';
-import 'company_month_bar.dart';
 import 'company_providers.dart';
 import 'mode_switch_button.dart';
 
@@ -190,7 +192,7 @@ class _EntriesList extends ConsumerWidget {
       children: [
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: CompanyMonthBar(),
+          child: MonthSwitcher(),
         ),
         Expanded(
           child: AsyncValueView<List<CompanyTx>>(
@@ -311,6 +313,7 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
   final _desc = TextEditingController();
   TxType _type = TxType.expense;
   String? _categoryId;
+  String? _costCenterId;
   bool _pending = false;
   DateTime _date = DateTime.now();
   DateTime? _due;
@@ -333,6 +336,7 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
       _due = e.dueDate;
       _payment = e.paymentMethod;
       _proLabore = e.isProLabore;
+      _costCenterId = e.costCenterId;
     }
   }
 
@@ -346,6 +350,14 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
   Future<void> _submit() async {
     final amount = Formatters.parseAmount(_amount.text);
     if (amount == null || amount <= 0 || _saving) return;
+    // The `on_company_tx_cost_center` trigger would reject this anyway; catching
+    // it here turns a server error into the picker's own error text.
+    final requiresCentre =
+        ref.read(activeCompanyProvider)?.requireCostCenter ?? false;
+    if (requiresCentre && _costCenterId == null) {
+      setState(() {});
+      return;
+    }
     setState(() => _saving = true);
     final notifier = ref.read(companyTransactionsControllerProvider.notifier);
     final status =
@@ -365,6 +377,7 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
           status: status,
           paymentMethod: _payment,
           isProLabore: _type == TxType.expense && _proLabore,
+          costCenterId: _costCenterId,
         );
       } else {
         await notifier.add(
@@ -377,6 +390,7 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
           status: status,
           paymentMethod: _payment,
           isProLabore: _type == TxType.expense && _proLabore,
+          costCenterId: _costCenterId,
         );
       }
       if (mounted) Navigator.of(context).pop();
@@ -394,6 +408,9 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
     final cats =
         ref.watch(companyCategoriesControllerProvider).asData?.value ??
             const <CompanyCategory>[];
+    final centres = ref.watch(activeCostCentersProvider);
+    final requiresCentre =
+        ref.watch(activeCompanyProvider)?.requireCostCenter ?? false;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md,
           viewInsets.bottom + AppSpacing.md),
@@ -404,21 +421,16 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
           Text(_isEdit ? l10n.companyEditEntry : l10n.companyEntryNew,
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSpacing.md),
-          SegmentedButton<TxType>(
+          FormTypeSegment<TxType>(
             segments: [
-              ButtonSegment(value: TxType.expense, label: Text(l10n.companyOut)),
-              ButtonSegment(value: TxType.income, label: Text(l10n.companyIn)),
+              FormSegment(value: TxType.expense, label: l10n.companyOut),
+              FormSegment(value: TxType.income, label: l10n.companyIn),
             ],
-            selected: {_type},
-            onSelectionChanged: (s) => setState(() => _type = s.first),
+            selected: _type,
+            onChanged: (v) => setState(() => _type = v),
           ),
           const SizedBox(height: AppSpacing.sm),
-          TextField(
-            controller: _amount,
-            keyboardType:
-                const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: l10n.companyAmount),
-          ),
+          MoneyField(controller: _amount, label: l10n.companyAmount),
           const SizedBox(height: AppSpacing.sm),
           TextField(
             controller: _desc,
@@ -438,6 +450,29 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
                   DropdownMenuItem<String?>(value: c.id, child: Text(c.name)),
               ],
               onChanged: (v) => setState(() => _categoryId = v),
+            ),
+          ],
+          if (centres.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            DropdownButtonFormField<String?>(
+              initialValue: _costCenterId,
+              decoration: InputDecoration(
+                labelText: l10n.companyMemberCostCenterLabel,
+                // Say it up front when the company demands an allocation,
+                // instead of letting the save bounce off the trigger.
+                errorText: requiresCentre && _costCenterId == null
+                    ? l10n.companyCostCenterRequired
+                    : null,
+              ),
+              items: [
+                if (!requiresCentre)
+                  DropdownMenuItem<String?>(
+                      value: null, child: Text(l10n.companyCostCenterNone)),
+                for (final c in centres)
+                  DropdownMenuItem<String?>(
+                      value: c.id, child: Text(c.label)),
+              ],
+              onChanged: (v) => setState(() => _costCenterId = v),
             ),
           ],
           const SizedBox(height: AppSpacing.sm),
@@ -469,21 +504,12 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
             title: Text(l10n.companyIsPayable),
           ),
           if (_pending)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_rounded),
-              title: Text(_due == null
+            DatePickerTile(
+              title: _due == null
                   ? l10n.companySetDueDate
-                  : l10n.companyDueOn(Formatters.date(_due!))),
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: _due ?? _date,
-                  firstDate: DateTime(2000),
-                  lastDate: DateTime(2100),
-                );
-                if (picked != null) setState(() => _due = picked);
-              },
+                  : l10n.companyDueOn(Formatters.date(_due!)),
+              initialDate: _due ?? _date,
+              onDatePicked: (picked) => setState(() => _due = picked),
             ),
           const SizedBox(height: AppSpacing.lg),
           FilledButton(
