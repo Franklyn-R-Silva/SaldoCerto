@@ -10,8 +10,10 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/purchases/premium_access.dart';
-import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/form_fields/date_picker_tile.dart';
+import '../../../core/widgets/form_fields/form_type_segment.dart';
+import '../../../core/widgets/money_field.dart';
 import '../../../core/widgets/month_switcher.dart';
 import '../../settings/presentation/premium_screen.dart';
 import '../../transactions/domain/transaction.dart' show TxType;
@@ -404,21 +406,16 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
           Text(_isEdit ? l10n.companyEditEntry : l10n.companyEntryNew,
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSpacing.md),
-          SegmentedButton<TxType>(
+          FormTypeSegment<TxType>(
             segments: [
-              ButtonSegment(value: TxType.expense, label: Text(l10n.companyOut)),
-              ButtonSegment(value: TxType.income, label: Text(l10n.companyIn)),
+              FormSegment(value: TxType.expense, label: l10n.companyOut),
+              FormSegment(value: TxType.income, label: l10n.companyIn),
             ],
-            selected: {_type},
-            onSelectionChanged: (s) => setState(() => _type = s.first),
+            selected: _type,
+            onChanged: (v) => setState(() => _type = v),
           ),
           const SizedBox(height: AppSpacing.sm),
-          TextField(
-            controller: _amount,
-            keyboardType:
-                const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: l10n.companyAmount),
-          ),
+          MoneyField(controller: _amount, label: l10n.companyAmount),
           const SizedBox(height: AppSpacing.sm),
           TextField(
             controller: _desc,
@@ -469,21 +466,12 @@ class _CompanyEntryFormState extends ConsumerState<_CompanyEntryForm> {
             title: Text(l10n.companyIsPayable),
           ),
           if (_pending)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_rounded),
-              title: Text(_due == null
+            DatePickerTile(
+              title: _due == null
                   ? l10n.companySetDueDate
-                  : l10n.companyDueOn(Formatters.date(_due!))),
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: _due ?? _date,
-                  firstDate: DateTime(2000),
-                  lastDate: DateTime(2100),
-                );
-                if (picked != null) setState(() => _due = picked);
-              },
+                  : l10n.companyDueOn(Formatters.date(_due!)),
+              initialDate: _due ?? _date,
+              onDatePicked: (picked) => setState(() => _due = picked),
             ),
           const SizedBox(height: AppSpacing.lg),
           FilledButton(
