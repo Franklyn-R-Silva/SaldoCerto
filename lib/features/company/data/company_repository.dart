@@ -1,9 +1,14 @@
+// Dart imports:
+import 'dart:typed_data';
+
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 // Project imports:
 import '../../../core/error/error_mapper.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../core/offline/offline_entities.dart';
 import '../../../core/offline/offline_gateway.dart';
 import '../../../core/supabase/supabase_providers.dart';
@@ -75,27 +80,115 @@ class CompanyRepository {
     }
   }
 
-  /// Updates [id]'s cadastro (name, CNPJ, CNAE, tax regime). RLS on `companies`
-  /// allows only the owner/admin to write; other members get a [Failure]. The
-  /// company list is mirrored offline, so callers should invalidate
-  /// `myCompaniesProvider` afterwards to refresh it.
+  /// Updates [id]'s cadastro (name, CNPJ, CNAE, tax regime, contact). RLS on
+  /// `companies` allows only the owner/admin to write; other members get a
+  /// [Failure]. The company list is mirrored offline, so callers should
+  /// invalidate `myCompaniesProvider` afterwards to refresh it.
   Future<void> updateCompany({
     required String id,
     required String name,
     String? cnpj,
     String? cnae,
     TaxRegime taxRegime = TaxRegime.none,
+    String? email,
+    String? phone,
   }) async {
     try {
       await _client.from('companies').update({
         'name': name,
-        'cnpj': (cnpj == null || cnpj.isEmpty) ? null : cnpj,
-        'cnae': (cnae == null || cnae.isEmpty) ? null : cnae,
+        'cnpj': _orNull(cnpj),
+        'cnae': _orNull(cnae),
         'tax_regime': taxRegime.name,
+        'email': _orNull(email),
+        'phone': _orNull(phone),
       }).eq('id', id);
     } catch (e, s) {
       throw mapError(e, s);
     }
+  }
+
+  /// Empty text means "no value" in these optional columns — never an empty
+  /// string, so `is null` checks and the UI fallbacks behave consistently.
+  static String? _orNull(String? v) =>
+      (v == null || v.trim().isEmpty) ? null : v.trim();
+
+  // --- Logo -----------------------------------------------------------------
+
+  static const _logoBucket = 'company-logos';
+
+  /// Uploads [bytes] as the logo of [companyId] and returns its public URL.
+  ///
+  /// The path is `{companyId}/{uuid}.{extension}` — the folder is what the
+  /// storage policy checks (migration 0039, owner/admin only) and the random
+  /// file name means a replaced logo gets a NEW url, so no client keeps showing
+  /// the previous image from cache. Callers persist the url via [setLogo].
+  Future<String> uploadLogo({
+    required String companyId,
+    required Uint8List bytes,
+    String extension = 'jpg',
+  }) async {
+    try {
+      final path = '$companyId/${const Uuid().v4()}.$extension';
+      await _client.storage.from(_logoBucket).uploadBinary(
+            path,
+            bytes,
+            fileOptions: FileOptions(contentType: _mimeFor(extension)),
+          );
+      return _client.storage.from(_logoBucket).getPublicUrl(path);
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
+  static String _mimeFor(String extension) => switch (extension.toLowerCase()) {
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        _ => 'image/jpeg',
+      };
+
+  /// Sets the company's visual identity. The three columns are written together
+  /// and nulls are meaningful: picking a preset clears any uploaded photo, and
+  /// uploading a photo clears the preset, so the two can never disagree.
+  Future<void> setLogo({
+    required String id,
+    String? logoUrl,
+    String? logoIcon,
+    int? logoColor,
+  }) async {
+    try {
+      await _client.from('companies').update({
+        'logo_url': logoUrl,
+        'logo_icon': logoIcon,
+        'logo_color': logoColor,
+      }).eq('id', id);
+    } catch (e, s) {
+      throw mapError(e, s);
+    }
+  }
+
+  /// Best-effort removal of a previously uploaded logo object, given its public
+  /// [url]. Failure is swallowed on purpose: the row already points at the new
+  /// logo, so a leftover object in the bucket must not surface as an error the
+  /// user has to act on.
+  Future<void> deleteLogoObject(String? url) async {
+    final path = _pathFromPublicUrl(url);
+    if (path == null) return;
+    try {
+      await _client.storage.from(_logoBucket).remove([path]);
+    } catch (e) {
+      log.w('Logo antigo não removido do bucket: $e');
+    }
+  }
+
+  /// `.../object/public/company-logos/<companyId>/<file>` -> `<companyId>/<file>`,
+  /// or null when [url] is empty or not one of our bucket urls.
+  static String? _pathFromPublicUrl(String? url) {
+    if (url == null || url.isEmpty) return null;
+    const marker = '/$_logoBucket/';
+    final at = url.indexOf(marker);
+    if (at < 0) return null;
+    final path = Uri.parse(url.substring(at + marker.length)).path;
+    return path.isEmpty ? null : path;
   }
 
   /// The membership roster of [companyId] (RLS: only members can read it).

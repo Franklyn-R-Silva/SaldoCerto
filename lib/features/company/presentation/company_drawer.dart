@@ -6,11 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import 'package:saldocerto/l10n/app_localizations.dart';
+import '../../../core/formatting/formatters.dart';
 import '../../../core/session/app_context.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/drawer/drawer_model.dart';
 import '../domain/company.dart';
 import 'company_assistant_screen.dart';
+import 'company_avatar.dart';
 import 'company_categories_screen.dart';
 import 'company_members_screen.dart';
 import 'company_providers.dart';
@@ -26,8 +28,10 @@ class CompanyDrawer extends StatelessWidget {
   const CompanyDrawer({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const AppDrawer(sectionsBuilder: buildCompanyDrawerSections);
+  Widget build(BuildContext context) => const AppDrawer(
+        sectionsBuilder: buildCompanyDrawerSections,
+        headerBuilder: buildCompanyDrawerHeader,
+      );
 }
 
 /// Closes the drawer, then pushes [page] — the company mirror of the personal
@@ -35,6 +39,55 @@ class CompanyDrawer extends StatelessWidget {
 void _open(BuildContext context, Widget page) {
   Navigator.pop(context);
   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+}
+
+/// Distinct from the personal `user_profile_avatar` tag: two Heroes sharing a
+/// tag in the same navigator throw during a route transition.
+const _kCompanyHeroTag = 'company_logo_avatar';
+
+/// The company drawer's identity block: the company's logo, name and CNPJ where
+/// the personal drawer shows the user's photo, name and e-mail. Tapping it opens
+/// the company's cadastro, mirroring "tap the name to edit it" in personal mode.
+///
+/// The subtitle falls back down the cadastro (CNPJ → e-mail → telefone →
+/// regime) so the line is only blank for a company with nothing filled in yet.
+DrawerHeaderData buildCompanyDrawerHeader(
+    BuildContext context, WidgetRef ref, AppLocalizations l10n) {
+  final company = ref.watch(activeCompanyProvider);
+  if (company == null) {
+    // Before the company list resolves (cold start / offline pull) there is no
+    // identity to show yet; keep the app's own name rather than flashing the
+    // previous mode's user.
+    return DrawerHeaderData(
+      heroTag: _kCompanyHeroTag,
+      avatar: (radius) =>
+          CompanyAvatar(name: '', radius: radius, showBorder: true),
+      title: 'SaldoCerto',
+    );
+  }
+
+  return DrawerHeaderData(
+    heroTag: _kCompanyHeroTag,
+    avatar: (radius) =>
+        CompanyAvatar.of(company, radius: radius, showBorder: true),
+    title: company.name,
+    subtitle: _companySubtitle(company, l10n),
+    onTap: () => _open(context, const CompanySettingsScreen()),
+  );
+}
+
+String _companySubtitle(Company company, AppLocalizations l10n) {
+  final cnpj = company.cnpj?.trim() ?? '';
+  if (cnpj.isNotEmpty) return Formatters.cnpj(cnpj);
+  final email = company.email?.trim() ?? '';
+  if (email.isNotEmpty) return email;
+  final phone = company.phone?.trim() ?? '';
+  if (phone.isNotEmpty) return Formatters.phone(phone);
+  return switch (company.taxRegime) {
+    TaxRegime.mei => l10n.companyRegimeMei,
+    TaxRegime.simples => l10n.companyRegimeSimples,
+    TaxRegime.none => '',
+  };
 }
 
 /// The company drawer's destinations, in the same [DrawerEntry] model as the

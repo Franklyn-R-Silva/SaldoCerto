@@ -63,6 +63,29 @@ class Formatters {
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
 
+  /// `12.345.678/0001-90` — a CNPJ typed with or without punctuation.
+  ///
+  /// Returns the input unchanged when it does not have exactly 14 digits, so a
+  /// partially filled or foreign identifier is shown as the user typed it
+  /// instead of being mangled into a wrong-looking mask.
+  static String cnpj(String raw) {
+    final d = raw.replaceAll(RegExp(r'\D'), '');
+    if (d.length != 14) return raw.trim();
+    return '${d.substring(0, 2)}.${d.substring(2, 5)}.${d.substring(5, 8)}'
+        '/${d.substring(8, 12)}-${d.substring(12)}';
+  }
+
+  /// `(11) 98765-4321` (mobile) or `(11) 3456-7890` (landline). Any other digit
+  /// count is returned as typed — the same rule as [cnpj].
+  static String phone(String raw) {
+    final d = raw.replaceAll(RegExp(r'\D'), '');
+    return switch (d.length) {
+      11 => '(${d.substring(0, 2)}) ${d.substring(2, 7)}-${d.substring(7)}',
+      10 => '(${d.substring(0, 2)}) ${d.substring(2, 6)}-${d.substring(6)}',
+      _ => raw.trim(),
+    };
+  }
+
   /// Parse a user-typed amount into a double.
   ///
   /// pt-BR convention: `.` groups thousands, `,` is the decimal separator

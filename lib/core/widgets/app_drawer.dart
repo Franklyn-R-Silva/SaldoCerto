@@ -28,7 +28,7 @@ const double _kExpandedWidth = 300;
 /// rail where groups open as flyouts. The collapse state is a device-wide UI
 /// preference (see [drawerCollapsedProvider]).
 class AppDrawer extends ConsumerStatefulWidget {
-  const AppDrawer({super.key, this.sectionsBuilder});
+  const AppDrawer({super.key, this.sectionsBuilder, this.headerBuilder});
 
   /// Supplies the drawer's menu entries. Defaults to the personal
   /// [buildDrawerSections]; the company shell passes its own builder so the
@@ -36,6 +36,13 @@ class AppDrawer extends ConsumerStatefulWidget {
   /// only the destinations change — switching modes shows no visible difference.
   final List<DrawerEntry> Function(
       BuildContext context, WidgetRef ref, AppLocalizations l10n)? sectionsBuilder;
+
+  /// Supplies WHO the drawer belongs to. Defaults to
+  /// [buildPersonalDrawerHeader] (avatar + name + e-mail of the signed-in
+  /// user); the company drawer passes the active company instead (logo + name
+  /// + CNPJ). The layout around it is drawn by this widget either way.
+  final DrawerHeaderData Function(
+      BuildContext context, WidgetRef ref, AppLocalizations l10n)? headerBuilder;
 
   @override
   ConsumerState<AppDrawer> createState() => _AppDrawerState();
@@ -126,15 +133,15 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 
   Widget _buildHeader(
       bool collapsed, ColorScheme scheme, AppLocalizations l10n) {
+    final data =
+        (widget.headerBuilder ?? buildPersonalDrawerHeader)(context, ref, l10n);
+
     if (collapsed) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Column(
           children: [
-            const Hero(
-              tag: 'user_profile_avatar',
-              child: UserAvatar(radius: 20),
-            ),
+            Hero(tag: data.heroTag, child: data.avatar(20)),
             const SizedBox(height: AppSpacing.sm),
             IconButton(
               tooltip: l10n.drawerExpand,
@@ -147,36 +154,32 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
       );
     }
 
-    final name = ref.watch(profileProvider).asData?.value.fullName ?? '';
-    final email = ref.watch(currentUserProvider)?.email ?? '';
+    final subtitle = data.subtitle ?? '';
     return Padding(
       padding: const EdgeInsets.fromLTRB(
           AppSpacing.md, AppSpacing.md, AppSpacing.sm, AppSpacing.sm),
       child: Row(
         children: [
-          const Hero(
-            tag: 'user_profile_avatar',
-            child: UserAvatar(radius: 24, showBorder: true),
-          ),
+          Hero(tag: data.heroTag, child: data.avatar(24)),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: GestureDetector(
-              onTap: () => showEditNameDialog(context, currentName: name),
+              onTap: data.onTap,
               behavior: HitTestBehavior.opaque,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    name.isEmpty ? 'SaldoCerto' : name,
+                    data.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                         fontWeight: FontWeight.w800, fontSize: 16),
                   ),
-                  if (email.isNotEmpty)
+                  if (subtitle.isNotEmpty)
                     Text(
-                      email,
+                      subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -631,6 +634,23 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     if (mounted) Navigator.pop(context); // close the drawer
     await ref.read(authControllerProvider.notifier).signOut();
   }
+}
+
+/// The personal drawer's identity: the signed-in user's photo, name and
+/// e-mail, with a tap that opens the rename dialog. This is [AppDrawer]'s
+/// default header — the company drawer supplies its own (see
+/// `buildCompanyDrawerHeader`) and the surrounding layout is shared.
+DrawerHeaderData buildPersonalDrawerHeader(
+    BuildContext context, WidgetRef ref, AppLocalizations l10n) {
+  final name = ref.watch(profileProvider).asData?.value.fullName ?? '';
+  final email = ref.watch(currentUserProvider)?.email ?? '';
+  return DrawerHeaderData(
+    heroTag: 'user_profile_avatar',
+    avatar: (radius) => UserAvatar(radius: radius, showBorder: true),
+    title: name.isEmpty ? 'SaldoCerto' : name,
+    subtitle: email,
+    onTap: () => showEditNameDialog(context, currentName: name),
+  );
 }
 
 /// A single icon button in the collapsed rail: tooltip, selected pill, optional

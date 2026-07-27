@@ -9,6 +9,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/category_progress_bar.dart';
 import '../../../core/widgets/money_field.dart';
 import '../domain/company_category.dart';
 import '../domain/company_category_spend.dart';
@@ -103,14 +104,11 @@ class _CategoryTile extends ConsumerWidget {
             ),
             if (spend.hasLimit) ...[
               const SizedBox(height: AppSpacing.sm),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: LinearProgressIndicator(
-                  value: spend.progress,
-                  minHeight: 8,
-                  backgroundColor: scheme.surfaceContainerHighest,
-                  color: over ? AppColors.expense : color,
-                ),
+              CategoryProgressBar(
+                progress: spend.progress,
+                color: color,
+                overBudget: over,
+                borderRadius: 8,
               ),
               const SizedBox(height: 6),
               Row(

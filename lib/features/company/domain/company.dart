@@ -21,6 +21,11 @@ class Company {
     this.cnpj,
     this.cnae,
     this.taxRegime = TaxRegime.none,
+    this.logoUrl,
+    this.logoIcon,
+    this.logoColor,
+    this.email,
+    this.phone,
   });
 
   final String id;
@@ -32,6 +37,26 @@ class Company {
   final String? cnae;
   final TaxRegime taxRegime;
 
+  /// Public URL of the uploaded logo in the `company-logos` bucket (migration
+  /// 0039). Takes precedence over [logoIcon] when set.
+  final String? logoUrl;
+
+  /// Key of a built-in preset logo (`CompanyLogos.all`) — a stable string, not
+  /// an icon codepoint. Used when no photo was uploaded.
+  final String? logoIcon;
+
+  /// ARGB colour of the preset logo, like `company_categories.color`.
+  final int? logoColor;
+
+  /// The COMPANY's contact e-mail — unrelated to the signed-in user's e-mail.
+  final String? email;
+  final String? phone;
+
+  /// True when the company has a visual identity of its own (photo or preset);
+  /// otherwise the UI falls back to the initials of [name].
+  bool get hasLogo =>
+      (logoUrl?.isNotEmpty ?? false) || (logoIcon?.isNotEmpty ?? false);
+
   factory Company.fromMap(Map<String, dynamic> map) {
     return Company(
       id: map['id'] as String,
@@ -40,6 +65,11 @@ class Company {
       cnpj: map['cnpj'] as String?,
       cnae: map['cnae'] as String?,
       taxRegime: TaxRegime.fromName(map['tax_regime'] as String?),
+      logoUrl: map['logo_url'] as String?,
+      logoIcon: map['logo_icon'] as String?,
+      logoColor: (map['logo_color'] as num?)?.toInt(),
+      email: map['email'] as String?,
+      phone: map['phone'] as String?,
     );
   }
 
@@ -58,8 +88,17 @@ class Company {
     };
   }
 
-  Company copyWith(
-      {String? name, String? cnpj, String? cnae, TaxRegime? taxRegime}) {
+  Company copyWith({
+    String? name,
+    String? cnpj,
+    String? cnae,
+    TaxRegime? taxRegime,
+    String? logoUrl,
+    String? logoIcon,
+    int? logoColor,
+    String? email,
+    String? phone,
+  }) {
     return Company(
       id: id,
       ownerId: ownerId,
@@ -67,6 +106,11 @@ class Company {
       cnpj: cnpj ?? this.cnpj,
       cnae: cnae ?? this.cnae,
       taxRegime: taxRegime ?? this.taxRegime,
+      logoUrl: logoUrl ?? this.logoUrl,
+      logoIcon: logoIcon ?? this.logoIcon,
+      logoColor: logoColor ?? this.logoColor,
+      email: email ?? this.email,
+      phone: phone ?? this.phone,
     );
   }
 }

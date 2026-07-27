@@ -13,6 +13,7 @@ import '../../../core/widgets/animations/animated_number.dart';
 import '../../../core/widgets/animations/animated_press_card.dart';
 import '../../../core/widgets/animations/staggered_item.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/category_progress_bar.dart';
 import '../../../core/widgets/info_hint.dart';
 import '../../../core/widgets/list_skeleton.dart';
 import '../../../core/widgets/money_field.dart';
@@ -318,20 +319,10 @@ class _CategoryTile extends ConsumerWidget {
               ),
               if (hasLimit) ...[
                 const SizedBox(height: AppSpacing.md),
-                TweenAnimationBuilder<double>(
-                  tween: Tween<double>(begin: 0, end: progress),
-                  duration: const Duration(milliseconds: 650),
-                  curve: Curves.easeOutCubic,
-                  builder: (context, val, _) => ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: val,
-                      minHeight: 8,
-                      backgroundColor:
-                          theme.colorScheme.surfaceContainerHighest,
-                      color: spend.overBudget ? AppColors.expense : color,
-                    ),
-                  ),
+                CategoryProgressBar(
+                  progress: progress,
+                  color: color,
+                  overBudget: spend.overBudget,
                 ),
                 const SizedBox(height: 6),
                 Row(
