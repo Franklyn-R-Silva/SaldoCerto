@@ -2,6 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
+import 'package:saldocerto/core/formatting/formatters.dart';
 import 'package:saldocerto/features/budget/domain/models/category.dart';
 import 'package:saldocerto/features/insights/application/insights_controller.dart';
 import 'package:saldocerto/features/profile/domain/models/profile.dart';
@@ -54,6 +55,7 @@ List<InsightCardData> _run({
   List<Category> categories = const [],
   List<RecurringBill> bills = const [],
   Profile? profile,
+  Map<String, double> rollover = const {},
 }) =>
     buildInsights(
       month: _month,
@@ -62,6 +64,7 @@ List<InsightCardData> _run({
       categories: categories,
       bills: bills,
       profile: profile,
+      rollover: rollover,
     );
 
 void main() {
@@ -106,6 +109,36 @@ void main() {
             i.type == InsightType.limitExceeded && i.id == 'limit_exceeded_c1'),
         isTrue,
       );
+    });
+
+    test('rollover expands the budget, so the assistant no longer contradicts '
+        'the dashboard', () {
+      // Regressão: limite 500 + sobra 200 = 700 disponíveis; gastar 600 fica
+      // DENTRO do orçamento (CategorySpend.overBudget == false). Medir contra o
+      // limite cru acusava "limite estourado" no mesmo gasto que o card do
+      // orçamento mostrava no verde.
+      final insights = _run(
+        categories: [_cat('c1', 500)],
+        txs: [_tx(categoryId: 'c1', amount: 600)],
+        rollover: const {'c1': 200},
+      );
+      expect(insights.any((i) => i.type == InsightType.limitExceeded), isFalse);
+      // 600/700 = 86% → alerta de aproximação, o mesmo que o dashboard mostra.
+      expect(insights.single.type, InsightType.limitWarning);
+      expect(insights.single.percent, 86);
+    });
+
+    test('rollover still lets a genuine overshoot through', () {
+      // 500 + 200 = 700 disponíveis; 800 estoura de verdade.
+      final insights = _run(
+        categories: [_cat('c1', 500)],
+        txs: [_tx(categoryId: 'c1', amount: 800)],
+        rollover: const {'c1': 200},
+      );
+      final card = insights.firstWhere((i) => i.id == 'limit_exceeded_c1');
+      expect(card.type, InsightType.limitExceeded);
+      // O teto informado é o efetivo (700), não o limite cru (500).
+      expect(card.amount2, Formatters.money(700));
     });
   });
 
