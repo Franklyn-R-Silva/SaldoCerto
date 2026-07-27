@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
-import '../supabase/supabase_providers.dart';
-import 'user_scoped_prefs.dart';
+import 'package:saldocerto/core/session/user_scoped_prefs.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
 
 /// A one-time boolean flag persisted per-account in SharedPreferences — the
 /// shared base for every "shown once, then never again" onboarding nudge.

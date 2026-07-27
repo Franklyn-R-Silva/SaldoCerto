@@ -5,7 +5,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 
 // Project imports:
-import '../config/env.dart';
+import 'package:saldocerto/core/config/env.dart';
 
 /// AdMob ad unit ids.
 ///

@@ -5,8 +5,8 @@ import 'package:mocktail/mocktail.dart';
 
 // Project imports:
 import 'package:saldocerto/core/error/failure.dart';
+import 'package:saldocerto/features/auth/application/auth_controller.dart';
 import 'package:saldocerto/features/auth/data/auth_repository.dart';
-import 'package:saldocerto/features/auth/presentation/auth_controller.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 

@@ -4,20 +4,19 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 // Project imports:
-import '../../../core/error/error_mapper.dart';
-import '../../../core/error/failure.dart';
-import '../../../core/formatting/formatters.dart';
-import '../../../core/formatting/month_range.dart';
-import '../../../core/offline/offline_entities.dart';
-import '../../../core/offline/offline_gateway.dart';
-import '../../../core/offline/offline_sort.dart';
-import '../../../core/supabase/supabase_providers.dart';
-import '../domain/competence.dart';
-import '../domain/transaction.dart';
+import 'package:saldocerto/core/error/error_mapper.dart';
+import 'package:saldocerto/core/error/failure.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
+import 'package:saldocerto/core/formatting/month_range.dart';
+import 'package:saldocerto/core/offline/offline_entities.dart';
+import 'package:saldocerto/core/offline/offline_gateway.dart';
+import 'package:saldocerto/core/offline/offline_sort.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/transactions/domain/competence.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
 
 final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
-  return TransactionRepository(
-      ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
+  return TransactionRepository(ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
 class TransactionRepository {
@@ -51,10 +50,8 @@ class TransactionRepository {
         final inRange = docs.where((d) {
           // Coalesce to occurred_on for rows synced before the column existed.
           final on = (d['competence_date'] ?? d['occurred_on']) as String?;
-          return on != null && on.compareTo(range.startIso) >= 0 &&
-              on.compareTo(range.endIso) < 0;
-        }).toList()
-          ..sort(byOccurredThenCreatedDesc);
+          return on != null && on.compareTo(range.startIso) >= 0 && on.compareTo(range.endIso) < 0;
+        }).toList()..sort(byOccurredThenCreatedDesc);
         return inRange;
       },
       fromMap: Tx.fromMap,
@@ -89,8 +86,7 @@ class TransactionRepository {
 
   /// Transactions with `occurred_on` in [startInclusive, endExclusive),
   /// oldest first — for reports over several months.
-  Future<List<Tx>> fetchBetween(
-      DateTime startInclusive, DateTime endExclusive) {
+  Future<List<Tx>> fetchBetween(DateTime startInclusive, DateTime endExclusive) {
     final startIso = Formatters.isoDate(startInclusive);
     final endIso = Formatters.isoDate(endExclusive);
     return _gateway.readList(
@@ -110,10 +106,8 @@ class TransactionRepository {
         final docs = await _gateway.cachedDocs(kEntityTransactions, _uid);
         return docs.where((d) {
           final on = d['occurred_on'] as String?;
-          return on != null && on.compareTo(startIso) >= 0 &&
-              on.compareTo(endIso) < 0;
-        }).toList()
-          ..sort(byOccurredAsc);
+          return on != null && on.compareTo(startIso) >= 0 && on.compareTo(endIso) < 0;
+        }).toList()..sort(byOccurredAsc);
       },
       fromMap: Tx.fromMap,
       idOf: (d) => d['id'] as String,
@@ -128,18 +122,12 @@ class TransactionRepository {
       entity: kEntityTransactions,
       userId: _uid,
       remote: () async {
-        final rows = await _client
-            .from('transactions')
-            .select()
-            .eq('user_id', _uid)
-            .eq('installment_group', groupId);
+        final rows = await _client.from('transactions').select().eq('user_id', _uid).eq('installment_group', groupId);
         return rows.cast<Map<String, dynamic>>();
       },
       cached: () async {
         final docs = await _gateway.cachedDocs(kEntityTransactions, _uid);
-        return docs
-            .where((d) => d['installment_group'] == groupId)
-            .toList();
+        return docs.where((d) => d['installment_group'] == groupId).toList();
       },
       fromMap: Tx.fromMap,
       idOf: (d) => d['id'] as String,
@@ -195,8 +183,7 @@ class TransactionRepository {
       'description': description,
       'occurred_on': Formatters.isoDate(occurredOn),
       // Recompute competence: the date and/or account may have changed.
-      'competence_date':
-          Formatters.isoDate(competenceFor(occurredOn, closingDay)),
+      'competence_date': Formatters.isoDate(competenceFor(occurredOn, closingDay)),
       'type': type.name,
       'account_id': accountId,
       'tags': tags,
@@ -219,10 +206,7 @@ class TransactionRepository {
     final totalCents = (totalAmount * 100).round();
     final baseCents = totalCents ~/ count;
     final remainder = totalCents - baseCents * count;
-    return [
-      for (var i = 0; i < count; i++)
-        (baseCents + (i < remainder ? 1 : 0)) / 100,
-    ];
+    return [for (var i = 0; i < count; i++) (baseCents + (i < remainder ? 1 : 0)) / 100];
   }
 
   /// Builds the [count] parcel rows sharing [groupId].
@@ -339,18 +323,18 @@ class TransactionRepository {
         return DateTime.parse(rows.first['occurred_on'] as String);
       }
     } catch (e) {
-      if (mapError(e).code != FailureCode.network ||
-          !_gateway.isOfflineCapable) {
+      if (mapError(e).code != FailureCode.network || !_gateway.isOfflineCapable) {
         throw mapError(e);
       }
     }
     final cached = await _gateway.cachedDocs(kEntityTransactions, _uid);
-    final dates = cached
-        .where((d) => d['installment_group'] == groupId)
-        .map((d) => d['occurred_on'] as String?)
-        .whereType<String>()
-        .toList()
-      ..sort();
+    final dates =
+        cached
+            .where((d) => d['installment_group'] == groupId)
+            .map((d) => d['occurred_on'] as String?)
+            .whereType<String>()
+            .toList()
+          ..sort();
     return dates.isEmpty ? DateTime.now() : DateTime.parse(dates.first);
   }
 
@@ -402,10 +386,10 @@ class TransactionRepository {
   Future<void> delete(String id) => _gateway.delete(kEntityTransactions, id);
 
   /// Deletes every parcel of an installment group (used when removing a parcel).
-  Future<void> deleteGroup(String groupId) => _gateway.deleteBy(
-      kEntityTransactions, _uid, 'installment_group', groupId);
+  Future<void> deleteGroup(String groupId) =>
+      _gateway.deleteBy(kEntityTransactions, _uid, 'installment_group', groupId);
 
   /// Deletes both legs of a transfer group (used when removing a transfer).
-  Future<void> deleteTransferGroup(String groupId) => _gateway.deleteBy(
-      kEntityTransactions, _uid, 'transfer_group', groupId);
+  Future<void> deleteTransferGroup(String groupId) =>
+      _gateway.deleteBy(kEntityTransactions, _uid, 'transfer_group', groupId);
 }

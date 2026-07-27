@@ -5,15 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
+import 'package:saldocerto/core/privacy/privacy_provider.dart';
+import 'package:saldocerto/core/widgets/animations/animated_number.dart';
+import 'package:saldocerto/core/widgets/animations/animated_press_card.dart';
+import 'package:saldocerto/core/widgets/info_hint.dart';
+import 'package:saldocerto/features/budget/domain/category_icons.dart';
+import 'package:saldocerto/features/dashboard/application/dashboard_providers.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
-import '../../../../app/theme/app_theme.dart';
-import '../../../../core/formatting/formatters.dart';
-import '../../../../core/privacy/privacy_provider.dart';
-import '../../../../core/widgets/animations/animated_number.dart';
-import '../../../../core/widgets/animations/animated_press_card.dart';
-import '../../../../core/widgets/info_hint.dart';
-import '../../../budget/domain/category_icons.dart';
-import '../dashboard_providers.dart';
 
 /// How many category tiles show before the list collapses behind "ver mais".
 /// Keeps the dashboard scannable when a user has many categories, while still
@@ -24,8 +24,7 @@ class BudgetProgressSection extends ConsumerStatefulWidget {
   const BudgetProgressSection({super.key});
 
   @override
-  ConsumerState<BudgetProgressSection> createState() =>
-      _BudgetProgressSectionState();
+  ConsumerState<BudgetProgressSection> createState() => _BudgetProgressSectionState();
 }
 
 class _BudgetProgressSectionState extends ConsumerState<BudgetProgressSection> {
@@ -41,9 +40,7 @@ class _BudgetProgressSectionState extends ConsumerState<BudgetProgressSection> {
     if (spends.isEmpty) return const SizedBox.shrink();
 
     final hasMore = spends.length > _kBudgetCollapsedCount;
-    final visible = (_expanded || !hasMore)
-        ? spends
-        : spends.take(_kBudgetCollapsedCount).toList();
+    final visible = (_expanded || !hasMore) ? spends : spends.take(_kBudgetCollapsedCount).toList();
     final hiddenCount = spends.length - visible.length;
 
     return Column(
@@ -53,13 +50,12 @@ class _BudgetProgressSectionState extends ConsumerState<BudgetProgressSection> {
           children: [
             Icon(Icons.donut_large_rounded, size: 20, color: theme.colorScheme.primary),
             const SizedBox(width: AppSpacing.sm),
-            Text(l10n.dashboardBudgetsByCategory, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(width: 6),
-            InfoHint(
-              title: l10n.infoBudgetsByCategoryTitle,
-              message: l10n.infoBudgetsByCategoryBody,
-              size: 16,
+            Text(
+              l10n.dashboardBudgetsByCategory,
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
+            const SizedBox(width: 6),
+            InfoHint(title: l10n.infoBudgetsByCategoryTitle, message: l10n.infoBudgetsByCategoryBody, size: 16),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -73,15 +69,8 @@ class _BudgetProgressSectionState extends ConsumerState<BudgetProgressSection> {
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
               onPressed: () => setState(() => _expanded = !_expanded),
-              icon: Icon(
-                _expanded
-                    ? Icons.expand_less_rounded
-                    : Icons.expand_more_rounded,
-                size: 18,
-              ),
-              label: Text(_expanded
-                  ? l10n.dashboardShowLess
-                  : l10n.dashboardShowMore(hiddenCount)),
+              icon: Icon(_expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18),
+              label: Text(_expanded ? l10n.dashboardShowLess : l10n.dashboardShowMore(hiddenCount)),
             ),
           ),
       ],
@@ -184,9 +173,7 @@ class _BudgetTile extends ConsumerWidget {
                       // `available`, so the label must match or the percentage
                       // can't be verified (e.g. 70% shown against a "R$ 500"
                       // label whose real ceiling is R$ 650).
-                      l10n.dashboardLimit(isPrivate
-                          ? Formatters.masked()
-                          : Formatters.money(spend.available)),
+                      l10n.dashboardLimit(isPrivate ? Formatters.masked() : Formatters.money(spend.available)),
                       style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
                     ),
                     Row(
@@ -196,8 +183,7 @@ class _BudgetTile extends ConsumerWidget {
                         // color; add a warning icon so it reads for colorblind
                         // users too (mirrors the categories screen's text cue).
                         if (over) ...[
-                          const Icon(Icons.warning_amber_rounded,
-                              size: 14, color: AppColors.expense),
+                          const Icon(Icons.warning_amber_rounded, size: 14, color: AppColors.expense),
                           const SizedBox(width: 3),
                         ],
                         Text(

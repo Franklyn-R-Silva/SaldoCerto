@@ -51,3 +51,5 @@ linter:
     close_sinks: true
     empty_statements: true
     no_logic_in_create_state: true
+    # Força o uso do nome do pacote em vez de caminhos relativos
+    always_use_package_imports: true

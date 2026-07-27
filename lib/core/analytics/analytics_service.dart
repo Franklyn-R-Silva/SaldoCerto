@@ -3,7 +3,7 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
-import '../logging/app_logger.dart';
+import 'package:saldocerto/core/logging/app_logger.dart';
 
 /// Thin wrapper over Firebase Analytics for product telemetry — currently the
 /// onboarding tutorial funnel (which steps users reach, complete or skip), so
@@ -29,23 +29,18 @@ class AnalyticsService {
   }
 
   /// A tutorial step became visible ([step] is 0-based within [tour]).
-  Future<void> tutorialStep(String tour, int step) =>
-      _log('tutorial_step', {'tour': tour, 'step': step});
+  Future<void> tutorialStep(String tour, int step) => _log('tutorial_step', {'tour': tour, 'step': step});
 
   /// The user finished [tour] to the end.
-  Future<void> tutorialCompleted(String tour) =>
-      _log('tutorial_complete', {'tour': tour});
+  Future<void> tutorialCompleted(String tour) => _log('tutorial_complete', {'tour': tour});
 
   /// The user skipped/closed [tour] at [step] (0-based) before finishing.
-  Future<void> tutorialDismissed(String tour, int step) =>
-      _log('tutorial_dismiss', {'tour': tour, 'step': step});
+  Future<void> tutorialDismissed(String tour, int step) => _log('tutorial_dismiss', {'tour': tour, 'step': step});
 
   /// A page-tutorial sheet was shown for [tour].
-  Future<void> tutorialPageViewed(String tour) =>
-      _log('tutorial_page_view', {'tour': tour});
+  Future<void> tutorialPageViewed(String tour) => _log('tutorial_page_view', {'tour': tour});
 }
 
 /// The app-wide analytics wrapper. Overridden in `main()` with the real Firebase
 /// instance when available; otherwise a no-op (web/tests/unconfigured Firebase).
-final analyticsProvider =
-    Provider<AnalyticsService>((ref) => const AnalyticsService(null));
+final analyticsProvider = Provider<AnalyticsService>((ref) => const AnalyticsService(null));

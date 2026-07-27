@@ -11,12 +11,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
 import 'package:saldocerto/features/assistant/data/assistant_conversation_repository.dart';
 import 'package:saldocerto/features/assistant/data/assistant_repository.dart';
-import 'package:saldocerto/features/assistant/domain/chat_message.dart';
-import 'package:saldocerto/features/assistant/domain/conversation.dart';
-import 'package:saldocerto/features/assistant/presentation/assistant_screen.dart';
-import 'package:saldocerto/features/budget/domain/category.dart';
-import 'package:saldocerto/features/budget/presentation/categories_controller.dart';
-import 'package:saldocerto/features/dashboard/presentation/dashboard_providers.dart';
+import 'package:saldocerto/features/assistant/domain/models/chat_message.dart';
+import 'package:saldocerto/features/assistant/domain/models/conversation.dart';
+import 'package:saldocerto/features/assistant/presentation/screens/assistant_screen.dart';
+import 'package:saldocerto/features/budget/application/categories_controller.dart';
+import 'package:saldocerto/features/budget/domain/models/category.dart';
+import 'package:saldocerto/features/dashboard/application/dashboard_providers.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
 class _MockRepo extends Mock implements AssistantRepository {}

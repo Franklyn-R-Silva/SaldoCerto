@@ -2,9 +2,9 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
-import '../../app/theme/app_theme.dart';
-import '../../l10n/app_localizations.dart';
-import 'animations/shimmer_loading.dart';
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/core/widgets/animations/shimmer_loading.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// Dashboard-shaped skeleton (month bar, balance card, assistant banner, period
 /// cards, chart) — mirrors the real home so the loading state doesn't jump.
@@ -23,8 +23,7 @@ class LoadingView extends StatelessWidget {
       // dashboard's ListView), don't double the inset — keep the skeleton the
       // same width as the real cards.
       padding: showMonthBar
-          ? const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md, vertical: AppSpacing.sm)
+          ? const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm)
           : EdgeInsets.zero,
       child: Column(
         children: [
@@ -32,38 +31,30 @@ class LoadingView extends StatelessWidget {
           if (showMonthBar) ...const [
             Center(
               child: ShimmerLoading(
-                  width: 180,
-                  height: 28,
-                  borderRadius: BorderRadius.all(Radius.circular(AppRadii.md))),
+                width: 180,
+                height: 28,
+                borderRadius: BorderRadius.all(Radius.circular(AppRadii.md)),
+              ),
             ),
             SizedBox(height: AppSpacing.md),
           ],
           // Balance card.
-          const ShimmerLoading(
-              height: 150, borderRadius: BorderRadius.all(Radius.circular(AppRadii.xl))),
+          const ShimmerLoading(height: 150, borderRadius: BorderRadius.all(Radius.circular(AppRadii.xl))),
           const SizedBox(height: AppSpacing.md),
           // Assistant banner.
-          const ShimmerLoading(
-              height: 64, borderRadius: BorderRadius.all(Radius.circular(AppRadii.lg))),
+          const ShimmerLoading(height: 64, borderRadius: BorderRadius.all(Radius.circular(AppRadii.lg))),
           const SizedBox(height: AppSpacing.md),
           // Period spending cards.
           const Row(
             children: [
-              Expanded(
-                  child: ShimmerLoading(
-                      height: 76,
-                      borderRadius: BorderRadius.all(Radius.circular(AppRadii.lg)))),
+              Expanded(child: ShimmerLoading(height: 76, borderRadius: BorderRadius.all(Radius.circular(AppRadii.lg)))),
               SizedBox(width: AppSpacing.md),
-              Expanded(
-                  child: ShimmerLoading(
-                      height: 76,
-                      borderRadius: BorderRadius.all(Radius.circular(AppRadii.lg)))),
+              Expanded(child: ShimmerLoading(height: 76, borderRadius: BorderRadius.all(Radius.circular(AppRadii.lg)))),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
           // Chart.
-          const ShimmerLoading(
-              height: 200, borderRadius: BorderRadius.all(Radius.circular(AppRadii.xl))),
+          const ShimmerLoading(height: 200, borderRadius: BorderRadius.all(Radius.circular(AppRadii.xl))),
         ],
       ),
     );
@@ -74,8 +65,7 @@ class LoadingView extends StatelessWidget {
     // already lives inside the dashboard's own scrollable, so keep it a plain
     // column there to avoid nesting scrollables.
     return showMonthBar
-        ? SingleChildScrollView(
-            physics: const NeverScrollableScrollPhysics(), child: content)
+        ? SingleChildScrollView(physics: const NeverScrollableScrollPhysics(), child: content)
         : content;
   }
 }

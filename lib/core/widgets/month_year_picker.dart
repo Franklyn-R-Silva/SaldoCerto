@@ -5,20 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 // Project imports:
-import '../../app/theme/app_theme.dart';
-import '../../l10n/app_localizations.dart';
-import 'app_bottom_sheet.dart';
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/core/widgets/app_bottom_sheet.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// Opens a bottom sheet to pick a specific month + year and returns the chosen
 /// month (normalized to the 1st), or `null` if dismissed.
-Future<DateTime?> showMonthYearPicker(
-  BuildContext context, {
-  required DateTime initial,
-}) {
-  return showAppSheet<DateTime>(
-    context,
-    builder: (_) => _MonthYearPickerSheet(initial: initial),
-  );
+Future<DateTime?> showMonthYearPicker(BuildContext context, {required DateTime initial}) {
+  return showAppSheet<DateTime>(context, builder: (_) => _MonthYearPickerSheet(initial: initial));
 }
 
 class _MonthYearPickerSheet extends StatefulWidget {
@@ -42,8 +36,7 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
     return raw.isEmpty ? raw : raw[0].toUpperCase() + raw.substring(1);
   }
 
-  void _select(int month) =>
-      Navigator.of(context).pop(DateTime(_year, month, 1));
+  void _select(int month) => Navigator.of(context).pop(DateTime(_year, month, 1));
 
   @override
   Widget build(BuildContext context) {
@@ -53,20 +46,13 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          0,
-          AppSpacing.lg,
-          AppSpacing.lg,
-        ),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               l10n.monthPickerTitle,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: AppSpacing.md),
             // Year stepper.
@@ -79,13 +65,10 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
                   tooltip: '${_year - 1}',
                 ),
                 Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                   child: Text(
                     '$_year',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                   ),
                 ),
                 IconButton(
@@ -108,8 +91,7 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
                 for (var m = 1; m <= 12; m++)
                   _MonthCell(
                     label: _label(m),
-                    selected:
-                        _year == widget.initial.year && m == widget.initial.month,
+                    selected: _year == widget.initial.year && m == widget.initial.month,
                     isCurrent: _year == now.year && m == now.month,
                     onTap: () => _select(m),
                   ),
@@ -118,9 +100,7 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
             const SizedBox(height: AppSpacing.md),
             // Quick jump to the current month.
             TextButton.icon(
-              onPressed: () => Navigator.of(context).pop(
-                DateTime(now.year, now.month, 1),
-              ),
+              onPressed: () => Navigator.of(context).pop(DateTime(now.year, now.month, 1)),
               icon: const Icon(Icons.today_rounded, size: 20),
               label: Text(l10n.monthPickerThisMonth),
               style: TextButton.styleFrom(foregroundColor: scheme.primary),
@@ -133,12 +113,7 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
 }
 
 class _MonthCell extends StatelessWidget {
-  const _MonthCell({
-    required this.label,
-    required this.selected,
-    required this.isCurrent,
-    required this.onTap,
-  });
+  const _MonthCell({required this.label, required this.selected, required this.isCurrent, required this.onTap});
 
   final String label;
   final bool selected;
@@ -148,9 +123,7 @@ class _MonthCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final Color bg = selected
-        ? scheme.primary
-        : scheme.surfaceContainerHighest.withValues(alpha: 0.5);
+    final Color bg = selected ? scheme.primary : scheme.surfaceContainerHighest.withValues(alpha: 0.5);
     final Color fg = selected ? scheme.onPrimary : scheme.onSurface;
 
     return Material(
@@ -163,16 +136,11 @@ class _MonthCell extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadii.sm),
-            border: !selected && isCurrent
-                ? Border.all(color: scheme.primary, width: 1.5)
-                : null,
+            border: !selected && isCurrent ? Border.all(color: scheme.primary, width: 1.5) : null,
           ),
           child: Text(
             label,
-            style: TextStyle(
-              color: fg,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-            ),
+            style: TextStyle(color: fg, fontWeight: selected ? FontWeight.w700 : FontWeight.w600),
           ),
         ),
       ),

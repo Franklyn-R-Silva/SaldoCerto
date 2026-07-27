@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/accounts/domain/account.dart';
-import 'package:saldocerto/features/accounts/presentation/accounts_controller.dart';
-import 'package:saldocerto/features/dashboard/presentation/dashboard_providers.dart';
-import 'package:saldocerto/features/transactions/domain/transaction.dart';
-import 'package:saldocerto/features/transactions/presentation/transactions_controller.dart';
+import 'package:saldocerto/features/accounts/application/accounts_controller.dart';
+import 'package:saldocerto/features/accounts/domain/models/account.dart';
+import 'package:saldocerto/features/dashboard/application/dashboard_providers.dart';
+import 'package:saldocerto/features/transactions/application/transactions_controller.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
 
 /// Fake transactions controller returning a fixed list (no repository).
 class _FakeTxController extends TransactionsController {

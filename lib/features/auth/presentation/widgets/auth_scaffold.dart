@@ -2,17 +2,12 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
-import '../../../../app/theme/app_theme.dart';
+import 'package:saldocerto/app/theme/app_theme.dart';
 
 /// Shared layout for the login and signup pages: a soft gradient backdrop, a
 /// branded hero, and a card holding the form — with a fade/slide entrance.
 class AuthScaffold extends StatefulWidget {
-  const AuthScaffold({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.child,
-  });
+  const AuthScaffold({super.key, required this.title, required this.subtitle, required this.child});
 
   final String title;
   final String subtitle;
@@ -22,15 +17,13 @@ class AuthScaffold extends StatefulWidget {
   State<AuthScaffold> createState() => _AuthScaffoldState();
 }
 
-class _AuthScaffoldState extends State<AuthScaffold>
-    with SingleTickerProviderStateMixin {
+class _AuthScaffoldState extends State<AuthScaffold> with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 650),
   )..forward();
 
-  late final Animation<double> _fade =
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut);
+  late final Animation<double> _fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
   late final Animation<Offset> _slide = Tween<Offset>(
     begin: const Offset(0, 0.06),
     end: Offset.zero,
@@ -53,11 +46,7 @@ class _AuthScaffoldState extends State<AuthScaffold>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              scheme.primary.withValues(alpha: 0.14),
-              scheme.surface,
-              scheme.surface,
-            ],
+            colors: [scheme.primary.withValues(alpha: 0.14), scheme.surface, scheme.surface],
           ),
         ),
         child: SafeArea(
@@ -86,18 +75,14 @@ class _AuthScaffoldState extends State<AuthScaffold>
                                 borderRadius: BorderRadius.circular(24),
                                 boxShadow: [
                                   BoxShadow(
-                                    color:
-                                        scheme.primary.withValues(alpha: 0.35),
+                                    color: scheme.primary.withValues(alpha: 0.35),
                                     blurRadius: 24,
                                     offset: const Offset(0, 10),
                                   ),
                                 ],
                               ),
                               clipBehavior: Clip.antiAlias,
-                              child: Image.asset(
-                                'assets/images/saldocerto_logo.png',
-                                fit: BoxFit.cover,
-                              ),
+                              child: Image.asset('assets/images/saldocerto_logo.png', fit: BoxFit.cover),
                             ),
                           ),
                         ),
@@ -107,22 +92,22 @@ class _AuthScaffoldState extends State<AuthScaffold>
                           color: scheme.surfaceContainerLowest,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(AppRadii.xl),
-                            side: BorderSide(
-                                color: scheme.outlineVariant
-                                    .withValues(alpha: 0.5)),
+                            side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.all(AppSpacing.lg),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Text(widget.title,
-                                    style: theme.textTheme.titleLarge?.copyWith(
-                                        fontWeight: FontWeight.w700)),
+                                Text(
+                                  widget.title,
+                                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                                ),
                                 const SizedBox(height: AppSpacing.xs),
-                                Text(widget.subtitle,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                        color: scheme.onSurfaceVariant)),
+                                Text(
+                                  widget.subtitle,
+                                  style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                                ),
                                 const SizedBox(height: AppSpacing.lg),
                                 widget.child,
                               ],

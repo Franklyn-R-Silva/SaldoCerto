@@ -3,11 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/supabase/supabase_providers.dart';
-import '../domain/company_tax_rate.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/company/domain/models/company_tax_rate.dart';
 
-final companyTaxRateRepositoryProvider =
-    Provider<CompanyTaxRateRepository>((ref) {
+final companyTaxRateRepositoryProvider = Provider<CompanyTaxRateRepository>((ref) {
   return CompanyTaxRateRepository(ref.watch(supabaseClientProvider));
 });
 
@@ -22,14 +21,8 @@ class CompanyTaxRateRepository {
 
   Future<List<CompanyTaxRate>> fetchActive() async {
     try {
-      final rows = await _client
-          .from('company_tax_rates')
-          .select()
-          .eq('active', true);
-      return rows
-          .cast<Map<String, dynamic>>()
-          .map(CompanyTaxRate.fromMap)
-          .toList();
+      final rows = await _client.from('company_tax_rates').select().eq('active', true);
+      return rows.cast<Map<String, dynamic>>().map(CompanyTaxRate.fromMap).toList();
     } on PostgrestException {
       // Table absent (0035 not applied) or unreadable → fall back silently.
       return const [];

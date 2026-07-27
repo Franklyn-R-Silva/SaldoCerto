@@ -2,20 +2,16 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/core/widgets/animations/animated_press_card.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
-import '../../../app/theme/app_theme.dart';
-import '../animations/animated_press_card.dart';
 
 /// Presentational markers for a single day cell in [MonthCalendarGrid]: whether
 /// the day has income, an expense, and/or something due. Domain-free so both the
 /// personal and company calendars can feed it from their own ledgers.
 @immutable
 class DayMarkers {
-  const DayMarkers({
-    this.hasIncome = false,
-    this.hasExpense = false,
-    this.hasDue = false,
-  });
+  const DayMarkers({this.hasIncome = false, this.hasExpense = false, this.hasDue = false});
 
   final bool hasIncome;
   final bool hasExpense;
@@ -61,8 +57,7 @@ class MonthCalendarGrid extends StatelessWidget {
       children: [
         // Day of week headers.
         Padding(
-          padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -97,9 +92,7 @@ class MonthCalendarGrid extends StatelessWidget {
               final dayDate = DateTime(month.year, month.month, dayNumber);
               final isSelected = dayNumber == selectedDay;
               final marker = markers[dayNumber];
-              final isToday = now.year == dayDate.year &&
-                  now.month == dayDate.month &&
-                  now.day == dayDate.day;
+              final isToday = now.year == dayDate.year && now.month == dayDate.month && now.day == dayDate.day;
 
               return AnimatedPressCard(
                 pressedScale: 0.88,
@@ -110,13 +103,9 @@ class MonthCalendarGrid extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? scheme.primary
-                        : (isToday
-                            ? scheme.primary.withValues(alpha: 0.12)
-                            : scheme.surfaceContainerLow),
+                        : (isToday ? scheme.primary.withValues(alpha: 0.12) : scheme.surfaceContainerLow),
                     borderRadius: BorderRadius.circular(AppRadii.sm),
-                    border: isToday && !isSelected
-                        ? Border.all(color: scheme.primary, width: 1.5)
-                        : null,
+                    border: isToday && !isSelected ? Border.all(color: scheme.primary, width: 1.5) : null,
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -124,33 +113,17 @@ class MonthCalendarGrid extends StatelessWidget {
                       Text(
                         '$dayNumber',
                         style: TextStyle(
-                          fontWeight: isSelected || isToday
-                              ? FontWeight.w800
-                              : FontWeight.w600,
-                          color: isSelected
-                              ? scheme.onPrimary
-                              : scheme.onSurface,
+                          fontWeight: isSelected || isToday ? FontWeight.w800 : FontWeight.w600,
+                          color: isSelected ? scheme.onPrimary : scheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 3),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          if (marker?.hasIncome ?? false)
-                            _Dot(
-                                color: isSelected
-                                    ? Colors.white
-                                    : AppColors.income),
-                          if (marker?.hasExpense ?? false)
-                            _Dot(
-                                color: isSelected
-                                    ? Colors.white
-                                    : AppColors.expense),
-                          if (marker?.hasDue ?? false)
-                            _Dot(
-                                color: isSelected
-                                    ? Colors.amberAccent
-                                    : Colors.orange),
+                          if (marker?.hasIncome ?? false) _Dot(color: isSelected ? Colors.white : AppColors.income),
+                          if (marker?.hasExpense ?? false) _Dot(color: isSelected ? Colors.white : AppColors.expense),
+                          if (marker?.hasDue ?? false) _Dot(color: isSelected ? Colors.amberAccent : Colors.orange),
                         ],
                       ),
                     ],
@@ -162,19 +135,15 @@ class MonthCalendarGrid extends StatelessWidget {
         ),
         // Legend so the day-cell dots are readable without the tutorial.
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _LegendItem(
-                  color: AppColors.income, label: l10n.calendarLegendIncome),
+              _LegendItem(color: AppColors.income, label: l10n.calendarLegendIncome),
               const SizedBox(width: AppSpacing.md),
-              _LegendItem(
-                  color: AppColors.expense, label: l10n.calendarLegendExpense),
+              _LegendItem(color: AppColors.expense, label: l10n.calendarLegendExpense),
               const SizedBox(width: AppSpacing.md),
-              _LegendItem(
-                  color: Colors.orange, label: l10n.calendarLegendBills),
+              _LegendItem(color: Colors.orange, label: l10n.calendarLegendBills),
             ],
           ),
         ),

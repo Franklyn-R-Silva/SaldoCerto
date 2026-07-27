@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
 import 'package:saldocerto/core/formatting/formatters.dart';
-import 'package:saldocerto/features/company/domain/company.dart';
 import 'package:saldocerto/features/company/domain/company_logos.dart';
+import 'package:saldocerto/features/company/domain/models/company.dart';
 
 void main() {
   group('CompanyLogos', () {

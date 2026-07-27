@@ -3,19 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/formatting/formatters.dart';
-import '../../../core/formatting/month_range.dart';
-import '../../../core/offline/offline_entities.dart';
-import '../../../core/offline/offline_gateway.dart';
-import '../../../core/offline/offline_sort.dart';
-import '../../../core/supabase/supabase_providers.dart';
-import '../../transactions/domain/transaction.dart' show TxType;
-import '../domain/company_tx.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
+import 'package:saldocerto/core/formatting/month_range.dart';
+import 'package:saldocerto/core/offline/offline_entities.dart';
+import 'package:saldocerto/core/offline/offline_gateway.dart';
+import 'package:saldocerto/core/offline/offline_sort.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/company/domain/models/company_tx.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart' show TxType;
 
-final companyTransactionRepositoryProvider =
-    Provider<CompanyTransactionRepository>((ref) {
-  return CompanyTransactionRepository(
-      ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
+final companyTransactionRepositoryProvider = Provider<CompanyTransactionRepository>((ref) {
+  return CompanyTransactionRepository(ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
 /// Reads/writes a company's ledger entries. Routed through the [OfflineGateway]
@@ -47,16 +45,12 @@ class CompanyTransactionRepository {
         return rows.cast<Map<String, dynamic>>();
       },
       cached: () async {
-        final docs =
-            await _gateway.cachedDocs(kEntityCompanyTransactions, _uid);
+        final docs = await _gateway.cachedDocs(kEntityCompanyTransactions, _uid);
         return docs.where((d) {
           if (d['company_id'] != companyId) return false;
           final on = d['occurred_on'] as String?;
-          return on != null &&
-              on.compareTo(range.startIso) >= 0 &&
-              on.compareTo(range.endIso) < 0;
-        }).toList()
-          ..sort(byOccurredThenCreatedDesc);
+          return on != null && on.compareTo(range.startIso) >= 0 && on.compareTo(range.endIso) < 0;
+        }).toList()..sort(byOccurredThenCreatedDesc);
       },
       fromMap: CompanyTx.fromMap,
       idOf: (d) => d['id'] as String,
@@ -84,15 +78,12 @@ class CompanyTransactionRepository {
         return rows.cast<Map<String, dynamic>>();
       },
       cached: () async {
-        final docs =
-            await _gateway.cachedDocs(kEntityCompanyTransactions, _uid);
+        final docs = await _gateway.cachedDocs(kEntityCompanyTransactions, _uid);
         return docs.where((d) {
           if (d['company_id'] != companyId) return false;
           if (d['status'] != 'settled' || d['type'] != 'income') return false;
           final on = d['occurred_on'] as String?;
-          return on != null &&
-              on.compareTo(startIso) >= 0 &&
-              on.compareTo(endIso) < 0;
+          return on != null && on.compareTo(startIso) >= 0 && on.compareTo(endIso) < 0;
         }).toList();
       },
       fromMap: CompanyTx.fromMap,
@@ -115,17 +106,12 @@ class CompanyTransactionRepository {
         return rows.cast<Map<String, dynamic>>();
       },
       cached: () async {
-        final docs =
-            await _gateway.cachedDocs(kEntityCompanyTransactions, _uid);
-        return docs
-            .where((d) =>
-                d['company_id'] == companyId && d['status'] == 'pending')
-            .toList()
-          ..sort((a, b) {
-            final da = (a['due_date'] as String?) ?? '';
-            final db = (b['due_date'] as String?) ?? '';
-            return da.compareTo(db);
-          });
+        final docs = await _gateway.cachedDocs(kEntityCompanyTransactions, _uid);
+        return docs.where((d) => d['company_id'] == companyId && d['status'] == 'pending').toList()..sort((a, b) {
+          final da = (a['due_date'] as String?) ?? '';
+          final db = (b['due_date'] as String?) ?? '';
+          return da.compareTo(db);
+        });
       },
       fromMap: CompanyTx.fromMap,
       idOf: (d) => d['id'] as String,
@@ -198,10 +184,8 @@ class CompanyTransactionRepository {
 
   /// Marks a pending payable/receivable as settled.
   Future<void> settle(String id) {
-    return _gateway
-        .update(kEntityCompanyTransactions, _uid, id, {'status': 'settled'});
+    return _gateway.update(kEntityCompanyTransactions, _uid, id, {'status': 'settled'});
   }
 
-  Future<void> delete(String id) =>
-      _gateway.delete(kEntityCompanyTransactions, id);
+  Future<void> delete(String id) => _gateway.delete(kEntityCompanyTransactions, id);
 }

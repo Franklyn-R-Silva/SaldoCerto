@@ -2,7 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/goals/domain/savings_goal.dart';
+import 'package:saldocerto/features/goals/domain/models/savings_goal.dart';
 
 void main() {
   group('SavingsGoal.fromMap', () {

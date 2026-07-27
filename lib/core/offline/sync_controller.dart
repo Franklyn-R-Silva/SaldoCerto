@@ -6,18 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../logging/app_logger.dart';
-import '../supabase/supabase_providers.dart';
-import 'connectivity_provider.dart';
-import 'sync_engine.dart';
+import 'package:saldocerto/core/logging/app_logger.dart';
+import 'package:saldocerto/core/offline/connectivity_provider.dart';
+import 'package:saldocerto/core/offline/sync_engine.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
 
 /// A snapshot of the background sync, for the offline banner.
 class SyncState {
-  const SyncState({
-    this.syncing = false,
-    this.pending = 0,
-    this.lastError,
-  });
+  const SyncState({this.syncing = false, this.pending = 0, this.lastError});
 
   /// A flush/pull is currently running.
   final bool syncing;
@@ -32,16 +28,11 @@ class SyncState {
   /// [copyWith] can both preserve and clear [lastError].
   static const _keep = Object();
 
-  SyncState copyWith({
-    bool? syncing,
-    int? pending,
-    Object? lastError = _keep,
-  }) =>
-      SyncState(
-        syncing: syncing ?? this.syncing,
-        pending: pending ?? this.pending,
-        lastError: identical(lastError, _keep) ? this.lastError : lastError,
-      );
+  SyncState copyWith({bool? syncing, int? pending, Object? lastError = _keep}) => SyncState(
+    syncing: syncing ?? this.syncing,
+    pending: pending ?? this.pending,
+    lastError: identical(lastError, _keep) ? this.lastError : lastError,
+  );
 }
 
 /// Drives the offline sync lifecycle: flushes the outbox and refreshes the
@@ -81,8 +72,7 @@ class SyncController extends Notifier<SyncState> {
     // React to auth changes: sync on sign-in, wipe the cache on sign-out.
     ref.listen<AsyncValue<AuthState>>(authStateChangesProvider, (_, next) {
       final event = next.asData?.value.event;
-      if (event == AuthChangeEvent.signedIn ||
-          event == AuthChangeEvent.initialSession) {
+      if (event == AuthChangeEvent.signedIn || event == AuthChangeEvent.initialSession) {
         unawaited(_syncAfterWipe());
       } else if (event == AuthChangeEvent.signedOut) {
         _wipeFuture = _wipe();
@@ -112,11 +102,7 @@ class SyncController extends Notifier<SyncState> {
     final store = ref.read(localStoreProvider);
     if (store == null) return;
     final pending = await store.pendingCount();
-    state = SyncState(
-      syncing: state.syncing,
-      pending: pending,
-      lastError: state.lastError,
-    );
+    state = SyncState(syncing: state.syncing, pending: pending, lastError: state.lastError);
   }
 
   /// Waits for any in-flight sign-out wipe to finish, then syncs — so a fast
@@ -151,11 +137,7 @@ class SyncController extends Notifier<SyncState> {
         _dirty = false;
         outcome = await engine.sync();
       }
-      state = SyncState(
-        syncing: false,
-        pending: outcome.pending,
-        lastError: outcome.error,
-      );
+      state = SyncState(syncing: false, pending: outcome.pending, lastError: outcome.error);
     } catch (e) {
       log.w('Sync falhou: $e');
       _dirty = false;
@@ -176,5 +158,4 @@ class SyncController extends Notifier<SyncState> {
 
 /// The app-wide sync controller. Watch it from an always-alive logged-in widget
 /// (`MainShell`) so its login/connectivity triggers actually fire.
-final syncControllerProvider =
-    NotifierProvider<SyncController, SyncState>(SyncController.new);
+final syncControllerProvider = NotifierProvider<SyncController, SyncState>(SyncController.new);

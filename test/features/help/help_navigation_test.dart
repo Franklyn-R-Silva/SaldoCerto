@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/help/presentation/help_navigation.dart';
+import 'package:saldocerto/features/help/presentation/widgets/help_navigation.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
 void main() {

@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/features/budget/presentation/widgets/category_form_sheet.dart';
+import 'package:saldocerto/features/goals/presentation/widgets/goal_form_sheet.dart';
+import 'package:saldocerto/features/home/application/getting_started_provider.dart';
+import 'package:saldocerto/features/recurring/presentation/widgets/recurring_form_sheet.dart';
+import 'package:saldocerto/features/transactions/presentation/widgets/add_transaction_sheet.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
-import '../../../../app/theme/app_theme.dart';
-import '../../../budget/presentation/category_form_sheet.dart';
-import '../../../goals/presentation/goal_form_sheet.dart';
-import '../../../home/presentation/getting_started_provider.dart';
-import '../../../recurring/presentation/recurring_form_sheet.dart';
-import '../../../transactions/presentation/add_transaction_sheet.dart';
 
 /// One activation step: whether it's done, its label, and the action that
 /// completes it (opening the relevant creation sheet).
@@ -51,29 +51,20 @@ class GettingStartedCard extends ConsumerWidget {
         label: l10n.gettingStartedTxTitle,
         onTap: () => showAddTransactionSheet(context),
       ),
-      _Step(
-        done: state.hasBudget,
-        label: l10n.gettingStartedBudgetTitle,
-        onTap: () => showCategoryFormSheet(context),
-      ),
+      _Step(done: state.hasBudget, label: l10n.gettingStartedBudgetTitle, onTap: () => showCategoryFormSheet(context)),
       _Step(
         done: state.hasRecurring,
         label: l10n.gettingStartedRecurringTitle,
         onTap: () => showRecurringFormSheet(context),
       ),
-      _Step(
-        done: state.hasGoal,
-        label: l10n.gettingStartedGoalTitle,
-        onTap: () => showGoalFormSheet(context),
-      ),
+      _Step(done: state.hasGoal, label: l10n.gettingStartedGoalTitle, onTap: () => showGoalFormSheet(context)),
     ];
 
     return Container(
       // Own bottom margin so the surrounding list needs no extra spacer — when
       // the card hides (shrink) no gap is left behind.
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md, AppSpacing.sm, AppSpacing.sm, AppSpacing.sm),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.sm, AppSpacing.sm),
       decoration: BoxDecoration(
         color: scheme.primary.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(AppRadii.lg),
@@ -90,23 +81,18 @@ class GettingStartedCard extends ConsumerWidget {
               Expanded(
                 child: Text(
                   l10n.gettingStartedTitle,
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w800),
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
               Text(
                 l10n.gettingStartedProgress(state.done, GettingStartedState.total),
-                style: theme.textTheme.labelMedium?.copyWith(
-                    color: scheme.primary, fontWeight: FontWeight.w700),
+                style: theme.textTheme.labelMedium?.copyWith(color: scheme.primary, fontWeight: FontWeight.w700),
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
                 tooltip: l10n.gettingStartedDismiss,
-                icon: Icon(Icons.close_rounded,
-                    size: 18, color: scheme.onSurfaceVariant),
-                onPressed: () => ref
-                    .read(gettingStartedDismissedProvider.notifier)
-                    .dismiss(),
+                icon: Icon(Icons.close_rounded, size: 18, color: scheme.onSurfaceVariant),
+                onPressed: () => ref.read(gettingStartedDismissedProvider.notifier).dismiss(),
               ),
             ],
           ),
@@ -141,9 +127,7 @@ class _StepRow extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            step.done
-                ? Icons.check_circle_rounded
-                : Icons.radio_button_unchecked_rounded,
+            step.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
             size: 20,
             color: step.done ? scheme.primary : scheme.onSurfaceVariant,
           ),
@@ -158,8 +142,7 @@ class _StepRow extends StatelessWidget {
               ),
             ),
           ),
-          if (!step.done)
-            Icon(Icons.chevron_right_rounded, color: scheme.primary),
+          if (!step.done) Icon(Icons.chevron_right_rounded, color: scheme.primary),
         ],
       ),
     );
@@ -169,11 +152,7 @@ class _StepRow extends StatelessWidget {
     return Semantics(
       button: true,
       label: step.label,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: step.onTap,
-        child: row,
-      ),
+      child: InkWell(borderRadius: BorderRadius.circular(10), onTap: step.onTap, child: row),
     );
   }
 }

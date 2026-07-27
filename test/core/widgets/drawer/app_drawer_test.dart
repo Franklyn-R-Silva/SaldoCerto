@@ -10,9 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
 import 'package:saldocerto/core/version/app_version.dart';
 import 'package:saldocerto/core/widgets/app_drawer.dart';
-import 'package:saldocerto/features/insights/presentation/insights_controller.dart';
+import 'package:saldocerto/features/insights/application/insights_controller.dart';
 import 'package:saldocerto/features/profile/data/profile_repository.dart';
-import 'package:saldocerto/features/profile/domain/profile.dart';
+import 'package:saldocerto/features/profile/domain/models/profile.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
 Future<void> _pump(WidgetTester tester) {

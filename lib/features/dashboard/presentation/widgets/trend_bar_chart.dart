@@ -6,12 +6,12 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
+import 'package:saldocerto/core/widgets/animations/animated_press_card.dart';
+import 'package:saldocerto/core/widgets/info_hint.dart';
+import 'package:saldocerto/features/reports/application/reports_providers.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
-import '../../../../app/theme/app_theme.dart';
-import '../../../../core/formatting/formatters.dart';
-import '../../../../core/widgets/animations/animated_press_card.dart';
-import '../../../../core/widgets/info_hint.dart';
-import '../../../reports/presentation/reports_providers.dart';
 
 /// The dashboard's 6-month income-vs-expense trend, as grouped bars. Sibling of
 /// [SpendingPie] inside the charts carousel. Reuses [monthlyTotalsProvider] so
@@ -37,31 +37,22 @@ class TrendBarChart extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.bar_chart_rounded,
-                      color: theme.colorScheme.primary, size: 22),
+                  Icon(Icons.bar_chart_rounded, color: theme.colorScheme.primary, size: 22),
                   const SizedBox(width: AppSpacing.sm),
                   Text(
                     l10n.dashboardTrendTitle,
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(width: 6),
-                  InfoHint(
-                    title: l10n.infoTrendTitle,
-                    message: l10n.infoTrendBody,
-                    size: 16,
-                  ),
+                  InfoHint(title: l10n.infoTrendTitle, message: l10n.infoTrendBody, size: 16),
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
               totalsAsync.when(
-                loading: () => const SizedBox(
-                    height: 200,
-                    child: Center(child: CircularProgressIndicator())),
+                loading: () => const SizedBox(height: 200, child: Center(child: CircularProgressIndicator())),
                 error: (_, _) => _empty(context, l10n),
                 data: (totals) {
-                  final hasData =
-                      totals.any((t) => t.spent > 0 || t.income > 0);
+                  final hasData = totals.any((t) => t.spent > 0 || t.income > 0);
                   if (!hasData) return _empty(context, l10n);
                   return _Chart(totals: totals);
                 },
@@ -81,13 +72,11 @@ class TrendBarChart extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.bar_chart_rounded,
-                size: 42, color: theme.colorScheme.outlineVariant),
+            Icon(Icons.bar_chart_rounded, size: 42, color: theme.colorScheme.outlineVariant),
             const SizedBox(height: AppSpacing.sm),
             Text(
               l10n.dashboardNoSpending,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -104,18 +93,19 @@ class _Chart extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final maxValue = totals.fold<double>(
-        0, (m, t) => [m, t.spent, t.income].reduce((a, b) => a > b ? a : b));
+    final maxValue = totals.fold<double>(0, (m, t) => [m, t.spent, t.income].reduce((a, b) => a > b ? a : b));
     final maxY = maxValue <= 0 ? 100.0 : maxValue * 1.25;
 
     return Semantics(
       // Decorative for screen readers; the textual summary carries the data.
-      label: l10n.reportsTrendSemantics([
-        for (final t in totals)
-          '${Formatters.monthShort(t.month)}: '
-              '${l10n.dashboardExpensesLabel} ${Formatters.money(t.spent)}, '
-              '${l10n.dashboardIncomeLabel} ${Formatters.money(t.income)}',
-      ].join('; ')),
+      label: l10n.reportsTrendSemantics(
+        [
+          for (final t in totals)
+            '${Formatters.monthShort(t.month)}: '
+                '${l10n.dashboardExpensesLabel} ${Formatters.money(t.spent)}, '
+                '${l10n.dashboardIncomeLabel} ${Formatters.money(t.income)}',
+        ].join('; '),
+      ),
       excludeSemantics: true,
       child: Column(
         children: [
@@ -127,12 +117,9 @@ class _Chart extends StatelessWidget {
                 borderData: FlBorderData(show: false),
                 gridData: const FlGridData(show: false),
                 titlesData: FlTitlesData(
-                  topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
-                  leftTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
+                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
@@ -145,8 +132,7 @@ class _Chart extends StatelessWidget {
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(
                             Formatters.monthShort(totals[i].month),
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(fontWeight: FontWeight.w600),
+                            style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
                           ),
                         );
                       },
@@ -155,22 +141,24 @@ class _Chart extends StatelessWidget {
                 ),
                 barGroups: [
                   for (var i = 0; i < totals.length; i++)
-                    BarChartGroupData(x: i, barsSpace: 4, barRods: [
-                      BarChartRodData(
-                        toY: totals[i].spent,
-                        color: AppColors.expense,
-                        width: 9,
-                        borderRadius:
-                            const BorderRadius.vertical(top: Radius.circular(5)),
-                      ),
-                      BarChartRodData(
-                        toY: totals[i].income,
-                        color: AppColors.income,
-                        width: 9,
-                        borderRadius:
-                            const BorderRadius.vertical(top: Radius.circular(5)),
-                      ),
-                    ]),
+                    BarChartGroupData(
+                      x: i,
+                      barsSpace: 4,
+                      barRods: [
+                        BarChartRodData(
+                          toY: totals[i].spent,
+                          color: AppColors.expense,
+                          width: 9,
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
+                        ),
+                        BarChartRodData(
+                          toY: totals[i].income,
+                          color: AppColors.income,
+                          width: 9,
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
+                        ),
+                      ],
+                    ),
                 ],
               ),
               duration: const Duration(milliseconds: 700),
@@ -181,11 +169,9 @@ class _Chart extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _LegendDot(
-                  color: AppColors.expense, label: l10n.dashboardExpensesLabel),
+              _LegendDot(color: AppColors.expense, label: l10n.dashboardExpensesLabel),
               const SizedBox(width: AppSpacing.md),
-              _LegendDot(
-                  color: AppColors.income, label: l10n.dashboardIncomeLabel),
+              _LegendDot(color: AppColors.income, label: l10n.dashboardIncomeLabel),
             ],
           ),
         ],
@@ -211,9 +197,7 @@ class _LegendDot extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),
-        Text(label,
-            style: theme.textTheme.bodySmall
-                ?.copyWith(fontWeight: FontWeight.w600)),
+        Text(label, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
       ],
     );
   }

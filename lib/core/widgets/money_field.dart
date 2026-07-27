@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 // Project imports:
+import 'package:saldocerto/core/formatting/formatters.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
-import '../formatting/formatters.dart';
 
 export 'app_snackbar.dart';
 
@@ -33,23 +33,21 @@ class MoneyField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final effectiveLabel =
-        (label == null || label == 'Valor') ? l10n.txAmount : label;
+    final effectiveLabel = (label == null || label == 'Valor') ? l10n.txAmount : label;
 
     return TextFormField(
       controller: controller,
       autofocus: autofocus,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r'[\d.,]')),
-      ],
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d.,]'))],
       decoration: InputDecoration(
         labelText: effectiveLabel,
         hintText: hint,
         prefixText: '${Formatters.currency.symbol} ',
         suffixIcon: suffixIcon,
       ),
-      validator: validator ??
+      validator:
+          validator ??
           (value) {
             final parsed = Formatters.parseAmount(value ?? '');
             if (parsed == null || parsed <= 0) {

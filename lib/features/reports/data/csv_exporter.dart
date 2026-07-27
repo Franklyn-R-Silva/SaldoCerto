@@ -12,10 +12,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 // Project imports:
-import '../../../core/formatting/formatters.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../budget/domain/category.dart';
-import '../../transactions/domain/transaction.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
+import 'package:saldocerto/features/budget/domain/models/category.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// Builds the CSV matrix (header row + one row per transaction). Pure and
 /// IO-free so it can be unit-tested and reused; [exportTransactionsCsv] wraps it
@@ -29,13 +29,7 @@ List<List<dynamic>> buildTransactionsCsvRows({
   required Map<String, Category> categories,
 }) {
   return <List<dynamic>>[
-    [
-      l10n.exportColDate,
-      l10n.exportColDescription,
-      l10n.exportColCategory,
-      l10n.exportColType,
-      l10n.exportColAmount,
-    ],
+    [l10n.exportColDate, l10n.exportColDescription, l10n.exportColCategory, l10n.exportColType, l10n.exportColAmount],
     for (final t in txs)
       [
         Formatters.date(t.occurredOn),
@@ -44,9 +38,7 @@ List<List<dynamic>> buildTransactionsCsvRows({
         // A transfer leg is neither income nor expense: label it so downstream
         // sums (Excel/Sheets) can filter it out instead of double-counting the
         // two equal legs as real spend/earn.
-        t.isTransfer
-            ? l10n.txTransfer
-            : (t.type == TxType.expense ? l10n.txExpense : l10n.txIncome),
+        t.isTransfer ? l10n.txTransfer : (t.type == TxType.expense ? l10n.txExpense : l10n.txIncome),
         // pt-BR decimal separator so Excel/Sheets read the number correctly.
         t.amount.toStringAsFixed(2).replaceAll('.', ','),
       ],
@@ -60,11 +52,7 @@ Future<void> exportTransactionsCsv({
   required Map<String, Category> categories,
   required String fileName,
 }) async {
-  final rows = buildTransactionsCsvRows(
-    l10n: l10n,
-    txs: txs,
-    categories: categories,
-  );
+  final rows = buildTransactionsCsvRows(l10n: l10n, txs: txs, categories: categories);
   // ';' matches pt-BR spreadsheets that use ',' as the decimal separator.
   final csvText = Csv(fieldDelimiter: ';').encode(rows);
   final bytes = Uint8List.fromList(utf8.encode(csvText));
@@ -79,7 +67,5 @@ Future<void> exportTransactionsCsv({
     file = XFile(path, mimeType: 'text/csv', name: fileName);
   }
 
-  await SharePlus.instance.share(
-    ShareParams(files: [file], text: l10n.exportCsvShareText),
-  );
+  await SharePlus.instance.share(ShareParams(files: [file], text: l10n.exportCsvShareText));
 }

@@ -2,8 +2,8 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
-import '../../app/theme/app_theme.dart';
-import 'animations/shimmer_loading.dart';
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/core/widgets/animations/shimmer_loading.dart';
 
 /// A shimmer placeholder shaped like a list of tiles (leading icon + two text
 /// lines), so the loading state of list screens matches their content instead
@@ -24,15 +24,10 @@ class ListSkeleton extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       children: [
         if (showHeader) ...const [
-          ShimmerLoading(
-              height: 90,
-              borderRadius: BorderRadius.all(Radius.circular(18))),
+          ShimmerLoading(height: 90, borderRadius: BorderRadius.all(Radius.circular(18))),
           SizedBox(height: AppSpacing.md),
         ],
-        for (var i = 0; i < rows; i++) ...const [
-          _SkeletonRow(),
-          SizedBox(height: AppSpacing.sm),
-        ],
+        for (var i = 0; i < rows; i++) ...const [_SkeletonRow(), SizedBox(height: AppSpacing.sm)],
       ],
     );
   }
@@ -51,10 +46,7 @@ class _SkeletonRow extends StatelessWidget {
       ),
       child: const Row(
         children: [
-          ShimmerLoading(
-              width: 40,
-              height: 40,
-              borderRadius: BorderRadius.all(Radius.circular(AppRadii.sm))),
+          ShimmerLoading(width: 40, height: 40, borderRadius: BorderRadius.all(Radius.circular(AppRadii.sm))),
           SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(

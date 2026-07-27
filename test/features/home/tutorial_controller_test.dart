@@ -4,9 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 // Project imports:
-import 'package:saldocerto/features/home/presentation/tutorial_provider.dart';
+import 'package:saldocerto/features/home/application/tutorial_provider.dart';
 import 'package:saldocerto/features/profile/data/profile_repository.dart';
-import 'package:saldocerto/features/profile/domain/profile.dart';
+import 'package:saldocerto/features/profile/domain/models/profile.dart';
 
 class _MockProfileRepo extends Mock implements ProfileRepository {}
 

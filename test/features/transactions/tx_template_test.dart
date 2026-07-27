@@ -2,8 +2,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/transactions/domain/transaction.dart';
-import 'package:saldocerto/features/transactions/domain/tx_template.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
+import 'package:saldocerto/features/transactions/domain/models/tx_template.dart';
 
 void main() {
   group('TxTemplate JSON', () {

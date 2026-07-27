@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 // Project imports:
-import '../../../../app/theme/app_theme.dart';
-import 'spending_pie.dart';
-import 'trend_bar_chart.dart';
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/features/dashboard/presentation/widgets/spending_pie.dart';
+import 'package:saldocerto/features/dashboard/presentation/widgets/trend_bar_chart.dart';
 
 /// A swipeable carousel of the dashboard charts: spending-by-category donut and
 /// the 6-month income/expense trend, with page-dot indicators.
@@ -68,10 +68,7 @@ class _ChartsCarouselState extends State<ChartsCarousel> {
                   maxHeight: double.infinity,
                   child: _MeasureSize(
                     onChange: (s) => _report(i, s.height),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: _pages[i],
-                    ),
+                    child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: _pages[i]),
                   ),
                 ),
             ],
@@ -107,12 +104,10 @@ class _MeasureSize extends SingleChildRenderObjectWidget {
   final ValueChanged<Size> onChange;
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _MeasureSizeRenderObject(onChange);
+  RenderObject createRenderObject(BuildContext context) => _MeasureSizeRenderObject(onChange);
 
   @override
-  void updateRenderObject(
-      BuildContext context, _MeasureSizeRenderObject renderObject) {
+  void updateRenderObject(BuildContext context, _MeasureSizeRenderObject renderObject) {
     renderObject.onChange = onChange;
   }
 }

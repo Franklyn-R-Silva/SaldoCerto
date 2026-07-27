@@ -2,19 +2,13 @@
 import 'package:flutter/material.dart';
 
 // Project imports:
-import '../formatting/formatters.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
 
 /// A label + right-aligned money amount row. Shared by the company home
 /// cash-flow card and the managerial DRE: the amount is coloured and, when
 /// [bold] is set, emphasised. The label expands to avoid overflow on long text.
 class MoneyLineItem extends StatelessWidget {
-  const MoneyLineItem({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.color,
-    this.bold = false,
-  });
+  const MoneyLineItem({super.key, required this.label, required this.value, required this.color, this.bold = false});
 
   final String label;
   final double value;
@@ -33,8 +27,7 @@ class MoneyLineItem extends StatelessWidget {
           Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
           Text(
             Formatters.money(value),
-            style: theme.textTheme.bodyLarge
-                ?.copyWith(color: color, fontWeight: weight),
+            style: theme.textTheme.bodyLarge?.copyWith(color: color, fontWeight: weight),
           ),
         ],
       ),

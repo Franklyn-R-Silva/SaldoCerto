@@ -8,7 +8,8 @@ Documento de referência da arquitetura do app. Para comandos e setup, veja o
 SaldoCerto é um app Flutter de finanças pessoais com backend **Supabase**
 (autenticação + Postgres com Row Level Security). O usuário define um salário
 mensal, distribui em categorias de orçamento, registra lançamentos e contas
-fixas, e acompanha o saldo em um painel com gráfico. Toda a UI é pt-BR.
+fixas, e acompanha o saldo em um painel com gráfico. O idioma padrão é pt-BR;
+en e es vêm dos ARB em `lib/l10n/`.
 
 ```
 ┌──────────────────────────── Flutter (cliente) ────────────────────────────┐
@@ -22,49 +23,141 @@ fixas, e acompanha o saldo em um painel com gráfico. Toda a UI é pt-BR.
        │ HTTPS (PostgREST + GoTrue)
 ┌──────▼─────────────────────────── Supabase ───────────────────────────────┐
 │  Auth (e-mail/senha, Google OAuth)   Postgres + RLS (auth.uid() = user_id) │
-│  profiles · categories · transactions · recurring_bills                    │
+│  profiles · categories · transactions · recurring_bills · accounts · goals │
+│  companies · company_members · company_transactions · … (+ Edge Functions) │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ## Camadas (organização por feature)
 
-Cada feature em `lib/features/<nome>/` tem até três camadas:
+O projeto é **feature-first**: cada funcionalidade é uma pasta autocontida em
+`lib/features/<nome>/`, e nada fora dela precisa saber como ela é implementada.
+A convenção-alvo tem **quatro camadas**, sempre nesta ordem de dependência
+(`presentation → application → data → domain`; nunca o inverso):
+
+```
+lib/features/<feature>/
+├── domain/            # 1. DOMÍNIO — o que é o dado?
+│   └── models/        #    classes puras e imutáveis (copyWith, fromMap, toInsert)
+├── data/              # 2. DADOS — de onde vem o dado?
+│   ├── <x>_repository.dart   # acesso ao Supabase / SQLite / arquivos
+│   └── <x>_providers.dart    # injeção de dependência dos repositórios
+├── application/       # 3. APLICAÇÃO — o cérebro e a regra de negócio
+│   ├── <x>_controller.dart   # AsyncNotifier: processa a lógica e guarda o estado
+│   └── <x>_service.dart      # lógica que orquestra múltiplos repositórios
+└── presentation/      # 4. APRESENTAÇÃO — como mostrar o dado?
+    ├── screens/       #    telas completas (<x>_screen.dart)
+    └── widgets/       #    componentes visuais exclusivos desta feature
+```
+
+Regras de cada camada:
 
 - **domain/** — modelos imutáveis simples (`copyWith` + `fromMap`/`toInsert`/
-  `toUpdate`). Sem freezed/codegen; conversão de/para `Map` feita à mão.
+  `toUpdate`). Sem freezed/codegen; conversão de/para `Map` feita à mão. Não
+  importa Flutter nem Supabase — é Dart puro.
 - **data/** — um repositório que encapsula o `SupabaseClient`. Captura exceções
   de baixo nível e relança um `Failure` (via `mapError`), que também registra a
-  causa raiz no `logger`.
-- **presentation/** — controllers Riverpod + telas/widgets.
+  causa raiz no `logger`. Entidades com espelho offline passam pelo
+  `OfflineGateway` (`core/offline/`) em vez de falar direto com o PostgREST.
+- **application/** — controllers Riverpod (`AsyncNotifier`), providers derivados
+  e serviços. É onde mora a regra de negócio; não conhece widgets.
+- **presentation/** — apenas telas e widgets. Lê estado com `ref.watch(...)` e
+  dispara ações no controller; não chama repositório direto.
 
-Código compartilhado fica em `lib/core/` e a casca do app em `lib/app/`.
+Código compartilhado por mais de uma feature fica em `lib/core/`; a casca do app
+(tema, rotas, `MaterialApp`) em `lib/app/`; os textos traduzidos em `lib/l10n/`.
+
+Os imports são **absolutos** (`package:saldocerto/...`). Import relativo carrega a
+profundidade do diretório, então mover um arquivo obriga a reescrever `../../` nele
+e em todos que o importam — foi o custo real deste refactor. Import absoluto
+atravessa qualquer mudança de pasta intacto.
+
+Duas exceções deliberadas à convenção:
+
+- **`data/` não tem um `<x>_providers.dart` separado.** O provider de injeção do
+  repositório é declarado no próprio arquivo do repositório (ex.:
+  `transactionRepositoryProvider` em `transactions/data/transaction_repository.dart`),
+  que é onde ele já vivia. Os arquivos `*_providers.dart` do projeto são todos de
+  **estado derivado** e por isso ficam em `application/`.
+- **`domain/` guarda os modelos em `models/`, mas mantém na raiz** as bibliotecas
+  de função pura e os registries — `goal_pace.dart`, `competence.dart`,
+  `installment_math.dart` (matemática de domínio) e `category_icons.dart`,
+  `company_logos.dart` (tabelas de lookup). `models/` é só para classes que
+  representam o dado.
+
+### Mapa do `lib/`
 
 ```
 lib/
 ├── main.dart                     # bootstrap: dotenv, intl pt-BR, Supabase.initialize
 ├── app/
-│   ├── app.dart                  # MaterialApp.router + tema + locale pt-BR
+│   ├── app.dart                  # MaterialApp.router + tema + locale
 │   ├── theme/app_theme.dart      # Material 3, IBM Plex Sans, tokens (cores/spacing)
 │   └── router/app_router.dart    # go_router + guard de auth
+├── l10n/                         # ARB (pt/en/es) + AppLocalizations gerado + resolver
 ├── core/
+│   ├── ads/                      # AdMob: banners e gating por plano
+│   ├── analytics/                # eventos de uso
 │   ├── config/env.dart           # lê .env (dotenv) com fallback --dart-define
-│   ├── supabase/                 # providers do SupabaseClient e do estado de auth
-│   ├── logging/app_logger.dart   # Logger central (verbose em debug)
 │   ├── error/                    # Failure + mapError (traduz + loga)
 │   ├── formatting/               # Formatters pt-BR (R$, datas), MonthRange
+│   ├── logging/app_logger.dart   # Logger central (verbose em debug)
+│   ├── notifications/            # lembretes locais (contas, orçamento)
+│   ├── offline/                  # espelho SQLite, outbox, sync engine/controller
+│   ├── privacy/                  # consentimento e modo privado (ocultar valores)
+│   ├── purchases/                # in-app purchase + estado premium
+│   ├── security/                 # app lock (biometria) + LockGate
+│   ├── session/                  # user_scoped_prefs, app_context, flags por conta
+│   ├── supabase/                 # providers do SupabaseClient e do estado de auth
+│   ├── support/                  # canais de suporte / contato
 │   ├── version/app_version.dart  # versão via package_info_plus (fonte: pubspec)
-│   └── widgets/                  # AsyncValueView, state views, MoneyField, MonthSwitcher
+│   └── widgets/                  # AsyncValueView, state views, MoneyField,
+│       ├── animations/           #   MonthSwitcher, AppDrawer, bottom sheets…
+│       ├── calendar/             #   grade de calendário compartilhada
+│       ├── drawer/               #   modelo do menu lateral (pessoal + empresa)
+│       └── form_fields/          #   campos de formulário reaproveitados
 └── features/
-    ├── auth/         # login/cadastro, AuthRepository, authController
-    ├── profile/      # perfil + salário
-    ├── onboarding/   # primeiro acesso: salário + categorias iniciais
-    ├── home/         # HomeGate (onboarding vs shell) + MainShell (bottom nav)
-    ├── budget/       # categorias + limites
-    ├── transactions/ # lançamentos por mês
-    ├── recurring/    # contas fixas
-    ├── dashboard/    # painel: saldo, gráfico, progresso de orçamento
-    └── assistant/    # "Pergunte ao SaldoCerto": chat MSLR + histórico local
+    ├── about/           # tela "sobre o app"
+    ├── accounts/        # contas e cartões de crédito (+ faturas)
+    ├── assistant/       # "Pergunte ao SaldoCerto": chat MSLR + histórico local
+    ├── auth/            # login/cadastro, AuthRepository, authController
+    ├── budget/          # categorias + limites
+    ├── calendar/        # calendário financeiro pessoal
+    ├── company/         # 🏢 Modo Empresa (feature maior — ver seção própria)
+    ├── dashboard/       # painel: saldo, gráficos, progresso de orçamento
+    ├── data_management/ # backup/exportação e limpeza de dados
+    ├── goals/           # metas de poupança + reserva de emergência
+    ├── help/            # central de ajuda (FAQ + busca com IA)
+    ├── home/            # HomeGate (onboarding vs shell), MainShell, tutoriais
+    ├── insights/        # dicas e alertas derivados dos gastos
+    ├── onboarding/      # primeiro acesso: salário + categorias iniciais
+    ├── profile/         # perfil + salário
+    ├── recurring/       # contas fixas
+    ├── reports/         # relatórios, tendências, retrospectiva anual, CSV/PDF
+    ├── search/          # busca global de lançamentos
+    ├── settings/        # preferências: conta, aparência, notificações, privacidade, planos
+    ├── transactions/    # lançamentos por mês
+    └── widget/          # widget de home screen do sistema (saldo)
 ```
+
+### Modo Empresa (`features/company/`)
+
+É a maior feature do app (~40 arquivos) e funciona como um "app dentro do app":
+tem shell, drawer e navegação próprios (`company_shell.dart`, `company_drawer.dart`,
+`mode_switch_button.dart`), e repete a mesma divisão de camadas com um conjunto
+paralelo de modelos e repositórios:
+
+- **domain/** — `company`, `company_tx`, `company_category`, `company_member`,
+  `company_cost_center`, `company_recurring_bill`, `company_tax_rate`,
+  `company_dre`, `company_cash_flow`, `company_calendar`, `company_expense_event`.
+- **data/** — repositórios de empresa, categorias, lançamentos, recorrentes,
+  centros de custo, aprovações, impostos e assistente.
+- **presentation/** — telas de home, lançamentos, categorias, relatórios/DRE,
+  calendário, membros, centros de custo, aprovações, assistente e configurações.
+
+Widgets compartilhados entre pessoal e empresa (calendário, `MoneyLineItem`,
+`CategoryProgressBar`, campos de formulário, drawer) vivem em `core/widgets/` —
+**não duplique um widget em `company/`** se ele já serve às duas experiências.
 
 ## Gerência de estado (Riverpod 3)
 
@@ -75,7 +168,7 @@ lib/
   usa-se `ref.watch(x).asData?.value` (padrão em todo o projeto).
 - **Providers derivados** são `Provider`s simples que combinam os async providers,
   ex.: `remainingProvider`, `categorySpendProvider`
-  (`features/dashboard/presentation/dashboard_providers.dart`).
+  (`features/dashboard/application/dashboard_providers.dart`).
 - O **mês selecionado** é um `NotifierProvider<SelectedMonth, DateTime>`; o
   controller de lançamentos observa esse provider no `build()`, então trocar de mês
   refaz a busca automaticamente.
@@ -86,24 +179,29 @@ lib/
   reavalia o redirect a cada mudança de auth (um `ValueNotifier` é incrementado a
   partir do `authStateChangesProvider`). Após login/logout o redirect cuida da
   navegação — as telas normalmente não fazem `push` manual.
-- `features/home/presentation/home_gate.dart` decide o destino pós-login:
+- `features/home/presentation/screens/home_gate.dart` decide o destino pós-login:
   onboarding enquanto `profile.hasSalary` for falso, senão o `MainShell` (bottom
   nav: Início / Lançamentos / Orçamento / Contas). Formulários de adicionar/editar
   são **modal bottom sheets** (`show*FormSheet`) e diálogos, não rotas.
 
 ## Dados e segurança (Supabase)
 
-- Schema em `supabase/migrations/0001_init.sql`, aplicado manualmente no SQL Editor.
-- Tabelas: `profiles`, `categories`, `transactions`, `recurring_bills`. Todas com
-  **RLS** `auth.uid() = user_id` (profiles usam `id`). Um trigger
-  (`on_auth_user_created`) cria a linha de `profiles` no cadastro.
+- Schema em `supabase/migrations/`, começando em `0001_init.sql` e aplicado
+  manualmente no SQL Editor (não há `supabase db push` configurado).
+- Tabelas base: `profiles`, `categories`, `transactions`, `recurring_bills`,
+  mais as adicionadas por migrações posteriores (contas/cartões, metas, e todo o
+  conjunto do Modo Empresa). Todas com **RLS** `auth.uid() = user_id` (profiles
+  usam `id`; as tabelas de empresa checam a associação em `company_members`). Um
+  trigger (`on_auth_user_created`) cria a linha de `profiles` no cadastro.
 - Config em runtime via `.env` (flutter_dotenv) com fallback para
   `--dart-define-from-file`. **Apenas a chave publishable/anon** vai no cliente; a
   chave service/secret nunca entra no app nem no git.
 - **Edge Functions** (`supabase/functions/`, Deno): `verify-purchase` (valida a
-  compra no Google Play + antifraude de token) e `ask` (assistente MSLR, ver
-  abaixo). Guardam segredos (service role, chaves de LLM) em **secrets do
-  Supabase** — nunca no app. As migrações vão de `0001` a `0023`.
+  compra no Google Play + antifraude de token), `ask` (assistente MSLR, ver
+  abaixo), `ask-company` (mesmo padrão para o Modo Empresa), `help` (busca na
+  central de ajuda) e `company-invite-email` (convite de membro por e-mail).
+  Guardam segredos (service role, chaves de LLM) em **secrets do Supabase** —
+  nunca no app.
 
 ## Assistente de IA — "Pergunte ao SaldoCerto" (MSLR)
 

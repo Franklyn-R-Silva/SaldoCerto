@@ -5,15 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
+import 'package:saldocerto/core/privacy/privacy_provider.dart';
+import 'package:saldocerto/core/widgets/info_hint.dart';
+import 'package:saldocerto/features/budget/domain/models/budget_method.dart';
+import 'package:saldocerto/features/budget/domain/models/category.dart';
+import 'package:saldocerto/features/dashboard/application/dashboard_providers.dart';
+import 'package:saldocerto/features/profile/data/profile_repository.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
-import '../../../../app/theme/app_theme.dart';
-import '../../../../core/formatting/formatters.dart';
-import '../../../../core/privacy/privacy_provider.dart';
-import '../../../../core/widgets/info_hint.dart';
-import '../../../budget/domain/budget_method.dart';
-import '../../../budget/domain/category.dart';
-import '../../../profile/data/profile_repository.dart';
-import '../dashboard_providers.dart';
 
 /// The 50/30/20 overview: three bars (Needs/Wants/Savings) showing spend vs
 /// target (= share × recurring income: salary + recurring income, excluding
@@ -38,17 +38,11 @@ class Method503020Section extends ConsumerWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.pie_chart_outline_rounded,
-                size: 20, color: theme.colorScheme.primary),
+            Icon(Icons.pie_chart_outline_rounded, size: 20, color: theme.colorScheme.primary),
             const SizedBox(width: AppSpacing.sm),
-            Text(l10n.method503020Title,
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700)),
+            Text(l10n.method503020Title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(width: 6),
-            InfoHint(
-              title: l10n.info503020Title,
-              message: l10n.info503020Body,
-            ),
+            InfoHint(title: l10n.info503020Title, message: l10n.info503020Body),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -59,13 +53,8 @@ class Method503020Section extends ConsumerWidget {
             child: Column(
               children: [
                 for (var i = 0; i < buckets.length; i++) ...[
-                  _BucketBar(
-                    summary: buckets[i],
-                    label: _label(l10n, buckets[i].bucket),
-                    isPrivate: isPrivate,
-                  ),
-                  if (i < buckets.length - 1)
-                    const SizedBox(height: AppSpacing.md),
+                  _BucketBar(summary: buckets[i], label: _label(l10n, buckets[i].bucket), isPrivate: isPrivate),
+                  if (i < buckets.length - 1) const SizedBox(height: AppSpacing.md),
                 ],
               ],
             ),
@@ -78,18 +67,14 @@ class Method503020Section extends ConsumerWidget {
   }
 
   String _label(AppLocalizations l10n, CategoryBucket b) => switch (b) {
-        CategoryBucket.needs => l10n.bucketNeeds,
-        CategoryBucket.wants => l10n.bucketWants,
-        CategoryBucket.savings => l10n.bucketSavings,
-      };
+    CategoryBucket.needs => l10n.bucketNeeds,
+    CategoryBucket.wants => l10n.bucketWants,
+    CategoryBucket.savings => l10n.bucketSavings,
+  };
 }
 
 class _BucketBar extends StatelessWidget {
-  const _BucketBar({
-    required this.summary,
-    required this.label,
-    required this.isPrivate,
-  });
+  const _BucketBar({required this.summary, required this.label, required this.isPrivate});
 
   final BucketSummary summary;
   final String label;
@@ -104,10 +89,8 @@ class _BucketBar extends StatelessWidget {
     final isSavings = summary.bucket == CategoryBucket.savings;
     final Color overColor = isSavings ? AppColors.income : AppColors.expense;
     final barColor = summary.over ? overColor : scheme.primary;
-    final spentText =
-        isPrivate ? Formatters.masked() : Formatters.money(summary.spent);
-    final targetText =
-        isPrivate ? Formatters.masked() : Formatters.money(summary.target);
+    final spentText = isPrivate ? Formatters.masked() : Formatters.money(summary.spent);
+    final targetText = isPrivate ? Formatters.masked() : Formatters.money(summary.target);
 
     return Semantics(
       label: '$label: $spentText / $targetText',
@@ -119,11 +102,12 @@ class _BucketBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
-                child: Text(label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700)),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(

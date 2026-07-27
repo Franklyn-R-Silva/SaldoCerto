@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/budget/domain/category.dart';
-import 'package:saldocerto/features/dashboard/presentation/dashboard_providers.dart';
+import 'package:saldocerto/features/budget/domain/models/category.dart';
+import 'package:saldocerto/features/dashboard/application/dashboard_providers.dart';
 
 Category _cat(CategoryBucket? bucket) => Category(
       id: 'c',

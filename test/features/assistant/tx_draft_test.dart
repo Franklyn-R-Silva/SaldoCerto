@@ -2,8 +2,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/assistant/domain/tx_draft.dart';
-import 'package:saldocerto/features/transactions/domain/transaction.dart';
+import 'package:saldocerto/features/assistant/domain/models/tx_draft.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
 
 void main() {
   test('fromMap parses numeric amount, date and type', () {

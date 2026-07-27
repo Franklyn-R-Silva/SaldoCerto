@@ -7,11 +7,11 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/config/env.dart';
-import '../../../core/error/error_mapper.dart';
-import '../../../core/error/failure.dart';
-import '../../../core/logging/app_logger.dart';
-import '../../../core/supabase/supabase_providers.dart';
+import 'package:saldocerto/core/config/env.dart';
+import 'package:saldocerto/core/error/error_mapper.dart';
+import 'package:saldocerto/core/error/failure.dart';
+import 'package:saldocerto/core/logging/app_logger.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
 
 /// Deep link that auth e-mails (sign-up confirmation, password recovery)
 /// redirect back to on mobile. Must match the intent-filter in
@@ -48,10 +48,7 @@ class AuthRepository {
 
   User? get currentUser => _client.auth.currentUser;
 
-  Future<void> signInWithEmail({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> signInWithEmail({required String email, required String password}) async {
     try {
       await _client.auth.signInWithPassword(email: email, password: password);
     } catch (e) {
@@ -59,11 +56,7 @@ class AuthRepository {
     }
   }
 
-  Future<void> signUpWithEmail({
-    required String email,
-    required String password,
-    required String fullName,
-  }) async {
+  Future<void> signUpWithEmail({required String email, required String password, required String fullName}) async {
     try {
       await _client.auth.signUp(
         email: email,
@@ -113,17 +106,14 @@ class AuthRepository {
       log.i('[GoogleSignIn] Conta Google selecionada: ${account.email}. Obtendo tokens...');
       final idToken = account.authentication.idToken;
       if (idToken == null) {
-        log.e('[GoogleSignIn] Token ID retornou nulo! Verifique se o GOOGLE_WEB_CLIENT_ID configurado no .env é do tipo "Cliente Web" (não Android) no Google Cloud Console.');
-        throw const AuthFailure(
-            'Não foi possível obter o token do Google.',
-            FailureCode.authGoogleToken);
+        log.e(
+          '[GoogleSignIn] Token ID retornou nulo! Verifique se o GOOGLE_WEB_CLIENT_ID configurado no .env é do tipo "Cliente Web" (não Android) no Google Cloud Console.',
+        );
+        throw const AuthFailure('Não foi possível obter o token do Google.', FailureCode.authGoogleToken);
       }
 
       log.i('[GoogleSignIn] Token ID obtido com sucesso. Autenticando no Supabase (signInWithIdToken)...');
-      await _client.auth.signInWithIdToken(
-        provider: OAuthProvider.google,
-        idToken: idToken,
-      );
+      await _client.auth.signInWithIdToken(provider: OAuthProvider.google, idToken: idToken);
       log.i('[GoogleSignIn] Autenticado com sucesso no Supabase via Google!');
     } on GoogleSignInException catch (e, st) {
       log.w('[GoogleSignIn] GoogleSignInException gerada: code=${e.code}, description=${e.description}');
@@ -143,10 +133,7 @@ class AuthRepository {
   /// mobile, current origin on web) and triggers a passwordRecovery session.
   Future<void> resetPassword(String email) async {
     try {
-      await _client.auth.resetPasswordForEmail(
-        email,
-        redirectTo: kIsWeb ? null : _authDeepLink,
-      );
+      await _client.auth.resetPasswordForEmail(email, redirectTo: kIsWeb ? null : _authDeepLink);
     } catch (e) {
       throw mapError(e);
     }

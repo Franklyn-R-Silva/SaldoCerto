@@ -3,15 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/offline/offline_entities.dart';
-import '../../../core/offline/offline_gateway.dart';
-import '../../../core/supabase/supabase_providers.dart';
-import '../domain/company_cost_center.dart';
+import 'package:saldocerto/core/offline/offline_entities.dart';
+import 'package:saldocerto/core/offline/offline_gateway.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/company/domain/models/company_cost_center.dart';
 
-final companyCostCenterRepositoryProvider =
-    Provider<CompanyCostCenterRepository>((ref) {
-  return CompanyCostCenterRepository(
-      ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
+final companyCostCenterRepositoryProvider = Provider<CompanyCostCenterRepository>((ref) {
+  return CompanyCostCenterRepository(ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
 /// Reads/writes a company's cost centres through the [OfflineGateway], exactly
@@ -34,18 +32,13 @@ class CompanyCostCenterRepository {
       entity: kEntityCompanyCostCenters,
       userId: _uid,
       remote: () async {
-        final rows = await _client
-            .from('company_cost_centers')
-            .select()
-            .eq('company_id', companyId)
-            .order('name');
+        final rows = await _client.from('company_cost_centers').select().eq('company_id', companyId).order('name');
         return rows.cast<Map<String, dynamic>>();
       },
       cached: () async {
         final docs = await _gateway.cachedDocs(kEntityCompanyCostCenters, _uid);
         return docs.where((d) => d['company_id'] == companyId).toList()
-          ..sort((a, b) => ((a['name'] as String?) ?? '')
-              .compareTo((b['name'] as String?) ?? ''));
+          ..sort((a, b) => ((a['name'] as String?) ?? '').compareTo((b['name'] as String?) ?? ''));
       },
       fromMap: CompanyCostCenter.fromMap,
       idOf: (d) => d['id'] as String,
@@ -84,23 +77,17 @@ class CompanyCostCenterRepository {
     double? monthlyBudget,
     bool active = true,
   }) {
-    return _gateway.update(
-      kEntityCompanyCostCenters,
-      _uid,
-      id,
-      {
-        'name': name,
-        'code': CompanyCostCenter.normalizeCode(code),
-        'kind': kind.name,
-        'monthly_budget': monthlyBudget,
-        'active': active,
-      },
-    );
+    return _gateway.update(kEntityCompanyCostCenters, _uid, id, {
+      'name': name,
+      'code': CompanyCostCenter.normalizeCode(code),
+      'kind': kind.name,
+      'monthly_budget': monthlyBudget,
+      'active': active,
+    });
   }
 
   /// Deleting a centre keeps the entries booked against it — the FK is
   /// `on delete set null`, so history survives with no allocation. Prefer
   /// deactivating via [update] so past reports stay meaningful.
-  Future<void> delete(String id) =>
-      _gateway.delete(kEntityCompanyCostCenters, id);
+  Future<void> delete(String id) => _gateway.delete(kEntityCompanyCostCenters, id);
 }

@@ -3,15 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../../../core/offline/offline_entities.dart';
-import '../../../core/offline/offline_gateway.dart';
-import '../../../core/supabase/supabase_providers.dart';
-import '../domain/company_category.dart';
+import 'package:saldocerto/core/offline/offline_entities.dart';
+import 'package:saldocerto/core/offline/offline_gateway.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/company/domain/models/company_category.dart';
 
-final companyCategoryRepositoryProvider =
-    Provider<CompanyCategoryRepository>((ref) {
-  return CompanyCategoryRepository(
-      ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
+final companyCategoryRepositoryProvider = Provider<CompanyCategoryRepository>((ref) {
+  return CompanyCategoryRepository(ref.watch(offlineGatewayProvider), ref.watch(supabaseClientProvider));
 });
 
 /// Reads/writes a company's categories through the [OfflineGateway] (mirror
@@ -28,55 +26,32 @@ class CompanyCategoryRepository {
       entity: kEntityCompanyCategories,
       userId: _uid,
       remote: () async {
-        final rows = await _client
-            .from('company_categories')
-            .select()
-            .eq('company_id', companyId)
-            .order('name');
+        final rows = await _client.from('company_categories').select().eq('company_id', companyId).order('name');
         return rows.cast<Map<String, dynamic>>();
       },
       cached: () async {
         final docs = await _gateway.cachedDocs(kEntityCompanyCategories, _uid);
         return docs.where((d) => d['company_id'] == companyId).toList()
-          ..sort((a, b) =>
-              ((a['name'] as String?) ?? '').compareTo((b['name'] as String?) ?? ''));
+          ..sort((a, b) => ((a['name'] as String?) ?? '').compareTo((b['name'] as String?) ?? ''));
       },
       fromMap: CompanyCategory.fromMap,
       idOf: (d) => d['id'] as String,
     );
   }
 
-  Future<String> add({
-    required String companyId,
-    required String name,
-    double? monthlyLimit,
-  }) {
+  Future<String> add({required String companyId, required String name, double? monthlyLimit}) {
     return _gateway.insert(
       kEntityCompanyCategories,
       _uid,
-      CompanyCategory.insertMap(
-        companyId: companyId,
-        name: name,
-        monthlyLimit: monthlyLimit,
-      ),
+      CompanyCategory.insertMap(companyId: companyId, name: name, monthlyLimit: monthlyLimit),
     );
   }
 
   /// Updates a category's name and monthly limit. A null [monthlyLimit] clears
   /// the limit (persisted as NULL).
-  Future<void> update({
-    required String id,
-    required String name,
-    double? monthlyLimit,
-  }) {
-    return _gateway.update(
-      kEntityCompanyCategories,
-      _uid,
-      id,
-      {'name': name, 'monthly_limit': monthlyLimit},
-    );
+  Future<void> update({required String id, required String name, double? monthlyLimit}) {
+    return _gateway.update(kEntityCompanyCategories, _uid, id, {'name': name, 'monthly_limit': monthlyLimit});
   }
 
-  Future<void> delete(String id) =>
-      _gateway.delete(kEntityCompanyCategories, id);
+  Future<void> delete(String id) => _gateway.delete(kEntityCompanyCategories, id);
 }

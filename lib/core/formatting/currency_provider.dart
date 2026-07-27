@@ -2,9 +2,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
-import '../../features/profile/data/profile_repository.dart';
-import 'currency.dart';
-import 'formatters.dart';
+import 'package:saldocerto/core/formatting/currency.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
+import 'package:saldocerto/features/profile/data/profile_repository.dart';
 
 /// The user's active display currency.
 ///
@@ -12,8 +12,7 @@ import 'formatters.dart';
 /// currency in sync so every `Formatters.money` call uses the chosen symbol.
 /// The app watches this provider at the root (`app/app.dart`) so changing the
 /// currency reformats the whole tree.
-final currencyProvider =
-    NotifierProvider<CurrencyController, AppCurrency>(CurrencyController.new);
+final currencyProvider = NotifierProvider<CurrencyController, AppCurrency>(CurrencyController.new);
 
 class CurrencyController extends Notifier<AppCurrency> {
   @override

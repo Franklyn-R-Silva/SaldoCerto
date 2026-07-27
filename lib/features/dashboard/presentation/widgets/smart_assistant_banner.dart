@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/core/widgets/animations/animated_press_card.dart';
+import 'package:saldocerto/features/insights/application/insights_controller.dart';
+import 'package:saldocerto/features/insights/presentation/screens/insights_screen.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
-import '../../../../app/theme/app_theme.dart';
-import '../../../../core/widgets/animations/animated_press_card.dart';
-import '../../../insights/presentation/insights_controller.dart';
-import '../../../insights/presentation/insights_screen.dart';
 
 class SmartAssistantBanner extends ConsumerWidget {
   const SmartAssistantBanner({super.key});
@@ -25,15 +25,10 @@ class SmartAssistantBanner extends ConsumerWidget {
     final scheme = theme.colorScheme;
     // Warnings stay semantically red; everything else follows the accent
     // (scheme.primary) so the Pro accent color actually tints the tip.
-    final color = top.severity == InsightSeverity.warning
-        ? AppColors.expense
-        : scheme.primary;
+    final color = top.severity == InsightSeverity.warning ? AppColors.expense : scheme.primary;
 
     return AnimatedPressCard(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute<void>(builder: (_) => const InsightsScreen()),
-      ),
+      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const InsightsScreen())),
       borderRadius: BorderRadius.circular(18),
       child: Container(
         margin: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -47,10 +42,7 @@ class SmartAssistantBanner extends ConsumerWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.2),
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.2), shape: BoxShape.circle),
               child: Icon(top.icon, color: color, size: 20),
             ),
             const SizedBox(width: AppSpacing.md),
@@ -71,17 +63,13 @@ class SmartAssistantBanner extends ConsumerWidget {
                     top.resolveTitle(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   Text(
                     top.resolveDescription(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ],
               ),

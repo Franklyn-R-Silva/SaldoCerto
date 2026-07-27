@@ -7,20 +7,19 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 // Project imports:
-import '../../features/accounts/domain/account.dart';
-import '../../features/recurring/domain/recurring_bill.dart';
-import '../../l10n/app_localizations.dart';
-import '../formatting/formatters.dart';
-import '../logging/app_logger.dart';
-import 'notification_preferences.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
+import 'package:saldocerto/core/logging/app_logger.dart';
+import 'package:saldocerto/core/notifications/notification_preferences.dart';
+import 'package:saldocerto/features/accounts/domain/models/account.dart';
+import 'package:saldocerto/features/recurring/domain/models/recurring_bill.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// Local notification scheduling service with custom time and advance alert support.
 class NotificationService {
   NotificationService._();
   static final NotificationService instance = NotificationService._();
 
-  final FlutterLocalNotificationsPlugin _plugin =
-      FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
 
   Future<void> init() async {
@@ -29,10 +28,7 @@ class NotificationService {
       tzdata.initializeTimeZones();
       tz.setLocalLocation(tz.getLocation('America/Sao_Paulo'));
       const android = AndroidInitializationSettings('@mipmap/ic_launcher');
-      const settings = InitializationSettings(
-        android: android,
-        iOS: DarwinInitializationSettings(),
-      );
+      const settings = InitializationSettings(android: android, iOS: DarwinInitializationSettings());
       await _plugin.initialize(settings: settings);
       _ready = true;
     } catch (e) {
@@ -43,13 +39,10 @@ class NotificationService {
   /// Asks for the OS notification permission (Android 13+ / iOS).
   Future<bool> requestPermission() async {
     if (kIsWeb || !_ready) return false;
-    final android = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    final iOS = _plugin.resolvePlatformSpecificImplementation<
-        IOSFlutterLocalNotificationsPlugin>();
+    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final iOS = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
     final a = await android?.requestNotificationsPermission();
-    final i = await iOS?.requestPermissions(
-        alert: true, badge: true, sound: true);
+    final i = await iOS?.requestPermissions(alert: true, badge: true, sound: true);
     return a ?? i ?? false;
   }
 
@@ -71,12 +64,7 @@ class NotificationService {
       ),
       iOS: const DarwinNotificationDetails(),
     );
-    await _plugin.show(
-      id: 999999,
-      title: l10n.notifTestTitle,
-      body: l10n.notifTestBody,
-      notificationDetails: details,
-    );
+    await _plugin.show(id: 999999, title: l10n.notifTestTitle, body: l10n.notifTestBody, notificationDetails: details);
   }
 
   /// Immediate alert fired when a category's spending passes its budget limit.
@@ -101,11 +89,7 @@ class NotificationService {
       // Stable per-category id so re-alerts replace the previous one.
       id: 700000 + (categoryName.hashCode & 0xffff),
       title: l10n.notifBudgetTitle(categoryName),
-      body: l10n.notifBudgetBody(
-        Formatters.money(spent),
-        Formatters.money(limit),
-        categoryName,
-      ),
+      body: l10n.notifBudgetBody(Formatters.money(spent), Formatters.money(limit), categoryName),
       notificationDetails: details,
     );
   }
@@ -161,13 +145,11 @@ class NotificationService {
       await _plugin.zonedSchedule(
         id: b.id.hashCode & 0x7fffffff,
         title: l10n.notifBillReminderTitle(b.name),
-        body: l10n.notifBillBody(
-            b.name, advanceText, Formatters.money(b.amount)),
+        body: l10n.notifBillBody(b.name, advanceText, Formatters.money(b.amount)),
         scheduledDate: when,
         notificationDetails: billsDetails,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        matchDateTimeComponents:
-            repeatMonthly ? DateTimeComponents.dayOfMonthAndTime : null,
+        matchDateTimeComponents: repeatMonthly ? DateTimeComponents.dayOfMonthAndTime : null,
       );
     }
 
@@ -206,8 +188,7 @@ class NotificationService {
           ),
           notificationDetails: cardDetails,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          matchDateTimeComponents:
-              closingDay <= 28 ? DateTimeComponents.dayOfMonthAndTime : null,
+          matchDateTimeComponents: closingDay <= 28 ? DateTimeComponents.dayOfMonthAndTime : null,
         );
 
         // Due (payment) reminder.
@@ -225,18 +206,14 @@ class NotificationService {
           ),
           notificationDetails: cardDetails,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          matchDateTimeComponents:
-              dueDay <= 28 ? DateTimeComponents.dayOfMonthAndTime : null,
+          matchDateTimeComponents: dueDay <= 28 ? DateTimeComponents.dayOfMonthAndTime : null,
         );
       }
     }
 
     // 2. Schedule daily financial summary if enabled
     if (prefs.dailySummaryEnabled) {
-      final dailyWhen = nextTimeOfDay(
-        hour: prefs.dailySummaryHour,
-        minute: prefs.dailySummaryMinute,
-      );
+      final dailyWhen = nextTimeOfDay(hour: prefs.dailySummaryHour, minute: prefs.dailySummaryMinute);
 
       final dailyDetails = NotificationDetails(
         android: AndroidNotificationDetails(
@@ -296,15 +273,9 @@ class NotificationService {
   /// today if that's the weekday and the time is still ahead of [now],
   /// otherwise the next matching weekday. [now] is injectable for tests.
   @visibleForTesting
-  static tz.TZDateTime nextWeekday({
-    required int weekday,
-    required int hour,
-    required int minute,
-    tz.TZDateTime? now,
-  }) {
+  static tz.TZDateTime nextWeekday({required int weekday, required int hour, required int minute, tz.TZDateTime? now}) {
     final current = now ?? tz.TZDateTime.now(tz.local);
-    var scheduled = tz.TZDateTime(
-        tz.local, current.year, current.month, current.day, hour, minute);
+    var scheduled = tz.TZDateTime(tz.local, current.year, current.month, current.day, hour, minute);
     while (scheduled.weekday != weekday) {
       scheduled = scheduled.add(const Duration(days: 1));
     }
@@ -348,14 +319,9 @@ class NotificationService {
   /// Next occurrence of [hour]:[minute], today if still ahead of [now],
   /// otherwise tomorrow. [now] is injectable for tests.
   @visibleForTesting
-  static tz.TZDateTime nextTimeOfDay({
-    required int hour,
-    required int minute,
-    tz.TZDateTime? now,
-  }) {
+  static tz.TZDateTime nextTimeOfDay({required int hour, required int minute, tz.TZDateTime? now}) {
     final current = now ?? tz.TZDateTime.now(tz.local);
-    var scheduled = tz.TZDateTime(
-        tz.local, current.year, current.month, current.day, hour, minute);
+    var scheduled = tz.TZDateTime(tz.local, current.year, current.month, current.day, hour, minute);
     if (!scheduled.isAfter(current)) {
       scheduled = scheduled.add(const Duration(days: 1));
     }

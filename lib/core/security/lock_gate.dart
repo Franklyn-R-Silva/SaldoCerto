@@ -10,9 +10,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 
 // Project imports:
-import '../../l10n/app_localizations.dart';
-import '../logging/app_logger.dart';
-import 'app_lock_provider.dart';
+import 'package:saldocerto/core/logging/app_logger.dart';
+import 'package:saldocerto/core/security/app_lock_provider.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// Wraps the whole app (via `MaterialApp.router`'s `builder:`) and, when the
 /// user has enabled the app lock, covers the UI with an opaque overlay that
@@ -31,8 +31,7 @@ class LockGate extends ConsumerStatefulWidget {
   ConsumerState<LockGate> createState() => _LockGateState();
 }
 
-class _LockGateState extends ConsumerState<LockGate>
-    with WidgetsBindingObserver {
+class _LockGateState extends ConsumerState<LockGate> with WidgetsBindingObserver {
   final _auth = LocalAuthentication();
 
   /// True while the overlay is shown and content must stay hidden.
@@ -85,10 +84,7 @@ class _LockGateState extends ConsumerState<LockGate>
     _authenticating = true;
     final l10n = AppLocalizations.of(context);
     try {
-      final ok = await _auth.authenticate(
-        localizedReason: l10n.lockScreenPrompt,
-        persistAcrossBackgrounding: true,
-      );
+      final ok = await _auth.authenticate(localizedReason: l10n.lockScreenPrompt, persistAcrossBackgrounding: true);
       if (ok && mounted) setState(() => _locked = false);
     } on PlatformException catch (e, s) {
       log.w('Biometric authentication failed', error: e, stackTrace: s);
@@ -104,8 +100,7 @@ class _LockGateState extends ConsumerState<LockGate>
     return Stack(
       children: [
         widget.child,
-        if (enabled && _locked)
-          _LockOverlay(onUnlock: () => unawaited(_authenticate())),
+        if (enabled && _locked) _LockOverlay(onUnlock: () => unawaited(_authenticate())),
       ],
     );
   }
@@ -126,19 +121,11 @@ class _LockOverlay extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.lock_rounded,
-              size: 64,
-              color: theme.colorScheme.primary,
-            ),
+            Icon(Icons.lock_rounded, size: 64, color: theme.colorScheme.primary),
             const SizedBox(height: 24),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: Text(
-                l10n.lockScreenPrompt,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge,
-              ),
+              child: Text(l10n.lockScreenPrompt, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
             ),
             const SizedBox(height: 24),
             FilledButton.icon(

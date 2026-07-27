@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
-import '../error/failure.dart';
+import 'package:saldocerto/core/error/failure.dart';
 
 /// The shared Supabase client. `Supabase.initialize` runs once in `main()`.
 final supabaseClientProvider = Provider<SupabaseClient>((ref) {
@@ -15,8 +15,7 @@ final supabaseClientProvider = Provider<SupabaseClient>((ref) {
 String requireUserId(SupabaseClient client) {
   final user = client.auth.currentUser;
   if (user == null) {
-    throw const AuthFailure(
-        'Sessão expirada. Entre novamente.', FailureCode.authSessionExpired);
+    throw const AuthFailure('Sessão expirada. Entre novamente.', FailureCode.authSessionExpired);
   }
   return user.id;
 }

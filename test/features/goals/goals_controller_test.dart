@@ -8,11 +8,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:saldocerto/core/formatting/month_range.dart';
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
 import 'package:saldocerto/features/budget/data/category_repository.dart';
+import 'package:saldocerto/features/goals/application/goals_controller.dart';
 import 'package:saldocerto/features/goals/data/goals_repository.dart';
-import 'package:saldocerto/features/goals/domain/savings_goal.dart';
-import 'package:saldocerto/features/goals/presentation/goals_controller.dart';
+import 'package:saldocerto/features/goals/domain/models/savings_goal.dart';
 import 'package:saldocerto/features/transactions/data/transaction_repository.dart';
-import 'package:saldocerto/features/transactions/domain/transaction.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
 
 class _MockGoalsRepo extends Mock implements GoalsRepository {}
 

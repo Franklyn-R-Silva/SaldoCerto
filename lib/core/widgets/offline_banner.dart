@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
-import '../../app/theme/app_theme.dart';
-import '../../l10n/app_localizations.dart';
-import '../offline/connectivity_provider.dart';
-import '../offline/sync_controller.dart';
+import 'package:saldocerto/app/theme/app_theme.dart';
+import 'package:saldocerto/core/offline/connectivity_provider.dart';
+import 'package:saldocerto/core/offline/sync_controller.dart';
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// A slim strip shown under the app bar while the device is offline (or while
 /// queued changes are still syncing), reassuring the user their data is the
@@ -51,8 +51,7 @@ class OfflineBanner extends ConsumerWidget {
               child: SafeArea(
                 bottom: false,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                   child: Row(
                     children: [
                       Icon(icon, size: 18, color: AppColors.warning),
@@ -60,10 +59,7 @@ class OfflineBanner extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           message,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(fontWeight: FontWeight.w600),
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],

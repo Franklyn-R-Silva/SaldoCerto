@@ -8,8 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 
 // Project imports:
-import '../../core/formatting/formatters.dart';
-import '../../core/logging/app_logger.dart';
+import 'package:saldocerto/core/formatting/formatters.dart';
+import 'package:saldocerto/core/logging/app_logger.dart';
 
 /// Pushes the current month's balance ("saldo") to the Android home-screen
 /// widget. Best-effort and fully self-contained: it is a no-op on any platform
@@ -30,22 +30,13 @@ class SaldoHomeWidget {
   static bool get _supported => !kIsWeb && Platform.isAndroid;
 
   /// Writes the balance + month label and asks the widget to redraw.
-  static Future<void> push({
-    required double remaining,
-    required DateTime month,
-    required String saldoLabel,
-  }) async {
+  static Future<void> push({required double remaining, required DateTime month, required String saldoLabel}) async {
     if (!_supported) return;
     try {
-      await HomeWidget.saveWidgetData<String>(
-          _kValue, Formatters.money(remaining));
-      await HomeWidget.saveWidgetData<String>(
-          _kMonth, Formatters.monthYear(month));
+      await HomeWidget.saveWidgetData<String>(_kValue, Formatters.money(remaining));
+      await HomeWidget.saveWidgetData<String>(_kMonth, Formatters.monthYear(month));
       await HomeWidget.saveWidgetData<String>(_kLabel, saldoLabel);
-      await HomeWidget.updateWidget(
-        androidName: 'SaldoWidgetProvider',
-        qualifiedAndroidName: _androidProvider,
-      );
+      await HomeWidget.updateWidget(androidName: 'SaldoWidgetProvider', qualifiedAndroidName: _androidProvider);
     } catch (e) {
       // Missing plugin (web), no widget placed, or a native hiccup — non-fatal.
       log.d('Home widget update skipped: $e');

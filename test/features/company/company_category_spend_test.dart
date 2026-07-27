@@ -2,10 +2,11 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:saldocerto/features/company/domain/company_category.dart';
-import 'package:saldocerto/features/company/domain/company_category_spend.dart';
-import 'package:saldocerto/features/company/domain/company_tx.dart';
-import 'package:saldocerto/features/transactions/domain/transaction.dart'
+import 'package:saldocerto/features/company/domain/models/company_category.dart';
+import 'package:saldocerto/features/company/domain/models/company_category_spend.dart';
+import 'package:saldocerto/features/company/domain/models/company_tx.dart';
+
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart'
     show TxType;
 
 CompanyCategory _cat(String id, String name, {double? limit}) => CompanyCategory(

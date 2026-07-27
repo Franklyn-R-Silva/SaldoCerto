@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Project imports:
-import 'app_theme.dart';
+import 'package:saldocerto/app/theme/app_theme.dart';
 
 /// Preset accent (seed) colors a Pro user can pick from. The first is the
 /// default brand green.
@@ -23,8 +23,7 @@ const kAccentColors = <int>[
 /// The app's accent (seed) color, driving the whole Material color scheme.
 /// Persisted locally. Only Pro users can change it (the UI gates that); a
 /// non-Pro user simply keeps the default.
-final accentColorProvider =
-    NotifierProvider<AccentColorController, Color>(AccentColorController.new);
+final accentColorProvider = NotifierProvider<AccentColorController, Color>(AccentColorController.new);
 
 class AccentColorController extends Notifier<Color> {
   static const _key = 'accent_color';

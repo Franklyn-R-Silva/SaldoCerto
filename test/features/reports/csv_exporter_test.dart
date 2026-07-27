@@ -7,9 +7,9 @@ import 'package:intl/date_symbol_data_local.dart';
 
 // Project imports:
 import 'package:saldocerto/core/formatting/formatters.dart';
-import 'package:saldocerto/features/budget/domain/category.dart';
+import 'package:saldocerto/features/budget/domain/models/category.dart';
 import 'package:saldocerto/features/reports/data/csv_exporter.dart';
-import 'package:saldocerto/features/transactions/domain/transaction.dart';
+import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
 Tx _tx({

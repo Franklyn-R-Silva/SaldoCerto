@@ -6,10 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 // Project imports:
-import '../../core/supabase/supabase_providers.dart';
-import '../../features/auth/presentation/login_screen.dart';
-import '../../features/auth/presentation/signup_screen.dart';
-import '../../features/home/presentation/home_gate.dart';
+import 'package:saldocerto/core/supabase/supabase_providers.dart';
+import 'package:saldocerto/features/auth/presentation/screens/login_screen.dart';
+import 'package:saldocerto/features/auth/presentation/screens/signup_screen.dart';
+import 'package:saldocerto/features/home/presentation/screens/home_gate.dart';
 
 class AppRoutes {
   const AppRoutes._();
@@ -30,8 +30,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: AppRoutes.home,
     refreshListenable: refresh,
     redirect: (context, state) {
-      final loggedIn =
-          ref.read(supabaseClientProvider).auth.currentUser != null;
+      final loggedIn = ref.read(supabaseClientProvider).auth.currentUser != null;
       final loc = state.matchedLocation;
       final onAuthPage = loc == AppRoutes.login || loc == AppRoutes.signup;
 
@@ -40,18 +39,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: AppRoutes.login,
-        builder: (context, state) => const LoginScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.signup,
-        builder: (context, state) => const SignupScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.home,
-        builder: (context, state) => const HomeGate(),
-      ),
+      GoRoute(path: AppRoutes.login, builder: (context, state) => const LoginScreen()),
+      GoRoute(path: AppRoutes.signup, builder: (context, state) => const SignupScreen()),
+      GoRoute(path: AppRoutes.home, builder: (context, state) => const HomeGate()),
     ],
   );
 });
