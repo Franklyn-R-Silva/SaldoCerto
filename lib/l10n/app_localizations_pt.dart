@@ -3527,5 +3527,44 @@ class AppLocalizationsPt extends AppLocalizations {
   String get companyOnlyOwnerEdit => 'Apenas o proprietário ou administrador pode editar os dados da empresa.';
 
   @override
+  String get companyRecurringNew => 'Nova recorrência';
+
+  @override
+  String get companyRecurringNameLabel => 'Nome';
+
+  @override
+  String get companyRecurringEmpty => 'Nenhuma conta recorrente ainda.';
+
+  @override
+  String get companyRecurringDueDay => 'Dia de vencimento';
+
+  @override
+  String get companyRecurringGenerate => 'Gerar lançamentos do mês';
+
+  @override
+  String get companyRecurringNothing => 'Nada a gerar neste mês.';
+
+  @override
+  String get companyRecurringGeneratedOk => 'Lançamentos do mês gerados.';
+
+  @override
+  String get companyDreTitle => 'DRE (gerencial)';
+
+  @override
+  String get companyDreGrossRevenue => 'Receita bruta';
+
+  @override
+  String get companyDreExpenses => 'Despesas';
+
+  @override
+  String get companyDreResult => 'Resultado';
+
+  @override
+  String get companyDreEmpty => 'Sem lançamentos no mês.';
+
+  @override
+  String get companyDreTaxNote => 'Impostos não deduzidos — estimativa no painel da empresa.';
+
+  @override
   String get cancel => 'Cancelar';
 }

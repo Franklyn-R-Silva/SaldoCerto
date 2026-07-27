@@ -1092,5 +1092,18 @@
   "companyComingSoon": "Próximamente",
   "companySettingsSaved": "Empresa actualizada.",
   "companyOnlyOwnerEdit": "Solo el propietario o un administrador puede editar los datos de la empresa.",
+  "companyRecurringNew": "Nuevo recurrente",
+  "companyRecurringNameLabel": "Nombre",
+  "companyRecurringEmpty": "Aún no hay cuentas recurrentes.",
+  "companyRecurringDueDay": "Día de vencimiento",
+  "companyRecurringGenerate": "Generar movimientos del mes",
+  "companyRecurringNothing": "Nada que generar este mes.",
+  "companyRecurringGeneratedOk": "Movimientos del mes generados.",
+  "companyDreTitle": "Estado de resultados (gerencial)",
+  "companyDreGrossRevenue": "Ingresos brutos",
+  "companyDreExpenses": "Gastos",
+  "companyDreResult": "Resultado",
+  "companyDreEmpty": "Sin movimientos este mes.",
+  "companyDreTaxNote": "Impuestos no deducidos — ver la estimación en el panel de la empresa.",
   "cancel": "Cancelar"
 }

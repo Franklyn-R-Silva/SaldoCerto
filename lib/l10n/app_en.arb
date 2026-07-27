@@ -1092,5 +1092,18 @@
   "companyComingSoon": "Coming soon",
   "companySettingsSaved": "Company updated.",
   "companyOnlyOwnerEdit": "Only the owner or an admin can edit the company details.",
+  "companyRecurringNew": "New recurring bill",
+  "companyRecurringNameLabel": "Name",
+  "companyRecurringEmpty": "No recurring bills yet.",
+  "companyRecurringDueDay": "Due day",
+  "companyRecurringGenerate": "Generate this month's entries",
+  "companyRecurringNothing": "Nothing to generate this month.",
+  "companyRecurringGeneratedOk": "This month's entries generated.",
+  "companyDreTitle": "Income statement (managerial)",
+  "companyDreGrossRevenue": "Gross revenue",
+  "companyDreExpenses": "Expenses",
+  "companyDreResult": "Result",
+  "companyDreEmpty": "No entries this month.",
+  "companyDreTaxNote": "Taxes not deducted — see the estimate on the company panel.",
   "cancel": "Cancel"
 }

@@ -6375,6 +6375,84 @@ abstract class AppLocalizations {
   /// **'Apenas o proprietário ou administrador pode editar os dados da empresa.'**
   String get companyOnlyOwnerEdit;
 
+  /// No description provided for @companyRecurringNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova recorrência'**
+  String get companyRecurringNew;
+
+  /// No description provided for @companyRecurringNameLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get companyRecurringNameLabel;
+
+  /// No description provided for @companyRecurringEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma conta recorrente ainda.'**
+  String get companyRecurringEmpty;
+
+  /// No description provided for @companyRecurringDueDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia de vencimento'**
+  String get companyRecurringDueDay;
+
+  /// No description provided for @companyRecurringGenerate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerar lançamentos do mês'**
+  String get companyRecurringGenerate;
+
+  /// No description provided for @companyRecurringNothing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada a gerar neste mês.'**
+  String get companyRecurringNothing;
+
+  /// No description provided for @companyRecurringGeneratedOk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lançamentos do mês gerados.'**
+  String get companyRecurringGeneratedOk;
+
+  /// No description provided for @companyDreTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'DRE (gerencial)'**
+  String get companyDreTitle;
+
+  /// No description provided for @companyDreGrossRevenue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receita bruta'**
+  String get companyDreGrossRevenue;
+
+  /// No description provided for @companyDreExpenses.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesas'**
+  String get companyDreExpenses;
+
+  /// No description provided for @companyDreResult.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resultado'**
+  String get companyDreResult;
+
+  /// No description provided for @companyDreEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem lançamentos no mês.'**
+  String get companyDreEmpty;
+
+  /// No description provided for @companyDreTaxNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Impostos não deduzidos — estimativa no painel da empresa.'**
+  String get companyDreTaxNote;
+
   /// No description provided for @cancel.
   ///
   /// In pt, this message translates to:
