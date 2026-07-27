@@ -142,6 +142,8 @@ class CompanyTransactionRepository {
     TxType type = TxType.expense,
     DateTime? dueDate,
     CompanyTxStatus status = CompanyTxStatus.settled,
+    PaymentMethod? paymentMethod,
+    bool isProLabore = false,
   }) {
     return _gateway.insert(
       kEntityCompanyTransactions,
@@ -156,6 +158,8 @@ class CompanyTransactionRepository {
         type: type,
         dueDate: dueDate,
         status: status,
+        paymentMethod: paymentMethod,
+        isProLabore: isProLabore,
       ),
     );
   }
@@ -170,6 +174,8 @@ class CompanyTransactionRepository {
     required TxType type,
     DateTime? dueDate,
     CompanyTxStatus status = CompanyTxStatus.settled,
+    PaymentMethod? paymentMethod,
+    bool isProLabore = false,
   }) {
     return _gateway.update(kEntityCompanyTransactions, _uid, id, {
       'category_id': categoryId,
@@ -179,6 +185,8 @@ class CompanyTransactionRepository {
       'type': type.name,
       'due_date': dueDate != null ? Formatters.isoDate(dueDate) : null,
       'status': status.name,
+      'payment_method': paymentMethod?.name,
+      'is_pro_labore': isProLabore,
     });
   }
 

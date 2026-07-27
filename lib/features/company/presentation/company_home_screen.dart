@@ -27,6 +27,7 @@ class CompanyHomeScreen extends ConsumerWidget {
     final expense = ref.watch(companyExpenseProvider);
     final net = ref.watch(companyNetProvider);
     final margin = ref.watch(companyMarginProvider);
+    final proLabore = ref.watch(companyProLaboreProvider);
     final billing = ref.watch(companyBillingProvider);
     final pending = ref.watch(companyPendingProvider).asData?.value ?? const [];
     final aging = ref.watch(companyAgingProvider);
@@ -37,7 +38,8 @@ class CompanyHomeScreen extends ConsumerWidget {
       children: [
         const CompanyMonthBar(),
         const SizedBox(height: AppSpacing.md),
-        _CashFlowCard(income: income, expense: expense, net: net),
+        _CashFlowCard(
+            income: income, expense: expense, net: net, proLabore: proLabore),
         const SizedBox(height: AppSpacing.md),
         _ProfitCard(net: net, margin: margin),
         const SizedBox(height: AppSpacing.md),
@@ -56,10 +58,14 @@ class CompanyHomeScreen extends ConsumerWidget {
 
 class _CashFlowCard extends StatelessWidget {
   const _CashFlowCard(
-      {required this.income, required this.expense, required this.net});
+      {required this.income,
+      required this.expense,
+      required this.net,
+      this.proLabore = 0});
   final double income;
   final double expense;
   final double net;
+  final double proLabore;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +87,14 @@ class _CashFlowCard extends StatelessWidget {
                 label: l10n.companyOutflows,
                 value: expense,
                 color: AppColors.expense),
+            if (proLabore > 0)
+              Padding(
+                padding: const EdgeInsets.only(left: AppSpacing.md),
+                child: _Line(
+                    label: l10n.companyProLaboreIncluded,
+                    value: proLabore,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
             const Divider(height: AppSpacing.lg),
             _Line(
               label: l10n.companyOperatingBalance,

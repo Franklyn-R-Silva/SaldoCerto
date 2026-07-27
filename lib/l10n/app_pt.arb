@@ -1194,5 +1194,9 @@
   "companyDreTaxNote": "Impostos não deduzidos — estimativa no painel da empresa.",
   "companyCnaeLabel": "CNAE (opcional)",
   "companyMonthlyDas": "DAS mensal (estimativa)",
+  "companyPaymentMethod": "Forma de pagamento",
+  "companyPaymentNone": "Não informar",
+  "companyProLabore": "Pró-labore",
+  "companyProLaboreIncluded": "Pró-labore (incluído)",
   "cancel": "Cancelar"
 }
