@@ -28,7 +28,14 @@ const double _kExpandedWidth = 300;
 /// rail where groups open as flyouts. The collapse state is a device-wide UI
 /// preference (see [drawerCollapsedProvider]).
 class AppDrawer extends ConsumerStatefulWidget {
-  const AppDrawer({super.key});
+  const AppDrawer({super.key, this.sectionsBuilder});
+
+  /// Supplies the drawer's menu entries. Defaults to the personal
+  /// [buildDrawerSections]; the company shell passes its own builder so the
+  /// chrome (header, search, rail, footer) stays identical between modes and
+  /// only the destinations change — switching modes shows no visible difference.
+  final List<DrawerEntry> Function(
+      BuildContext context, WidgetRef ref, AppLocalizations l10n)? sectionsBuilder;
 
   @override
   ConsumerState<AppDrawer> createState() => _AppDrawerState();
@@ -244,7 +251,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 
   Widget _buildMenu(
       bool collapsed, ColorScheme scheme, AppLocalizations l10n) {
-    final entries = buildDrawerSections(context, ref, l10n);
+    final entries =
+        (widget.sectionsBuilder ?? buildDrawerSections)(context, ref, l10n);
     final selected = ref.watch(drawerSelectedProvider);
 
     // Search mode: flatten to matching links (sections/group headers dropped).
