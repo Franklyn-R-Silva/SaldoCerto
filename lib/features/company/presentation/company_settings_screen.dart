@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/error/error_mapper.dart';
+import '../../../core/session/app_context.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../data/company_repository.dart';
 import '../domain/company.dart';
@@ -91,6 +92,74 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
     }
   }
 
+  /// Owner-only: archives the active company after a type-the-name confirmation,
+  /// then switches back to personal mode. Soft delete — the rows stay in the DB
+  /// but the company vanishes from every member's list via RLS.
+  Future<void> _archive() async {
+    final company = ref.read(activeCompanyProvider);
+    if (company == null) return;
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        // Built once per showDialog; only the inner StatefulBuilder rebuilds on
+        // keystrokes, so the controller (and its text) survives.
+        final controller = TextEditingController();
+        return StatefulBuilder(
+          builder: (context, setLocal) {
+            final matches = controller.text.trim() == company.name;
+            return AlertDialog(
+              icon: const Icon(Icons.warning_amber_rounded,
+                  color: AppColors.expense),
+              title: Text(l10n.companyArchiveConfirmTitle),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.companyArchiveConfirmBody),
+                  const SizedBox(height: AppSpacing.md),
+                  TextField(
+                    controller: controller,
+                    autofocus: true,
+                    decoration: InputDecoration(
+                        labelText: l10n.companyArchiveTypeName(company.name)),
+                    onChanged: (_) => setLocal(() {}),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: Text(l10n.cancel),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.expense),
+                  onPressed: matches
+                      ? () => Navigator.of(dialogContext).pop(true)
+                      : null,
+                  child: Text(l10n.companyArchive),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await ref.read(companyRepositoryProvider).archiveCompany(company.id);
+      ref.read(activeContextProvider.notifier).setPersonal();
+      ref.invalidate(myCompaniesProvider);
+      if (!mounted) return;
+      showSuccessSnackBar(context, l10n.companyArchived);
+      Navigator.of(context).pop();
+    } catch (e) {
+      if (!mounted) return;
+      showErrorSnackBar(context, localizeError(context, e));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -157,6 +226,26 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2))
                 : Text(l10n.companySave),
           ),
+          // Owner-only danger zone: archive (soft delete) the company.
+          if (_role == CompanyRole.owner) ...[
+            const SizedBox(height: AppSpacing.xl),
+            const Divider(),
+            Text(
+              l10n.companyDangerZone,
+              style: Theme.of(context)
+                  .textTheme
+                  .labelLarge
+                  ?.copyWith(color: AppColors.expense),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.expense),
+              onPressed: _archive,
+              icon: const Icon(Icons.archive_rounded),
+              label: Text(l10n.companyArchive),
+            ),
+          ],
         ],
       ),
     );

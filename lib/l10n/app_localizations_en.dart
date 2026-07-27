@@ -3287,6 +3287,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyTabManage => 'Manage';
 
   @override
+  String get companyTabCalendar => 'Calendar';
+
+  @override
+  String get companyAssistant => 'Assistant';
+
+  @override
   String get companyNoneTitle => 'No company yet';
 
   @override
@@ -3612,6 +3618,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get companyCashFlowNote => 'Estimate based on pending entries.';
+
+  @override
+  String get companyAssistantHint => 'Ask about the company…';
+
+  @override
+  String get companyAssistantError => 'I couldn\'t answer right now. Try again.';
+
+  @override
+  String get companyAssistantEmpty => 'Ask about the company\'s cash, bills and expenses.';
+
+  @override
+  String get companyAssistantQ1 => 'What\'s this month\'s result?';
+
+  @override
+  String get companyAssistantQ2 => 'How much do I owe?';
+
+  @override
+  String get companyAssistantQ3 => 'How much am I owed?';
+
+  @override
+  String get companyAssistantQ4 => 'What are my biggest expenses?';
+
+  @override
+  String get companyArchive => 'Archive company';
+
+  @override
+  String get companyDangerZone => 'Danger zone';
+
+  @override
+  String get companyArchiveConfirmTitle => 'Archive company?';
+
+  @override
+  String get companyArchiveConfirmBody =>
+      'The company will disappear from every participant\'s list. The data is preserved, but access ends.';
+
+  @override
+  String companyArchiveTypeName(String name) {
+    return 'Type \"$name\" to confirm';
+  }
+
+  @override
+  String get companyArchived => 'Company archived.';
 
   @override
   String get cancel => 'Cancel';

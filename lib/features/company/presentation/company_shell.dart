@@ -16,10 +16,10 @@ import '../../settings/presentation/premium_screen.dart';
 import '../../transactions/domain/transaction.dart' show TxType;
 import '../domain/company_category.dart';
 import '../domain/company_tx.dart';
+import 'company_calendar_screen.dart';
 import 'company_categories_controller.dart';
 import 'company_drawer.dart';
 import 'company_home_screen.dart';
-import 'company_members_screen.dart';
 import 'company_month_bar.dart';
 import 'company_providers.dart';
 import 'mode_switch_button.dart';
@@ -70,7 +70,7 @@ class _CompanyShellState extends ConsumerState<CompanyShell> {
       l10n.companyTabHome,
       l10n.companyTabEntries,
       l10n.companyTabPayablesFull,
-      l10n.companyTabManage,
+      l10n.companyTabCalendar,
     ];
     return Scaffold(
       drawer: const CompanyDrawer(),
@@ -79,16 +79,14 @@ class _CompanyShellState extends ConsumerState<CompanyShell> {
             style: const TextStyle(fontWeight: FontWeight.w700)),
         actions: const [ModeSwitchButton()],
       ),
-      floatingActionButton: _index < 3
-          ? FloatingActionButton(
-              onPressed: () => showCompanyEntrySheet(context),
-              child: const Icon(Icons.add_rounded),
-            )
-          : null,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => showCompanyEntrySheet(context),
+        child: const Icon(Icons.add_rounded),
+      ),
       body: switch (_index) {
         1 => const _EntriesList(),
         2 => const _PendingList(),
-        3 => const CompanyMembersScreen(),
+        3 => const CompanyCalendarScreen(),
         _ => const CompanyHomeScreen(),
       },
       bottomNavigationBar: NavigationBar(
@@ -105,8 +103,8 @@ class _CompanyShellState extends ConsumerState<CompanyShell> {
               icon: const Icon(Icons.event_note_rounded),
               label: l10n.companyTabPayables),
           NavigationDestination(
-              icon: const Icon(Icons.groups_rounded),
-              label: l10n.companyTabManage),
+              icon: const Icon(Icons.calendar_month_rounded),
+              label: l10n.companyTabCalendar),
         ],
       ),
     );

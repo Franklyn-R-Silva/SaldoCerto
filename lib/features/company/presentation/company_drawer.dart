@@ -9,6 +9,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/session/app_context.dart';
 import '../domain/company.dart';
+import 'company_assistant_screen.dart';
 import 'company_categories_screen.dart';
 import 'company_members_screen.dart';
 import 'company_providers.dart';
@@ -40,6 +41,11 @@ class CompanyDrawer extends ConsumerWidget {
           children: [
             _Header(company: company),
             const SizedBox(height: AppSpacing.xs),
+            _NavTile(
+              icon: Icons.smart_toy_rounded,
+              label: l10n.companyAssistant,
+              onTap: () => _push(context, const CompanyAssistantScreen()),
+            ),
             _NavTile(
               icon: Icons.category_rounded,
               label: l10n.companyCategories,

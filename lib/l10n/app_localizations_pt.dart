@@ -3292,6 +3292,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get companyTabManage => 'Gestão';
 
   @override
+  String get companyTabCalendar => 'Calendário';
+
+  @override
+  String get companyAssistant => 'Assistente';
+
+  @override
   String get companyNoneTitle => 'Nenhuma empresa ainda';
 
   @override
@@ -3617,6 +3623,48 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get companyCashFlowNote => 'Estimativa com base nos lançamentos pendentes.';
+
+  @override
+  String get companyAssistantHint => 'Pergunte sobre a empresa…';
+
+  @override
+  String get companyAssistantError => 'Não consegui responder agora. Tente de novo.';
+
+  @override
+  String get companyAssistantEmpty => 'Pergunte sobre o caixa, as contas e os gastos da empresa.';
+
+  @override
+  String get companyAssistantQ1 => 'Qual o resultado do mês?';
+
+  @override
+  String get companyAssistantQ2 => 'Quanto tenho a pagar?';
+
+  @override
+  String get companyAssistantQ3 => 'Quanto tenho a receber?';
+
+  @override
+  String get companyAssistantQ4 => 'Quais meus maiores gastos?';
+
+  @override
+  String get companyArchive => 'Arquivar empresa';
+
+  @override
+  String get companyDangerZone => 'Zona de perigo';
+
+  @override
+  String get companyArchiveConfirmTitle => 'Arquivar empresa?';
+
+  @override
+  String get companyArchiveConfirmBody =>
+      'A empresa sairá das listas de todos os participantes. Os dados são preservados, mas o acesso é encerrado.';
+
+  @override
+  String companyArchiveTypeName(String name) {
+    return 'Digite \"$name\" para confirmar';
+  }
+
+  @override
+  String get companyArchived => 'Empresa arquivada.';
 
   @override
   String get cancel => 'Cancelar';

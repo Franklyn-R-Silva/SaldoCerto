@@ -5925,6 +5925,18 @@ abstract class AppLocalizations {
   /// **'Gestão'**
   String get companyTabManage;
 
+  /// No description provided for @companyTabCalendar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Calendário'**
+  String get companyTabCalendar;
+
+  /// No description provided for @companyAssistant.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assistente'**
+  String get companyAssistant;
+
   /// No description provided for @companyNoneTitle.
   ///
   /// In pt, this message translates to:
@@ -6554,6 +6566,84 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Estimativa com base nos lançamentos pendentes.'**
   String get companyCashFlowNote;
+
+  /// No description provided for @companyAssistantHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pergunte sobre a empresa…'**
+  String get companyAssistantHint;
+
+  /// No description provided for @companyAssistantError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não consegui responder agora. Tente de novo.'**
+  String get companyAssistantError;
+
+  /// No description provided for @companyAssistantEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pergunte sobre o caixa, as contas e os gastos da empresa.'**
+  String get companyAssistantEmpty;
+
+  /// No description provided for @companyAssistantQ1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qual o resultado do mês?'**
+  String get companyAssistantQ1;
+
+  /// No description provided for @companyAssistantQ2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto tenho a pagar?'**
+  String get companyAssistantQ2;
+
+  /// No description provided for @companyAssistantQ3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quanto tenho a receber?'**
+  String get companyAssistantQ3;
+
+  /// No description provided for @companyAssistantQ4.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quais meus maiores gastos?'**
+  String get companyAssistantQ4;
+
+  /// No description provided for @companyArchive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arquivar empresa'**
+  String get companyArchive;
+
+  /// No description provided for @companyDangerZone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Zona de perigo'**
+  String get companyDangerZone;
+
+  /// No description provided for @companyArchiveConfirmTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arquivar empresa?'**
+  String get companyArchiveConfirmTitle;
+
+  /// No description provided for @companyArchiveConfirmBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'A empresa sairá das listas de todos os participantes. Os dados são preservados, mas o acesso é encerrado.'**
+  String get companyArchiveConfirmBody;
+
+  /// No description provided for @companyArchiveTypeName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite \"{name}\" para confirmar'**
+  String companyArchiveTypeName(String name);
+
+  /// No description provided for @companyArchived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Empresa arquivada.'**
+  String get companyArchived;
 
   /// No description provided for @cancel.
   ///
