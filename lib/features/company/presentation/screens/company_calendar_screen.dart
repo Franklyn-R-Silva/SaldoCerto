@@ -113,13 +113,25 @@ class _CompanyCalendarScreenState extends ConsumerState<CompanyCalendarScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    l10n.calendarDayHeader(day.day, Formatters.monthYear(day).split(' ').first),
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  Flexible(
+                    child: Text(
+                      l10n.calendarDayHeader(day.day, Formatters.monthYear(day).split(' ').first),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                    ),
                   ),
-                  Text(
-                    l10n.calendarDaySummary(settledForDay.length, dueForDay.length + billsForDay.length),
-                    style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                  const SizedBox(width: AppSpacing.sm),
+                  // Mirrors the personal calendar: both sides shrink rather
+                  // than overflow when the pt-BR summary runs long.
+                  Flexible(
+                    child: Text(
+                      l10n.calendarDaySummary(settledForDay.length, dueForDay.length + billsForDay.length),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
                   ),
                 ],
               ),

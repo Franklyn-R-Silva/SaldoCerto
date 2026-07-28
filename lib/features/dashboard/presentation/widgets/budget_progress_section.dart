@@ -50,9 +50,16 @@ class _BudgetProgressSectionState extends ConsumerState<BudgetProgressSection> {
           children: [
             Icon(Icons.donut_large_rounded, size: 20, color: theme.colorScheme.primary),
             const SizedBox(width: AppSpacing.sm),
-            Text(
-              l10n.dashboardBudgetsByCategory,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            // Expanded (as in the spending-pie header) so a long title — a
+            // large text scale, or a longer translation — ellipsizes instead
+            // of pushing the info hint off the screen.
+            Expanded(
+              child: Text(
+                l10n.dashboardBudgetsByCategory,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
             ),
             const SizedBox(width: 6),
             InfoHint(title: l10n.infoBudgetsByCategoryTitle, message: l10n.infoBudgetsByCategoryBody, size: 16),
@@ -124,26 +131,35 @@ class _BudgetTile extends ConsumerWidget {
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  AnimatedSwitcher(
-                    duration: AppMotion.slow,
-                    child: isPrivate
-                        ? Text(
-                            Formatters.masked(),
-                            key: ValueKey('hidden_budget_${cat.id}'),
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: over ? AppColors.expense : null,
-                            ),
-                          )
-                        : AnimatedNumber(
-                            key: ValueKey('visible_budget_${cat.id}'),
-                            value: spend.spent,
-                            formatter: Formatters.money,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: over ? AppColors.expense : null,
-                            ),
-                          ),
+                  // Scale the amount down instead of letting it overflow: a
+                  // six-figure total at a large accessibility text scale is
+                  // wider than the row, and an ellipsized amount is unreadable.
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: AnimatedSwitcher(
+                        duration: AppMotion.slow,
+                        child: isPrivate
+                            ? Text(
+                                Formatters.masked(),
+                                key: ValueKey('hidden_budget_${cat.id}'),
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: over ? AppColors.expense : null,
+                                ),
+                              )
+                            : AnimatedNumber(
+                                key: ValueKey('visible_budget_${cat.id}'),
+                                value: spend.spent,
+                                formatter: Formatters.money,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: over ? AppColors.expense : null,
+                                ),
+                              ),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -167,15 +183,23 @@ class _BudgetTile extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      // Show the EFFECTIVE budget (limit + rollover), not the
-                      // bare limit: the bar and "% used" are measured against
-                      // `available`, so the label must match or the percentage
-                      // can't be verified (e.g. 70% shown against a "R$ 500"
-                      // label whose real ceiling is R$ 650).
-                      l10n.dashboardLimit(isPrivate ? Formatters.masked() : Formatters.money(spend.available)),
-                      style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                    // The limit is the secondary figure here (the spent amount
+                    // is shown above), so it yields space to the percentage
+                    // rather than pushing the row past the card edge.
+                    Flexible(
+                      child: Text(
+                        // Show the EFFECTIVE budget (limit + rollover), not the
+                        // bare limit: the bar and "% used" are measured against
+                        // `available`, so the label must match or the percentage
+                        // can't be verified (e.g. 70% shown against a "R$ 500"
+                        // label whose real ceiling is R$ 650).
+                        l10n.dashboardLimit(isPrivate ? Formatters.masked() : Formatters.money(spend.available)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                      ),
                     ),
+                    const SizedBox(width: AppSpacing.sm),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
