@@ -68,7 +68,7 @@ void main() {
     });
   });
 
-  test('copyWith(clearPeriod) drops the period', () {
+  test('copyWith(clearPeriod) drops the end but keeps the start month', () {
     final b = RecurringBill(
       id: 'b1',
       categoryId: null,
@@ -80,8 +80,12 @@ void main() {
       totalMonths: 12,
     );
     final permanent = b.copyWith(clearPeriod: true);
-    expect(permanent.startMonth, isNull);
+    // Vira permanente: deixa de expirar, mas segue vigente desde jan/2026 —
+    // zerar o início a faria contar em meses anteriores à sua criação.
+    expect(permanent.startMonth, DateTime(2026, 1, 1));
     expect(permanent.totalMonths, isNull);
     expect(permanent.isPeriod, isFalse);
+    expect(permanent.isActiveInMonth(DateTime(2025, 12, 1)), isFalse);
+    expect(permanent.isActiveInMonth(DateTime(2027, 6, 1)), isTrue);
   });
 }

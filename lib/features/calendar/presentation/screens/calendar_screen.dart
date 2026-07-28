@@ -183,16 +183,28 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> with ScreenTuto
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        l10n.calendarDayHeader(
-                          _selectedDate!.day,
-                          Formatters.monthYear(_selectedDate!).split(' ').first,
+                      Flexible(
+                        child: Text(
+                          l10n.calendarDayHeader(
+                            _selectedDate!.day,
+                            Formatters.monthYear(_selectedDate!).split(' ').first,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                         ),
-                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                       ),
-                      Text(
-                        l10n.calendarDaySummary(txsForDay.length, billsForDay.length),
-                        style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                      const SizedBox(width: AppSpacing.sm),
+                      // The summary ("3 lançamentos · 2 contas") is long in
+                      // pt-BR; both sides shrink instead of overflowing.
+                      Flexible(
+                        child: Text(
+                          l10n.calendarDaySummary(txsForDay.length, billsForDay.length),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                        ),
                       ),
                     ],
                   ),

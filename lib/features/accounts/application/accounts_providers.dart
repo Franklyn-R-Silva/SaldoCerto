@@ -127,12 +127,39 @@ class CardStatusInfo {
 /// while purchases still land on it (on/before its closing date); once it
 /// closes it stays "closed" until the due date passes, after which next month's
 /// invoice becomes the open one. All day counts are >= 0.
+///
+/// [dueDate] is always the invoice the user actually OWES next, which is not
+/// necessarily the one currently accumulating: when `dueDay <= closingDay` the
+/// due date rolls into the following month, so an already-closed invoice stays
+/// unpaid while a newer one is open (see the previous-cycle check below).
 CardStatusInfo? cardStatusNow(Account card, DateTime today) {
   if (!card.isCard || card.closingDay == null || card.dueDay == null) {
     return null;
   }
   final t = DateTime(today.year, today.month, today.day);
   final thisCycle = cardCycleFor(card, DateTime(t.year, t.month));
+  final prevCycle = cardCycleFor(card, DateTime(t.year, t.month - 1));
+
+  // The closing date of whichever invoice is accumulating purchases right now.
+  DateTime openClosingDate() => t.isAfter(thisCycle.thisClose)
+      ? cardCycleFor(card, DateTime(t.year, t.month + 1)).thisClose
+      : thisCycle.thisClose;
+
+  // The PREVIOUS invoice closed but its due date hasn't passed — that is the
+  // bill the user owes, even though this month's invoice is already open again.
+  // Card closing on the 25th, due on the 5th: on August 3rd the payment is two
+  // days away while August's invoice keeps accumulating. Checking only the
+  // current cycle would report "open, due Sep 5" and hide the Aug 5 payment.
+  if (t.isAfter(prevCycle.thisClose) && !t.isAfter(prevCycle.dueDate)) {
+    final closing = openClosingDate();
+    return CardStatusInfo(
+      status: CardStatus.closed,
+      closingDate: closing,
+      dueDate: prevCycle.dueDate,
+      daysToClose: closing.difference(t).inDays,
+      daysToDue: prevCycle.dueDate.difference(t).inDays,
+    );
+  }
 
   // Still accumulating on this month's invoice → open.
   if (!t.isAfter(thisCycle.thisClose)) {

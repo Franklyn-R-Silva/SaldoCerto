@@ -100,14 +100,22 @@ class CompanyRecurringScreen extends ConsumerWidget {
                     final color = b.isIncome ? AppColors.income : AppColors.expense;
                     return ListTile(
                       leading: Icon(b.isIncome ? Icons.south_west_rounded : Icons.north_east_rounded, color: color),
-                      title: Text(b.name),
+                      title: Text(b.name, maxLines: 1, overflow: TextOverflow.ellipsis),
                       subtitle: Text('${l10n.companyRecurringDueDay}: ${b.dueDay}'),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            Formatters.money(b.amount),
-                            style: TextStyle(color: color, fontWeight: FontWeight.w600),
+                          // The trailing slot is width-constrained; scale a long
+                          // amount down so it can't overflow next to the switch.
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                Formatters.money(b.amount),
+                                style: TextStyle(color: color, fontWeight: FontWeight.w600),
+                              ),
+                            ),
                           ),
                           const SizedBox(width: AppSpacing.sm),
                           Switch(

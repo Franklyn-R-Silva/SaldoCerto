@@ -70,4 +70,36 @@ void main() {
       expect(monthsElapsedFor(DateTime(2027, 1), now), 1);
     });
   });
+
+  group('revenueWindowMonth', () {
+    final now = DateTime(2026, 7, 15);
+
+    test('a finished year reads through December, not the selected month', () {
+      // Regressão: a receita vinha só de jan–mar/2025 enquanto o denominador
+      // era 12, reportando o faturamento de um trimestre como o do ano.
+      expect(revenueWindowMonth(DateTime(2025, 3), now), DateTime(2025, 12));
+    });
+
+    test('the current year keeps the selected month', () {
+      expect(revenueWindowMonth(DateTime(2026, 3), now), DateTime(2026, 3));
+      expect(revenueWindowMonth(DateTime(2026, 12), now), DateTime(2026, 12));
+    });
+
+    test('numerator and denominator span the same months', () {
+      // A invariante que o bug quebrava: a janela lida tem exatamente tantos
+      // meses quanto o divisor da projeção.
+      for (final selected in [
+        DateTime(2025, 3),
+        DateTime(2025, 11),
+        DateTime(2026, 3),
+        DateTime(2026, 7),
+      ]) {
+        expect(
+          revenueWindowMonth(selected, now).month,
+          monthsElapsedFor(selected, now),
+          reason: 'janela e divisor divergem para $selected',
+        );
+      }
+    });
+  });
 }

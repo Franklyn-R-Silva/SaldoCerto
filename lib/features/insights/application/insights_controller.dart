@@ -9,6 +9,7 @@ import 'package:saldocerto/core/formatting/formatters.dart';
 import 'package:saldocerto/features/budget/application/categories_controller.dart';
 import 'package:saldocerto/features/budget/domain/models/budget_method.dart';
 import 'package:saldocerto/features/budget/domain/models/category.dart';
+import 'package:saldocerto/features/dashboard/application/dashboard_providers.dart';
 import 'package:saldocerto/features/profile/data/profile_repository.dart';
 import 'package:saldocerto/features/profile/domain/models/profile.dart';
 import 'package:saldocerto/features/recurring/application/recurring_controller.dart';
@@ -140,6 +141,11 @@ final insightsControllerProvider = Provider<List<InsightCardData>>((ref) {
   final bills = ref.watch(recurringControllerProvider).asData?.value ?? [];
   final profile = ref.watch(profileProvider).asData?.value;
 
+  // O rollover expande o orçamento efetivo da categoria no dashboard; sem ele
+  // aqui, o assistente acusaria "limite estourado" num gasto que o card do
+  // orçamento mostra dentro do limite.
+  final rollover = ref.watch(categoryRolloverProvider).asData?.value ?? const <String, double>{};
+
   return buildInsights(
     month: month,
     now: DateTime.now(),
@@ -147,6 +153,7 @@ final insightsControllerProvider = Provider<List<InsightCardData>>((ref) {
     categories: categories,
     bills: bills,
     profile: profile,
+    rollover: rollover,
   );
 });
 
@@ -161,6 +168,7 @@ List<InsightCardData> buildInsights({
   required List<Category> categories,
   required List<RecurringBill> bills,
   required Profile? profile,
+  Map<String, double> rollover = const {},
 }) {
   final insights = <InsightCardData>[];
 
@@ -168,8 +176,16 @@ List<InsightCardData> buildInsights({
   // (transactions) + active fixed bills, matching the dashboard's
   // categorySpendProvider — otherwise a category funded by a fixed bill would
   // show over budget on the dashboard but never trigger an insight here.
+  //
+  // The comparison base is the EFFECTIVE budget (limit + rollover), the same
+  // `CategorySpend.available` the dashboard bars and `budgetAlertForExpense`
+  // use. Measuring against the bare limit made the assistant contradict the
+  // budget card: leftover carried from last month showed the category inside
+  // its budget there and "limite estourado" here, for the very same spend.
   for (final cat in categories) {
     if (cat.monthlyLimit <= 0) continue;
+    final available = cat.monthlyLimit + (rollover[cat.id] ?? 0);
+    if (available <= 0) continue;
     final txSpent = txs
         .where((t) => t.categoryId == cat.id && t.type == TxType.expense && !t.isTransfer)
         .fold<double>(0, (sum, t) => sum + t.amount);
@@ -178,7 +194,7 @@ List<InsightCardData> buildInsights({
         .fold<double>(0, (sum, b) => sum + b.amount);
     final spent = txSpent + billSpent;
 
-    final ratio = spent / cat.monthlyLimit;
+    final ratio = spent / available;
     if (ratio >= 1.0) {
       insights.add(
         InsightCardData(
@@ -188,7 +204,7 @@ List<InsightCardData> buildInsights({
           icon: Icons.error_outline_rounded,
           categoryName: cat.name,
           amount: Formatters.money(spent),
-          amount2: Formatters.money(cat.monthlyLimit),
+          amount2: Formatters.money(available),
         ),
       );
     } else if (ratio >= 0.8) {

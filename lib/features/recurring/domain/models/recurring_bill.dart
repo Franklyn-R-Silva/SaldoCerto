@@ -38,15 +38,27 @@ class RecurringBill {
 
   static int _monthIndex(DateTime d) => d.year * 12 + (d.month - 1);
 
-  /// Whether this bill counts in [month] (respecting pause and the period).
+  /// Whether this bill counts in [month] (respecting pause, [startMonth] and
+  /// the period).
+  ///
+  /// A bill never counts BEFORE its start month — permanent ones included.
+  /// Until migration 0042 a permanent bill carried no start at all, so it
+  /// applied to every month in history: browsing to a past month debited bills
+  /// the user had not yet created, which also skewed the 6-month trend, the
+  /// emergency-reserve average and — worst — the rollover baseline, inflating
+  /// last month's spend and cancelling a leftover the user had really earned.
+  ///
+  /// A row with no [startMonth] (pre-0042 data, before the backfill runs) keeps
+  /// the old always-on behaviour instead of disappearing from the dashboard.
   bool isActiveInMonth(DateTime month) {
     if (!active) return false;
-    if (totalMonths == null) return true; // permanent
     final start = startMonth;
-    if (start == null) return true;
+    if (start == null) return true; // unknown start: assume it always applied
     final mi = _monthIndex(month);
     final si = _monthIndex(start);
-    return mi >= si && mi < si + totalMonths!;
+    if (mi < si) return false;
+    final total = totalMonths;
+    return total == null || mi < si + total; // permanent has no end
   }
 
   /// 1-based parcel number for [month] on a period bill, or null.
@@ -111,7 +123,9 @@ class RecurringBill {
       dueDay: dueDay ?? this.dueDay,
       active: active ?? this.active,
       type: type ?? this.type,
-      startMonth: clearPeriod ? null : (startMonth ?? this.startMonth),
+      // Clearing the period only drops the END (totalMonths); the bill stays
+      // vigent from the same start month, it just no longer expires.
+      startMonth: startMonth ?? this.startMonth,
       totalMonths: clearPeriod ? null : (totalMonths ?? this.totalMonths),
     );
   }

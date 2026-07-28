@@ -285,15 +285,22 @@ class _CategoryTile extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      spend.overBudget
-                          ? l10n.budgetExceededBy(Formatters.money(spend.spent - spend.limit))
-                          : l10n.budgetRemaining(Formatters.money(spend.remaining)),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: spend.overBudget ? AppColors.expense : theme.colorScheme.onSurfaceVariant,
-                        fontWeight: spend.overBudget ? FontWeight.w700 : FontWeight.w500,
+                    // "Restam R$ 1.234.567,89" is long; let it ellipsize rather
+                    // than push the percentage past the card edge.
+                    Flexible(
+                      child: Text(
+                        spend.overBudget
+                            ? l10n.budgetExceededBy(Formatters.money(spend.spent - spend.limit))
+                            : l10n.budgetRemaining(Formatters.money(spend.remaining)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: spend.overBudget ? AppColors.expense : theme.colorScheme.onSurfaceVariant,
+                          fontWeight: spend.overBudget ? FontWeight.w700 : FontWeight.w500,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: AppSpacing.sm),
                     Text(
                       '${(progress * 100).round()}%',
                       style: theme.textTheme.labelSmall?.copyWith(

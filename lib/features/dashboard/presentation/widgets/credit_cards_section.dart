@@ -40,9 +40,15 @@ class CreditCardsSection extends ConsumerWidget {
             children: [
               Icon(Icons.credit_card_rounded, size: 20, color: theme.colorScheme.primary),
               const SizedBox(width: AppSpacing.sm),
-              Text(
-                l10n.dashboardCreditCards,
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              // Expanded so a long title — a large text scale, or a longer
+              // translation — ellipsizes instead of pushing the hint off-screen.
+              Expanded(
+                child: Text(
+                  l10n.dashboardCreditCards,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
               ),
               const SizedBox(width: 6),
               InfoHint(title: l10n.infoCreditCardsTitle, message: l10n.infoCreditCardsBody, size: 16),
@@ -104,7 +110,10 @@ class _CardTile extends ConsumerWidget {
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  Column(
+                  // Flexible so the invoice column yields space instead of
+                  // pushing the row past the card edge.
+                  Flexible(
+                    child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Row(
@@ -112,34 +121,45 @@ class _CardTile extends ConsumerWidget {
                         children: [
                           InfoHint(title: l10n.infoInvoiceTitle, message: l10n.infoInvoiceBody, size: 14),
                           const SizedBox(width: 3),
-                          Text(
-                            l10n.dashboardInvoice,
-                            style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                          Flexible(
+                            child: Text(
+                              l10n.dashboardInvoice,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                            ),
                           ),
                         ],
                       ),
-                      AnimatedSwitcher(
-                        duration: AppMotion.slow,
-                        child: isPrivate
-                            ? Text(
-                                Formatters.masked(),
-                                key: ValueKey('hidden_${card.id}'),
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  color: over ? AppColors.expense : null,
+                      // Scale a long invoice down rather than overflowing; an
+                      // ellipsized amount would be unreadable.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: AnimatedSwitcher(
+                          duration: AppMotion.slow,
+                          child: isPrivate
+                              ? Text(
+                                  Formatters.masked(),
+                                  key: ValueKey('hidden_${card.id}'),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: over ? AppColors.expense : null,
+                                  ),
+                                )
+                              : AnimatedNumber(
+                                  key: ValueKey('visible_${card.id}'),
+                                  value: invoice,
+                                  formatter: Formatters.money,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: over ? AppColors.expense : null,
+                                  ),
                                 ),
-                              )
-                            : AnimatedNumber(
-                                key: ValueKey('visible_${card.id}'),
-                                value: invoice,
-                                formatter: Formatters.money,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  color: over ? AppColors.expense : null,
-                                ),
-                              ),
+                        ),
                       ),
                     ],
+                    ),
                   ),
                 ],
               ),
@@ -163,10 +183,17 @@ class _CardTile extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      l10n.dashboardLimit(isPrivate ? Formatters.masked() : Formatters.money(limit)),
-                      style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    // The limit is secondary to the invoice shown above, so it
+                    // yields space to the percentage instead of overflowing.
+                    Flexible(
+                      child: Text(
+                        l10n.dashboardLimit(isPrivate ? Formatters.masked() : Formatters.money(limit)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
                     ),
+                    const SizedBox(width: AppSpacing.sm),
                     Text(
                       l10n.dashboardPercentUsed((progress * 100).round()),
                       style: theme.textTheme.labelSmall?.copyWith(

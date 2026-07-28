@@ -84,15 +84,19 @@ class UserAvatar extends ConsumerWidget {
   }
 
   String _getInitials(String name, String email) {
-    if (name.isNotEmpty) {
-      final parts = name.trim().split(RegExp(r'\s+'));
+    // Trim before every check: a name like " João" (or one that is only
+    // spaces) otherwise falls through to name[0] and renders a blank avatar.
+    final trimmedName = name.trim();
+    if (trimmedName.isNotEmpty) {
+      final parts = trimmedName.split(RegExp(r'\s+'));
       if (parts.length > 1) {
         return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
       }
-      return name[0].toUpperCase();
+      return trimmedName[0].toUpperCase();
     }
-    if (email.isNotEmpty) {
-      return email[0].toUpperCase();
+    final trimmedEmail = email.trim();
+    if (trimmedEmail.isNotEmpty) {
+      return trimmedEmail[0].toUpperCase();
     }
     return '?';
   }

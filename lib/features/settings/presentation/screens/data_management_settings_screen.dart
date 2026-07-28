@@ -137,6 +137,8 @@ class _DataManagementSettingsScreenState extends ConsumerState<DataManagementSet
 /// Bottom sheet to paste a backup's JSON. Returns the text, or null if cancelled.
 Future<String?> _pasteBackup(BuildContext context) {
   final controller = TextEditingController();
+  // The controller outlives this function via the sheet's builder, so it can
+  // only be freed once the sheet is gone — otherwise every open leaks one.
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
@@ -187,5 +189,5 @@ Future<String?> _pasteBackup(BuildContext context) {
         ),
       );
     },
-  );
+  ).whenComplete(controller.dispose);
 }

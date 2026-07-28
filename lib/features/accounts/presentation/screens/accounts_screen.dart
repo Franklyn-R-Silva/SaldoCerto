@@ -149,13 +149,18 @@ class _TotalBalanceHeader extends ConsumerWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              l10n.accountsTotalBalance,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: theme.colorScheme.onSurfaceVariant,
+            Flexible(
+              child: Text(
+                l10n.accountsTotalBalance,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
+            const SizedBox(width: AppSpacing.sm),
             isPrivate
                 ? Text(
                     Formatters.masked(),
@@ -218,7 +223,14 @@ class _AccountCard extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(account.name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                        // User-entered and free-form: ellipsize like every
+                        // other tile instead of wrapping to several lines.
+                        Text(
+                          account.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        ),
                         const SizedBox(height: 2),
                         Text(
                           _accountTypeLabel(AppLocalizations.of(context), account.type),
@@ -273,7 +285,15 @@ class _WalletMovement extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l10n.accountsBalanceLabel, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
+              Flexible(
+                child: Text(
+                  l10n.accountsBalanceLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
               AnimatedSwitcher(
                 duration: AppMotion.base,
                 child: isPrivate
@@ -339,7 +359,15 @@ class _CardInvoice extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l10n.accountsMonthInvoice, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
+              Flexible(
+                child: Text(
+                  l10n.accountsMonthInvoice,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
               AnimatedSwitcher(
                 duration: AppMotion.base,
                 child: isPrivate

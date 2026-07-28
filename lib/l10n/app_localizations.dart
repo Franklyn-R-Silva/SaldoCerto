@@ -1,15 +1,10 @@
-// Dart imports:
 import 'dart:async';
 
-// Flutter imports:
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-
-// Package imports:
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
-// Project imports:
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
 import 'app_localizations_pt.dart';
@@ -3518,6 +3513,12 @@ abstract class AppLocalizations {
   /// **'Mês inicial: {month}'**
   String recurringStartMonthButton(String month);
 
+  /// No description provided for @recurringActiveSinceButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vigente desde: {month}'**
+  String recurringActiveSinceButton(String month);
+
   /// No description provided for @recurringMonthsCountLabel.
   ///
   /// In pt, this message translates to:
@@ -6608,11 +6609,17 @@ abstract class AppLocalizations {
   /// **'Editar lançamento'**
   String get companyEditEntry;
 
-  /// No description provided for @companyOverdue.
+  /// No description provided for @companyOverduePayable.
   ///
   /// In pt, this message translates to:
-  /// **'Vencidas'**
-  String get companyOverdue;
+  /// **'Vencidas a pagar'**
+  String get companyOverduePayable;
+
+  /// No description provided for @companyOverdueReceivable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vencidas a receber'**
+  String get companyOverdueReceivable;
 
   /// No description provided for @companyDeleteEntry.
   ///

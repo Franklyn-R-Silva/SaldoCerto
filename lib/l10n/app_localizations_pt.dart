@@ -1,9 +1,5 @@
 // ignore: unused_import
-
-// Package imports:
 import 'package:intl/intl.dart' as intl;
-
-// Project imports:
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1906,6 +1902,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String recurringActiveSinceButton(String month) {
+    return 'Vigente desde: $month';
+  }
+
+  @override
   String get recurringMonthsCountLabel => 'Quantidade de meses';
 
   @override
@@ -3646,7 +3647,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get companyEditEntry => 'Editar lançamento';
 
   @override
-  String get companyOverdue => 'Vencidas';
+  String get companyOverduePayable => 'Vencidas a pagar';
+
+  @override
+  String get companyOverdueReceivable => 'Vencidas a receber';
 
   @override
   String get companyDeleteEntry => 'Excluir este lançamento? Esta ação não pode ser desfeita.';

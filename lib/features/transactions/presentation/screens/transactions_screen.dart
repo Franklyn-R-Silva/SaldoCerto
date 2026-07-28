@@ -605,15 +605,22 @@ class _DayHeader extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6, left: 2, right: 2),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: theme.colorScheme.onSurfaceVariant,
+          // A long weekday header ("Segunda-feira, 28 de julho") at a large
+          // text scale otherwise pushes the day's net total off the row.
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: AppSpacing.sm),
           Text(
             netText,
             semanticsLabel: isPrivate ? l10n.txHiddenValue : null,
