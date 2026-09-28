@@ -15,10 +15,9 @@ import 'package:saldocerto/core/widgets/state_views.dart';
 import 'package:saldocerto/features/company/application/company_providers.dart';
 import 'package:saldocerto/features/company/data/company_cost_center_repository.dart';
 import 'package:saldocerto/features/company/domain/models/company_cost_center.dart';
-import 'package:saldocerto/l10n/app_localizations.dart';
-
 import 'package:saldocerto/features/company/presentation/screens/company_members_screen.dart'
     show companyMyRoleProvider;
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// Departments and projects an entry can be booked against.
 ///

@@ -30,6 +30,30 @@ jobs:
 
       - run: flutter pub get
 
+      # Imports organizados pelo tidy_imports (config no bloco `tidy_imports:`
+      # do pubspec.yaml). Falha se algum arquivo estiver fora de ordem, se a
+      # config tiver uma chave errada ou se ela brigar com os lints do
+      # analysis_options.yaml. Para corrigir localmente: `dart run tidy_imports`.
+      - name: Imports sorted (tidy_imports)
+        run: dart run tidy_imports --exit-if-changed --strict-config
+
+      - name: tidy_imports config agrees with lints
+        run: dart run tidy_imports --doctor --exit-if-changed --strict-config
+
+      # Grafo de imports (ciclos, arquivos mortos, acoplamento entre features)
+      # no resumo do job. Só informa: ainda há ciclos conhecidos (ver
+      # dev-docs/import-graph.md). Quando zerarem, troque por
+      # `dart run tidy_imports --report --exit-if-changed` para virar gate.
+      - name: Import graph report
+        if: always()
+        run: |
+          {
+            echo '### Grafo de imports (tidy_imports)'
+            echo '```'
+            dart run tidy_imports --report
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Analyze
         run: flutter analyze
 
