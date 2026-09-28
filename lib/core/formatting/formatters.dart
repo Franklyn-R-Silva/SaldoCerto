@@ -29,6 +29,9 @@ class Formatters {
     _compactCurrency = _buildCompact(c);
   }
 
+  static final NumberFormat _decimal = NumberFormat.decimalPattern('pt_BR');
+  static final NumberFormat _percent = NumberFormat.decimalPercentPattern(locale: 'pt_BR', decimalDigits: 1);
+
   static final DateFormat _date = DateFormat('dd/MM/yyyy', 'pt_BR');
   static final DateFormat _dayHeader = DateFormat('EEE, dd/MM', 'pt_BR');
   static final DateFormat _monthYear = DateFormat("MMMM 'de' yyyy", 'pt_BR');
@@ -39,6 +42,13 @@ class Formatters {
 
   /// `R$ 1,2 mil` — for tight spaces like chart labels.
   static String moneyCompact(num value) => _compactCurrency.format(value);
+
+  /// `1.500` / `7,5` — a plain pt-BR number (quantities, km/l, liters), up to
+  /// 3 decimals. The output round-trips through [parseAmount].
+  static String decimal(num value) => _decimal.format(value);
+
+  /// `8,3%` — a fraction (0.083) as a pt-BR percentage with one decimal.
+  static String percent(double fraction) => _percent.format(fraction);
 
   /// Masked money representation respecting active currency symbol: e.g. `R$ •••••`.
   static String masked() => '${currency.symbol} •••••';

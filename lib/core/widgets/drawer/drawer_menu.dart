@@ -10,6 +10,7 @@ import 'package:saldocerto/core/widgets/drawer/drawer_model.dart';
 import 'package:saldocerto/features/about/presentation/screens/about_screen.dart';
 import 'package:saldocerto/features/accounts/presentation/screens/accounts_screen.dart';
 import 'package:saldocerto/features/assistant/presentation/screens/assistant_screen.dart';
+import 'package:saldocerto/features/calculators/presentation/screens/calculators_screen.dart';
 import 'package:saldocerto/features/calendar/presentation/screens/calendar_screen.dart';
 import 'package:saldocerto/features/goals/presentation/screens/goals_screen.dart';
 import 'package:saldocerto/features/help/presentation/screens/help_screen.dart';
@@ -115,6 +116,13 @@ List<DrawerEntry> buildDrawerSections(BuildContext context, WidgetRef ref, AppLo
       icon: Icons.forum_outlined,
       label: l10n.drawerAssistant,
       onOpen: (c) => _open(c, const AssistantScreen()),
+    ),
+    DrawerSection(l10n.drawerSectionTools),
+    DrawerLink(
+      id: 'calculators',
+      icon: Icons.calculate_outlined,
+      label: l10n.drawerCalculators,
+      onOpen: (c) => _open(c, const CalculatorsScreen()),
     ),
     DrawerSection(l10n.drawerSectionApp),
     DrawerLink(

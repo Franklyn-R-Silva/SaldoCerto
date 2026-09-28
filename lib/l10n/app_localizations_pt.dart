@@ -3857,4 +3857,248 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get cancel => 'Cancelar';
+
+  @override
+  String get drawerSectionTools => 'Ferramentas';
+
+  @override
+  String get drawerCalculators => 'Calculadoras';
+
+  @override
+  String get calcTitle => 'Calculadoras';
+
+  @override
+  String get calcTabShelf => 'Mercado';
+
+  @override
+  String get calcTabFuel => 'Combustível';
+
+  @override
+  String get calcDimensionMass => 'Peso';
+
+  @override
+  String get calcDimensionVolume => 'Volume';
+
+  @override
+  String get calcDimensionCount => 'Unidade';
+
+  @override
+  String get calcProductA => 'Produto A';
+
+  @override
+  String get calcProductB => 'Produto B';
+
+  @override
+  String get calcPrice => 'Preço';
+
+  @override
+  String get calcQuantity => 'Quantidade';
+
+  @override
+  String get calcUnitGram => 'g';
+
+  @override
+  String get calcUnitKilogram => 'kg';
+
+  @override
+  String get calcUnitMilliliter => 'ml';
+
+  @override
+  String get calcUnitLiter => 'L';
+
+  @override
+  String get calcUnitCount => 'un';
+
+  @override
+  String get calcPer100g => 'por 100 g';
+
+  @override
+  String get calcPerKg => 'por kg';
+
+  @override
+  String get calcPer100ml => 'por 100 ml';
+
+  @override
+  String get calcPerLiter => 'por litro';
+
+  @override
+  String get calcPerUnit => 'por unidade';
+
+  @override
+  String get calcShelfIdle => 'Preencha preço e quantidade dos dois produtos para comparar.';
+
+  @override
+  String calcShelfWinner(String product, String percent, String reference) {
+    return '$product sai $percent mais barato $reference';
+  }
+
+  @override
+  String calcShelfTie(String reference) {
+    return 'Empate: os dois custam o mesmo $reference';
+  }
+
+  @override
+  String calcShelfSaved(String amount, String quantity) {
+    return 'Economia de $amount na embalagem de $quantity';
+  }
+
+  @override
+  String get calcErrorInvalidNumber => 'Número inválido';
+
+  @override
+  String get calcErrorNonPositive => 'Informe um valor maior que zero';
+
+  @override
+  String get calcErrorIncompatibleUnits => 'Unidades incompatíveis';
+
+  @override
+  String get calcInvalidHint => 'Corrija o campo destacado para ver o resultado.';
+
+  @override
+  String get calcHowTitle => 'Como é calculado?';
+
+  @override
+  String get calcShelfHowBody =>
+      'Dividimos o preço de cada produto pela quantidade e comparamos o custo na mesma medida (por 100 g, kg, 100 ml, litro ou unidade). A porcentagem mostra quanto o mais barato custa a menos que o mais caro.';
+
+  @override
+  String get calcFuelModeEthanol => 'Etanol × Gasolina';
+
+  @override
+  String get calcFuelModeGrades => 'Comum × Aditivada';
+
+  @override
+  String get calcEthanolPrice => 'Etanol (litro)';
+
+  @override
+  String get calcGasolinePrice => 'Gasolina (litro)';
+
+  @override
+  String get calcUseMyCar => 'Usar o consumo do meu carro';
+
+  @override
+  String get calcUseMyCarHint => 'Mais preciso que a regra dos 70%';
+
+  @override
+  String get calcEthanolKmPerLiter => 'Etanol (km/l)';
+
+  @override
+  String get calcGasolineKmPerLiter => 'Gasolina (km/l)';
+
+  @override
+  String get calcFuelIdle => 'Informe os preços por litro para comparar.';
+
+  @override
+  String get calcFuelGoEthanol => 'Abasteça com etanol';
+
+  @override
+  String get calcFuelGoGasoline => 'Abasteça com gasolina';
+
+  @override
+  String get calcFuelEither => 'Tanto faz';
+
+  @override
+  String calcFuelSavings(String percent) {
+    return 'Sai $percent mais barato por km rodado';
+  }
+
+  @override
+  String calcFuelEitherBody(String percent) {
+    return 'A diferença por km rodado é de só $percent.';
+  }
+
+  @override
+  String calcFuelRatio(String ratio, String threshold) {
+    return 'Etanol custa $ratio da gasolina (limite: $threshold)';
+  }
+
+  @override
+  String calcFuelCostPerKm(String ethanol, String gasoline) {
+    return 'Custo por km: etanol $ethanol · gasolina $gasoline';
+  }
+
+  @override
+  String get calcFuelSwappedWarning => 'Confira o consumo: o etanol costuma render menos km/l que a gasolina.';
+
+  @override
+  String get calcFuelHowBody =>
+      'Pela regra padrão, o etanol compensa quando custa até 70% da gasolina, porque rende cerca de 30% menos por litro. Com o consumo do seu carro, o limite passa a ser km/l do etanol ÷ km/l da gasolina.';
+
+  @override
+  String get calcRegularPrice => 'Gasolina comum (litro)';
+
+  @override
+  String get calcPremiumPrice => 'Gasolina aditivada (litro)';
+
+  @override
+  String get calcTankLiters => 'Tanque (litros)';
+
+  @override
+  String get calcTankHint => 'Opcional: para calcular o tanque cheio';
+
+  @override
+  String get calcGradesIdle => 'Informe o preço da comum e da aditivada.';
+
+  @override
+  String calcGradesPremiumMore(String percent) {
+    return 'A aditivada custa $percent a mais';
+  }
+
+  @override
+  String calcGradesPremiumLess(String percent) {
+    return 'A aditivada está $percent mais barata';
+  }
+
+  @override
+  String get calcGradesTie => 'Mesmo preço por litro';
+
+  @override
+  String calcGradesPerLiter(String amount) {
+    return '$amount de diferença por litro';
+  }
+
+  @override
+  String calcGradesTank(String liters, String amount) {
+    return 'Tanque de $liters L: $amount de diferença';
+  }
+
+  @override
+  String calcGradesTankTotals(String regular, String premium) {
+    return 'Comum $regular · Aditivada $premium';
+  }
+
+  @override
+  String get calcGradesHowBody =>
+      'Comparamos o preço por litro das duas e multiplicamos a diferença pela capacidade do tanque para mostrar quanto a mais (ou a menos) você paga para encher.';
+
+  @override
+  String get calcExportExpense => 'Registrar como despesa';
+
+  @override
+  String get calcExportShoppingList => 'Adicionar à lista de compras';
+
+  @override
+  String get calcExpenseShelf => 'Compra no mercado';
+
+  @override
+  String calcExpenseFuel(String fuel) {
+    return 'Abastecimento ($fuel)';
+  }
+
+  @override
+  String get calcFuelEthanol => 'etanol';
+
+  @override
+  String get calcFuelGasoline => 'gasolina';
+
+  @override
+  String get calcFuelRegular => 'gasolina comum';
+
+  @override
+  String get calcFuelPremium => 'gasolina aditivada';
+
+  @override
+  String calcExpenseSaved(String description, String amount) {
+    return '$description · economia de $amount';
+  }
 }

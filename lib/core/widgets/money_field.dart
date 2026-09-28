@@ -19,6 +19,11 @@ class MoneyField extends StatelessWidget {
     this.validator,
     this.autofocus = false,
     this.suffixIcon,
+    this.onChanged,
+    this.focusNode,
+    this.textInputAction,
+    this.onFieldSubmitted,
+    this.errorText,
   });
 
   final TextEditingController controller;
@@ -30,6 +35,17 @@ class MoneyField extends StatelessWidget {
   /// Optional trailing widget (e.g. an [InfoHint] explaining the field).
   final Widget? suffixIcon;
 
+  /// Per-keystroke callback, for live screens that react while the user types
+  /// (the calculators) instead of validating on submit.
+  final ValueChanged<String>? onChanged;
+  final FocusNode? focusNode;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onFieldSubmitted;
+
+  /// An error computed outside a `Form` (live screens have no submit step, so
+  /// [validator] never runs there).
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -38,6 +54,10 @@ class MoneyField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       autofocus: autofocus,
+      focusNode: focusNode,
+      textInputAction: textInputAction,
+      onChanged: onChanged,
+      onFieldSubmitted: onFieldSubmitted,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d.,]'))],
       decoration: InputDecoration(
@@ -45,6 +65,7 @@ class MoneyField extends StatelessWidget {
         hintText: hint,
         prefixText: '${Formatters.currency.symbol} ',
         suffixIcon: suffixIcon,
+        errorText: errorText,
       ),
       validator:
           validator ??

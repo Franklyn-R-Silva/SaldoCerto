@@ -61,6 +61,16 @@ void main() {
     expect(find.text('Perfil'), findsNothing);
   });
 
+  testWidgets('the calculators are listed under Ferramentas', (tester) async {
+    await _pump(tester);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'calcul');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Calculadoras'), findsOneWidget);
+  });
+
   testWidgets('tapping a group reveals its children', (tester) async {
     await _pump(tester);
     await tester.pumpAndSettle();

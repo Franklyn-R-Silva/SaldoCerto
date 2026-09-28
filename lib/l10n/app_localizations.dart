@@ -7022,6 +7022,432 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Cancelar'**
   String get cancel;
+
+  /// No description provided for @drawerSectionTools.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ferramentas'**
+  String get drawerSectionTools;
+
+  /// No description provided for @drawerCalculators.
+  ///
+  /// In pt, this message translates to:
+  /// **'Calculadoras'**
+  String get drawerCalculators;
+
+  /// No description provided for @calcTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Calculadoras'**
+  String get calcTitle;
+
+  /// No description provided for @calcTabShelf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mercado'**
+  String get calcTabShelf;
+
+  /// No description provided for @calcTabFuel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Combustível'**
+  String get calcTabFuel;
+
+  /// No description provided for @calcDimensionMass.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peso'**
+  String get calcDimensionMass;
+
+  /// No description provided for @calcDimensionVolume.
+  ///
+  /// In pt, this message translates to:
+  /// **'Volume'**
+  String get calcDimensionVolume;
+
+  /// No description provided for @calcDimensionCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Unidade'**
+  String get calcDimensionCount;
+
+  /// No description provided for @calcProductA.
+  ///
+  /// In pt, this message translates to:
+  /// **'Produto A'**
+  String get calcProductA;
+
+  /// No description provided for @calcProductB.
+  ///
+  /// In pt, this message translates to:
+  /// **'Produto B'**
+  String get calcProductB;
+
+  /// No description provided for @calcPrice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preço'**
+  String get calcPrice;
+
+  /// No description provided for @calcQuantity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quantidade'**
+  String get calcQuantity;
+
+  /// No description provided for @calcUnitGram.
+  ///
+  /// In pt, this message translates to:
+  /// **'g'**
+  String get calcUnitGram;
+
+  /// No description provided for @calcUnitKilogram.
+  ///
+  /// In pt, this message translates to:
+  /// **'kg'**
+  String get calcUnitKilogram;
+
+  /// No description provided for @calcUnitMilliliter.
+  ///
+  /// In pt, this message translates to:
+  /// **'ml'**
+  String get calcUnitMilliliter;
+
+  /// No description provided for @calcUnitLiter.
+  ///
+  /// In pt, this message translates to:
+  /// **'L'**
+  String get calcUnitLiter;
+
+  /// No description provided for @calcUnitCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'un'**
+  String get calcUnitCount;
+
+  /// No description provided for @calcPer100g.
+  ///
+  /// In pt, this message translates to:
+  /// **'por 100 g'**
+  String get calcPer100g;
+
+  /// No description provided for @calcPerKg.
+  ///
+  /// In pt, this message translates to:
+  /// **'por kg'**
+  String get calcPerKg;
+
+  /// No description provided for @calcPer100ml.
+  ///
+  /// In pt, this message translates to:
+  /// **'por 100 ml'**
+  String get calcPer100ml;
+
+  /// No description provided for @calcPerLiter.
+  ///
+  /// In pt, this message translates to:
+  /// **'por litro'**
+  String get calcPerLiter;
+
+  /// No description provided for @calcPerUnit.
+  ///
+  /// In pt, this message translates to:
+  /// **'por unidade'**
+  String get calcPerUnit;
+
+  /// No description provided for @calcShelfIdle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preencha preço e quantidade dos dois produtos para comparar.'**
+  String get calcShelfIdle;
+
+  /// No description provided for @calcShelfWinner.
+  ///
+  /// In pt, this message translates to:
+  /// **'{product} sai {percent} mais barato {reference}'**
+  String calcShelfWinner(String product, String percent, String reference);
+
+  /// No description provided for @calcShelfTie.
+  ///
+  /// In pt, this message translates to:
+  /// **'Empate: os dois custam o mesmo {reference}'**
+  String calcShelfTie(String reference);
+
+  /// No description provided for @calcShelfSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Economia de {amount} na embalagem de {quantity}'**
+  String calcShelfSaved(String amount, String quantity);
+
+  /// No description provided for @calcErrorInvalidNumber.
+  ///
+  /// In pt, this message translates to:
+  /// **'Número inválido'**
+  String get calcErrorInvalidNumber;
+
+  /// No description provided for @calcErrorNonPositive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe um valor maior que zero'**
+  String get calcErrorNonPositive;
+
+  /// No description provided for @calcErrorIncompatibleUnits.
+  ///
+  /// In pt, this message translates to:
+  /// **'Unidades incompatíveis'**
+  String get calcErrorIncompatibleUnits;
+
+  /// No description provided for @calcInvalidHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Corrija o campo destacado para ver o resultado.'**
+  String get calcInvalidHint;
+
+  /// No description provided for @calcHowTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como é calculado?'**
+  String get calcHowTitle;
+
+  /// No description provided for @calcShelfHowBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dividimos o preço de cada produto pela quantidade e comparamos o custo na mesma medida (por 100 g, kg, 100 ml, litro ou unidade). A porcentagem mostra quanto o mais barato custa a menos que o mais caro.'**
+  String get calcShelfHowBody;
+
+  /// No description provided for @calcFuelModeEthanol.
+  ///
+  /// In pt, this message translates to:
+  /// **'Etanol × Gasolina'**
+  String get calcFuelModeEthanol;
+
+  /// No description provided for @calcFuelModeGrades.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comum × Aditivada'**
+  String get calcFuelModeGrades;
+
+  /// No description provided for @calcEthanolPrice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Etanol (litro)'**
+  String get calcEthanolPrice;
+
+  /// No description provided for @calcGasolinePrice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gasolina (litro)'**
+  String get calcGasolinePrice;
+
+  /// No description provided for @calcUseMyCar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar o consumo do meu carro'**
+  String get calcUseMyCar;
+
+  /// No description provided for @calcUseMyCarHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais preciso que a regra dos 70%'**
+  String get calcUseMyCarHint;
+
+  /// No description provided for @calcEthanolKmPerLiter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Etanol (km/l)'**
+  String get calcEthanolKmPerLiter;
+
+  /// No description provided for @calcGasolineKmPerLiter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gasolina (km/l)'**
+  String get calcGasolineKmPerLiter;
+
+  /// No description provided for @calcFuelIdle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe os preços por litro para comparar.'**
+  String get calcFuelIdle;
+
+  /// No description provided for @calcFuelGoEthanol.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abasteça com etanol'**
+  String get calcFuelGoEthanol;
+
+  /// No description provided for @calcFuelGoGasoline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abasteça com gasolina'**
+  String get calcFuelGoGasoline;
+
+  /// No description provided for @calcFuelEither.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tanto faz'**
+  String get calcFuelEither;
+
+  /// No description provided for @calcFuelSavings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sai {percent} mais barato por km rodado'**
+  String calcFuelSavings(String percent);
+
+  /// No description provided for @calcFuelEitherBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'A diferença por km rodado é de só {percent}.'**
+  String calcFuelEitherBody(String percent);
+
+  /// No description provided for @calcFuelRatio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Etanol custa {ratio} da gasolina (limite: {threshold})'**
+  String calcFuelRatio(String ratio, String threshold);
+
+  /// No description provided for @calcFuelCostPerKm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Custo por km: etanol {ethanol} · gasolina {gasoline}'**
+  String calcFuelCostPerKm(String ethanol, String gasoline);
+
+  /// No description provided for @calcFuelSwappedWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o consumo: o etanol costuma render menos km/l que a gasolina.'**
+  String get calcFuelSwappedWarning;
+
+  /// No description provided for @calcFuelHowBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pela regra padrão, o etanol compensa quando custa até 70% da gasolina, porque rende cerca de 30% menos por litro. Com o consumo do seu carro, o limite passa a ser km/l do etanol ÷ km/l da gasolina.'**
+  String get calcFuelHowBody;
+
+  /// No description provided for @calcRegularPrice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gasolina comum (litro)'**
+  String get calcRegularPrice;
+
+  /// No description provided for @calcPremiumPrice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gasolina aditivada (litro)'**
+  String get calcPremiumPrice;
+
+  /// No description provided for @calcTankLiters.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tanque (litros)'**
+  String get calcTankLiters;
+
+  /// No description provided for @calcTankHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Opcional: para calcular o tanque cheio'**
+  String get calcTankHint;
+
+  /// No description provided for @calcGradesIdle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe o preço da comum e da aditivada.'**
+  String get calcGradesIdle;
+
+  /// No description provided for @calcGradesPremiumMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'A aditivada custa {percent} a mais'**
+  String calcGradesPremiumMore(String percent);
+
+  /// No description provided for @calcGradesPremiumLess.
+  ///
+  /// In pt, this message translates to:
+  /// **'A aditivada está {percent} mais barata'**
+  String calcGradesPremiumLess(String percent);
+
+  /// No description provided for @calcGradesTie.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mesmo preço por litro'**
+  String get calcGradesTie;
+
+  /// No description provided for @calcGradesPerLiter.
+  ///
+  /// In pt, this message translates to:
+  /// **'{amount} de diferença por litro'**
+  String calcGradesPerLiter(String amount);
+
+  /// No description provided for @calcGradesTank.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tanque de {liters} L: {amount} de diferença'**
+  String calcGradesTank(String liters, String amount);
+
+  /// No description provided for @calcGradesTankTotals.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comum {regular} · Aditivada {premium}'**
+  String calcGradesTankTotals(String regular, String premium);
+
+  /// No description provided for @calcGradesHowBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comparamos o preço por litro das duas e multiplicamos a diferença pela capacidade do tanque para mostrar quanto a mais (ou a menos) você paga para encher.'**
+  String get calcGradesHowBody;
+
+  /// No description provided for @calcExportExpense.
+  ///
+  /// In pt, this message translates to:
+  /// **'Registrar como despesa'**
+  String get calcExportExpense;
+
+  /// No description provided for @calcExportShoppingList.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar à lista de compras'**
+  String get calcExportShoppingList;
+
+  /// No description provided for @calcExpenseShelf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra no mercado'**
+  String get calcExpenseShelf;
+
+  /// No description provided for @calcExpenseFuel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abastecimento ({fuel})'**
+  String calcExpenseFuel(String fuel);
+
+  /// No description provided for @calcFuelEthanol.
+  ///
+  /// In pt, this message translates to:
+  /// **'etanol'**
+  String get calcFuelEthanol;
+
+  /// No description provided for @calcFuelGasoline.
+  ///
+  /// In pt, this message translates to:
+  /// **'gasolina'**
+  String get calcFuelGasoline;
+
+  /// No description provided for @calcFuelRegular.
+  ///
+  /// In pt, this message translates to:
+  /// **'gasolina comum'**
+  String get calcFuelRegular;
+
+  /// No description provided for @calcFuelPremium.
+  ///
+  /// In pt, this message translates to:
+  /// **'gasolina aditivada'**
+  String get calcFuelPremium;
+
+  /// No description provided for @calcExpenseSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'{description} · economia de {amount}'**
+  String calcExpenseSaved(String description, String amount);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
