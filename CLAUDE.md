@@ -21,6 +21,8 @@ flutter test                                        # all unit tests
 flutter test test/features/auth/auth_controller_test.dart   # a single test file
 flutter test --name "over budget"                   # a single test by name
 dart run scripts/gen_version.dart                   # write version.json (git metadata)
+dart run tidy_imports                               # sort/group imports + pubspec deps (CI fails if unsorted)
+dart run tidy_imports --report                      # import graph: cycles, dead files, feature coupling
 ```
 
 Config is read at runtime by `Env` (`core/config/env.dart`): from a bundled `.env`
@@ -146,6 +148,11 @@ of A's."
   was converted when the 4-layer refactor landed: relative imports encode directory
   depth, so every file move rewrites `../../` in both the moved file and everything
   importing it. Absolute imports survive moves untouched — keep them.
+- **Imports are sorted by `tidy_imports`** (config: the `tidy_imports:` block of
+  `pubspec.yaml`) into `// Dart imports:` / `// Flutter imports:` /
+  `// Package imports:` / `// Project imports:` groups. Run `dart run tidy_imports`
+  after adding imports — CI runs it with `--exit-if-changed`. Don't add new import
+  cycles: `--report` lists the known ones (see `dev-docs/import-graph.md`).
 - Money input/parsing goes through `MoneyField` + `Formatters.parseAmount` (pt-BR:
   `.` thousands, `,` decimal). Display via `Formatters.money/monthYear/date`.
 - Category colors are stored as ARGB ints (`color bigint` in SQL); icons as stable

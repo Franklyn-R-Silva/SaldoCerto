@@ -17,11 +17,10 @@ import 'package:saldocerto/features/company/application/company_recurring_contro
 import 'package:saldocerto/features/company/domain/models/company_calendar.dart';
 import 'package:saldocerto/features/company/domain/models/company_recurring_bill.dart';
 import 'package:saldocerto/features/company/domain/models/company_tx.dart';
-import 'package:saldocerto/features/transactions/application/transactions_controller.dart' show selectedMonthProvider;
-import 'package:saldocerto/l10n/app_localizations.dart';
-
 import 'package:saldocerto/features/company/presentation/screens/company_shell.dart'
     show paymentMethodLabel, showCompanyEntrySheet;
+import 'package:saldocerto/features/transactions/application/transactions_controller.dart' show selectedMonthProvider;
+import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// The company financial calendar — the same grid + day-list layout as the
 /// personal [CalendarScreen], but reading the active company's ledger: settled

@@ -55,4 +55,26 @@ void main() {
       expect(Formatters.parseAmount('1.000,00'), 1000.0);
     });
   });
+
+  group('Formatters.decimal', () {
+    test('pt-BR grouping and decimal comma', () {
+      expect(Formatters.decimal(1500), '1.500');
+      expect(Formatters.decimal(7.5), '7,5');
+      expect(Formatters.decimal(50), '50');
+    });
+
+    test('round-trips through parseAmount', () {
+      for (final v in [1500.0, 7.5, 10.8, 0.25, 1234.5]) {
+        expect(Formatters.parseAmount(Formatters.decimal(v)), v);
+      }
+    });
+  });
+
+  group('Formatters.percent', () {
+    test('fraction as a one-decimal pt-BR percentage', () {
+      expect(Formatters.percent(1 / 12), '8,3%');
+      expect(Formatters.percent(0.7), '70,0%');
+      expect(Formatters.percent(0), '0,0%');
+    });
+  });
 }

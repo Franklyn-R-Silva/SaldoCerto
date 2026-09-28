@@ -85,6 +85,17 @@ Duas exceções deliberadas à convenção:
   `company_logos.dart` (tabelas de lookup). `models/` é só para classes que
   representam o dado.
 
+Features no estilo **portas e adapters** (hoje só `calculators/`) podem acrescentar
+três subpastas opcionais, sem mudar a direção das dependências:
+
+- `domain/usecases/` — casos de uso puros (`final class` com `call()`), injetados
+  por `Provider` em `application/` para poderem ser sobrescritos em teste.
+- `domain/ports/` — interfaces de saída (`abstract interface class`) de que a
+  feature precisa; `data/` e `presentation/adapters/` as implementam.
+- `presentation/adapters/` — adapters que atravessam para outra feature pela UI
+  (ex.: `ExpenseSheetExportAdapter` abre o sheet de lançamento pré-preenchido). A
+  tela da feature é o *composition root* que decide quais adapters oferecer.
+
 ### Mapa do `lib/`
 
 ```
@@ -122,6 +133,7 @@ lib/
     ├── assistant/       # "Pergunte ao SaldoCerto": chat MSLR + histórico local
     ├── auth/            # login/cadastro, AuthRepository, authController
     ├── budget/          # categorias + limites
+    ├── calculators/     # calculadoras de mercado e combustível (offline, portas/adapters)
     ├── calendar/        # calendário financeiro pessoal
     ├── company/         # 🏢 Modo Empresa (feature maior — ver seção própria)
     ├── dashboard/       # painel: saldo, gráficos, progresso de orçamento

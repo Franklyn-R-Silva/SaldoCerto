@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:saldocerto/features/company/domain/models/company_category.dart';
 import 'package:saldocerto/features/company/domain/models/company_category_spend.dart';
 import 'package:saldocerto/features/company/domain/models/company_tx.dart';
-
 import 'package:saldocerto/features/transactions/domain/models/transaction.dart'
     show TxType;
 
