@@ -210,7 +210,12 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
     // Friction at the moment of spending: for a plain new expense, warn if this
     // amount pushes its category past 80%/100% of budget — the "app that says
     // no". Installments/edits keep the old flow to avoid double-prompts.
-    if (!_isEdit && !_editPlan && _type == TxType.expense && _installments == 1 && categoryId != null) {
+    if (!_isEdit &&
+        !_editPlan &&
+        _type == TxType.expense &&
+        _installments == 1 &&
+        categoryId != null &&
+        _countsInSelectedMonth(accountId)) {
       final proceed = await _confirmBudgetCrossing(categoryId, amount);
       if (!proceed) return;
       if (!mounted) return;
@@ -223,7 +228,8 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
         await controller.replaceInstallmentGroup(
           oldGroupId: widget.existing!.installmentGroup!,
           categoryId: categoryId,
-          totalAmount: amount,
+          // Same rule as a new plan: in per-parcel mode the field is one parcel.
+          totalAmount: _perParcel ? amount * _installments : amount,
           description: _description.text.trim(),
           count: _installments,
           accountId: accountId,
@@ -291,6 +297,16 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  /// Whether the expense being saved counts in the month on screen — the one
+  /// [categorySpendProvider] (and so the budget alert) is computed for. A card
+  /// purchase after the closing day counts on the next invoice's month.
+  bool _countsInSelectedMonth(String? accountId) {
+    final account = ref.read(accountLookupProvider)[accountId];
+    final competence = competenceFor(_date, account != null && account.isCard ? account.closingDay : null);
+    final selected = ref.read(selectedMonthProvider);
+    return competence.year == selected.year && competence.month == selected.month;
   }
 
   /// Shows the budget-crossing confirmation for [categoryId]+[amount], if this
@@ -396,9 +412,9 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
               child: MoneyField(
                 controller: _amount,
                 autofocus: true,
-                label: _editPlan
-                    ? l10n.txAmountTotal
-                    : (_installments > 1 && _perParcel ? l10n.txAmountParcel : l10n.txAmount),
+                label: _installments > 1 && _perParcel
+                    ? l10n.txAmountParcel
+                    : (_editPlan ? l10n.txAmountTotal : l10n.txAmount),
               ),
             ),
             const SizedBox(height: AppSpacing.md),

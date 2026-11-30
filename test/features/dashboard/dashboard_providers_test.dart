@@ -173,4 +173,27 @@ void main() {
     expect(c.read(extraIncomeProvider), 0);
     expect(c.read(spentByCategoryProvider), isEmpty);
   });
+
+  group('safeToSpendTodayProvider', () {
+    test("subtracts today's expenses once, not twice", () async {
+      final now = DateTime.now();
+      final c = ProviderContainer(overrides: [
+        transactionsControllerProvider.overrideWith(() => _FakeTxController([_tx(amount: 400, on: now)])),
+        isCurrentMonthProvider.overrideWithValue(true),
+        totalIncomeProvider.overrideWithValue(3000),
+        // The month's balance AFTER today's 400 was already taken out.
+        remainingProvider.overrideWithValue(600),
+        todaySpentProvider.overrideWithValue(400),
+      ]);
+      addTearDown(c.dispose);
+      await c.read(transactionsControllerProvider.future);
+
+      final daysLeft = DateTime(now.year, now.month + 1, 0).day - now.day + 1;
+      final safe = c.read(safeToSpendTodayProvider);
+      // Spread from the start-of-day balance (600 + 400), then today's 400 once.
+      expect(safe?.perDay, closeTo(1000 / daysLeft, 0.001));
+      final left = 1000 / daysLeft - 400;
+      expect(safe?.remainingToday, closeTo(left < 0 ? 0 : left, 0.001));
+    });
+  });
 }
