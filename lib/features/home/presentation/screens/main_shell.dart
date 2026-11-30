@@ -40,7 +40,6 @@ import 'package:saldocerto/features/home/application/plans_intro_provider.dart';
 import 'package:saldocerto/features/home/application/tutorial_provider.dart';
 import 'package:saldocerto/features/home/presentation/widgets/page_tutorial.dart';
 import 'package:saldocerto/features/home/presentation/widgets/screen_tutorial.dart';
-import 'package:saldocerto/features/profile/data/plan_mirror.dart';
 import 'package:saldocerto/features/profile/data/profile_repository.dart';
 import 'package:saldocerto/features/recurring/application/recurring_controller.dart';
 import 'package:saldocerto/features/recurring/presentation/screens/recurring_screen.dart';
@@ -636,9 +635,6 @@ class _MainShellState extends ConsumerState<MainShell> with TickerProviderStateM
         if (mounted) _maybePromptBudgetMethod();
       });
     }
-
-    // Keep the plan → profiles.plan mirror alive while signed in.
-    ref.watch(planMirrorProvider);
 
     final l10n = AppLocalizations.of(context);
     final titles = [l10n.homeTabDashboard, l10n.homeTabTransactions, l10n.homeTabBudget, l10n.homeTabBills];

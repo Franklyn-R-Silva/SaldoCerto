@@ -20,6 +20,13 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
+// The company name is typed by whoever created the company, so it is untrusted
+// HTML: escape it, or anyone could send a fake "confirm your account" link
+// from our verified sending domain.
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -66,7 +73,7 @@ Deno.serve(async (req) => {
       .select('name')
       .eq('id', companyId)
       .maybeSingle();
-    const companyName = company?.name ?? 'uma empresa';
+    const companyName = String(company?.name ?? 'uma empresa').slice(0, 80);
 
     // Send the e-mail via Resend, if configured.
     const resendKey = Deno.env.get('RESEND_API_KEY');
@@ -74,7 +81,7 @@ Deno.serve(async (req) => {
     let emailSent = false;
     if (resendKey && fromEmail) {
       const html = `
-        <p>Você foi convidado para <strong>${companyName}</strong> no SaldoCerto.</p>
+        <p>Você foi convidado para <strong>${escapeHtml(companyName)}</strong> no SaldoCerto.</p>
         <p>Abra o app, entre em <em>Empresa → Entrar com código</em> e use:</p>
         <p style="font-size:22px;font-weight:700;letter-spacing:2px">${code}</p>
         <p>O código expira em 7 dias.</p>`;
