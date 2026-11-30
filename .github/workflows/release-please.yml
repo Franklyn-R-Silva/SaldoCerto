@@ -54,6 +54,10 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          # Fixo: o stable 3.50 tornou obsoleto `package:flutter/material.dart`
+          # (agora `material_ui`) e o `flutter analyze` reprova os 137 avisos.
+          # Subir de versão junto com essa migração.
+          flutter-version: 3.47.7
           cache: true
 
       # A config vem de secrets do repositório (chave publishable/anon, não a secret).
