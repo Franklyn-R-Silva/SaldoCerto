@@ -36,7 +36,8 @@ jobs:
     name: Build & attach Android APK
     needs: release-please
     if: ${{ needs.release-please.outputs.release_created == 'true' }}
-    runs-on: ubuntu-latest
+    # Mesma imagem do E2E (ver e2e.yml): o 26.04 não traz o NDK.
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:

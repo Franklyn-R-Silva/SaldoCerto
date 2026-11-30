@@ -27,7 +27,10 @@ concurrency:
 jobs:
   integration-test:
     name: Integration tests (Android emulator)
-    runs-on: ubuntu-latest
+    # Fixo: no ubuntu-26.04 (o ubuntu-latest desde nov/2026) não há NDK
+    # pré-instalado; o Gradle baixa e descompacta no meio do build e o job
+    # morre sem mensagem. O último E2E verde rodou no 24.04.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
