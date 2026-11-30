@@ -1029,6 +1029,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drawerLogoutBody => 'You\'ll need to sign in again to access the app.';
 
   @override
+  String drawerLogoutPendingBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes made offline haven\'t been sent yet. If you log out now, they will be lost.',
+      one: '1 change made offline hasn\'t been sent yet. If you log out now, it will be lost.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dashboardBalanceTitle => 'Available balance';
 
   @override

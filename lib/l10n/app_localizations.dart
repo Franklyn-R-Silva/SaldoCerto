@@ -1983,6 +1983,12 @@ abstract class AppLocalizations {
   /// **'Você precisará entrar novamente para acessar o app.'**
   String get drawerLogoutBody;
 
+  /// No description provided for @drawerLogoutPendingBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 alteração feita sem internet ainda não foi enviada. Se sair agora, ela será perdida.} other{{count} alterações feitas sem internet ainda não foram enviadas. Se sair agora, elas serão perdidas.}}'**
+  String drawerLogoutPendingBody(int count);
+
   /// No description provided for @dashboardBalanceTitle.
   ///
   /// In pt, this message translates to:

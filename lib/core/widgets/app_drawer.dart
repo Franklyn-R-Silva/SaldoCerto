@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Project imports:
 import 'package:saldocerto/app/theme/app_theme.dart';
 import 'package:saldocerto/app/theme/theme_mode_provider.dart';
+import 'package:saldocerto/core/offline/sync_engine.dart';
 import 'package:saldocerto/core/supabase/supabase_providers.dart';
 import 'package:saldocerto/core/version/app_version.dart';
 import 'package:saldocerto/core/widgets/animations/animated_press_card.dart';
@@ -548,11 +549,15 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 
   Future<void> _confirmSignOut() async {
     final l10n = AppLocalizations.of(context);
+    // Signing out wipes the offline queue, so say it when something is unsent.
+    final store = ref.read(localStoreProvider);
+    final pending = store == null ? 0 : await store.pendingCount();
+    if (!mounted) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
         title: Text(l10n.drawerLogoutTitle),
-        content: Text(l10n.drawerLogoutBody),
+        content: Text(pending > 0 ? l10n.drawerLogoutPendingBody(pending) : l10n.drawerLogoutBody),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogCtx, false), child: Text(l10n.commonCancel)),
           FilledButton(onPressed: () => Navigator.pop(dialogCtx, true), child: Text(l10n.drawerLogout)),
