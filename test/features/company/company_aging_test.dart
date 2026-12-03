@@ -50,16 +50,16 @@ void main() {
       ], asOf);
       expect(aging.payable, 600);
       expect(aging.receivable, 200);
-      // Vencidas separadas por direção: a conta de 100 que a empresa não pagou
-      // e a nota de 200 que o cliente não pagou são problemas opostos.
+      // Overdue split by direction: the 100 bill the company did not pay
+      // and the 200 invoice the customer did not pay are opposite problems.
       expect(aging.overduePayable, 100);
       expect(aging.overdueReceivable, 200);
     });
 
     test('an overdue receivable is never reported as company debt', () {
-      // Regressão: uma nota a receber atrasada somava em `overdue` e a tela
-      // exibia "Vencidas: R$ 1.000" em âmbar para uma empresa que não devia
-      // nada — o atraso era do cliente.
+      // Regression: an overdue receivable invoice was added to `overdue` and the screen
+      // showed "Vencidas: R$ 1.000" in amber for a company that owed
+      // nothing; the delay was the customer's.
       final aging = computeCompanyAging([
         _pending(
             amount: 1000, type: TxType.income, dueDate: DateTime(2026, 7, 1)),

@@ -1,273 +1,252 @@
-# Arquitetura — SaldoCerto
+# Architecture — SaldoCerto
 
-Documento de referência da arquitetura do app. Para comandos e setup, veja o
-`README.md`; para convenções ao editar o código, veja o `CLAUDE.md`.
+Reference for the app's architecture. For commands and setup, see
+`README.md`; for conventions when editing code, see `CLAUDE.md`.
 
-## Visão geral
+## Overview
 
-SaldoCerto é um app Flutter de finanças pessoais com backend **Supabase**
-(autenticação + Postgres com Row Level Security). O usuário define um salário
-mensal, distribui em categorias de orçamento, registra lançamentos e contas
-fixas, e acompanha o saldo em um painel com gráfico. O idioma padrão é pt-BR;
-en e es vêm dos ARB em `lib/l10n/`.
+SaldoCerto is a Flutter personal-finance app with a **Supabase** backend
+(authentication + Postgres with Row Level Security). The user sets a monthly
+salary, splits it into budget categories, logs transactions and recurring
+bills, and tracks the balance on a dashboard with charts. The default language
+is pt-BR; en and es come from the ARB files in `lib/l10n/`.
+
+The app is free and open source: no ads, no in-app purchases, no AI features.
 
 ```
-┌──────────────────────────── Flutter (cliente) ────────────────────────────┐
+┌───────────────────────────── Flutter (client) ────────────────────────────┐
 │  UI (widgets/screens)                                                      │
 │      │ watch/read (Riverpod)                                               │
-│  Controllers (AsyncNotifier)   ← estado AsyncValue<T>                      │
+│  Controllers (AsyncNotifier)   ← state AsyncValue<T>                       │
 │      │                                                                     │
 │  Repositories (data/)          ← try/catch → Failure (mapError + logger)   │
 │      │ SupabaseClient                                                      │
 └──────┼─────────────────────────────────────────────────────────────────────┘
        │ HTTPS (PostgREST + GoTrue)
 ┌──────▼─────────────────────────── Supabase ───────────────────────────────┐
-│  Auth (e-mail/senha, Google OAuth)   Postgres + RLS (auth.uid() = user_id) │
+│  Auth (email/password, Google OAuth) Postgres + RLS (auth.uid() = user_id) │
 │  profiles · categories · transactions · recurring_bills · accounts · goals │
-│  companies · company_members · company_transactions · … (+ Edge Functions) │
+│  companies · company_members · company_transactions · … (+ Edge Function)  │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-## Camadas (organização por feature)
+## Layers (feature-first)
 
-O projeto é **feature-first**: cada funcionalidade é uma pasta autocontida em
-`lib/features/<nome>/`, e nada fora dela precisa saber como ela é implementada.
-A convenção-alvo tem **quatro camadas**, sempre nesta ordem de dependência
-(`presentation → application → data → domain`; nunca o inverso):
+The project is **feature-first**: each feature is a self-contained folder in
+`lib/features/<name>/`, and nothing outside it needs to know how it is built.
+The target convention has **four layers**, always in this dependency order
+(`presentation → application → data → domain`; never the reverse):
 
 ```
 lib/features/<feature>/
-├── domain/            # 1. DOMÍNIO — o que é o dado?
-│   └── models/        #    classes puras e imutáveis (copyWith, fromMap, toInsert)
-├── data/              # 2. DADOS — de onde vem o dado?
-│   ├── <x>_repository.dart   # acesso ao Supabase / SQLite / arquivos
-│   └── <x>_providers.dart    # injeção de dependência dos repositórios
-├── application/       # 3. APLICAÇÃO — o cérebro e a regra de negócio
-│   ├── <x>_controller.dart   # AsyncNotifier: processa a lógica e guarda o estado
-│   └── <x>_service.dart      # lógica que orquestra múltiplos repositórios
-└── presentation/      # 4. APRESENTAÇÃO — como mostrar o dado?
-    ├── screens/       #    telas completas (<x>_screen.dart)
-    └── widgets/       #    componentes visuais exclusivos desta feature
+├── domain/            # 1. DOMAIN — what is the data?
+│   └── models/        #    plain immutable classes (copyWith, fromMap, toInsert)
+├── data/              # 2. DATA — where does the data come from?
+│   ├── <x>_repository.dart   # access to Supabase / SQLite / files
+│   └── <x>_providers.dart    # dependency injection for the repositories
+├── application/       # 3. APPLICATION — the brain and the business rules
+│   ├── <x>_controller.dart   # AsyncNotifier: runs the logic and holds the state
+│   └── <x>_service.dart      # logic that orchestrates several repositories
+└── presentation/      # 4. PRESENTATION — how is the data shown?
+    ├── screens/       #    full screens (<x>_screen.dart)
+    └── widgets/       #    visual components owned by this feature
 ```
 
-Regras de cada camada:
+Rules for each layer:
 
-- **domain/** — modelos imutáveis simples (`copyWith` + `fromMap`/`toInsert`/
-  `toUpdate`). Sem freezed/codegen; conversão de/para `Map` feita à mão. Não
-  importa Flutter nem Supabase — é Dart puro.
-- **data/** — um repositório que encapsula o `SupabaseClient`. Captura exceções
-  de baixo nível e relança um `Failure` (via `mapError`), que também registra a
-  causa raiz no `logger`. Entidades com espelho offline passam pelo
-  `OfflineGateway` (`core/offline/`) em vez de falar direto com o PostgREST.
-- **application/** — controllers Riverpod (`AsyncNotifier`), providers derivados
-  e serviços. É onde mora a regra de negócio; não conhece widgets.
-- **presentation/** — apenas telas e widgets. Lê estado com `ref.watch(...)` e
-  dispara ações no controller; não chama repositório direto.
+- **domain/** — simple immutable models (`copyWith` + `fromMap`/`toInsert`/
+  `toUpdate`). No freezed/codegen; conversion to/from `Map` is hand-written. It
+  doesn't import Flutter or Supabase — it's pure Dart.
+- **data/** — a repository wrapping the `SupabaseClient`. It catches low-level
+  exceptions and rethrows a `Failure` (via `mapError`), which also logs the root
+  cause to the `logger`. Entities with an offline mirror go through the
+  `OfflineGateway` (`core/offline/`) instead of talking to PostgREST directly.
+- **application/** — Riverpod controllers (`AsyncNotifier`), derived providers
+  and services. Business rules live here; it doesn't know about widgets.
+- **presentation/** — screens and widgets only. Reads state with `ref.watch(...)`
+  and triggers actions on the controller; never calls a repository directly.
 
-Código compartilhado por mais de uma feature fica em `lib/core/`; a casca do app
-(tema, rotas, `MaterialApp`) em `lib/app/`; os textos traduzidos em `lib/l10n/`.
+Code shared by more than one feature lives in `lib/core/`; the app shell
+(theme, routes, `MaterialApp`) in `lib/app/`; translated strings in `lib/l10n/`.
 
-Os imports são **absolutos** (`package:saldocerto/...`). Import relativo carrega a
-profundidade do diretório, então mover um arquivo obriga a reescrever `../../` nele
-e em todos que o importam — foi o custo real deste refactor. Import absoluto
-atravessa qualquer mudança de pasta intacto.
+Imports are **absolute** (`package:saldocerto/...`). A relative import encodes
+the directory depth, so moving a file means rewriting `../../` in it and in
+everything that imports it — that was the real cost of this refactor. An
+absolute import survives any folder move untouched.
 
-Duas exceções deliberadas à convenção:
+Two deliberate exceptions to the convention:
 
-- **`data/` não tem um `<x>_providers.dart` separado.** O provider de injeção do
-  repositório é declarado no próprio arquivo do repositório (ex.:
-  `transactionRepositoryProvider` em `transactions/data/transaction_repository.dart`),
-  que é onde ele já vivia. Os arquivos `*_providers.dart` do projeto são todos de
-  **estado derivado** e por isso ficam em `application/`.
-- **`domain/` guarda os modelos em `models/`, mas mantém na raiz** as bibliotecas
-  de função pura e os registries — `goal_pace.dart`, `competence.dart`,
-  `installment_math.dart` (matemática de domínio) e `category_icons.dart`,
-  `company_logos.dart` (tabelas de lookup). `models/` é só para classes que
-  representam o dado.
+- **`data/` has no separate `<x>_providers.dart`.** The repository's DI provider
+  is declared in the repository file itself (e.g. `transactionRepositoryProvider`
+  in `transactions/data/transaction_repository.dart`), where it already lived.
+  The project's `*_providers.dart` files are all **derived state**, so they live
+  in `application/`.
+- **`domain/` keeps models in `models/`, but keeps at its root** the pure-function
+  libraries and registries — `goal_pace.dart`, `competence.dart`,
+  `installment_math.dart` (domain math) and `category_icons.dart`,
+  `company_logos.dart` (lookup tables). `models/` is only for classes that
+  represent data.
 
-Features no estilo **portas e adapters** (hoje só `calculators/`) podem acrescentar
-três subpastas opcionais, sem mudar a direção das dependências:
+Features in the **ports and adapters** style (today only `calculators/`) may add
+three optional subfolders, without changing the dependency direction:
 
-- `domain/usecases/` — casos de uso puros (`final class` com `call()`), injetados
-  por `Provider` em `application/` para poderem ser sobrescritos em teste.
-- `domain/ports/` — interfaces de saída (`abstract interface class`) de que a
-  feature precisa; `data/` e `presentation/adapters/` as implementam.
-- `presentation/adapters/` — adapters que atravessam para outra feature pela UI
-  (ex.: `ExpenseSheetExportAdapter` abre o sheet de lançamento pré-preenchido). A
-  tela da feature é o *composition root* que decide quais adapters oferecer.
+- `domain/usecases/` — pure use cases (`final class` with `call()`), injected
+  through a `Provider` in `application/` so tests can override them.
+- `domain/ports/` — output interfaces (`abstract interface class`) the feature
+  needs; `data/` and `presentation/adapters/` implement them.
+- `presentation/adapters/` — adapters that cross into another feature through the
+  UI (e.g. `ExpenseSheetExportAdapter` opens the transaction sheet pre-filled). The
+  feature's screen is the *composition root* that decides which adapters to offer.
 
-### Mapa do `lib/`
+### Map of `lib/`
 
 ```
 lib/
-├── main.dart                     # bootstrap: dotenv, intl pt-BR, Supabase.initialize
+├── main.dart                     # bootstrap: dotenv, intl pt-BR, Crashlytics (if configured), Supabase.initialize
 ├── app/
-│   ├── app.dart                  # MaterialApp.router + tema + locale
-│   ├── theme/app_theme.dart      # Material 3, IBM Plex Sans, tokens (cores/spacing)
-│   └── router/app_router.dart    # go_router + guard de auth
-├── l10n/                         # ARB (pt/en/es) + AppLocalizations gerado + resolver
+│   ├── app.dart                  # MaterialApp.router + theme + locale
+│   ├── theme/app_theme.dart      # Material 3, IBM Plex Sans, tokens (colors/spacing)
+│   └── router/app_router.dart    # go_router + auth guard
+├── l10n/                         # ARB (pt/en/es) + generated AppLocalizations + resolver
 ├── core/
-│   ├── ads/                      # AdMob: banners e gating por plano
-│   ├── analytics/                # eventos de uso
-│   ├── config/env.dart           # lê .env (dotenv) com fallback --dart-define
-│   ├── error/                    # Failure + mapError (traduz + loga)
-│   ├── formatting/               # Formatters pt-BR (R$, datas), MonthRange
-│   ├── logging/app_logger.dart   # Logger central (verbose em debug)
-│   ├── notifications/            # lembretes locais (contas, orçamento)
-│   ├── offline/                  # espelho SQLite, outbox, sync engine/controller
-│   ├── privacy/                  # consentimento e modo privado (ocultar valores)
-│   ├── purchases/                # in-app purchase + estado premium
-│   ├── security/                 # app lock (biometria) + LockGate
-│   ├── session/                  # user_scoped_prefs, app_context, flags por conta
-│   ├── supabase/                 # providers do SupabaseClient e do estado de auth
-│   ├── support/                  # canais de suporte / contato
-│   ├── version/app_version.dart  # versão via package_info_plus (fonte: pubspec)
+│   ├── config/                   # env.dart (reads .env with --dart-define fallback), feature_flags.dart
+│   ├── error/                    # Failure + mapError (translates + logs)
+│   ├── formatting/               # pt-BR formatters (R$, dates), currency, MonthRange
+│   ├── logging/app_logger.dart   # central logger (verbose in debug)
+│   ├── notifications/            # local reminders (bills, budget)
+│   ├── offline/                  # SQLite mirror, outbox, sync engine/controller
+│   ├── privacy/                  # privacy mode (hide amounts)
+│   ├── security/                 # app lock (biometrics) + LockGate
+│   ├── session/                  # user_scoped_prefs, app_context, per-account flags
+│   ├── supabase/                 # SupabaseClient and auth-state providers
+│   ├── support/                  # bug reports by e-mail (last-crash summary)
+│   ├── version/app_version.dart  # version via package_info_plus (source: pubspec)
 │   └── widgets/                  # AsyncValueView, state views, MoneyField,
 │       ├── animations/           #   MonthSwitcher, AppDrawer, bottom sheets…
-│       ├── calendar/             #   grade de calendário compartilhada
-│       ├── drawer/               #   modelo do menu lateral (pessoal + empresa)
-│       └── form_fields/          #   campos de formulário reaproveitados
+│       ├── calendar/             #   shared calendar grid
+│       ├── drawer/               #   side menu model (personal + company)
+│       └── form_fields/          #   reusable form fields
 └── features/
-    ├── about/           # tela "sobre o app"
-    ├── accounts/        # contas e cartões de crédito (+ faturas)
-    ├── assistant/       # "Pergunte ao SaldoCerto": chat MSLR + histórico local
-    ├── auth/            # login/cadastro, AuthRepository, authController
-    ├── budget/          # categorias + limites
-    ├── calculators/     # calculadoras de mercado e combustível (offline, portas/adapters)
-    ├── calendar/        # calendário financeiro pessoal
-    ├── company/         # 🏢 Modo Empresa (feature maior — ver seção própria)
-    ├── dashboard/       # painel: saldo, gráficos, progresso de orçamento
-    ├── data_management/ # backup/exportação e limpeza de dados
-    ├── goals/           # metas de poupança + reserva de emergência
-    ├── help/            # central de ajuda (FAQ + busca com IA)
-    ├── home/            # HomeGate (onboarding vs shell), MainShell, tutoriais
-    ├── insights/        # dicas e alertas derivados dos gastos
-    ├── onboarding/      # primeiro acesso: salário + categorias iniciais
-    ├── profile/         # perfil + salário
-    ├── recurring/       # contas fixas
-    ├── reports/         # relatórios, tendências, retrospectiva anual, CSV/PDF
-    ├── search/          # busca global de lançamentos
-    ├── settings/        # preferências: conta, aparência, notificações, privacidade, planos
-    ├── transactions/    # lançamentos por mês
-    └── widget/          # widget de home screen do sistema (saldo)
+    ├── about/           # "about the app" screen
+    ├── accounts/        # accounts and credit cards (+ statements)
+    ├── auth/            # sign-in/sign-up, AuthRepository, authController
+    ├── budget/          # categories + limits
+    ├── calculators/     # grocery and fuel calculators (offline, ports/adapters)
+    ├── calendar/        # personal financial calendar
+    ├── company/         # 🏢 Company mode (largest feature — see its own section)
+    ├── dashboard/       # dashboard: balance, charts, budget progress
+    ├── data_management/ # JSON backup export/restore
+    ├── goals/           # savings goals + emergency reserve
+    ├── help/            # help center (searchable FAQ, feature guide, tutorial replay)
+    ├── home/            # HomeGate (onboarding vs shell), MainShell, tutorials
+    ├── insights/        # tips and alerts derived from spending
+    ├── onboarding/      # first run: salary + starter categories
+    ├── profile/         # profile + salary
+    ├── recurring/       # recurring bills
+    ├── reports/         # reports, trends, annual recap, CSV/PDF
+    ├── search/          # global transaction search
+    ├── settings/        # preferences: account, appearance, notifications, privacy, region, data
+    ├── transactions/    # transactions by month
+    └── widget/          # system home-screen widget (balance)
 ```
 
-### Modo Empresa (`features/company/`)
+### Company mode (`features/company/`)
 
-É a maior feature do app (~40 arquivos) e funciona como um "app dentro do app":
-tem shell, drawer e navegação próprios (`company_shell.dart`, `company_drawer.dart`,
-`mode_switch_button.dart`), e repete a mesma divisão de camadas com um conjunto
-paralelo de modelos e repositórios:
+The largest feature in the app (~37 files). It works as an "app inside the app":
+it has its own shell, drawer and navigation (`company_shell.dart`, `company_drawer.dart`,
+`mode_switch_button.dart`), and repeats the same layer split with a parallel set
+of models and repositories. It's available to every user, with no paid gate.
 
-- **domain/** — `company`, `company_tx`, `company_category`, `company_member`,
-  `company_cost_center`, `company_recurring_bill`, `company_tax_rate`,
+- **domain/** — `company`, `company_tx`, `company_category`, `company_category_spend`,
+  `company_member`, `company_cost_center`, `company_recurring_bill`, `company_tax_rate`,
   `company_dre`, `company_cash_flow`, `company_calendar`, `company_expense_event`.
-- **data/** — repositórios de empresa, categorias, lançamentos, recorrentes,
-  centros de custo, aprovações, impostos e assistente.
-- **presentation/** — telas de home, lançamentos, categorias, relatórios/DRE,
-  calendário, membros, centros de custo, aprovações, assistente e configurações.
+- **data/** — repositories for companies, categories, transactions, recurring
+  bills, cost centers, approvals and tax rates.
+- **presentation/** — home, categories, recurring bills, reports/DRE, calendar,
+  members, cost centers, approvals and settings screens.
 
-Widgets compartilhados entre pessoal e empresa (calendário, `MoneyLineItem`,
-`CategoryProgressBar`, campos de formulário, drawer) vivem em `core/widgets/` —
-**não duplique um widget em `company/`** se ele já serve às duas experiências.
+Widgets shared by personal and company mode (calendar, `MoneyLineItem`,
+`CategoryProgressBar`, form fields, drawer) live in `core/widgets/` —
+**don't duplicate a widget in `company/`** if it already serves both.
 
-## Gerência de estado (Riverpod 3)
+## State management (Riverpod 3)
 
-- **Controllers** são `AsyncNotifier<T>` expostos por `AsyncNotifierProvider`. As
-  mutações chamam um `_reload()` privado que faz `state = AsyncLoading()` seguido
-  de `state = await AsyncValue.guard(...)`.
-- **Riverpod 3 não tem `valueOrNull`.** Para ler o dado atual de um provider async
-  usa-se `ref.watch(x).asData?.value` (padrão em todo o projeto).
-- **Providers derivados** são `Provider`s simples que combinam os async providers,
-  ex.: `remainingProvider`, `categorySpendProvider`
+- **Controllers** are `AsyncNotifier<T>` exposed via `AsyncNotifierProvider`.
+  Mutations call a private `_reload()` that sets `state = AsyncLoading()` followed
+  by `state = await AsyncValue.guard(...)`.
+- **Riverpod 3 has no `valueOrNull`.** To read the current data of an async
+  provider, use `ref.watch(x).asData?.value` (the pattern across the project).
+- **Derived providers** are plain `Provider`s that combine the async providers,
+  e.g. `remainingProvider`, `categorySpendProvider`
   (`features/dashboard/application/dashboard_providers.dart`).
-- O **mês selecionado** é um `NotifierProvider<SelectedMonth, DateTime>`; o
-  controller de lançamentos observa esse provider no `build()`, então trocar de mês
-  refaz a busca automaticamente.
+- The **selected month** is a `NotifierProvider<SelectedMonth, DateTime>`; the
+  transactions controller watches it in `build()`, so changing the month refetches
+  automatically.
 
-## Navegação e fluxo de auth
+## Navigation and auth flow
 
-- `app/router/app_router.dart`: o go_router protege tudo atrás da autenticação e
-  reavalia o redirect a cada mudança de auth (um `ValueNotifier` é incrementado a
-  partir do `authStateChangesProvider`). Após login/logout o redirect cuida da
-  navegação — as telas normalmente não fazem `push` manual.
-- `features/home/presentation/screens/home_gate.dart` decide o destino pós-login:
-  onboarding enquanto `profile.hasSalary` for falso, senão o `MainShell` (bottom
-  nav: Início / Lançamentos / Orçamento / Contas). Formulários de adicionar/editar
-  são **modal bottom sheets** (`show*FormSheet`) e diálogos, não rotas.
+- `app/router/app_router.dart`: go_router guards everything behind auth and
+  re-evaluates the redirect on every auth change (a `ValueNotifier` is bumped
+  from `authStateChangesProvider`). After sign-in/out the redirect handles
+  navigation — screens usually don't `push` by hand.
+- `features/home/presentation/screens/home_gate.dart` picks the post-login
+  destination: onboarding while `profile.hasSalary` is false, otherwise the
+  `MainShell` (bottom nav: Dashboard / Transactions / Budget / Bills, plus a center
+  add button). Add/edit forms are **modal bottom sheets** (`show*FormSheet`) and
+  dialogs, not routes.
 
-## Dados e segurança (Supabase)
+## Data and security (Supabase)
 
-- Schema em `supabase/migrations/`, começando em `0001_init.sql` e aplicado
-  manualmente no SQL Editor (não há `supabase db push` configurado).
-- Tabelas base: `profiles`, `categories`, `transactions`, `recurring_bills`,
-  mais as adicionadas por migrações posteriores (contas/cartões, metas, e todo o
-  conjunto do Modo Empresa). Todas com **RLS** `auth.uid() = user_id` (profiles
-  usam `id`; as tabelas de empresa checam a associação em `company_members`). Um
-  trigger (`on_auth_user_created`) cria a linha de `profiles` no cadastro.
-- Config em runtime via `.env` (flutter_dotenv) com fallback para
-  `--dart-define-from-file`. **Apenas a chave publishable/anon** vai no cliente; a
-  chave service/secret nunca entra no app nem no git.
-- **Edge Functions** (`supabase/functions/`, Deno): `verify-purchase` (valida a
-  compra no Google Play + antifraude de token), `ask` (assistente MSLR, ver
-  abaixo), `ask-company` (mesmo padrão para o Modo Empresa), `help` (busca na
-  central de ajuda) e `company-invite-email` (convite de membro por e-mail).
-  Guardam segredos (service role, chaves de LLM) em **secrets do Supabase** —
-  nunca no app.
+- Schema in `supabase/migrations/`, starting at `0001_init.sql` and applied by
+  hand in the SQL Editor (no `supabase db push` is set up).
+- Base tables: `profiles`, `categories`, `transactions`, `recurring_bills`,
+  plus the ones added by later migrations (accounts/cards, goals, and the whole
+  Company mode set). All have **RLS** `auth.uid() = user_id` (profiles use `id`;
+  company tables check membership in `company_members`). A trigger
+  (`on_auth_user_created`) creates the `profiles` row on sign-up.
+- Some old migrations created tables and RPCs for features that have since been
+  removed (paid plans, AI assistant). They stay in the repo because they are
+  already applied in production; the app no longer uses them.
+- Runtime config via `.env` (flutter_dotenv) with a fallback to
+  `--dart-define-from-file`. **Only the publishable/anon key** goes into the client;
+  the service/secret key never goes into the app or into git.
+- **Edge Function** (`supabase/functions/`, Deno): `company-invite-email` sends
+  Company mode invites by e-mail through Resend. Its secrets (`RESEND_API_KEY`,
+  `INVITE_FROM_EMAIL`) live in **Supabase secrets** — never in the app. Without
+  them the invite is still created and the app shows the code.
 
-## Assistente de IA — "Pergunte ao SaldoCerto" (MSLR)
+## Configuration (.env / --dart-define)
 
-`features/assistant/` implementa um chat que responde perguntas em linguagem
-natural sobre as finanças **sem alucinar números**, no padrão **MSLR**
-(Multi-Step Logical Reasoning). A IA nunca faz conta nem toca o banco:
-
-1. **Roteador (IA):** classifica a intenção e extrai parâmetros, devolvendo JSON.
-   É uma **cascata de LLMs gratuitas** com fallback —
-   `Groq → OpenRouter → roteador por palavra-chave` (o último em código puro, sem
-   LLM). Cada degrau sem secret é pulado; o keyword nunca cobra nem falha 100%.
-2. **Cálculo (RPCs sob RLS):** as funções `assistant_*` no Postgres (migração
-   `0023`, `security invoker`) fazem a conta exata. Rodando com o JWT do usuário,
-   a RLS (`auth.uid() = user_id`) garante que só entram os dados do dono.
-3. **Resposta (template):** o texto pt-BR é montado **em código** (não em LLM),
-   então nenhum número financeiro sai para uma IA — privado e sem custo de LLM.
-
-A orquestração roda numa **Edge Function** (`supabase/functions/ask/`), com as
-chaves de LLM em secrets do Supabase. Busca semântica/embeddings usam `pgvector`
-(migração `0022`, `match_transactions`).
-
-No cliente, o `AssistantController` mantém um **histórico de conversas por conta,
-persistido no dispositivo** (SharedPreferences user-scoped, re-key no
-`authUserIdProvider` — mesmo padrão de isolamento multi-conta do resto do app).
-Cada resposta exibe qual roteador respondeu ("via …") e as mensagens são copiáveis.
-
-## Configuração (.env / --dart-define)
-
-`Env` (`core/config/env.dart`) lê primeiro do `.env` (bundleado como asset) e cai
-para `--dart-define`. Assim funcionam tanto `flutter run` quanto
-`flutter run --dart-define-from-file=env.json`. Chaves: `SUPABASE_URL`,
+`Env` (`core/config/env.dart`) reads the bundled `.env` (an asset) first and falls
+back to `--dart-define`. So both `flutter run` and
+`flutter run --dart-define-from-file=env.json` work. Keys: `SUPABASE_URL`,
 `SUPABASE_ANON_KEY`, `GOOGLE_WEB_CLIENT_ID`.
 
-## Versionamento
+Firebase is used only for **Crashlytics**. The Gradle plugins are applied only
+when `android/app/google-services.json` exists, so a fresh clone builds without
+it and just logs errors locally.
 
-Automático via **Release Please** (`.github/workflows/release-please.yml`) a partir
-de Conventional Commits: `feat:` → minor, `fix:` → patch, `feat!:`/`BREAKING` →
-major. A action mantém um "Release PR" com o bump no `pubspec.yaml` + `CHANGELOG.md`;
-ao dar merge, cria a tag `vX.Y.Z` e o GitHub Release. A fonte da verdade da versão é
-o `version:` do `pubspec.yaml`; o app a exibe via `package_info_plus`
-(`core/version/app_version.dart`). `scripts/gen_version.dart` gera um `version.json`
-(gitignored) com metadados de git para build/CI.
+## Versioning
 
-## Testes
+Automatic via **Release Please** (`.github/workflows/release-please.yml`) from
+Conventional Commits: `feat:` → minor, `fix:` → patch, `feat!:`/`BREAKING` →
+major. The action keeps a "Release PR" with the bump in `pubspec.yaml` + `CHANGELOG.md`;
+merging it creates the `vX.Y.Z` tag and the GitHub Release. The source of truth for
+the version is `version:` in `pubspec.yaml`; the app shows it via `package_info_plus`
+(`core/version/app_version.dart`). `scripts/gen_version.dart` writes a `version.json`
+(gitignored) with git metadata for builds/CI.
 
-- **Unitários/widget** em `test/`, organizados **espelhando `lib/`**
-  (`test/core/<subsistema>/`, `test/features/<feature>/`), com `flutter_test` +
-  `mocktail`: formatação (`Formatters`), regras de orçamento (`CategorySpend`),
-  metas, contas, isolamento multi-conta, plano/premium, notificações, app lock, o
-  `AuthController` (repositório mockado via `ProviderContainer` + override) e o
-  espelho offline (SQLite in-memory via `sqflite_common_ffi`).
-- **E2E** em `integration_test/` com o pacote oficial `integration_test`: montam a
-  árvore inteira (router, temas, i18n). O boot deslogado é determinístico (mocka o
-  `SupabaseClient`); fluxos autenticados apontam para um Supabase de teste. Rodam
-  num emulador Android no CI (`.github/workflows/e2e.yml`).
-- Repositórios que só encadeiam o `SupabaseClient` seguem cobertos por E2E +
-  verificação manual, não por unidade.
+## Tests
+
+- **Unit/widget** tests in `test/`, laid out **to mirror `lib/`**
+  (`test/core/<subsystem>/`, `test/features/<feature>/`), with `flutter_test` +
+  `mocktail`: formatting (`Formatters`), budget rules (`CategorySpend`), goals,
+  accounts, multi-account isolation, notifications, app lock, the
+  `AuthController` (repository mocked via `ProviderContainer` + override) and the
+  offline mirror (in-memory SQLite via `sqflite_common_ffi`).
+- **E2E** in `integration_test/` with the official `integration_test` package: they
+  mount the whole tree (router, themes, i18n). The signed-out boot is deterministic
+  (it mocks the `SupabaseClient`); signed-in flows point at a test Supabase. They
+  run on an Android emulator in CI (`.github/workflows/e2e.yml`).
+- Repositories that only chain calls on the `SupabaseClient` are covered by E2E +
+  manual checks, not by unit tests.

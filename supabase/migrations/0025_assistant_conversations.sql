@@ -1,13 +1,13 @@
--- SaldoCerto — histórico de conversas do assistente no banco (multi-dispositivo)
--- Rode no SQL Editor do Supabase (no projeto SaldoCerto). Idempotente.
+-- SaldoCerto — assistant conversation history in the database (multi-device)
+-- Run it in the Supabase SQL Editor (in the SaldoCerto project). Idempotent.
 --
--- O app já guarda o histórico local (SharedPreferences, offline). Esta tabela é a
--- camada de SINCRONIZAÇÃO entre aparelhos: o cliente faz upsert por conversa e,
--- ao abrir, mescla com o local por `updated_at` (last-write-wins). Online-only —
--- não entra no espelho offline (o local cobre o offline). RLS padrão.
+-- The app already keeps the history locally (SharedPreferences, offline). This table is
+-- the SYNC layer between devices: the client upserts per conversation and,
+-- on open, merges with the local copy by `updated_at` (last-write-wins). Online-only:
+-- it is not part of the offline mirror (the local copy covers offline). Standard RLS.
 
 create table if not exists public.assistant_conversations (
-  id         uuid primary key,               -- id gerado no cliente (uuid v4)
+  id         uuid primary key,               -- id generated on the client (uuid v4)
   user_id    uuid not null references auth.users (id) on delete cascade,
   title      text not null default '',
   messages   jsonb not null default '[]'::jsonb,

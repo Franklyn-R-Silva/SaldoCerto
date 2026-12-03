@@ -65,7 +65,7 @@ class CompanyRepository {
     }
   }
 
-  /// Updates [id]'s cadastro (name, CNPJ, CNAE, tax regime, contact). RLS on
+  /// Updates [id]'s registration details (name, CNPJ, CNAE, tax regime, contact). RLS on
   /// `companies` allows only the owner/admin to write; other members get a
   /// [Failure]. The company list is mirrored offline, so callers should
   /// invalidate `myCompaniesProvider` afterwards to refresh it.
@@ -155,7 +155,7 @@ class CompanyRepository {
     try {
       await _client.storage.from(_logoBucket).remove([path]);
     } catch (e) {
-      log.w('Logo antigo não removido do bucket: $e');
+      log.w('Old logo not removed from the bucket: $e');
     }
   }
 

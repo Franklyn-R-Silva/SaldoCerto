@@ -104,7 +104,7 @@ class OfflineGateway {
     } catch (e) {
       final failure = mapError(e);
       if (!_isOffline(failure)) throw failure;
-      log.i('$entity: offline — servindo cache local.');
+      log.i('$entity: offline — serving local cache.');
       return (await cached()).map(fromMap).toList();
     }
   }
@@ -136,7 +136,7 @@ class OfflineGateway {
       if (!_isOffline(failure)) throw failure;
       final doc = await store.doc(entity, id);
       if (doc == null) throw failure;
-      log.i('$entity/$id: offline — servindo cache local.');
+      log.i('$entity/$id: offline — serving local cache.');
       return fromMap(doc);
     }
   }

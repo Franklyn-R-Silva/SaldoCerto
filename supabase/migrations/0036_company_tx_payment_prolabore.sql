@@ -1,11 +1,11 @@
 -- SaldoCerto — migration 0036
--- Fase 2 (lançamentos): método de pagamento + marca de pró-labore.
--- Rode no SQL Editor do Supabase depois da 0035. Idempotente.
+-- Phase 2 (entries): payment method + pro-labore flag.
+-- Run it in the Supabase SQL Editor after 0035. Idempotent.
 --
--- `payment_method` classifica COMO o dinheiro entrou/saiu (base para filtros).
--- `is_pro_labore` separa a retirada de pró-labore das demais despesas — ela tem
--- efeito de INSS/IRRF (distinta de distribuição de lucros). NÃO calculamos
--- encargos aqui; é só uma classificação para o painel.
+-- `payment_method` classifies HOW the money came in/went out (base for filters).
+-- `is_pro_labore` separates the owner's pro-labore withdrawal from other expenses: it
+-- has INSS/IRRF effects (different from profit distribution). We do NOT compute
+-- payroll charges here; it is only a classification for the dashboard.
 
 alter table public.company_transactions
   add column if not exists payment_method text

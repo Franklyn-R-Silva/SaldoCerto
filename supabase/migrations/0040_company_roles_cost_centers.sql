@@ -1,23 +1,23 @@
 -- SaldoCerto — migration 0040
--- Hierarquia de usuários + centros de custo. Rode no SQL Editor depois da 0039.
+-- User hierarchy + cost centers. Run it in the SQL Editor after 0039.
 --
--- Dois papéis novos (`gestor`, `financeiro`) e a estrutura de alocação por
--- departamento/projeto que o fluxo de aprovação (0041) usa para saber QUEM
--- aprova o QUÊ.
+-- Two new roles (`gestor` = manager, `financeiro` = finance) and the allocation
+-- structure by department/project that the approval flow (0041) uses to know WHO
+-- approves WHAT.
 --
--- COMPATIBILIDADE — leia antes de mexer:
---   * O papel do colaborador continua gravado como 'member'. Só o rótulo pt-BR
---     é "Colaborador". Renomear o valor exigiria migrar dados sem ganho algum.
---   * `companies.access_mode` existe para NÃO quebrar quem já usa. Em 'flat'
---     (padrão, e o que toda empresa existente recebe) a visibilidade é a mesma
---     de hoje: todo membro lê e escreve tudo. A hierarquia só passa a valer
---     quando a empresa opta por 'hierarchy' nas configurações. Sem esse
---     interruptor, esta migration esconderia lançamentos de quem hoje os vê.
+-- COMPATIBILITY — read before changing anything:
+--   * The employee role is still stored as 'member'. Only the pt-BR label
+--     is "Colaborador". Renaming the value would mean migrating data for no gain.
+--   * `companies.access_mode` exists so nothing breaks for current users. In 'flat'
+--     (the default, and what every existing company gets) visibility is the same
+--     as today: every member reads and writes everything. The hierarchy only applies
+--     once the company opts into 'hierarchy' in its settings. Without that
+--     switch, this migration would hide entries from people who see them today.
 --
--- Idempotente.
+-- Idempotent.
 
 -- ---------------------------------------------------------------------------
--- 1) companies: modo de acesso e obrigatoriedade de centro de custo
+-- 1) companies: access mode and required cost center
 -- ---------------------------------------------------------------------------
 alter table public.companies
   add column if not exists access_mode text not null default 'flat',
@@ -35,18 +35,18 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
--- 2) Centros de custo (departamento ou projeto)
+-- 2) Cost centers (department or project)
 -- ---------------------------------------------------------------------------
--- Criada ANTES das colunas que a referenciam.
+-- Created BEFORE the columns that reference it.
 create table
   if not exists public.company_cost_centers (
     id uuid primary key default gen_random_uuid (),
     company_id uuid not null references public.companies (id) on delete cascade,
-    -- Hierarquia opcional: "Comercial > Vendas SP". on delete set null para que
-    -- apagar um pai não leve os filhos junto.
+    -- Optional hierarchy: "Sales > Sales SP". on delete set null so that
+    -- deleting a parent does not take the children with it.
     parent_id uuid references public.company_cost_centers (id) on delete set null,
     name text not null,
-    -- Código contábil, casa com o plano de contas do contador.
+    -- Accounting code, matches the accountant's chart of accounts.
     code text,
     kind text not null default 'department' check (
       kind in ('department', 'project')
@@ -59,14 +59,14 @@ create table
 create index if not exists company_cost_centers_company_idx
   on public.company_cost_centers (company_id);
 
--- Código é único DENTRO da empresa, mas só quando preenchido — vários centros
--- sem código não podem colidir entre si.
+-- The code is unique WITHIN the company, but only when set; several centers
+-- without a code must not collide with each other.
 create unique index if not exists company_cost_centers_code_idx
   on public.company_cost_centers (company_id, code)
   where code is not null;
 
 -- ---------------------------------------------------------------------------
--- 3) company_members: papéis novos, chefia, lotação e alçada
+-- 3) company_members: new roles, manager, home cost center and approval limit
 -- ---------------------------------------------------------------------------
 alter table public.company_members
   drop constraint if exists company_members_role_check;
@@ -77,19 +77,19 @@ alter table public.company_members
   );
 
 alter table public.company_members
-  -- Quem aprova as despesas deste membro. Null = cai para owner/admin.
+  -- Who approves this member's expenses. Null = falls back to owner/admin.
   add column if not exists manager_id uuid references auth.users (id) on delete set null,
-  -- Centro de custo padrão do membro (pré-seleção no lançamento e escopo de
-  -- visibilidade do gestor).
+  -- The member's default cost center (preselected on new entries and the
+  -- manager's visibility scope).
   add column if not exists cost_center_id uuid references public.company_cost_centers (id) on delete set null,
-  -- Alçada: valor máximo que este membro pode aprovar. Null = sem limite.
+  -- Approval limit: the maximum amount this member can approve. Null = no limit.
   add column if not exists approval_limit numeric(14, 2);
 
 create index if not exists company_members_manager_idx
   on public.company_members (company_id, manager_id);
 
 -- ---------------------------------------------------------------------------
--- 4) company_transactions: alocação
+-- 4) company_transactions: allocation
 -- ---------------------------------------------------------------------------
 alter table public.company_transactions
   add column if not exists cost_center_id uuid references public.company_cost_centers (id) on delete set null;
@@ -98,12 +98,12 @@ create index if not exists company_transactions_cost_center_idx
   on public.company_transactions (company_id, cost_center_id);
 
 -- ---------------------------------------------------------------------------
--- 5) Funções de apoio (mesmo padrão da 0030: SECURITY DEFINER + search_path)
+-- 5) Helper functions (same pattern as 0030: SECURITY DEFINER + search_path)
 -- ---------------------------------------------------------------------------
--- Lê o modo de acesso sem depender da policy de select de `companies` (senão a
--- policy de company_transactions dependeria da de companies, e uma alimentaria
--- a outra). Devolve 'flat' para id inexistente: o padrão seguro é o permissivo
--- de hoje, e a checagem de pertencimento acontece antes em quem chama.
+-- Reads the access mode without depending on the `companies` select policy (otherwise
+-- the company_transactions policy would depend on the companies one, and each would
+-- feed the other). Returns 'flat' for a missing id: the safe default is today's
+-- permissive one, and the membership check happens earlier in the caller.
 create or replace function public.company_access_mode (cid uuid)
   returns text
   language sql
@@ -117,7 +117,7 @@ as $$
   );
 $$;
 
--- Papel do usuário ATUAL na empresa (null se não for membro).
+-- The CURRENT user's role in the company (null if not a member).
 create or replace function public.company_role_of (cid uuid)
   returns text
   language sql
@@ -130,12 +130,12 @@ as $$
   where m.company_id = cid and m.user_id = (select auth.uid());
 $$;
 
--- Regra de visibilidade de UM lançamento. É o coração da hierarquia:
---   flat                      → todo membro vê tudo (comportamento atual)
---   owner/admin/financeiro    → veem tudo
---   autor                     → sempre vê o que lançou
---   gestor                    → vê o de quem se reporta a ele e o do seu centro
---   member (colaborador)      → só o que ele mesmo lançou
+-- Visibility rule for ONE entry. It is the heart of the hierarchy:
+--   flat                      → every member sees everything (current behavior)
+--   owner/admin/financeiro    → see everything
+--   author                    → always sees what they entered
+--   gestor                    → sees entries from their direct reports and from their cost center
+--   member (employee)         → only what they entered themselves
 create or replace function public.can_see_company_tx (
   cid uuid,
   tx_created_by uuid,
@@ -174,10 +174,10 @@ as $$
 $$;
 
 -- ---------------------------------------------------------------------------
--- 6) Centro de custo obrigatório — no BANCO, não na tela
+-- 6) Required cost center — enforced in the DATABASE, not in the UI
 -- ---------------------------------------------------------------------------
--- Validar só no formulário não adianta: o PostgREST aceita insert direto com a
--- chave anon. Quem decide é o trigger.
+-- Validating only in the form is not enough: PostgREST accepts a direct insert with the
+-- anon key. The trigger decides.
 create or replace function public.enforce_cost_center ()
   returns trigger
   language plpgsql
@@ -185,9 +185,9 @@ create or replace function public.enforce_cost_center ()
   set search_path = public
 as $$
 begin
-  -- Num UPDATE que não mexe na alocação, deixa passar. Sem isso, ligar a
-  -- obrigatoriedade travaria QUALQUER edição de lançamento antigo sem centro
-  -- de custo — inclusive as RPCs de aprovação da 0041, que só tocam no status.
+  -- On an UPDATE that does not touch the allocation, let it through. Without this,
+  -- turning the requirement on would block ANY edit of an old entry without a cost
+  -- center, including the 0041 approval RPCs, which only touch the status.
   if tg_op = 'UPDATE' and new.cost_center_id is not distinct from old.cost_center_id then
     return new;
   end if;
@@ -208,7 +208,7 @@ create trigger on_company_tx_cost_center
   before insert or update on public.company_transactions
   for each row execute function public.enforce_cost_center ();
 
--- Gatilho não é RPC.
+-- A trigger is not an RPC.
 revoke execute on function public.enforce_cost_center () from anon, authenticated;
 
 -- ---------------------------------------------------------------------------
@@ -216,8 +216,8 @@ revoke execute on function public.enforce_cost_center () from anon, authenticate
 -- ---------------------------------------------------------------------------
 alter table public.company_cost_centers enable row level security;
 
--- Todo membro LÊ os centros (precisa para preencher o seletor do lançamento);
--- só owner/admin/financeiro criam e mantêm.
+-- Every member READS the centers (needed to fill the entry's picker);
+-- only owner/admin/financeiro create and maintain them.
 drop policy if exists "cost centers readable by members" on public.company_cost_centers;
 create policy "cost centers readable by members" on public.company_cost_centers for select
   using (public.is_company_member (company_id));
@@ -231,9 +231,9 @@ create policy "cost centers managed by admins" on public.company_cost_centers fo
     public.has_company_role (company_id, array['owner', 'admin', 'financeiro'])
   );
 
--- company_members: faltava policy de UPDATE desde a 0030 — sem ela é impossível
--- atribuir papel, chefia ou alçada. owner/admin gerenciam, com duas travas:
--- ninguém mexe na linha do dono, e ninguém se promove a 'owner'.
+-- company_members: an UPDATE policy was missing since 0030; without it you cannot
+-- assign a role, manager or approval limit. owner/admin manage it, with two locks:
+-- nobody touches the owner's row, and nobody promotes themselves to 'owner'.
 drop policy if exists "members updated by admins" on public.company_members;
 create policy "members updated by admins" on public.company_members for update
   using (
@@ -245,7 +245,7 @@ create policy "members updated by admins" on public.company_members for update
     and role <> 'owner'
   );
 
--- Mesma trava na remoção: o dono não pode ser removido do próprio quadro.
+-- Same lock on removal: the owner cannot be removed from their own roster.
 drop policy if exists "members removable by admins" on public.company_members;
 create policy "members removable by admins" on public.company_members for delete
   using (
@@ -253,8 +253,8 @@ create policy "members removable by admins" on public.company_members for delete
     and role <> 'owner'
   );
 
--- company_transactions: a policy única "for all" da 0030 vira quatro, porque
--- ler e escrever passam a ter regras diferentes.
+-- company_transactions: the single "for all" policy from 0030 becomes four, because
+-- reading and writing now have different rules.
 drop policy if exists "company transactions by members" on public.company_transactions;
 
 drop policy if exists "company tx select" on public.company_transactions;
@@ -263,8 +263,8 @@ create policy "company tx select" on public.company_transactions for select
     public.can_see_company_tx (company_id, created_by, cost_center_id)
   );
 
--- Em 'hierarchy' o lançamento nasce no nome de quem lança; em 'flat' segue como
--- era (o cliente já preenche created_by, mas linhas antigas podem ter null).
+-- In 'hierarchy' the entry is created in the name of whoever enters it; in 'flat' it stays
+-- as before (the client already fills created_by, but old rows may have null).
 drop policy if exists "company tx insert" on public.company_transactions;
 create policy "company tx insert" on public.company_transactions for insert
   with check (

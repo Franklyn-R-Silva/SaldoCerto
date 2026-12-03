@@ -162,11 +162,11 @@ class _PayablesCard extends StatelessWidget {
   final double payable;
   final double receivable;
 
-  /// Contas da empresa já vencidas — dívida em atraso.
+  /// Company bills already past due — overdue debt.
   final double overduePayable;
 
-  /// Recebíveis já vencidos — o cliente é quem está atrasado. Cor de receita,
-  /// não de alerta: não é dívida da empresa.
+  /// Receivables already past due — the customer is the one who is late. Income
+  /// color, not a warning: it isn't the company's debt.
   final double overdueReceivable;
 
   @override
@@ -187,8 +187,8 @@ class _PayablesCard extends StatelessWidget {
               MoneyLineItem(label: l10n.companyToReceive, value: receivable, color: AppColors.income),
               if (overduePayable > 0 || overdueReceivable > 0) ...[
                 const Divider(height: AppSpacing.lg),
-                // Separadas por direção: o que a empresa deixou de pagar é
-                // dívida (âmbar); o que o cliente deixou de pagar não é.
+                // Split by direction: what the company failed to pay is debt
+                // (amber); what the customer failed to pay is not.
                 if (overduePayable > 0)
                   MoneyLineItem(
                     label: l10n.companyOverduePayable,

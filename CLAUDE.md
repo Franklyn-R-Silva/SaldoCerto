@@ -7,7 +7,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 SaldoCerto — a Flutter (Dart) personal-finance app. A user sets a monthly salary,
 splits it into custom budget categories, logs expenses and recurring bills, and sees
 the remaining balance ("saldo") on a dashboard with a spending chart. Backend is
-Supabase (auth + Postgres with Row Level Security). All user-facing copy is pt-BR.
+Supabase (auth + Postgres with Row Level Security). User-facing copy is written in
+pt-BR (the source ARB) with English and Spanish translations in `lib/l10n/`. The app
+is free and open source: no ads, no in-app purchases, no AI features. It also has a
+Company mode (`features/company/`), free for everyone.
 
 ## Commands
 
@@ -30,7 +33,7 @@ first (via flutter_dotenv), falling back to `--dart-define`. So both `flutter ru
 and `flutter run --dart-define-from-file=env.json` work. `.env` and `env.json` are
 gitignored — copy `.env.example` → `.env` (or `env.example.json` → `env.json`) and
 fill in the Supabase URL + **publishable/anon** key. Without config, the app shows a
-"Configuração ausente" screen (see `main.dart`) instead of crashing.
+"missing configuration" screen (see `main.dart`) instead of crashing.
 
 Note: `.env` is declared as an asset in `pubspec.yaml`, so it must exist at build
 time (copy from `.env.example`); a fresh clone without it fails the asset bundling.
@@ -38,17 +41,23 @@ time (copy from `.env.example`); a fresh clone without it fails the asset bundli
 ## Secrets — hard rules
 
 - The app uses ONLY the Supabase **publishable/anon** key (`sb_publishable_...`),
-  passed via `env.json`. RLS protects the data.
+  passed via `.env` (or `env.json`). RLS protects the data.
 - NEVER put the `service_role` / secret key in the app or in git. Never hardcode any
-  key in Dart. `.gitignore` already excludes `env.json`, `*.keystore`, `key.properties`,
-  `google-services.json`.
+  key in Dart. `.gitignore` already excludes `.env`, `env.json`, `*.keystore`,
+  `key.properties`, `google-services.json`.
+- Firebase is used only for Crashlytics, enabled when `android/app/google-services.json`
+  exists. The one edge function (`supabase/functions/company-invite-email`) keeps its
+  keys in Supabase secrets, never in the app.
 
 ## Database
 
-Schema lives in `supabase/migrations/0001_init.sql` and is applied manually in the
-Supabase SQL Editor (there is no `supabase db push` wired up). Tables: `profiles`,
-`categories`, `transactions`, `recurring_bills`. Every table has RLS with
-`auth.uid() = user_id` (profiles use `id`). A trigger (`on_auth_user_created`)
+Schema lives in `supabase/migrations/` (`0001_init.sql` onward), applied manually and
+in order in the Supabase SQL Editor (there is no `supabase db push` wired up). Base
+tables: `profiles`, `categories`, `transactions`, `recurring_bills`, plus accounts,
+goals and the Company mode tables from later migrations. Every table has RLS with
+`auth.uid() = user_id` (profiles use `id`; company tables check `company_members`).
+Some old migrations belong to removed features (paid plans, AI assistant); they stay
+because they are already applied in production — don't build on them. A trigger (`on_auth_user_created`)
 auto-creates a `profiles` row on signup. If you add columns, update both the SQL and
 the matching `fromMap`/`toInsert`/`toUpdate` in the relevant `domain/` model.
 
@@ -152,7 +161,7 @@ of A's."
   `pubspec.yaml`) into `// Dart imports:` / `// Flutter imports:` /
   `// Package imports:` / `// Project imports:` groups. Run `dart run tidy_imports`
   after adding imports — CI runs it with `--exit-if-changed`. Don't add new import
-  cycles: `--report` lists the known ones (see `dev-docs/import-graph.md`).
+  cycles: `--report` lists the known ones.
 - Money input/parsing goes through `MoneyField` + `Formatters.parseAmount` (pt-BR:
   `.` thousands, `,` decimal). Display via `Formatters.money/monthYear/date`.
 - Category colors are stored as ARGB ints (`color bigint` in SQL); icons as stable
@@ -182,7 +191,7 @@ Automatic via **Release Please** (`.github/workflows/release-please.yml`) driven
 **Conventional Commits**: `feat:` → minor, `fix:` → patch, `feat!:`/`BREAKING CHANGE:`
 → major; `chore/docs/refactor/test/ci` don't bump. Source of truth is `version:` in
 `pubspec.yaml` — never hardcode a version. The app displays it via `package_info_plus`
-(`core/version/app_version.dart`, shown in the dashboard footer). `CHANGELOG.md` is
+(`core/version/app_version.dart`, shown in the drawer footer and the About screen). `CHANGELOG.md` is
 written by Release Please — don't edit by hand. `scripts/gen_version.dart` emits a
 gitignored `version.json` (git metadata) for builds/CI. Because bumps are commit-driven,
 **write commits in Conventional Commit format.**

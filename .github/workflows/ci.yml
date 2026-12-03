@@ -1,9 +1,9 @@
 name: CI
 
-# Garante qualidade em cada PR/push para main: análise estática limpa e testes
-# verdes. Não builda nem publica nada (isso é papel do release-please.yml).
-# Mudança só de documentação não compila nada: pular economiza minutos (o repo
-# é privado e a cota grátis de Actions já acabou uma vez, em jul/2026).
+# Quality gate on every PR/push to main: clean static analysis and green
+# tests. It does not build or publish anything (that is release-please.yml's job).
+# Docs-only changes compile nothing: skipping them saves minutes (the repo
+# is private and the free Actions quota already ran out once, in Jul/2026).
 on:
   pull_request:
     paths-ignore:
@@ -11,7 +11,6 @@ on:
       - 'docs/**'
       - 'dev-docs/**'
       - '.claude/**'
-      - '.agents/**'
   push:
     branches: [main]
     paths-ignore:
@@ -19,7 +18,6 @@ on:
       - 'docs/**'
       - 'dev-docs/**'
       - '.claude/**'
-      - '.agents/**'
 
 permissions:
   contents: read
@@ -38,39 +36,39 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
-          # Fixo: o stable 3.50 tornou obsoleto `package:flutter/material.dart`
-          # (agora `material_ui`) e o `flutter analyze` reprova os 137 avisos.
-          # Subir de versão junto com essa migração.
+          # Pinned: stable 3.50 deprecated `package:flutter/material.dart`
+          # (now `material_ui`) and `flutter analyze` fails on the 137 warnings.
+          # Bump the version together with that migration.
           flutter-version: 3.47.7
           cache: true
 
-      # `.env` é declarado como asset no pubspec.yaml, então precisa existir em
-      # tempo de build/test. Usamos placeholders do .env.example (o app não
-      # conecta ao Supabase durante `flutter test`).
+      # `.env` is declared as an asset in pubspec.yaml, so it must exist at
+      # build/test time. We use the .env.example placeholders (the app does not
+      # connect to Supabase during `flutter test`).
       - name: Create placeholder .env
         run: cp .env.example .env
 
       - run: flutter pub get
 
-      # Imports organizados pelo tidy_imports (config no bloco `tidy_imports:`
-      # do pubspec.yaml). Falha se algum arquivo estiver fora de ordem, se a
-      # config tiver uma chave errada ou se ela brigar com os lints do
-      # analysis_options.yaml. Para corrigir localmente: `dart run tidy_imports`.
+      # Imports sorted by tidy_imports (config in the `tidy_imports:` block of
+      # pubspec.yaml). Fails if any file is out of order, if the config has a
+      # wrong key or if it conflicts with the lints in analysis_options.yaml.
+      # To fix locally: `dart run tidy_imports`.
       - name: Imports sorted (tidy_imports)
         run: dart run tidy_imports --exit-if-changed --strict-config
 
       - name: tidy_imports config agrees with lints
         run: dart run tidy_imports --doctor --exit-if-changed --strict-config
 
-      # Grafo de imports (ciclos, arquivos mortos, acoplamento entre features)
-      # no resumo do job. Só informa: ainda há ciclos conhecidos (ver
-      # dev-docs/import-graph.md). Quando zerarem, troque por
-      # `dart run tidy_imports --report --exit-if-changed` para virar gate.
+      # Import graph (cycles, dead files, coupling between features) in the job
+      # summary. Informational only: there are still known cycles. Once they
+      # reach zero, switch to
+      # `dart run tidy_imports --report --exit-if-changed` to make it a gate.
       - name: Import graph report
         if: always()
         run: |
           {
-            echo '### Grafo de imports (tidy_imports)'
+            echo '### Import graph (tidy_imports)'
             echo '```'
             dart run tidy_imports --report
             echo '```'
@@ -82,9 +80,9 @@ jobs:
       - name: Test
         run: flutter test --coverage
 
-      # Compila a árvore inteira para pegar erros que o `analyze` não pega
-      # (ex.: geração de código, assets, tree-shaking de ícones). `build web`
-      # é o check de compilação full-tree mais rápido e não exige assinatura.
+      # Compiles the whole tree to catch errors `analyze` misses
+      # (e.g. code generation, assets, icon tree-shaking). `build web`
+      # is the fastest full-tree compile check and needs no signing.
       - name: Build (compile check)
         run: flutter build web --no-web-resources-cdn
 

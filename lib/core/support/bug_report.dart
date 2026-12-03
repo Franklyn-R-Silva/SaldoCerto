@@ -76,7 +76,7 @@ Future<bool> reportBug({String? crashDetails}) async {
   try {
     return await launchUrl(uri);
   } catch (e) {
-    log.w('Não foi possível abrir o e-mail de report: $e');
+    log.w('Could not open the bug report e-mail: $e');
     return false;
   }
 }

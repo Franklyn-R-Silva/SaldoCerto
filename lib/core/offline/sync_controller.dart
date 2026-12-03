@@ -139,7 +139,7 @@ class SyncController extends Notifier<SyncState> {
       }
       state = SyncState(syncing: false, pending: outcome.pending, lastError: outcome.error);
     } catch (e) {
-      log.w('Sync falhou: $e');
+      log.w('Sync failed: $e');
       _dirty = false;
       // Re-read the real queue depth so the badge stays accurate after a failure.
       final store = ref.read(localStoreProvider);

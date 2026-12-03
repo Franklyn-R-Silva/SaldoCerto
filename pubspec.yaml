@@ -2,12 +2,12 @@ name: saldocerto
 description: >-
   Organize suas finanças a partir do salário: orçamento por categorias,
   despesas, contas fixas, metas e o saldo que sobra no mês. Flutter + Supabase.
-# App, não biblioteca: nunca publicar no pub.dev.
+# An app, not a library: never publish to pub.dev.
 publish_to: "none"
 
-# Gerenciada pelo Release Please a partir dos Conventional Commits — não edite à
-# mão. build-name (1.40.0) vira versionName / CFBundleShortVersionString;
-# build-number (+51) vira versionCode / CFBundleVersion.
+# Managed by Release Please from Conventional Commits; do not edit by hand.
+# build-name (1.40.0) becomes versionName / CFBundleShortVersionString;
+# build-number (+51) becomes versionCode / CFBundleVersion.
 version: 1.40.0+51
 
 environment:
@@ -55,39 +55,39 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
-  integration_test: # E2E: roda o app real headless (flutter test integration_test/)
+  integration_test: # E2E: runs the real app headless (flutter test integration_test/)
     sdk: flutter
   mocktail: ^1.0.5
-  sqflite_common_ffi: ^2.3.3 # SQLite em memória para os testes do offline store
+  sqflite_common_ffi: ^2.3.3 # In-memory SQLite for the offline store tests
   tidy_imports: ^2.6.0
 
 flutter:
   uses-material-design: true
 
-  # Gera a classe AppLocalizations a partir dos ARB em lib/l10n (ver l10n.yaml).
-  # pt-BR é a fonte; en/es são traduções.
+  # Generates the AppLocalizations class from the ARB files in lib/l10n (see l10n.yaml).
+  # pt-BR is the source; en/es are translations.
   generate: true
 
-  # O .env vai no bundle para o flutter_dotenv ler a config em runtime.
-  # (.env é gitignored; cada ambiente fornece o seu a partir do .env.example.)
+  # The .env ships in the bundle so flutter_dotenv can read the config at runtime.
+  # (.env is gitignored; each environment provides its own from .env.example.)
   assets:
     - .env
     - assets/images/
 
-# Organização dos imports: `dart run tidy_imports` (antes de commitar).
-# Grafo de imports: `dart run tidy_imports --report`. Docs:
+# Import tidying: `dart run tidy_imports` (before committing).
+# Import graph: `dart run tidy_imports --report`. Docs:
 # https://github.com/Franklyn-R-Silva/tidy_imports/tree/main/docs
 tidy_imports:
-  # O analysis_options.yaml liga `always_use_package_imports`: imports
-  # relativos sob lib/ viram `package:saldocerto/...` (e nunca o contrário).
+  # analysis_options.yaml turns on `always_use_package_imports`: relative
+  # imports under lib/ become `package:saldocerto/...` (never the reverse).
   package_imports: true
   relative_imports: false
-  # Remove um import escrito duas vezes de forma idêntica.
+  # Removes an import written twice, identically.
   remove_duplicates: true
-  # Mantém dependencies / dev_dependencies em ordem alfabética.
+  # Keeps dependencies / dev_dependencies in alphabetical order.
   sort_pubspec: true
-  # lib/features/<nome>/ e lib/core/<área>/: cada um vira uma feature no --report.
+  # lib/features/<name>/ and lib/core/<area>/: each one becomes a feature in --report.
   feature_depth: 2
   ignored_files:
-    # Saída do `flutter gen-l10n`: regenerada a cada build, nunca editada à mão.
+    # Output of `flutter gen-l10n`: regenerated on every build, never edited by hand.
     - /lib/l10n/app_localizations.*\.dart$

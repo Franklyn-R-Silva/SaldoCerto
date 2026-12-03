@@ -47,13 +47,13 @@ void main() {
 
       FlutterError.onError = (details) {
         FlutterError.presentError(details);
-        log.e('Erro de UI não tratado', error: details.exception, stackTrace: details.stack);
+        log.e('Unhandled UI error', error: details.exception, stackTrace: details.stack);
         if (_crashlyticsReady) {
           unawaited(FirebaseCrashlytics.instance.recordFlutterError(details));
         }
       };
       PlatformDispatcher.instance.onError = (error, stack) {
-        log.e('Erro assíncrono não tratado', error: error, stackTrace: stack);
+        log.e('Unhandled async error', error: error, stackTrace: stack);
         unawaited(saveLastCrash(error, stack));
         if (_crashlyticsReady) {
           unawaited(FirebaseCrashlytics.instance.recordError(error, stack, fatal: true));
@@ -61,22 +61,22 @@ void main() {
         return true;
       };
 
-      // Carrega o arquivo .env contendo SUPABASE_URL e SUPABASE_ANON_KEY.
+      // Load the .env file with SUPABASE_URL and SUPABASE_ANON_KEY.
       try {
         await dotenv.load(fileName: '.env');
       } catch (_) {
-        log.w('Arquivo .env não encontrado.');
+        log.w('.env file not found.');
       }
 
-      // Crash reporting (Firebase Crashlytics) — só ativa quando o Firebase está
-      // configurado (google-services.json presente). Sem ele, o app apenas
-      // registra localmente (não é fatal).
+      // Crash reporting (Firebase Crashlytics) — only enabled when Firebase is
+      // configured (google-services.json present). Without it, the app just
+      // logs locally (not fatal).
       if (!kIsWeb) {
         try {
           await Firebase.initializeApp();
           _crashlyticsReady = true;
         } catch (e) {
-          log.w('Crashlytics indisponível (Firebase não configurado): $e');
+          log.w('Crashlytics unavailable (Firebase not configured): $e');
         }
       }
 
@@ -87,7 +87,7 @@ void main() {
       await NotificationService.instance.init();
 
       if (!Env.isConfigured) {
-        log.e('Configuração ausente: verifique seu arquivo .env com SUPABASE_URL e SUPABASE_ANON_KEY.');
+        log.e('Missing configuration: check your .env file for SUPABASE_URL and SUPABASE_ANON_KEY.');
         runApp(const _MisconfiguredApp());
         return;
       }
@@ -97,7 +97,7 @@ void main() {
         // Our key is a publishable (sb_publishable_...) key.
         publishableKey: Env.supabaseAnonKey,
       );
-      log.i('SaldoCerto iniciado.');
+      log.i('SaldoCerto started.');
 
       // Offline persistence: a local SQLite mirror + mutation queue. Only on
       // mobile — web stays online-only (SQLite has no web backend). Failure to
@@ -107,7 +107,7 @@ void main() {
         try {
           localStore = await LocalStore.open();
         } catch (e) {
-          log.w('Cache offline indisponível: $e');
+          log.w('Offline cache unavailable: $e');
         }
       }
 
@@ -119,7 +119,7 @@ void main() {
         final prefs = await SharedPreferences.getInstance();
         appLockEnabled = prefs.getBool(appLockPrefKey) ?? false;
       } catch (e) {
-        log.w('Falha ao ler o bloqueio do app: $e');
+        log.w('Failed to read the app lock flag: $e');
       }
 
       runApp(
@@ -133,7 +133,7 @@ void main() {
       );
     },
     (error, stack) {
-      log.e('Erro fatal não capturado', error: error, stackTrace: stack);
+      log.e('Uncaught fatal error', error: error, stackTrace: stack);
       unawaited(saveLastCrash(error, stack));
       if (_crashlyticsReady) {
         unawaited(FirebaseCrashlytics.instance.recordError(error, stack, fatal: true));

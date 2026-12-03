@@ -46,9 +46,9 @@ const _kCompanyHeroTag = 'company_logo_avatar';
 
 /// The company drawer's identity block: the company's logo, name and CNPJ where
 /// the personal drawer shows the user's photo, name and e-mail. Tapping it opens
-/// the company's cadastro, mirroring "tap the name to edit it" in personal mode.
+/// the company's registration details, mirroring "tap the name to edit it" in personal mode.
 ///
-/// The subtitle falls back down the cadastro (CNPJ → e-mail → telefone →
+/// The subtitle falls back through the registration details (CNPJ → e-mail → phone →
 /// regime) so the line is only blank for a company with nothing filled in yet.
 DrawerHeaderData buildCompanyDrawerHeader(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
   final company = ref.watch(activeCompanyProvider);

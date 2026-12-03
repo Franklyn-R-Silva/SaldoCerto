@@ -1,9 +1,9 @@
--- SaldoCerto — RPCs do assistente: poupança, saldo das contas e metas.
--- Rode no SQL Editor. Idempotente. Mesmo padrão MSLR (`security invoker` +
--- search_path fixo → sob a RLS do chamador).
+-- SaldoCerto — assistant RPCs: savings, account balances and goals.
+-- Run it in the SQL Editor. Idempotent. Same MSLR pattern (`security invoker` +
+-- pinned search_path → under the caller's RLS).
 
--- POUPANÇA do mês: líquido movido para contas de POUPANÇA via transferência
--- (perna de entrada = depósito; saída = retirada). Pode ser negativo.
+-- Monthly SAVINGS: net amount moved into SAVINGS accounts via transfer
+-- (incoming leg = deposit; outgoing = withdrawal). Can be negative.
 create or replace function public.assistant_poupanca(p_month date)
 returns table (poupado numeric)
 language sql
@@ -22,8 +22,8 @@ as $$
     and coalesce(t.competence_date, t.occurred_on) <  (date_trunc('month', p_month) + interval '1 month')::date;
 $$;
 
--- SALDO DAS CONTAS (carteiras, exceto cartão): saldo inicial + entradas − saídas
--- de todos os lançamentos daquela conta (transferências incluídas).
+-- ACCOUNT BALANCES (wallets, except cards): opening balance + inflows − outflows
+-- of every entry in that account (transfers included).
 create or replace function public.assistant_contas()
 returns table (conta text, saldo numeric)
 language sql
@@ -43,7 +43,7 @@ as $$
   order by saldo desc;
 $$;
 
--- METAS de poupança: guardado × alvo e progresso (%).
+-- Savings GOALS: saved × target and progress (%).
 create or replace function public.assistant_metas()
 returns table (meta text, guardado numeric, alvo numeric, progresso numeric)
 language sql

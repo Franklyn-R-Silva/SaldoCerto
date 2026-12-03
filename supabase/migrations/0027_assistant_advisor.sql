@@ -1,11 +1,11 @@
--- SaldoCerto — RPCs do assistente "conselheiro": orçamento por categoria e
--- possíveis erros (gastos fora do padrão). Rode no SQL Editor. Idempotente.
+-- SaldoCerto — "advisor" assistant RPCs: budget per category and
+-- possible mistakes (out-of-pattern spending). Run it in the SQL Editor. Idempotent.
 --
--- Mesmo padrão MSLR: `security invoker` + search_path fixo → rodam sob a RLS do
--- chamador (auth.uid() = user_id). Alimentam o intent CONSELHO para respostas
--- como "onde devo cortar?", "quanto devo gastar?", "algum dado incorreto?".
+-- Same MSLR pattern: `security invoker` + pinned search_path → they run under the
+-- caller's RLS (auth.uid() = user_id). They feed the CONSELHO intent for answers
+-- such as "where should I cut?", "how much should I spend?", "is any data wrong?".
 
--- ORÇAMENTO: limite x gasto (transações de despesa) por categoria no mês.
+-- BUDGET: limit vs spent (expense transactions) per category in the month.
 create or replace function public.assistant_orcamento(p_month date)
 returns table (categoria text, limite numeric, gasto numeric)
 language sql
@@ -29,9 +29,9 @@ as $$
   order by coalesce(sum(t.amount), 0) desc;
 $$;
 
--- POSSÍVEIS ERROS: despesas muito acima da média da própria categoria no período
--- (>= 3x a média, e a categoria tem ao menos 3 lançamentos) — candidatas a
--- dígito a mais / categoria errada. A IA sugere revisar, sem afirmar.
+-- POSSIBLE MISTAKES: expenses far above the average of their own category in the period
+-- (>= 3x the average, and the category has at least 3 entries): likely an extra
+-- digit / wrong category. The AI suggests a review without claiming anything.
 create or replace function public.assistant_anomalias(p_start date, p_end date)
 returns table (description text, amount numeric, categoria text, occurred_on date)
 language sql

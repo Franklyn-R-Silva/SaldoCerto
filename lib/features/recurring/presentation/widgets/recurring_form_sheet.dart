@@ -107,8 +107,8 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
       dueDay: _dueDay,
       active: activeOverride ?? (widget.existing?.active ?? true),
       type: _type,
-      // Também nas permanentes: sem mês de vigência a conta valeria para todo o
-      // histórico, debitando meses anteriores à sua criação (ver
+      // Permanent bills too: without a start month the bill would apply to the
+      // whole history, charging months before it was created (see
       // RecurringBill.isActiveInMonth).
       startMonth: _startMonth,
       totalMonths: _isPeriod ? _months : null,
@@ -273,8 +273,8 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            // Vale para os dois modos: a permanente também precisa saber desde
-            // quando vigora, senão conta em meses anteriores à sua criação.
+            // Applies to both modes: a permanent bill also needs to know when it
+            // starts, or it counts in months before it was created.
             OutlinedButton.icon(
               onPressed: _pickStartMonth,
               icon: const Icon(Icons.calendar_month_outlined),

@@ -21,13 +21,13 @@ ProviderContainer _containerFor(String? uid) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('perfil vazio quando deslogado', () async {
+  test('empty profile when signed out', () async {
     SharedPreferences.setMockInitialValues({});
     final c = _containerFor(null);
     expect(await c.read(vehicleProfileProvider.future), VehicleProfile.empty);
   });
 
-  test('carrega o perfil salvo da conta', () async {
+  test('loads the account saved profile', () async {
     SharedPreferences.setMockInitialValues({
       _keyFor('user-a'): '{"ethanolKmPerLiter":7.5,"gasolineKmPerLiter":10.8,"tankLiters":50}',
     });
@@ -39,7 +39,7 @@ void main() {
     expect(p.efficiency?.ethanolKmPerLiter, 7.5);
   });
 
-  test('save persiste na chave escopada e a conta B não vê o carro da A', () async {
+  test('save persists to the scoped key and account B does not see account A car', () async {
     SharedPreferences.setMockInitialValues({});
     final a = _containerFor('user-a');
     await a.read(vehicleProfileProvider.future);
@@ -55,7 +55,7 @@ void main() {
     expect(await b.read(vehicleProfileProvider.future), VehicleProfile.empty);
   });
 
-  test('save deslogado não grava nada', () async {
+  test('save while signed out writes nothing', () async {
     SharedPreferences.setMockInitialValues({});
     final c = _containerFor(null);
     await c.read(vehicleProfileProvider.future);
@@ -64,13 +64,13 @@ void main() {
     expect(prefs.getKeys(), isEmpty);
   });
 
-  test('JSON corrompido vira perfil vazio em vez de erro', () async {
+  test('corrupted JSON becomes an empty profile instead of an error', () async {
     SharedPreferences.setMockInitialValues({_keyFor('user-a'): '{nope'});
     final c = _containerFor('user-a');
     expect(await c.read(vehicleProfileProvider.future), VehicleProfile.empty);
   });
 
-  test('fromMap ignora valores não positivos ou não numéricos', () {
+  test('fromMap ignores non-positive or non-numeric values', () {
     final p = VehicleProfile.fromMap({'ethanolKmPerLiter': -3, 'gasolineKmPerLiter': 'x', 'tankLiters': 0});
     expect(p, VehicleProfile.empty);
     expect(p.efficiency, isNull);

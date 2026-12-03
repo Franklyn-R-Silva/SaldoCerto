@@ -1,6 +1,6 @@
-# Um PR por mês por ecossistema (o repo é privado: cada PR gasta minutos de CI).
-# Majors ficam de fora das atualizações de versão e são feitos à mão; correções
-# de segurança vêm sempre, num PR agrupado próprio.
+# One PR per month per ecosystem (the repo is private: every PR spends CI minutes).
+# Major bumps are left out of version updates and done by hand; security fixes
+# always come, in their own grouped PR.
 version: 2
 updates:
   - package-ecosystem: github-actions

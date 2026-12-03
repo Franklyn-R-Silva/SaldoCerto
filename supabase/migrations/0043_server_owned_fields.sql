@@ -1,39 +1,39 @@
 -- SaldoCerto — migration 0043
 -- Run in the Supabase SQL Editor after 0042.
 --
--- Fecha três escritas diretas pela API REST que as policies deixavam passar.
--- Todas usam a chave publishable que vai dentro do app, então qualquer usuário
--- logado conseguia fazer isso com um PATCH/POST:
+-- Closes three direct writes through the REST API that the policies let through.
+-- They all use the publishable key that ships inside the app, so any signed-in
+-- user could do this with a PATCH/POST:
 --
---   1) profiles.plan: `update profiles set plan = 'pro'` no próprio perfil
---      liberava o Premium e o Modo Empresa de graça. O Pix é concedido à mão
---      no SQL Editor; a policy "profiles are self-owned" (0018) deixava o dono
---      da linha gravar qualquer coluna, inclusive essa.
---   2) company_transactions: em modo 'hierarchy' o colaborador gravava
---      `approval_status = 'approved'` direto no próprio lançamento (no INSERT ou
---      num UPDATE enquanto 'none'/'draft'/'rejected'). A 0041 diz que só as RPCs
---      mexem nesse campo, mas o `with check` da policy só confere se é membro.
---   3) company_members: a policy de INSERT da 0030 deixava um admin incluir
---      qualquer user_id com qualquer papel, inclusive 'owner' — e a linha de um
---      'owner' ninguém mais edita nem remove (0040). Entrar numa empresa só
---      acontece por `handle_new_company` e `redeem_company_invite`, que são
---      SECURITY DEFINER; o app nunca insere nessa tabela.
+--   1) profiles.plan: `update profiles set plan = 'pro'` on your own profile
+--      unlocked Premium and Company mode for free. Pix purchases are granted by hand
+--      in the SQL Editor; the "profiles are self-owned" policy (0018) let the row
+--      owner write any column, this one included.
+--   2) company_transactions: in 'hierarchy' mode an employee could write
+--      `approval_status = 'approved'` straight onto their own entry (on INSERT or
+--      on an UPDATE while 'none'/'draft'/'rejected'). 0041 says only the RPCs
+--      touch this field, but the policy's `with check` only checks membership.
+--   3) company_members: the 0030 INSERT policy let an admin add
+--      any user_id with any role, including 'owner', and nobody can edit or remove
+--      an 'owner' row afterwards (0040). Joining a company only
+--      happens through `handle_new_company` and `redeem_company_invite`, which are
+--      SECURITY DEFINER; the app never inserts into this table.
 --
--- Como os gatilhos decidem quem pode: `current_user` é o papel da requisição.
--- Pelo app (PostgREST) ele é 'authenticated' ou 'anon'. O SQL Editor roda como
--- postgres, as funções SECURITY DEFINER rodam como o dono delas (postgres) e a
--- edge function verify-purchase usa service_role — esses seguem livres. Por
--- isso as funções abaixo são SECURITY INVOKER (o padrão): como definer, o
--- `current_user` seria sempre o dono e a trava não travaria ninguém.
+-- How the triggers decide who may write: `current_user` is the request's role.
+-- From the app (PostgREST) it is 'authenticated' or 'anon'. The SQL Editor runs as
+-- postgres, SECURITY DEFINER functions run as their owner (postgres) and the
+-- verify-purchase edge function uses service_role; those stay free. That is
+-- why the functions below are SECURITY INVOKER (the default): as definer,
+-- `current_user` would always be the owner and the lock would lock nobody.
 --
--- Os gatilhos não dão erro: o valor enviado pelo cliente é trocado pelo valor
--- antigo (ou pelo padrão, no INSERT). Assim uma escrita legítima que reenvie a
--- linha inteira (fila offline) não quebra, e a tentativa de fraude não muda nada.
+-- The triggers do not raise errors: the value sent by the client is replaced by the old
+-- value (or by the default, on INSERT). That way a legitimate write that resends the
+-- whole row (offline queue) does not break, and the fraud attempt changes nothing.
 --
--- Idempotente.
+-- Idempotent.
 
 -- ---------------------------------------------------------------------------
--- 1) profiles.plan só muda pelo servidor
+-- 1) profiles.plan only changes on the server
 -- ---------------------------------------------------------------------------
 create or replace function public.guard_profile_plan()
 returns trigger
@@ -58,7 +58,7 @@ create trigger guard_profile_plan
   for each row execute function public.guard_profile_plan();
 
 -- ---------------------------------------------------------------------------
--- 2) Campos de aprovação só mudam pelas RPCs da 0041
+-- 2) Approval fields only change through the 0041 RPCs
 -- ---------------------------------------------------------------------------
 create or replace function public.guard_company_tx_approval()
 returns trigger
@@ -91,6 +91,6 @@ create trigger guard_company_tx_approval
   for each row execute function public.guard_company_tx_approval();
 
 -- ---------------------------------------------------------------------------
--- 3) Ninguém insere membro direto pela API
+-- 3) Nobody inserts a member directly through the API
 -- ---------------------------------------------------------------------------
 drop policy if exists "members managed by admins" on public.company_members;

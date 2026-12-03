@@ -538,8 +538,8 @@ class _TrendChart extends StatelessWidget {
     final maxY = maxValue <= 0 ? 100.0 : maxValue * 1.25;
 
     return Semantics(
-      // O gráfico é decorativo para leitores de tela; expomos o resumo textual
-      // (gasto e receita por mês) para os dados não ficarem apenas nas barras.
+      // The chart is decorative for screen readers; we expose a text summary
+      // (spending and income per month) so the data isn't only in the bars.
       label: l10n.reportsTrendSemantics(
         [
           for (final t in totals)

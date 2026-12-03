@@ -62,9 +62,9 @@ class GoalsScreen extends ConsumerWidget {
               ),
             );
           }
-          // A sobra do mês é dividida entre as metas ainda não concluídas, para
-          // que a previsão de meses de cada card seja coletivamente coerente
-          // (cada meta recebe uma fatia da sobra, não a sobra inteira).
+          // The month's surplus is split among the goals not yet achieved, so
+          // the months-to-go forecast on each card is collectively consistent
+          // (each goal gets a slice of the surplus, not the whole surplus).
           final pending = goals.where((g) => !g.achieved).length;
           final surplusPerGoal = pending > 0 ? surplus / pending : 0.0;
           // Pending goals first (achieved ones sink to the bottom), and within
@@ -102,7 +102,7 @@ class _GoalCard extends StatelessWidget {
   final SavingsGoal goal;
   final bool isPrivate;
 
-  /// Fatia da sobra mensal atribuída a esta meta (sobra ÷ metas pendentes).
+  /// Slice of the monthly surplus assigned to this goal (surplus ÷ pending goals).
   final double surplusShare;
 
   @override
@@ -152,8 +152,8 @@ class _GoalCard extends StatelessWidget {
                         Text(
                           goal.achieved
                               ? l10n.goalsAchieved
-                              // Trunca (floor) para nunca exibir "100%" enquanto
-                              // a meta não foi de fato concluída (achieved).
+                              // Truncate (floor) so "100%" never shows while
+                              // the goal isn't actually achieved.
                               : l10n.goalsProgressPercent((progress * 100).floor()),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: goal.achieved ? AppColors.income : scheme.onSurfaceVariant,

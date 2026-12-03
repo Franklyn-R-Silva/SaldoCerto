@@ -74,7 +74,7 @@ class CompanyTransactionsController extends AsyncNotifier<List<CompanyTx>> {
   }) async {
     final companyId = _companyId;
     if (companyId == null) {
-      throw StateError('Nenhuma empresa ativa para lançar.');
+      throw StateError('No active company to post the entry to.');
     }
     final id = await _repo.add(
       companyId: companyId,
@@ -275,7 +275,7 @@ RevenueProjection projectAnnualRevenue(double ytdRevenue, int monthsElapsed) {
 ///
 /// A past year is already complete (12), so viewing e.g. March of last year no
 /// longer divides a full year's revenue by 3 and multiplies by 12 (a 4× overshoot
-/// — the Fase 1 bug). The current year counts January through the earlier of the
+/// — the Phase 1 bug). The current year counts January through the earlier of the
 /// selected or current month, so a settled month in the past scales from its own
 /// partial YTD while a not-yet-reached month is capped at today. A future year
 /// hasn't started (1; revenue is 0 then anyway).
@@ -339,7 +339,7 @@ final companyExpenseProvider = Provider<double>((ref) {
   return _settledMonthTx(ref).where((t) => t.isExpense).fold<double>(0, (sum, t) => sum + t.amount);
 });
 
-/// Pró-labore withdrawn this month (settled expenses flagged as pró-labore).
+/// Owner's pay (pró-labore) withdrawn this month (settled expenses flagged as pró-labore).
 /// Shown apart from ordinary expenses because it carries INSS/IRRF effects and
 /// is distinct from a profit distribution.
 final companyProLaboreProvider = Provider<double>((ref) {

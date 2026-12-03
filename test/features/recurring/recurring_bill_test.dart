@@ -24,7 +24,7 @@ RecurringBill _bill({
 void main() {
   group('RecurringBill period logic', () {
     test('a permanent bill with no start month is active every month '
-        '(linha pré-0042, antes do backfill)', () {
+        '(pre-0042 row, before the backfill)', () {
       final b = _bill();
       expect(b.isPeriod, isFalse);
       expect(b.isActiveInMonth(DateTime(2026, 1, 1)), isTrue);
@@ -32,15 +32,15 @@ void main() {
     });
 
     test('a permanent bill never counts before its start month', () {
-      // Regressão: uma conta permanente valia para TODO o histórico, então um
-      // aluguel cadastrado em jul/2026 era debitado em jan/2026 — distorcendo o
-      // gráfico de 6 meses, a média da reserva e a base do rollover.
+      // Regression: a permanent bill applied to ALL of history, so a rent
+      // registered in Jul/2026 was charged in Jan/2026, skewing the
+      // 6-month chart, the emergency fund average and the rollover base.
       final b = _bill(startMonth: DateTime(2026, 7, 1));
       expect(b.isPeriod, isFalse);
-      expect(b.isActiveInMonth(DateTime(2026, 1, 1)), isFalse); // não existia
-      expect(b.isActiveInMonth(DateTime(2026, 6, 1)), isFalse); // véspera
-      expect(b.isActiveInMonth(DateTime(2026, 7, 1)), isTrue); // primeiro mês
-      expect(b.isActiveInMonth(DateTime(2030, 12, 1)), isTrue); // sem fim
+      expect(b.isActiveInMonth(DateTime(2026, 1, 1)), isFalse); // did not exist yet
+      expect(b.isActiveInMonth(DateTime(2026, 6, 1)), isFalse); // the month before
+      expect(b.isActiveInMonth(DateTime(2026, 7, 1)), isTrue); // first month
+      expect(b.isActiveInMonth(DateTime(2030, 12, 1)), isTrue); // no end
     });
 
     test('period bill is active only within its window', () {

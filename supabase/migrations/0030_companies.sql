@@ -1,20 +1,20 @@
 -- SaldoCerto — migration 0030
--- Modo Empresa (multiusuário). Rode no SQL Editor do Supabase depois da 0029.
+-- Company mode (multi-user). Run it in the Supabase SQL Editor after 0029.
 --
--- Cria um "segundo app" dentro do mesmo projeto: tabelas de EMPRESA, isoladas
--- das tabelas PESSOAIS. Regras de comunicação:
---   * COMUNICA   → dados de uma empresa entre os MEMBROS dessa empresa.
---   * NÃO COMUNICA → Pessoal ↔ Empresa nunca se cruzam (RLS distinta). A única
---                    ponte é a identidade (o mesmo auth.users.id participa dos dois).
+-- Creates a "second app" inside the same project: COMPANY tables, isolated
+-- from the PERSONAL tables. Communication rules:
+--   * SHARED      → a company's data is shared among that company's MEMBERS.
+--   * NOT SHARED  → Personal ↔ Company never cross (separate RLS). The only
+--                    bridge is the identity (the same auth.users.id takes part in both).
 --
--- Segurança: as tabelas de empresa NÃO usam `auth.uid() = user_id`; usam
--- pertencimento à empresa via as funções SECURITY DEFINER abaixo. Elas são
--- STABLE e definem search_path fixo (segue o padrão da 0011/0018). São chamadas
--- DENTRO das policies, então continuam executáveis por `authenticated`.
--- É idempotente.
+-- Security: company tables do NOT use `auth.uid() = user_id`; they use
+-- company membership through the SECURITY DEFINER functions below. They are
+-- STABLE and pin search_path (same pattern as 0011/0018). They are called
+-- INSIDE the policies, so they stay executable by `authenticated`.
+-- Idempotent.
 
 -- ---------------------------------------------------------------------------
--- 1) Tabelas
+-- 1) Tables
 -- ---------------------------------------------------------------------------
 create table
   if not exists public.companies (
@@ -22,7 +22,7 @@ create table
     owner_id uuid not null references auth.users (id) on delete cascade,
     name text not null,
     cnpj text,
-    -- Regime tributário: informa faturamento/imposto na home da empresa.
+-- Tax regime: drives revenue/tax info on the company home screen.
     tax_regime text not null default 'none' check (
       tax_regime in ('none', 'mei', 'simples')
     ),
@@ -69,7 +69,7 @@ create table
     description text not null default '',
     occurred_on date not null default current_date,
     type text not null default 'expense' check (type in ('expense', 'income')),
-    -- Contas a pagar/receber: vencimento e status do lançamento.
+-- Bills payable/receivable: due date and status of the entry.
     due_date date,
     status text not null default 'settled' check (
       status in ('settled', 'pending')
@@ -101,10 +101,10 @@ create index if not exists company_recurring_company_idx
   on public.company_recurring_bills (company_id);
 
 -- ---------------------------------------------------------------------------
--- 2) Funções de pertencimento (SECURITY DEFINER, evitam recursão de RLS)
+-- 2) Membership functions (SECURITY DEFINER, avoid RLS recursion)
 -- ---------------------------------------------------------------------------
--- Consultam company_members SEM disparar a RLS de company_members (senão a
--- policy se auto-referenciaria). São a base de TODA policy de empresa.
+-- They query company_members WITHOUT firing company_members' RLS (otherwise the
+-- policy would reference itself). They are the base of EVERY company policy.
 create or replace function public.is_company_member (cid uuid)
   returns boolean
   language sql
@@ -134,7 +134,7 @@ as $$
 $$;
 
 -- ---------------------------------------------------------------------------
--- 3) Trigger: ao criar empresa, cria o vínculo do dono como 'owner'
+-- 3) Trigger: when a company is created, add the owner's membership as 'owner'
 -- ---------------------------------------------------------------------------
 create or replace function public.handle_new_company ()
   returns trigger
@@ -155,7 +155,7 @@ create trigger on_company_created
   after insert on public.companies
   for each row execute function public.handle_new_company ();
 
--- Funções de gatilho/manutenção não devem ser chamáveis via /rest/v1/rpc.
+-- Trigger/maintenance functions must not be callable via /rest/v1/rpc.
 revoke execute on function public.handle_new_company () from anon, authenticated;
 
 -- ---------------------------------------------------------------------------
@@ -167,8 +167,8 @@ alter table public.company_categories enable row level security;
 alter table public.company_transactions enable row level security;
 alter table public.company_recurring_bills enable row level security;
 
--- companies: membros leem; qualquer autenticado cria a própria (owner = ele);
--- só o dono edita/exclui.
+-- companies: members read; any authenticated user creates their own (owner = them);
+-- only the owner edits/deletes.
 drop policy if exists "companies readable by members" on public.companies;
 create policy "companies readable by members" on public.companies for select
   using (public.is_company_member (id));
@@ -186,9 +186,9 @@ drop policy if exists "companies owner deletes" on public.companies;
 create policy "companies owner deletes" on public.companies for delete
   using ((select auth.uid()) = owner_id);
 
--- company_members: membros leem o quadro da empresa; owner/admin gerenciam.
--- A leitura da PRÓPRIA linha é sempre permitida (base para is_company_member
--- via SECURITY DEFINER, mas também garante que um membro se enxergue).
+-- company_members: members read the company roster; owner/admin manage it.
+-- Reading your OWN row is always allowed (base for is_company_member
+-- via SECURITY DEFINER, and it also makes sure a member can see themselves).
 drop policy if exists "members readable by company" on public.company_members;
 create policy "members readable by company" on public.company_members for select
   using (user_id = (select auth.uid()) or public.is_company_member (company_id));
@@ -201,7 +201,7 @@ drop policy if exists "members removable by admins" on public.company_members;
 create policy "members removable by admins" on public.company_members for delete
   using (public.has_company_role (company_id, array['owner', 'admin']));
 
--- Dados da empresa: qualquer membro lê e escreve (v1). Papéis finos depois.
+-- Company data: any member reads and writes (v1). Fine-grained roles later.
 drop policy if exists "company categories by members" on public.company_categories;
 create policy "company categories by members" on public.company_categories for all
   using (public.is_company_member (company_id))

@@ -1,10 +1,10 @@
 name: Release Please
 
-# Versionamento 100% automático a partir dos Conventional Commits:
-#   feat:  -> sobe minor   |   fix: -> sobe patch   |   feat!/BREAKING -> major
-# A action abre/atualiza um "Release PR" com o bump da versão (pubspec.yaml) +
-# CHANGELOG. Ao dar MERGE nesse PR, ela cria a tag vX.Y.Z + o GitHub Release e,
-# no mesmo run, builda o APK Android e anexa ao Release.
+# Fully automatic versioning from Conventional Commits:
+#   feat:  -> minor bump   |   fix: -> patch bump   |   feat!/BREAKING -> major
+# The action opens/updates a "Release PR" with the version bump (pubspec.yaml) +
+# CHANGELOG. When that PR is MERGED, it creates the vX.Y.Z tag + the GitHub Release and,
+# in the same run, builds the Android APK and attaches it to the Release.
 on:
   push:
     branches: [main]
@@ -25,24 +25,24 @@ jobs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      # Lê release-please-config.json + .release-please-manifest.json.
+      # Reads release-please-config.json + .release-please-manifest.json.
       - id: release
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
-  # Só roda quando o Release PR foi mergeado (uma release foi criada).
+  # Runs only when the Release PR was merged (a release was created).
   build-apk:
     name: Build & attach Android APK
     needs: release-please
     if: ${{ needs.release-please.outputs.release_created == 'true' }}
-    # Mesma imagem do E2E (ver e2e.yml): o 26.04 não traz o NDK.
+    # Same image as E2E (see e2e.yml): 26.04 does not ship the NDK.
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      # Builda a tag da release, não o HEAD do push: se a release sair num
-      # re-run (ex.: depois de destravar uma tag), o HEAD já pode estar à frente.
+      # Builds the release tag, not the push HEAD: if the release comes out of a
+      # re-run (e.g. after unsticking a tag), HEAD may already be ahead.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.release-please.outputs.tag_name }}
@@ -55,13 +55,13 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
-          # Fixo: o stable 3.50 tornou obsoleto `package:flutter/material.dart`
-          # (agora `material_ui`) e o `flutter analyze` reprova os 137 avisos.
-          # Subir de versão junto com essa migração.
+          # Pinned: stable 3.50 deprecated `package:flutter/material.dart`
+          # (now `material_ui`) and `flutter analyze` fails on the 137 warnings.
+          # Bump the version together with that migration.
           flutter-version: 3.47.7
           cache: true
 
-      # A config vem de secrets do repositório (chave publishable/anon, não a secret).
+      # The config comes from repository secrets (the publishable/anon key, not the secret one).
       - name: Create .env
         run: |
           {
@@ -70,9 +70,9 @@ jobs:
             echo "GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}"
           } > .env
 
-      # Assina o APK com a MESMA keystore de release usada localmente, para que a
-      # SHA-1 (cadastrada no Google Cloud) bata e o login Google funcione nos
-      # aparelhos dos testers. A keystore vem como base64 em secret.
+      # Signs the APK with the SAME release keystore used locally, so the SHA-1
+      # (registered in Google Cloud) matches and Google sign-in works on the
+      # testers' devices. The keystore comes base64-encoded in a secret.
       - name: Configure release signing
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android/app/saldocerto-release.keystore

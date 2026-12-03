@@ -53,7 +53,7 @@ bool _hasFocus(WidgetTester tester, String key) => tester
     .hasFocus;
 
 void main() {
-  group('Mercado', () {
+  group('Supermarket', () {
     testWidgets('opens focused on product A price, with the idle hint', (tester) async {
       await _pump(tester);
       expect(_hasFocus(tester, 'calc_a_price'), isTrue);
@@ -95,7 +95,7 @@ void main() {
     });
   });
 
-  group('Combustível', () {
+  group('Fuel', () {
     testWidgets('ethanol × gasoline by the 70% rule', (tester) async {
       await _pump(tester);
       await tester.tap(find.text('Combustível'));

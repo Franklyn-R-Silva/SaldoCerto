@@ -1,16 +1,16 @@
 -- SaldoCerto — migration 0038
--- RPCs de cálculo do "Assistente da empresa". Rode no SQL Editor após a 0037.
+-- Calculation RPCs for the "Company assistant". Run it in the SQL Editor after 0037.
 --
--- Mesmo padrão MSLR do assistente pessoal (0023): a Edge Function `ask-company`
--- só classifica a intenção; ESTAS funções fazem toda a matemática de forma
--- determinística. São `security invoker` + `search_path` fixo → rodam sob a RLS
--- de EMPRESA (is_company_member(company_id)), então um `cid` de outra empresa
--- simplesmente não retorna linhas. Idempotente.
+-- Same MSLR pattern as the personal assistant (0023): the `ask-company` Edge Function
+-- only classifies the intent; THESE functions do all the math
+-- deterministically. They are `security invoker` + pinned `search_path` → they run under
+-- the COMPANY RLS (is_company_member(company_id)), so a `cid` from another company
+-- simply returns no rows. Idempotent.
 --
--- Convenção de mês: eixo `occurred_on` (as company_transactions não têm
--- competence_date). "Realizado" = status = 'settled'; "pendente" = 'pending'.
+-- Month convention: the axis is `occurred_on` (company_transactions have no
+-- competence_date). "Settled" = status = 'settled'; "pending" = 'pending'.
 
--- SALDO/RESULTADO DO MÊS: receitas e despesas realizadas da competência do mês.
+-- MONTH BALANCE/RESULT: settled income and expenses for the month.
 create or replace function public.assistant_company_saldo_mes(p_cid uuid, p_month date)
 returns table (receitas numeric, despesas numeric, resultado numeric)
 language sql
@@ -34,7 +34,7 @@ as $$
     and t.occurred_on <  b.fim;
 $$;
 
--- CONTAS A PAGAR/RECEBER: totais pendentes e a parcela já vencida (todos os meses).
+-- BILLS PAYABLE/RECEIVABLE: pending totals and the overdue part (all months).
 create or replace function public.assistant_company_aging(p_cid uuid)
 returns table (a_pagar numeric, a_receber numeric, vencidas numeric)
 language sql
@@ -52,7 +52,7 @@ as $$
     and t.status = 'pending';
 $$;
 
--- TOP GASTOS: as [p_limit] categorias com maior despesa realizada no mês.
+-- TOP EXPENSES: the [p_limit] categories with the highest settled expense in the month.
 create or replace function public.assistant_company_top_gastos(
   p_cid uuid,
   p_month date,

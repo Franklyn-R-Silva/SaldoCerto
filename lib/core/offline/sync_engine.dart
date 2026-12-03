@@ -82,7 +82,7 @@ class SyncEngine {
         await _store.removeOp(op.seq);
         pushed++;
       } catch (e) {
-        log.w('Sync interrompido no op ${op.seq} (${op.entity}): $e');
+        log.w('Sync stopped at op ${op.seq} (${op.entity}): $e');
         return SyncOutcome(pending: ops.length - pushed, error: e);
       }
     }
@@ -108,7 +108,7 @@ class SyncEngine {
       } catch (e) {
         // A single table failing (e.g. a not-yet-applied migration) must not
         // abort the whole pull; the rest still refresh.
-        log.w('Pull de ${entity.table} falhou: $e');
+        log.w('Pull of ${entity.table} failed: $e');
       }
     }
   }

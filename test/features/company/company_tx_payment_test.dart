@@ -18,8 +18,8 @@ void main() {
     });
   });
 
-  group('CompanyTx payment method + pró-labore', () {
-    test('insertMap omits payment_method when null; defaults pró-labore false',
+  group('CompanyTx payment method + pro-labore', () {
+    test('insertMap omits payment_method when null; defaults pro-labore false',
         () {
       final map = CompanyTx.insertMap(
         companyId: 'c1',
@@ -32,7 +32,7 @@ void main() {
       expect(map['is_pro_labore'], false);
     });
 
-    test('insertMap writes the payment method name and the pró-labore flag', () {
+    test('insertMap writes the payment method name and the pro-labore flag', () {
       final map = CompanyTx.insertMap(
         companyId: 'c1',
         createdBy: 'u1',

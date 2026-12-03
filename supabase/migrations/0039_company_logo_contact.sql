@@ -1,20 +1,20 @@
 -- SaldoCerto — migration 0039
--- Identidade da empresa: logo (foto enviada OU ícone pré-definido) e contato.
--- Rode no SQL Editor do Supabase depois da 0038. É idempotente.
+-- Company identity: logo (uploaded photo OR preset icon) and contact info.
+-- Run it in the Supabase SQL Editor after 0038. Idempotent.
 --
--- O drawer do Modo Empresa passa a mostrar a EMPRESA (logo + nome + CNPJ) no
--- lugar do usuário (foto + nome + e-mail). Isso pede duas coisas:
---   1) colunas de identidade/contato em `companies`;
---   2) um bucket de Storage para a foto enviada pelo usuário.
+-- The Company mode drawer now shows the COMPANY (logo + name + CNPJ) instead of
+-- the user (photo + name + e-mail). That needs two things:
+--   1) identity/contact columns on `companies`;
+--   2) a Storage bucket for the photo uploaded by the user.
 --
--- O ícone pré-definido NÃO é um arquivo: `logo_icon` guarda uma CHAVE estável
--- (ex.: 'store', 'agro') resolvida em Dart por `CompanyLogos.resolve`, no mesmo
--- padrão de `company_categories.icon` / `CategoryIcons`. `logo_color` é ARGB
--- (bigint), igual a `company_categories.color`. Assim o ícone funciona offline
--- e acompanha o tema, sem asset binário.
+-- The preset icon is NOT a file: `logo_icon` stores a stable KEY
+-- (e.g. 'store', 'agro') resolved in Dart by `CompanyLogos.resolve`, following the
+-- same pattern as `company_categories.icon` / `CategoryIcons`. `logo_color` is ARGB
+-- (bigint), like `company_categories.color`. That way the icon works offline
+-- and follows the theme, with no binary asset.
 
 -- ---------------------------------------------------------------------------
--- 1) Colunas
+-- 1) Columns
 -- ---------------------------------------------------------------------------
 alter table public.companies
   add column if not exists logo_url text,
@@ -24,22 +24,22 @@ alter table public.companies
   add column if not exists phone text;
 
 comment on column public.companies.logo_url is
-  'URL pública da foto no bucket company-logos. Quando preenchida, tem precedência sobre logo_icon.';
+  'Public URL of the photo in the company-logos bucket. When set, it takes precedence over logo_icon.';
 comment on column public.companies.logo_icon is
-  'Chave estável do ícone pré-definido (CompanyLogos.all), não um codepoint.';
+  'Stable key of the preset icon (CompanyLogos.all), not a codepoint.';
 comment on column public.companies.logo_color is
-  'Cor ARGB do ícone pré-definido, como company_categories.color.';
+  'ARGB color of the preset icon, like company_categories.color.';
 
 -- ---------------------------------------------------------------------------
--- 2) Bucket da foto
+-- 2) Photo bucket
 -- ---------------------------------------------------------------------------
--- Público na LEITURA (o app renderiza a URL direto com Image.network, mesmo
--- modelo do avatar do Google já usado no drawer pessoal). O caminho é
--- `{company_id}/{uuid}.jpg`: o uuid impede enumerar logos de outras empresas e
--- garante URL nova a cada troca (sem cache velho de imagem).
+-- Public for READS (the app renders the URL directly with Image.network, the same
+-- model as the Google avatar already used in the personal drawer). The path is
+-- `{company_id}/{uuid}.jpg`: the uuid prevents enumerating other companies' logos and
+-- gives a new URL on every change (no stale image cache).
 --
--- Limite de 5 MB no servidor — o app já reduz para 512 px antes de enviar, mas
--- o teto vale mesmo se o cliente for adulterado.
+-- 5 MB limit on the server: the app already shrinks to 512 px before uploading, but
+-- the cap holds even if the client is tampered with.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'company-logos',
@@ -54,14 +54,14 @@ on conflict (id) do update
       allowed_mime_types = excluded.allowed_mime_types;
 
 -- ---------------------------------------------------------------------------
--- 3) Policies de escrita (storage.objects)
+-- 3) Write policies (storage.objects)
 -- ---------------------------------------------------------------------------
--- Só owner/admin da empresa dona da pasta escreve. Reaproveita
--- `public.has_company_role` da 0030 (SECURITY DEFINER, search_path fixo).
+-- Only owner/admin of the company that owns the folder can write. Reuses
+-- `public.has_company_role` from 0030 (SECURITY DEFINER, pinned search_path).
 --
--- O `case` é obrigatório: `split_part(...)::uuid` num caminho fora do formato
--- esperado levantaria erro de cast e abortaria a query inteira em vez de apenas
--- negar. Validando o formato antes, um caminho inválido simplesmente não passa.
+-- The `case` is required: `split_part(...)::uuid` on a path outside the expected
+-- format would raise a cast error and abort the whole query instead of just
+-- denying. By checking the format first, an invalid path simply does not pass.
 create or replace function public.storage_company_id (object_name text)
   returns uuid
   language sql

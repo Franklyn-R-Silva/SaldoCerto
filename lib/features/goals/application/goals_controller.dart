@@ -39,17 +39,17 @@ class GoalsController extends AsyncNotifier<List<SavingsGoal>> {
     await _reload();
   }
 
-  /// Guarda [amount] numa meta: soma ao total guardado E registra uma despesa
-  /// datada de hoje, para que o dinheiro guardado saia do saldo disponível do
-  /// mês (o dashboard calcula o saldo a partir das transações). [amount] > 0.
+  /// Saves [amount] into a goal: adds it to the saved total AND records an
+  /// expense dated today, so the saved money leaves the month's available
+  /// balance (the dashboard computes the balance from transactions). [amount] > 0.
   ///
-  /// O aporte é atribuído à categoria de poupança (bucket = savings), para que
-  /// entre no balde "Poupança" do método 50/30/20 em vez de sumir como uma
-  /// despesa sem categoria.
+  /// The deposit goes to the savings category (bucket = savings), so it lands
+  /// in the "Poupança" bucket of the 50/30/20 method instead of vanishing as an
+  /// uncategorized expense.
   ///
-  /// Nota: a despesa e o `saved_amount` são tabelas separadas; excluir a
-  /// transação manualmente não reduz o total guardado da meta. A unificação
-  /// exigiria uma FK `goal_id` nas transações (fora do escopo atual).
+  /// Note: the expense and `saved_amount` live in separate tables; deleting the
+  /// transaction by hand does not reduce the goal's saved total. Unifying them
+  /// would need a `goal_id` FK on transactions (out of scope for now).
   Future<void> deposit(SavingsGoal goal, double amount) async {
     final l10n = resolveL10n(ref.read(localeProvider));
     final txRepo = ref.read(transactionRepositoryProvider);

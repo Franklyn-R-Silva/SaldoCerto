@@ -106,14 +106,14 @@ void main() {
 
     test('into the next month, still owing the invoice that closed on the 25th',
         () {
-      // Regressão: em 03/08 a fatura fechada em 25/07 vence em 05/08 (2 dias),
-      // enquanto a de agosto ainda acumula. Olhar só o ciclo do mês corrente
-      // reportava "aberta, vence 05/09" e o pagamento sumia da tela.
+      // Regression: on 08/03 the statement closed on 07/25 is due on 08/05 (2 days),
+      // while August's is still accumulating. Looking only at the current month's cycle
+      // reported "open, due 09/05" and the payment disappeared from the screen.
       final s = cardStatusNow(card, DateTime(2026, 8, 3))!;
       expect(s.status, CardStatus.closed);
       expect(s.dueDate, DateTime(2026, 8, 5));
       expect(s.daysToDue, 2);
-      expect(s.closingDate, DateTime(2026, 8, 25)); // a fatura aberta agora
+      expect(s.closingDate, DateTime(2026, 8, 25)); // the statement open right now
       expect(s.daysToClose, 22);
     });
 

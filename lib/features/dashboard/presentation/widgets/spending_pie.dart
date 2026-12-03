@@ -108,8 +108,8 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
               else
                 LayoutBuilder(
                   builder: (context, constraints) {
-                    // Em telas estreitas a legenda fica ilegível ao lado do
-                    // donut; abaixo de 380px empilhamos (legenda embaixo).
+                    // On narrow screens the legend is unreadable beside the
+                    // donut; below 380px we stack them (legend underneath).
                     final stacked = constraints.maxWidth < 380;
 
                     final donut = _Donut(
@@ -162,8 +162,8 @@ class _SpendingPieState extends ConsumerState<SpendingPie> {
   }
 }
 
-/// Donut interativo: tocar numa fatia a seleciona (fixa), escurece as demais e
-/// mostra categoria + valor + % no centro. Tocar de novo (ou fora) limpa.
+/// Interactive donut: tapping a slice selects it (sticky), dims the others and
+/// shows category + amount + % in the center. Tapping again (or outside) clears it.
 class _Donut extends StatelessWidget {
   const _Donut({required this.slices, required this.total, required this.touchedIndex, required this.onTouch});
 
@@ -179,8 +179,8 @@ class _Donut extends StatelessWidget {
     final selected = touchedIndex >= 0 && touchedIndex < slices.length ? slices[touchedIndex] : null;
 
     return Semantics(
-      // O donut é decorativo para leitores de tela; expomos o detalhamento
-      // textual para os dados não ficarem apenas em cores.
+      // The donut is decorative for screen readers; we expose the breakdown as
+      // text so the data isn't conveyed by color alone.
       label: l10n.dashboardChartSemantics(
         [for (final s in slices) '${s.label}: ${total == 0 ? 0 : (s.value / total * 100).round()}%'].join(', '),
       ),
@@ -195,7 +195,7 @@ class _Donut extends StatelessWidget {
               PieChartData(
                 pieTouchData: PieTouchData(
                   touchCallback: (event, response) {
-                    // Só reage ao "soltar" o toque, para a seleção ser fixa.
+                    // Only react on touch release, so the selection sticks.
                     if (event is! FlTapUpEvent && event is! FlLongPressEnd) {
                       return;
                     }
@@ -220,7 +220,7 @@ class _Donut extends StatelessWidget {
               duration: const Duration(milliseconds: 350),
               curve: Curves.easeOutCubic,
             ),
-            // Rótulo central (não intercepta o toque do gráfico).
+            // Center label (doesn't intercept the chart's touches).
             IgnorePointer(
               child: SizedBox(
                 width: 84,

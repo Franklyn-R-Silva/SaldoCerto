@@ -152,8 +152,8 @@ final monthForecastProvider = Provider<MonthForecast?>((ref) {
 });
 
 /// The "how much can I spend today" figure — the app's opinionated answer to
-/// the one question a user actually has: *quanto ainda posso gastar hoje sem
-/// furar o mês?* It's the month's remaining balance spread over the days left
+/// the one question a user actually has: *how much can I still spend today
+/// without breaking the month?* It's the month's remaining balance spread over the days left
 /// (today included), minus what was already spent today.
 class SafeToSpend {
   const SafeToSpend({required this.perDay, required this.remainingToday, required this.overBudget});

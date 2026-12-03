@@ -120,8 +120,8 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
       final controller = ref.read(transactionsControllerProvider.notifier);
       final descText = _description.text.trim();
 
-      // As duas pernas são gravadas juntas, vinculadas por um transfer_group,
-      // para poderem ser excluídas como par (sem sobrar meia-transferência).
+      // Both legs are saved together, linked by a transfer_group, so they can
+      // be deleted as a pair (no half-transfer left behind).
       await controller.addTransfer(
         amount: amount,
         occurredOn: _date,

@@ -1,25 +1,25 @@
 -- SaldoCerto — migration 0041
--- Fluxo de aprovação de despesas. Rode no SQL Editor depois da 0040.
+-- Expense approval flow. Run it in the SQL Editor after 0040.
 --
--- POR QUE UMA COLUNA NOVA, e não reaproveitar `status`:
---   `status` (settled|pending) responde "o dinheiro já saiu?" e alimenta o
---   fluxo de caixa, o calendário e o DRE. Aprovação responde "posso gastar?".
---   São eixos independentes — uma despesa pode estar aprovada e ainda não paga.
---   Sobrecarregar `status` quebraria os relatórios que já existem.
+-- WHY A NEW COLUMN, instead of reusing `status`:
+--   `status` (settled|pending) answers "has the money gone out?" and feeds the
+--   cash flow, the calendar and the income statement (DRE). Approval answers "may I spend?".
+--   They are independent axes: an expense can be approved and not paid yet.
+--   Overloading `status` would break the reports that already exist.
 --
--- POR QUE RPC, e não policy de UPDATE:
---   "só o gestor DESTE colaborador, e só até a alçada dele" não se expressa bem
---   num `with check`. E deixar `approval_status` gravável pelo cliente significa
---   que qualquer um se auto-aprova com um PATCH. As transições só acontecem por
---   estas funções, que são SECURITY DEFINER e conferem a permissão por dentro.
+-- WHY RPCs, and not an UPDATE policy:
+--   "only THIS employee's manager, and only up to their approval limit" does not fit
+--   well in a `with check`. And leaving `approval_status` writable by the client means
+--   anyone can approve themselves with a PATCH. Transitions only happen through
+--   these functions, which are SECURITY DEFINER and check permissions inside.
 --
--- Idempotente.
+-- Idempotent.
 
 -- ---------------------------------------------------------------------------
--- 1) Colunas de aprovação
+-- 1) Approval columns
 -- ---------------------------------------------------------------------------
--- Default 'none': todo lançamento já existente, e todo lançamento de empresa em
--- modo 'flat', fica fora do fluxo. Nada muda para quem não optou pela hierarquia.
+-- Default 'none': every existing entry, and every entry of a company in
+-- 'flat' mode, stays out of the flow. Nothing changes for whoever did not opt into the hierarchy.
 alter table public.company_transactions
   add column if not exists approval_status text not null default 'none',
   add column if not exists submitted_at timestamptz,
@@ -42,14 +42,14 @@ begin
   end if;
 end $$;
 
--- A fila de aprovação é o acesso mais quente da tela do gestor. Índice parcial:
--- a esmagadora maioria das linhas é 'none' e não interessa aqui.
+-- The approval queue is the hottest read on the manager's screen. Partial index:
+-- the vast majority of rows are 'none' and do not matter here.
 create index if not exists company_transactions_approval_idx
   on public.company_transactions (company_id, approval_status)
   where approval_status <> 'none';
 
 -- ---------------------------------------------------------------------------
--- 2) Trilha de auditoria (append-only)
+-- 2) Audit trail (append-only)
 -- ---------------------------------------------------------------------------
 create table
   if not exists public.company_expense_events (
@@ -68,7 +68,7 @@ create index if not exists company_expense_events_expense_idx
   on public.company_expense_events (expense_id, created_at);
 
 -- ---------------------------------------------------------------------------
--- 3) Quem pode aprovar UM lançamento
+-- 3) Who can approve ONE entry
 -- ---------------------------------------------------------------------------
 create or replace function public.can_approve_company_tx (p_tx uuid)
   returns boolean
@@ -100,19 +100,19 @@ begin
     return false;
   end if;
 
-  -- owner/admin aprovam qualquer coisa, inclusive o próprio lançamento: são o
-  -- topo da cadeia, e travá-los criaria um beco sem saída numa empresa de uma
-  -- pessoa só. A auto-aprovação fica registrada em company_expense_events.
+  -- owner/admin approve anything, including their own entry: they are the
+  -- top of the chain, and locking them out would be a dead end in a one-person
+  -- company. Self-approval is recorded in company_expense_events.
   if v_role in ('owner', 'admin') then
     return true;
   end if;
 
-  -- Do gestor para baixo, ninguém aprova a própria despesa.
+  -- From the manager down, nobody approves their own expense.
   if v_author = v_me then
     return false;
   end if;
 
-  -- Alçada: acima do limite, sobe para owner/admin.
+  -- Approval limit: above it, it goes up to owner/admin.
   select m.approval_limit into v_limit
   from public.company_members m
   where m.company_id = v_cid and m.user_id = v_me;
@@ -127,13 +127,13 @@ begin
 
   if v_role = 'gestor' then
     return exists (
-      -- quem se reporta a mim
+      -- people who report to me
       select 1 from public.company_members m
       where m.company_id = v_cid
         and m.user_id = v_author
         and m.manager_id = v_me
     ) or (
-      -- ou despesa alocada no meu centro de custo
+      -- or an expense allocated to my cost center
       v_cc is not null and exists (
         select 1 from public.company_members m
         where m.company_id = v_cid
@@ -148,10 +148,10 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- 4) Transições de estado
+-- 4) State transitions
 -- ---------------------------------------------------------------------------
--- Colaborador envia a própria despesa para aprovação. 'rejected' volta para a
--- fila (corrigiu e reenviou), por isso está entre os estados de origem.
+-- An employee submits their own expense for approval. 'rejected' goes back to the
+-- queue (fixed and resubmitted), which is why it is among the source states.
 create or replace function public.company_expense_submit (p_tx uuid)
   returns void
   language plpgsql
@@ -185,7 +185,7 @@ begin
   update public.company_transactions
   set approval_status = 'submitted',
       submitted_at = now (),
-      -- limpa a recusa anterior para não confundir na segunda rodada
+      -- clear the previous rejection so the second round is not confusing
       rejection_reason = null
   where id = p_tx;
 
@@ -237,7 +237,7 @@ begin
 end;
 $$;
 
--- A recusa EXIGE motivo: sem ele o colaborador não sabe o que corrigir.
+-- Rejection REQUIRES a reason: without it the employee does not know what to fix.
 create or replace function public.company_expense_reject (
   p_tx uuid,
   p_reason text
@@ -286,8 +286,8 @@ begin
 end;
 $$;
 
--- O financeiro fecha o ciclo: marca como paga E baixa no razão (`status`), que
--- é o que o DRE e o fluxo de caixa leem. É aqui que os dois eixos se encontram.
+-- Finance closes the cycle: marks it as paid AND settles it in the ledger (`status`),
+-- which is what the DRE and the cash flow read. This is where the two axes meet.
 create or replace function public.company_expense_mark_paid (p_tx uuid)
   returns void
   language plpgsql
@@ -328,11 +328,11 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- 5) A fila do aprovador
+-- 5) The approver's queue
 -- ---------------------------------------------------------------------------
--- `security invoker` de propósito: a RLS de company_transactions continua
--- valendo, e a função só acrescenta o filtro de "posso aprovar isto". Mantém a
--- regra de alçada num lugar só, em vez de reimplementá-la no cliente.
+-- `security invoker` on purpose: the company_transactions RLS still applies,
+-- and the function only adds the "can I approve this" filter. It keeps the
+-- approval limit rule in a single place instead of reimplementing it in the client.
 create or replace function public.company_expenses_to_approve (p_cid uuid)
   returns setof public.company_transactions
   language sql
@@ -353,10 +353,10 @@ $$;
 -- ---------------------------------------------------------------------------
 alter table public.company_expense_events enable row level security;
 
--- Só leitura, e apenas dos eventos de lançamentos que o usuário já enxerga: a
--- subconsulta roda sob a RLS de company_transactions, então a regra de
--- visibilidade da 0040 é herdada de graça. SEM policy de insert/update/delete —
--- a trilha só é escrita pelas funções acima, que são SECURITY DEFINER.
+-- Read-only, and only for events of entries the user can already see: the
+-- subquery runs under the company_transactions RLS, so the 0040 visibility rule
+-- is inherited for free. NO insert/update/delete policy: the trail is only
+-- written by the functions above, which are SECURITY DEFINER.
 drop policy if exists "expense events readable" on public.company_expense_events;
 create policy "expense events readable" on public.company_expense_events for select
   using (
@@ -366,9 +366,9 @@ create policy "expense events readable" on public.company_expense_events for sel
     )
   );
 
--- Trava a edição de um lançamento que já entrou no fluxo: depois de enviado,
--- só owner/admin/financeiro mexem. Sem isso o colaborador lançaria R$ 50, seria
--- aprovado, e depois trocaria o valor para R$ 5.000.
+-- Locks editing of an entry that has entered the flow: once submitted,
+-- only owner/admin/financeiro can change it. Without this an employee could enter R$ 50,
+-- get it approved, and then change the amount to R$ 5,000.
 drop policy if exists "company tx update" on public.company_transactions;
 create policy "company tx update" on public.company_transactions for update
   using (

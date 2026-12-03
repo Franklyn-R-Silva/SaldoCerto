@@ -112,7 +112,7 @@ class BackupService {
     return total;
   }
 
-  // --- CSV de transações -----------------------------------------------------
+  // --- Transactions CSV --------------------------------------------------------
 
   String _csvField(String v) =>
       (v.contains(';') || v.contains('"') || v.contains('\n') || v.contains('\r')) ? '"${v.replaceAll('"', '""')}"' : v;

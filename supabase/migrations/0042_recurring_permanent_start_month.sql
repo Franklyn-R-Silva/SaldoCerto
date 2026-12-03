@@ -1,22 +1,22 @@
 -- SaldoCerto — migration 0042
 -- Run in the Supabase SQL Editor after 0041.
 --
--- Contas fixas PERMANENTES passam a ter mês de vigência.
+-- PERMANENT recurring bills now have a start month.
 --
--- Até aqui `start_month` só era preenchido nas contas por período; a permanente
--- ficava com null e `isActiveInMonth` a considerava ativa em QUALQUER mês. Na
--- prática a conta era debitada em meses anteriores à sua própria criação:
--- navegar para janeiro mostrava o aluguel cadastrado em julho. Isso também
--- distorcia o gráfico de 6 meses, a média que dimensiona a reserva de
--- emergência e o cálculo de rollover (inflando o gasto do mês anterior e
--- anulando uma sobra legítima da categoria).
+-- Until now `start_month` was only filled for bills with a period; permanent ones
+-- had null and `isActiveInMonth` treated them as active in ANY month. In
+-- practice the bill was charged in months before it was even created:
+-- going to January showed the rent registered in July. It also
+-- skewed the 6-month chart, the average that sizes the emergency
+-- fund and the rollover calculation (inflating the previous month's spending and
+-- cancelling out a category's legitimate leftover).
 --
--- O backfill usa o mês de `created_at` — a melhor aproximação disponível de
--- "desde quando esta conta existe". O usuário pode corrigir qualquer linha pelo
--- novo campo "Vigente desde" no formulário (útil para uma conta antiga que só
--- foi cadastrada agora).
+-- The backfill uses the month of `created_at`, the best available approximation of
+-- "since when does this bill exist". The user can fix any row through the
+-- new "Vigente desde" (active since) field in the form (useful for an old bill that
+-- was only registered now).
 --
--- Idempotente: só toca linhas que ainda não têm `start_month`.
+-- Idempotent: only touches rows that do not have `start_month` yet.
 
 update public.recurring_bills
 set start_month = date_trunc('month', created_at)::date

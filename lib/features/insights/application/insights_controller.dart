@@ -141,9 +141,9 @@ final insightsControllerProvider = Provider<List<InsightCardData>>((ref) {
   final bills = ref.watch(recurringControllerProvider).asData?.value ?? [];
   final profile = ref.watch(profileProvider).asData?.value;
 
-  // O rollover expande o orçamento efetivo da categoria no dashboard; sem ele
-  // aqui, o assistente acusaria "limite estourado" num gasto que o card do
-  // orçamento mostra dentro do limite.
+  // Rollover widens the category's effective budget on the dashboard; without
+  // it here, the assistant would flag "limite estourado" (limit exceeded) on
+  // spending the budget card shows as within the limit.
   final rollover = ref.watch(categoryRolloverProvider).asData?.value ?? const <String, double>{};
 
   return buildInsights(

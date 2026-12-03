@@ -1,34 +1,34 @@
-# Testes E2E (integration_test)
+# E2E tests (integration_test)
 
-Testes end-to-end usando o pacote **oficial** do Flutter, `integration_test`
-(o mesmo `flutter_test`/`WidgetTester`, mas montando o app inteiro). Diferente
-dos testes de `test/` (unitários/widget isolados), estes exercem a árvore real:
-`MaterialApp.router`, go_router, `LockGate`, temas e i18n juntos.
+End-to-end tests using Flutter's **official** `integration_test` package
+(the same `flutter_test`/`WidgetTester`, but mounting the whole app). Unlike
+the tests in `test/` (isolated unit/widget tests), these exercise the real tree:
+`MaterialApp.router`, go_router, `LockGate`, themes and i18n together.
 
-## Rodar
+## Running
 
-Precisam de um **dispositivo ou emulador** conectado (o `integration_test`
-compila e instala o app; não roda no `flutter test` puro sem device):
+They need a connected **device or emulator** (`integration_test` builds and
+installs the app; it does not run under plain `flutter test` without a device):
 
 ```bash
-flutter devices                          # confirme que há um device
-flutter test integration_test/           # roda todos
-flutter test integration_test/app_boot_test.dart   # um arquivo
+flutter devices                          # check that a device is available
+flutter test integration_test/           # run all
+flutter test integration_test/app_boot_test.dart   # a single file
 ```
 
-No CI, um emulador Android é provisionado pelo workflow `.github/workflows/e2e.yml`.
+In CI, an Android emulator is provisioned by the `.github/workflows/e2e.yml` workflow.
 
-## Determinismo (sem backend)
+## Determinism (no backend)
 
-`app_boot_test.dart` **mocka o `SupabaseClient`** (sessão nula) e sobrescreve
-`supabaseClientProvider`, então valida o caminho do usuário deslogado até a tela
-de login sem rede nem projeto Supabase. É o modelo para novos cenários que não
-dependem de dados reais.
+`app_boot_test.dart` **mocks the `SupabaseClient`** (null session) and overrides
+`supabaseClientProvider`, so it checks the signed-out user's path to the login
+screen with no network and no Supabase project. It is the template for new
+scenarios that do not depend on real data.
 
-## Fluxos que exigem sessão real
+## Flows that need a real session
 
-Para E2E de fluxos autenticados (lançar despesa → ver saldo, orçamento, metas),
-aponte para um **projeto Supabase de teste** e injete a config:
+For E2E of signed-in flows (add an expense → see the balance, budget, goals),
+point to a **test Supabase project** and inject the config:
 
 ```bash
 flutter test integration_test/ \
@@ -36,5 +36,5 @@ flutter test integration_test/ \
   --dart-define=SUPABASE_ANON_KEY=...
 ```
 
-Use uma conta de teste dedicada e limpe os dados no `tearDown` (respeitando o
-isolamento multi-conta — ver CLAUDE.md). Nunca use a chave `service_role`.
+Use a dedicated test account and clean up the data in `tearDown` (respecting
+multi-account isolation; see CLAUDE.md). Never use the `service_role` key.

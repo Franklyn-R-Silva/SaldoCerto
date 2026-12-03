@@ -261,7 +261,7 @@ class LocalStore {
       await _db.delete('records');
       await _db.delete('outbox');
     } catch (e) {
-      log.w('Falha ao limpar cache offline: $e');
+      log.w('Failed to clear the offline cache: $e');
     }
   }
 

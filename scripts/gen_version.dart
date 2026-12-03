@@ -1,10 +1,10 @@
-// Gera `version.json` na raiz com a versão (de pubspec.yaml) + metadados de git
-// (describe/commit/data do build). Rode antes de buildar/deploy:
+// Writes `version.json` at the root with the version (from pubspec.yaml) + git
+// metadata (describe/commit/build date). Run it before building/deploying:
 //
 //   dart run scripts/gen_version.dart
 //
-// `version.json` é gitignored: é um artefato de build, não código-fonte. A fonte
-// da verdade da versão é o campo `version:` do pubspec.yaml (bump pelo Release Please).
+// `version.json` is gitignored: it is a build artifact, not source code. The source
+// of truth for the version is the `version:` field in pubspec.yaml (bumped by Release Please).
 import 'dart:convert';
 import 'dart:io';
 
@@ -15,7 +15,7 @@ String? _git(List<String> args) {
     final out = (result.stdout as String).trim();
     return out.isEmpty ? null : out;
   } catch (_) {
-    return null; // fora de um repo git (ex.: build a partir de tarball)
+    return null; // outside a git repo (e.g. building from a tarball)
   }
 }
 
@@ -24,7 +24,7 @@ String _pubspecVersion() {
   final match =
       RegExp(r'^version:\s*(.+)$', multiLine: true).firstMatch(content);
   final raw = match?.group(1)?.trim() ?? '0.0.0';
-  return raw.split('+').first; // descarta o build number (+N)
+  return raw.split('+').first; // drops the build number (+N)
 }
 
 void main() {
@@ -39,5 +39,5 @@ void main() {
       .writeAsStringSync('${const JsonEncoder.withIndent('  ').convert(info)}\n');
 
   stdout.writeln('[version] ${info['version']} '
-      '(${info['gitDescribe'] ?? 'sem git'}) @ ${info['builtAt']}');
+      '(${info['gitDescribe'] ?? 'no git'}) @ ${info['builtAt']}');
 }
