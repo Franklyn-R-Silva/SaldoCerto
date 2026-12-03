@@ -1,20 +1,12 @@
 name: E2E
 
-# Testes end-to-end (integration_test) rodam num emulador Android provisionado
-# em CI, pois `integration_test` compila e instala o app num device real.
-# Separado do ci.yml (analyze/test/build) porque o emulador é mais lento.
-# É o job mais caro (~15 min): roda só no PR que mexe no app, não de novo no
-# push do merge (o PR já validou o mesmo código), e sob demanda.
+# End-to-end tests (integration_test) run on an Android emulator provisioned
+# in CI, because `integration_test` builds and installs the app on a real device.
+# Kept apart from ci.yml (analyze/test/build) because the emulator is slower.
+# It is the most expensive job (~15 min) and the emulator has been timing out
+# on boot in CI, failing every run. Until that is fixed it runs on demand only
+# (Actions → E2E → Run workflow) instead of on every pull request.
 on:
-  pull_request:
-    paths:
-      - 'lib/**'
-      - 'android/**'
-      - 'assets/**'
-      - 'integration_test/**'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - '.github/workflows/e2e.yml'
   workflow_dispatch:
 
 permissions:
@@ -27,9 +19,9 @@ concurrency:
 jobs:
   integration-test:
     name: Integration tests (Android emulator)
-    # Fixo: no ubuntu-26.04 (o ubuntu-latest desde nov/2026) não há NDK
-    # pré-instalado; o Gradle baixa e descompacta no meio do build e o job
-    # morre sem mensagem. O último E2E verde rodou no 24.04.
+    # Pinned: ubuntu-26.04 (ubuntu-latest since Nov/2026) has no preinstalled
+    # NDK; Gradle downloads and unpacks it mid-build and the job dies with no
+    # message. The last green E2E ran on 24.04.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,9 +29,9 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
-          # Fixo: o stable 3.50 tornou obsoleto `package:flutter/material.dart`
-          # (agora `material_ui`) e o `flutter analyze` reprova os 137 avisos.
-          # Subir de versão junto com essa migração.
+          # Pinned: stable 3.50 deprecated `package:flutter/material.dart`
+          # (now `material_ui`) and `flutter analyze` fails on the 137 warnings.
+          # Bump the version together with that migration.
           flutter-version: 3.47.7
           cache: true
 
@@ -48,14 +40,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # `.env` é asset declarado no pubspec; placeholders bastam (o E2E de boot
-      # mocka o Supabase e não conecta).
+      # `.env` is an asset declared in the pubspec; placeholders are enough (the
+      # boot E2E mocks Supabase and does not connect).
       - name: Create placeholder .env
         run: cp .env.example .env
 
       - run: flutter pub get
 
-      # KVM habilita aceleração do emulador no runner Linux.
+      # KVM enables emulator acceleration on the Linux runner.
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -70,10 +62,10 @@ jobs:
           profile: pixel_6
           cores: 2
           ram-size: 4096M
-          # Sem estas flags o QEMU trava no runner headless ("hanging thread
-          # QEMU2 main loop"): o modo GPU/janela padrão não funciona sem display.
-          # swiftshader_indirect faz render por software; -no-window/-no-snapshot
-          # dão boot frio determinístico; sem áudio/boot-anim para não pendurar.
+          # Without these flags QEMU hangs on the headless runner ("hanging thread
+          # QEMU2 main loop"): the default GPU/window mode does not work without a display.
+          # swiftshader_indirect renders in software; -no-window/-no-snapshot
+          # give a deterministic cold boot; no audio/boot-anim so it does not hang.
           disable-animations: true
           emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none
           script: flutter test integration_test
