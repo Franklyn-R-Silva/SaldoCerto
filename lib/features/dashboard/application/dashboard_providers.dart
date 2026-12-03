@@ -198,8 +198,22 @@ final safeToSpendTodayProvider = Provider<SafeToSpend?>((ref) {
   final now = DateTime.now();
   final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
   final daysLeftInclusive = daysInMonth - now.day + 1;
+  // `remaining` already has today's expenses taken out; add back the ones it
+  // counted so the day's allowance is spread from the balance at the start of
+  // the day, and today's spending is subtracted only once.
+  final monthTxs = ref.watch(transactionsControllerProvider).asData?.value ?? const [];
+  final countedToday = monthTxs
+      .where(
+        (t) =>
+            t.type == TxType.expense &&
+            !t.isTransfer &&
+            t.occurredOn.year == now.year &&
+            t.occurredOn.month == now.month &&
+            t.occurredOn.day == now.day,
+      )
+      .fold<double>(0, (sum, t) => sum + t.amount);
   return computeSafeToSpend(
-    remaining: ref.watch(remainingProvider),
+    remaining: ref.watch(remainingProvider) + countedToday,
     todaySpent: ref.watch(todaySpentProvider),
     daysLeftInclusive: daysLeftInclusive,
   );
@@ -363,7 +377,11 @@ final categoryRolloverProvider = FutureProvider<Map<String, double>>((ref) async
     prevSpend[id] = (prevSpend[id] ?? 0) + b.amount;
   }
 
-  return {for (final c in rolloverCats) c.id: math.max(0.0, c.monthlyLimit - (prevSpend[c.id] ?? 0))};
+  return {
+    for (final c in rolloverCats)
+      // Created this month or later: there is no previous month to carry from.
+      c.id: (c.createdAt?.isBefore(month) ?? true) ? math.max(0.0, c.monthlyLimit - (prevSpend[c.id] ?? 0)) : 0.0,
+  };
 });
 
 /// Categories joined with their month-to-date spend, for the dashboard chart

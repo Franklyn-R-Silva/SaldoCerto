@@ -22,6 +22,13 @@ void main() {
       expect(Formatters.parseAmount(r'R$ 2.000,00'), 2000.0);
     });
 
+    test('reads a pasted en-US amount (dot after the comma) as decimal', () {
+      expect(Formatters.parseAmount('1,234.56'), 1234.56);
+      expect(Formatters.parseAmount('1,234,567.8'), 1234567.8);
+      // pt-BR with both separators is unchanged.
+      expect(Formatters.parseAmount('1.234.567,8'), 1234567.8);
+    });
+
     test('returns null for empty input', () {
       expect(Formatters.parseAmount('   '), isNull);
     });

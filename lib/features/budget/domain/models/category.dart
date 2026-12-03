@@ -32,6 +32,7 @@ class Category {
     required this.monthlyLimit,
     this.rolloverEnabled = false,
     this.bucket,
+    this.createdAt,
   });
 
   final String id;
@@ -47,6 +48,11 @@ class Category {
   /// The 50/30/20 bucket, or null when unclassified / method not in use.
   final CategoryBucket? bucket;
 
+  /// When the row was created on the server (null while it only exists in the
+  /// offline queue). Rollover uses it so a new category doesn't "carry over" a
+  /// full limit from a month it didn't exist in.
+  final DateTime? createdAt;
+
   factory Category.fromMap(Map<String, dynamic> map) {
     return Category(
       id: map['id'] as String,
@@ -56,6 +62,7 @@ class Category {
       monthlyLimit: (map['monthly_limit'] as num?)?.toDouble() ?? 0,
       rolloverEnabled: (map['rollover_enabled'] as bool?) ?? false,
       bucket: CategoryBucket.fromWire(map['bucket'] as String?),
+      createdAt: DateTime.tryParse((map['created_at'] as String?) ?? '')?.toLocal(),
     );
   }
 
@@ -94,6 +101,7 @@ class Category {
       monthlyLimit: monthlyLimit ?? this.monthlyLimit,
       rolloverEnabled: rolloverEnabled ?? this.rolloverEnabled,
       bucket: bucket ?? this.bucket,
+      createdAt: createdAt,
     );
   }
 }

@@ -290,7 +290,7 @@ class _CategoryTile extends ConsumerWidget {
                     Flexible(
                       child: Text(
                         spend.overBudget
-                            ? l10n.budgetExceededBy(Formatters.money(spend.spent - spend.limit))
+                            ? l10n.budgetExceededBy(Formatters.money(-spend.remaining))
                             : l10n.budgetRemaining(Formatters.money(spend.remaining)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

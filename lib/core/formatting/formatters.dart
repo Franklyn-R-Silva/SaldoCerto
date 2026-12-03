@@ -109,8 +109,12 @@ class Formatters {
     if (text.isEmpty) return null;
     text = text.replaceAll(RegExp(r'[^\d,.-]'), '');
 
-    if (text.contains(',')) {
-      // Comma present → unambiguous pt-BR: dots are thousands, comma decimal.
+    if (text.contains(',') && text.lastIndexOf('.') > text.lastIndexOf(',')) {
+      // Both, with the dot last → a pasted en-US value (1,234.56): commas are
+      // thousands and the dot is the decimal point.
+      text = text.replaceAll(',', '');
+    } else if (text.contains(',')) {
+      // Comma present → pt-BR: dots are thousands, comma decimal.
       text = text.replaceAll('.', '').replaceAll(',', '.');
     } else {
       final dotCount = '.'.allMatches(text).length;

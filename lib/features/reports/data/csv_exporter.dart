@@ -53,8 +53,9 @@ Future<void> exportTransactionsCsv({
   required String fileName,
 }) async {
   final rows = buildTransactionsCsvRows(l10n: l10n, txs: txs, categories: categories);
-  // ';' matches pt-BR spreadsheets that use ',' as the decimal separator.
-  final csvText = Csv(fieldDelimiter: ';').encode(rows);
+  // ';' matches pt-BR spreadsheets that use ',' as the decimal separator; the
+  // UTF-8 BOM makes Excel read accents right (same as the backup CSV).
+  final csvText = '\uFEFF${Csv(fieldDelimiter: ';').encode(rows)}';
   final bytes = Uint8List.fromList(utf8.encode(csvText));
 
   final XFile file;
