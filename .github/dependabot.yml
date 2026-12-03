@@ -1,4 +1,4 @@
-# One PR per month per ecosystem (the repo is private: every PR spends CI minutes).
+# One PR per month per ecosystem, to keep the update noise low.
 # Major bumps are left out of version updates and done by hand; security fixes
 # always come, in their own grouped PR.
 version: 2

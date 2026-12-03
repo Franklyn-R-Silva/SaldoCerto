@@ -2,8 +2,7 @@ name: CI
 
 # Quality gate on every PR/push to main: clean static analysis and green
 # tests. It does not build or publish anything (that is release-please.yml's job).
-# Docs-only changes compile nothing: skipping them saves minutes (the repo
-# is private and the free Actions quota already ran out once, in Jul/2026).
+# Docs-only changes compile nothing, so they skip the run.
 on:
   pull_request:
     paths-ignore:

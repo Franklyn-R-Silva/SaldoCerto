@@ -2,555 +2,554 @@
 
 All notable changes to this project will be documented in this file.
 
-O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o
-projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/). A partir
-daqui, o [Release Please](https://github.com/googleapis/release-please) escreve as
-seções `## [X.Y.Z]` automaticamente a partir dos Conventional Commits — não edite
-este arquivo à mão.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
+the project uses [Semantic Versioning](https://semver.org/). From here on,
+[Release Please](https://github.com/googleapis/release-please) writes the
+`## [X.Y.Z]` sections automatically from Conventional Commits — don't edit this
+file by hand.
 
 ## [1.40.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.39.1...v1.40.0) (2026-07-17)
 
 
 ### Features
 
-* assistente cria lançamentos por linguagem natural (com confirmação) ([c99c717](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c99c71732030fff266bcc63bd3846bd8af13c172))
+* assistant creates entries from natural language (with confirmation) ([618f399](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/618f39989ddc3187e6b4da4a035a20ff5a22c3ac))
 
 ## [1.39.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.39.0...v1.39.1) (2026-07-17)
 
 
 ### Bug Fixes
 
-* exige login na edge function help + RLS initplan de assistant_conversations ([59537c8](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/59537c8741668e17e994497b4c33a721416fe502))
+* require sign-in on the help edge function + RLS initplan for assistant_conversations ([282cb41](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/282cb4129302f545b9822c9137b76b8135a0a0ae))
 
 ## [1.39.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.38.0...v1.39.0) (2026-07-11)
 
 
 ### Features
 
-* menu lateral (drawer) colapsável — busca, grupos, badges e dark toggle ([241b60f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/241b60f64fcc8742377fcc1ac1dff7fe19c02752))
-* menu lateral (drawer) colapsavel com busca, grupos e dark toggle ([2b46a93](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2b46a93069a728779d44c9e1f2f556f55d8f6d96))
+* collapsible side menu (drawer) — search, groups, badges and dark toggle ([8bb0a46](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/8bb0a464f001fd1d9dbc3e50a6cfa11431bc16d6))
+* collapsible side menu (drawer) with search, groups and dark toggle ([0bea84f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0bea84f2152abf7fa8c15c344507df9be900e481))
 
 ## [1.38.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.37.0...v1.38.0) (2026-07-11)
 
 
 ### Features
 
-* IA de dúvidas sugere e abre a tela citada ([#99](https://github.com/Franklyn-R-Silva/SaldoCerto/issues/99)) ([fd60885](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/fd608852ce190419b906a5a9c51293069dfa64b2))
-* tela de tendência de gastos por categoria (gráfico de 6 meses) ([#98](https://github.com/Franklyn-R-Silva/SaldoCerto/issues/98)) ([948e934](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/948e934ad38d1cac148ee113648b7693ac50e49b))
-* widget de saldo na tela inicial do Android ([#101](https://github.com/Franklyn-R-Silva/SaldoCerto/issues/101)) ([738758b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/738758b01623928049f5be87efee837efbb799e5))
+* help AI suggests and opens the screen it mentions ([53e5712](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/53e5712e9ebe64a6b432238cd7fc993eeee9a788))
+* per-category spending trend screen (6-month chart) ([67101d4](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/67101d47e3e3004660fe55fae70ed2fbdf3eda3d))
+* balance widget on the Android home screen ([663a2f4](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/663a2f4022ae6ca1b8a5c6c44fe151162db3ef9a))
 
 ## [1.37.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.36.0...v1.37.0) (2026-07-11)
 
 
 ### Features
 
-* alerta de gasto atípico (3x a média) como insight na tela ([#97](https://github.com/Franklyn-R-Silva/SaldoCerto/issues/97)) ([2256bda](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2256bdad504a7bead127aa686b73ab1e59265ae2))
-* assistente — contexto de conversa + conselheiro robusto ([86e337e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/86e337e2877a838fe2c21d7d77383092557e33fa))
-* assistente conselheiro robusto (recomendações, quanto gastar, dados suspeitos) ([05e7bfd](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/05e7bfdce71fa3a2b06630acc92f3c485834f3cb))
-* assistente responde no idioma do usuário + renderiza Markdown ([b270350](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b270350c59be564d3240732e479928f4d13f0610))
-* assistente responde poupança, saldo das contas e metas ([#96](https://github.com/Franklyn-R-Silva/SaldoCerto/issues/96)) ([4520a83](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/4520a83ec5801867b5b33c260ae8a5299c9a2857))
-* IA de dúvidas do app na tela de Ajuda ([f761b60](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f761b60c2eef762c5306d949a563d7ed5bec08e6))
-* IA de dúvidas do app na tela de Ajuda ([bcbc73d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/bcbc73dd41e367bd0b923614d736fafbc03bd288))
+* unusual spending alert (3x the average) as an on-screen insight ([1f69400](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1f6940010f7da1b2e5b9785562272bafcd301e9d))
+* assistant — conversation context + robust advisor ([185de48](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/185de48c0bad001ca40588d67ab961c7888c23cf))
+* robust advisor assistant (recommendations, how much to spend, suspicious data) ([7bab08e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/7bab08ece31947d176223b3715aa3c42904ec3d1))
+* assistant answers in the user's language + renders Markdown ([be46a3b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/be46a3b3c74a82277436a28d3bccf45d6c10a5fb))
+* assistant answers about savings, account balances and goals ([2607915](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2607915cd28a39f7b0d7c702ae94d43b4ebf81d2))
+* app Q&A AI on the Help screen ([b93555c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b93555c1816e5e8eec9aba58e441a26da69ecccd))
+* app help AI on the Help screen ([926dec8](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/926dec8af7427ae19b7b1716eeb43abb4e947124))
 
 
 ### Bug Fixes
 
-* chave i18n infoFixedBills duplicada (contas fixas) ([d15b7db](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/d15b7db7739453077df4af3b53e51b17d0804c01))
-* chave i18n infoFixedBills duplicada (pt/en/es) ([a625f78](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a625f78a1e65b06027d988dc1f434738aafb2c52))
+* duplicate infoFixedBills i18n key (recurring bills) ([19e249a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/19e249afc62f8da599a15943bb884798c0ff7c86))
+* duplicate infoFixedBills i18n key (pt/en/es) ([cc4deb7](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/cc4deb729d604660ea98f1553de984b6fb2f7e50))
 
 ## [1.36.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.35.0...v1.36.0) (2026-07-11)
 
 
 ### Features
 
-* assistente entende PERÍODO (mês passado, ano, últimos N meses, mês por nome) ([94f228b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/94f228beef7f0ac2e3c063191bc5a96b301c2883))
-* assistente mais inteligente — persona de especialista + perguntas amplas ([abdc353](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/abdc35343b6070560677428d8882df795c1140b5))
-* assistente robusto — qualquer pergunta vira conselho fundamentado ([321f7e0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/321f7e03e77861d3250ff881eaa2c33112440ce0))
-* assistente robusto — qualquer pergunta vira conselho fundamentado ([1e755b4](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1e755b4493cedbf60c80150a7da25348c44c3aed))
-* botões de ajuda (i) nas seções da home ([6dbc46f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6dbc46f2feb7b283c1a927f1ba5576227f070f80))
-* card de projeção do mês na dashboard ([ad90a04](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ad90a046e493139fd523e73ac811c5a80a1cca45))
-* exportar transações em CSV (Excel/Sheets) ([6b85181](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6b851810e529c9467326832793084dcf9b88abc2))
-* lembrete de fatura do cartão (fechando e vencendo) ([c5d38a4](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c5d38a4750e8a489bb81aafb170d7051121d8447))
-* spring_bottom_sheet nos sheets sem teclado ([5043026](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/504302695d29328feee2d6e29136a1b8037c4fe4))
+* assistant understands PERIODS (last month, year, last N months, month by name) ([f27c202](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f27c20218318df52709e702c41bbf3593bec7f7e))
+* smarter assistant — expert persona + broad questions ([f7fa966](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f7fa966d8ae66838e4965dd3d53fdc76ef7ad305))
+* robust assistant — any question becomes well-grounded advice ([32193c8](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/32193c8728452f0c57475a745ff87da5b2329ffb))
+* robust assistant — any question becomes grounded advice ([25c8a47](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/25c8a474bf0b951ebb078ab1ace272e9812a287b))
+* help (i) buttons on the home sections ([6e8e796](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6e8e7962bf9bb2bb31d837d90657183aba408347))
+* month projection card on the dashboard ([6f28dcc](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6f28dccdc72d9101400d17c1a36246dcbc0db075))
+* export transactions to CSV (Excel/Sheets) ([933a227](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/933a2273ad847cf58ef1b6a3428ce74f762e29ab))
+* card statement reminder (closing and due) ([8ec180a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/8ec180a66604d43772977e5be62abe5374fef16c))
+* spring_bottom_sheet on sheets without a keyboard ([a6488b3](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a6488b32de19a82eae092d01b539daf60c474bf8))
 
 ## [1.35.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.34.1...v1.35.0) (2026-07-11)
 
 
 ### Features
 
-* cartão — definir o dia de abertura no cadastro (ciclo abre/fecha/vence) ([141ec5c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/141ec5c013ca3522d7578cfc4093da0f223a77ca))
-* cartão — definir o dia de abertura no cadastro (ligado ao fechamento) ([c64ba8a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c64ba8ad9889cb93b07e87d27d4bbccc8f52d008))
+* card — set the opening day when adding a card (open/close/due cycle) ([ead12b1](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ead12b1347527da2016a86d2654d14504c2a8d71))
+* card — set the opening day when registering it (tied to the closing day) ([72d0dfc](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/72d0dfce2623f8cd037bc51ca032fac7e6460539))
 
 ## [1.34.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.34.0...v1.34.1) (2026-07-11)
 
 
 ### Bug Fixes
 
-* overflow das sugestões + setState-durante-build no MainShell ([4ddbf5f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/4ddbf5fe9ef2c7a1a0c92f2bcd2601b00becb8f9))
-* overflow das sugestões do assistente + setState-durante-build no MainShell ([3192341](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/3192341ad781fb57a762558531822e6203266875))
+* suggestions overflow + setState-during-build in MainShell ([dd53aa2](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/dd53aa29e3ba76a9a653498d527b484668194dc4))
+* assistant suggestions overflow + setState-during-build in MainShell ([ddf4f20](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ddf4f20a7c893a14bdfbe9a8c777ca2c437777c9))
 
 ## [1.34.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.33.0...v1.34.0) (2026-07-11)
 
 
 ### Features
 
-* cartão mostra fatura aberta/fechada + dias p/ fechar/vencer ([f4fa197](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f4fa1972fb4b073ceb2539ca603382f6df445a70))
-* cartão mostra fatura aberta/fechada + dias p/ fechar/vencer ([6f36abd](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6f36abdfdcab92e058ab1dcca55cef0be5ee86f2))
+* card shows open/closed statement + days until closing/due ([e4de131](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e4de1311ff32e33d941a018e9da6ace256130015))
+* card shows open/closed statement + days until closing/due ([a7bda55](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a7bda551a49c8f142ab62abf0fd247ab280d87ca))
 
 ## [1.33.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.32.0...v1.33.0) (2026-07-11)
 
 
 ### Features
 
-* assistente — 15+ sugestões na lâmpada (0 token via keyword) ([f829913](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f8299136c2921fbd57022e6c65e9da191730baa3))
-* robustez (Fase 1) + assistente de IA MSLR (Fase 2) + nova home/UX ([e1f0248](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e1f02483fb633c62b6425053f1d40c073c8ce5af))
+* assistant — 15+ suggestions in the lightbulb (0 tokens via keyword) ([fea7694](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/fea7694f946432b4fc9136ea00b091414b00d1fb))
+* robustness (Phase 1) + MSLR AI assistant (Phase 2) + new home/UX ([7e9d46b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/7e9d46bbe4785ff0c6c5f689fa8efbade365bf41))
 
 ## [1.32.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.31.0...v1.32.0) (2026-07-10)
 
 
 ### Features
 
-* prepara transactions p/ ingestão automática (source/external_id/synced_at) ([94ae347](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/94ae3479ad0e68d63e9f32f621e6d702c42b2fb4))
+* prepare transactions for automatic ingestion (source/external_id/synced_at) ([43a6759](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/43a6759024b9f9a487cf8679e6e88365336e18f4))
 
 
 ### Bug Fixes
 
-* escopa prefs de notificação e privacidade por conta ([03c7945](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/03c79451ee8fbefd3c4eef65d7693f6ffe7e0530))
+* scope notification and privacy prefs per account ([fc34acd](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/fc34acd3f863524a71af9fce96da50d5798afdf7))
 
 ## [1.31.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.30.1...v1.31.0) (2026-07-10)
 
 
 ### Features
 
-* add Supabase and Postgres best practices agent skills and documentation ([a03bc92](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a03bc923216e3592d2c3860e30c346fed370e39d))
-* **budget:** botão para auto-sugerir limites das categorias ([d288fe7](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/d288fe703c32b1e0e3a03a9e83cddaca095bb811))
-* **ui:** ícones de ajuda (i) explicando conceitos para público leigo ([c6deb5a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c6deb5a1a0b6fd168d2891f65a159404de29b853))
-* **ui:** ícones de ajuda (i) explicando conceitos para público leigo ([c2d572b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c2d572b387fa7d8f4536b34276ae79d8f6221f9f))
-* **ui:** mais ícones de ajuda (i) e ignora devtools_options.yaml ([83ef165](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/83ef1653f03dc8dc1f40b033032a3eaf930c5a14))
+* **budget:** button to auto-suggest category limits ([f673aa2](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f673aa2e5e885c4dc3d967f5bd325138c673a889))
+* **ui:** help (i) icons explaining concepts for non-technical users ([3050fde](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/3050fde5251cac0f4d51ae16ccf892164870b4be))
+* **ui:** help (i) icons explaining concepts for non-experts ([2201007](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/220100782303c84a8c14d27dffe78ffba43fc0cc))
+* **ui:** more help (i) icons and ignore devtools_options.yaml ([4452136](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/4452136685449e2fd7daea3ffc50989cccb0d11d))
 
 
 ### Bug Fixes
 
-* **db:** garante competence_date nunca nulo (trigger) ([1c8726f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1c8726f81cd42dfa445d3053fe1661de8620fe1c))
+* **db:** ensure competence_date is never null (trigger) ([97ebff9](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/97ebff9a0587f8cf544d09f0dbec05668322a5e6))
 
 ## [1.30.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.30.0...v1.30.1) (2026-07-10)
 
 
 ### Bug Fixes
 
-* **reports:** totais mensais por competência, iguais ao dashboard ([fbd4fdd](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/fbd4fdd5f8bc8ac1d7f028ce31f0237683ab18ad))
+* **reports:** monthly totals by competence month, matching the dashboard ([ee92773](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ee92773ad05c7cde95451189737b3cce405c31ff))
 
 ## [1.30.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.29.0...v1.30.0) (2026-07-10)
 
 
 ### Features
 
-* **transactions:** competência de fatura para compras no cartão ([fa52413](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/fa5241329956f04f97212753782b4a170ef18df6))
+* **transactions:** card statement competence for credit card purchases ([ee68abe](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ee68abe8bdae899277da206a13d7c3d784bee778))
 
 
 ### Bug Fixes
 
-* **finance:** corrige regras dos baldes, poupança, semana, juros e renda ([6617a9b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6617a9b93f06db44c0173191e47b0e945d008606))
-* **insights:** base do 50/30/20 usa renda recorrente e arredonda taxas ([ebc8c8b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ebc8c8bb272b5329b3bd5aa2c629789aad6d9380))
+* **finance:** fix the rules for buckets, savings, week, interest and income ([cfa9a44](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/cfa9a44e68d937b7f89975a6c29c6239ce4d2650))
+* **insights:** 50/30/20 base uses recurring income and rounds percentages ([985ffea](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/985ffea598bc7c014038de50913ed67e84d01a8e))
 
 ## [1.29.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.28.1...v1.29.0) (2026-07-10)
 
 
 ### Features
 
-* **analytics:** telemetria do funil do tutorial (Firebase Analytics) ([02d0465](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/02d04652ba479642efbef0b69fba404228cc3c68))
-* **budget:** 50/30/20 usa a renda total do mes como base ([c735927](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c7359279639982dd109f05742739b6b6abe28a1b))
-* **calendar:** opcao de recolher o calendario (telas pequenas) ([4a295ae](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/4a295ae737575913c7478d8be34c8bd0ff017153))
-* **goals:** aporte em meta conta como poupanca no 50/30/20 ([805642a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/805642ad358bc6f7bcea3009afdc953dac51c7c3))
-* **insights:** baldes 50/30/20 e taxa de poupanca no assistente ([2e41852](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2e418528851d90bbdcda70a1b04260b4026e2055))
-* **onboarding:** checklist "Primeiros passos" no dashboard ([bfd974b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/bfd974b1e8f7b23dfd5fbbb6f32f865149cd1b7b))
-* **transactions:** parcelamento com juros ([5c19a06](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/5c19a06c2907724acabf9cb6a645aeeaed1cbdad))
+* **analytics:** tutorial funnel telemetry (Firebase Analytics) ([c50ad4b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c50ad4b8e653cd12c018ec316d6df7ad3eb81acf))
+* **budget:** 50/30/20 uses the month's total income as its base ([ce0ae84](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ce0ae843afdb869494e1996e093a16b0fdbabc72))
+* **calendar:** option to collapse the calendar (small screens) ([0db5a40](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0db5a408796e756ba7c7d04bca2c9e112f053e37))
+* **goals:** goal deposits count as savings in 50/30/20 ([754b4d0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/754b4d03ddb58d97b1ccb1d46afcf2fe907defd5))
+* **insights:** 50/30/20 buckets and savings rate in the assistant ([e290588](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e290588db5c12dc2f96396e83bfd4df0adfa1abe))
+* **onboarding:** "Getting started" checklist on the dashboard ([c723baa](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c723baa9c3c185fd596b6dae6e5a38f4741924c4))
+* **transactions:** installments with interest ([f001860](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f001860e45e793ef89b5036d595f30e115552417))
 
 
 ### Bug Fixes
 
-* **finance:** assistente e grafico de tendencia com o fluxo real ([5e4049f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/5e4049fd29f2388bd1924031ea9e916ab429ad04))
-* **money:** parseAmount nao trata mais ponto decimal como milhar ([a69aabe](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a69aabec0636f510da048e93ae5ba359c6cd6986))
+* **finance:** assistant and trend chart with the real cash flow ([994f8a9](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/994f8a9051c19ac4fea08ba68fc3b12b0307c11b))
+* **money:** parseAmount no longer treats a decimal point as thousands ([61dda1a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/61dda1a1005b8f338895d3f673ca3a6990764a20))
 
 ## [1.28.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.28.0...v1.28.1) (2026-07-08)
 
 
 ### Bug Fixes
 
-* **auth:** isolar dados por conta ao trocar de usuario no mesmo aparelho ([03e8412](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/03e841289fa6432b24f08622b4f5e213e62c7ed1))
+* **auth:** isolate data per account when switching users on the same device ([0f41b50](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0f41b50ff2bfc9820f6ff7522eaf73ed3cb39bed))
 
 ## [1.28.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.27.0...v1.28.0) (2026-07-07)
 
 
 ### Features
 
-* **goals:** metas com data-alvo + aporte mensal sugerido ([52ccead](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/52ccead32a0d0552dce86b04fc647deb01a96cc4))
-* **transactions:** lancamento rapido (favoritos + quick actions) ([008ad52](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/008ad52e3104ae92ee4e43742f0c99ae1ae1e4e5))
+* **goals:** goals with a target date + suggested monthly deposit ([4450330](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/44503306d632992a70f6023985d95a1128293f9b))
+* **transactions:** quick entry (favorites + quick actions) ([c32236e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c32236e0858d94caa9ba944fe5a0fec9a6dd27fc))
 
 ## [1.27.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.26.0...v1.27.0) (2026-07-07)
 
 
 ### Features
 
-* **cards:** fatura de cartao por ciclo + melhorias no grafico de pizza ([0fab311](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0fab311281cf037f9d1bc901c99e479bf6eefc1c))
-* **cards:** fatura de cartao por ciclo + melhorias no grafico de pizza ([632a86a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/632a86a7455d23a46b281a108085103ebffe61f8))
-* **data:** backup e restauracao local em JSON ([f093c26](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f093c267ba658083fda5480b7c1829297abed5a5))
-* **goals:** reserva de emergencia (N meses de despesa guardados) ([2ba61e0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2ba61e08be57af1e93b05f0b16de0ce2674cca20))
-* **reports:** relatorio de gastos por etiqueta ([eb08107](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/eb0810782657f09437cc16f9f72a4059a469d570))
-* **reports:** retrospectiva anual (seu ano em numeros) ([ee7c765](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ee7c765b9e7d12afb57c88ac86f88153a2ff0c1a))
+* **cards:** card statement by cycle + pie chart improvements ([0bbb94f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0bbb94f52e87a4f01ee084e4a4385e71e9066d83))
+* **cards:** card statement by cycle + pie chart improvements ([928c66c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/928c66c0eac569a9eda10a743ca9cca0d729d627))
+* **data:** local JSON backup and restore ([8cbccdb](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/8cbccdb79a192dcfe16c2bba3bb8e9836e45a4f6))
+* **goals:** emergency fund (N months of expenses saved) ([30e8229](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/30e822907502ff39d9f97104bf015ad3405f5c1c))
+* **reports:** spending by tag report ([8bef698](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/8bef698c9da882a324ec53a1869cf6001d2e7d97))
+* **reports:** annual recap (your year in numbers) ([3e49ef2](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/3e49ef2b9169940ad1a36c6d7c3d8f1bc9c1590e))
 
 ## [1.26.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.25.0...v1.26.0) (2026-07-07)
 
 
 ### Features
 
-* **transactions:** filtro compacto, esconder etiquetas, texto e fim de parcela ([a82de13](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a82de13877beac2919d2eefd1482ea3ad0565c53))
+* **transactions:** compact filter, hide tags, text and last installment ([8e0c031](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/8e0c03144f2c8cae3d7e859450beba6e4b03cba5))
 
 
 ### Bug Fixes
 
-* **transactions:** exibicao como par exclusivo, texto completo padrao ([584e9bf](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/584e9bfe031a7d790a648a06e9c476769f9214ae))
+* **transactions:** display as an exclusive pair, full text by default ([514150f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/514150f8bdfa6748fbf7f3e53f92d9b654e9cd81))
 
 ## [1.25.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.24.2...v1.25.0) (2026-07-06)
 
 
 ### Features
 
-* **budget:** base do metodo 50/30/20 (modelo, migracao, logica) ([c96782e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c96782e578c4d09ed75a07bfe2798a1128f61fad))
-* **budget:** onboarding, convite e toggle do metodo 50/30/20 ([0ca243a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0ca243aad67bf1328efaa4e3ee7fd51b0dfce45a))
-* **budget:** seção 50/30/20 no dashboard + seletor de balde na categoria ([388ad47](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/388ad4770e257eef0529640696c4a717ac4b14d4))
+* **budget:** foundation of the 50/30/20 method (model, migration, logic) ([bd82a64](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/bd82a6484cd2d578bf3967efa68a71c447fdd3b2))
+* **budget:** onboarding, invite and toggle for the 50/30/20 method ([a1f9370](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a1f937010708ef5f8c2adc8d170e15dbf8e5a7d4))
+* **budget:** 50/30/20 section on the dashboard + bucket picker in the category ([76d42b8](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/76d42b822acd7bc32c87d99bb2ae5d4f164e99cc))
 
 
 ### Bug Fixes
 
-* **budget:** oferecer o convite 50/30/20 tambem a usuarios existentes ([9f96d3c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/9f96d3ce16a3cfc689f6d57d3847788ea7689aa2))
-* **onboarding:** dar cor propria a categoria Poupanca do 50/30/20 ([3738e7f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/3738e7f4db48346ebc1b8d3efe1c8effeda53bae))
+* **budget:** offer the 50/30/20 invite to existing users too ([bc7b62c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/bc7b62c7c79f4969b37b78c0a466c32ad21b6109))
+* **onboarding:** give the 50/30/20 Savings category its own color ([c58fc86](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c58fc8689bcfe1675cb63f48b796a6f0753316a0))
 
 ## [1.24.2](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.24.1...v1.24.2) (2026-07-05)
 
 
 ### Bug Fixes
 
-* corrigir consistencia do orcamento, vazamento de relatorio e travas de UX ([271e2f8](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/271e2f8c2eeb9c14c9a4c69509491425747566f8))
+* fix budget consistency, a report leak and UX blockers ([1fdd152](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1fdd152866413373fa73ce1dead7bfe87897845b))
 
 ## [1.24.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.24.0...v1.24.1) (2026-07-05)
 
 
 ### Bug Fixes
 
-* **auth:** recarregar dados ao trocar de conta (grafico com dados obsoletos apos logout/login) ([7e447a8](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/7e447a8577790bef3d4bbad504399034689e495a))
-* **insights:** dica do assistente e insights 'success' seguem a cor de destaque ([daed015](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/daed015134fae748dfc3a2492c9e10ae786a3406))
+* **auth:** reload data when switching accounts (chart with stale data after sign-out/sign-in) ([80dc867](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/80dc8676c6d771c74dd05b92bade5a08a2c14a2a))
+* **insights:** assistant tip and 'success' insights follow the accent color ([674a977](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/674a97775cd9d510045ee5c927ce9ac1e814d12e))
 
 ## [1.24.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.23.0...v1.24.0) (2026-07-05)
 
 
 ### Features
 
-* **dev:** override de plano so em debug (FORCE_PLAN) para testar premium sem Play Billing ([1637540](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/16375406ea6cfcdf9eb0326cf022887de5bd5c7c))
+* **dev:** debug-only plan override (FORCE_PLAN) to test premium without Play Billing ([63638e3](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/63638e3cc8da06a15a8bbd8522f5e75a759343c0))
 
 ## [1.23.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.22.2...v1.23.0) (2026-07-05)
 
 
 ### Features
 
-* add LoadingView, ErrorView, and EmptyView widgets for consistent state handling ([f36bf7d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f36bf7dce73dcc4ae492cd4b135cdc778484c853))
-* **auth:** confirmacao de e-mail abre o app ja autenticado (emailRedirectTo) ([addbbbf](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/addbbbfc4b0cda3dfbf7971b3b7519326de151cc))
-* **auth:** olhinho de senha, confirmar senha no cadastro e oferta de biometria no 1o acesso ([db286f0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/db286f01b3e6038c3d1ae2dca430ab5155136228))
-* **docs:** pagina de confirmacao de e-mail + favicon em todas as paginas ([ad59917](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ad599178274c23a254921b3cb2d05fa69c566ca6))
-* **profile:** editar o nome no drawer e exigir nome no onboarding ([c85f0ba](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c85f0ba83d20328183dd44ad2cd24c1779a66095))
+* add LoadingView, ErrorView, and EmptyView widgets for consistent state handling ([4bec517](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/4bec517aaa3e0c8eb8cd6c8ecddff87f0f47c9e3))
+* **auth:** e-mail confirmation opens the app already signed in (emailRedirectTo) ([4649472](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/4649472228b8fb5594802efda566e831df0e6e6e))
+* **auth:** password visibility toggle, confirm password on signup and biometrics offer on first access ([2e3909a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2e3909a34e5d12a9a2a373335c6b1c54e0d7faa5))
+* **docs:** e-mail confirmation page + favicon on every page ([f73c19a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f73c19a3963947dfe65724da0b2d83514782a9a5))
+* **profile:** edit the name in the drawer and require a name in onboarding ([dc90db0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/dc90db078d946ea28bbd88249d687f6f5a608968))
 
 
 ### Bug Fixes
 
-* **auth:** corrigir 'sessao expirada' no primeiro login (precisava clicar em tentar novamente) ([a1cd0b6](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a1cd0b698f0a041cf5fca04f6eb71937be7f79f3))
-* **profile:** nao abrir o teclado sozinho ao editar o salario do mes ([6d3f4ca](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6d3f4cad851ead41a8a06fd4657d4874e821867a))
+* **auth:** fix 'session expired' on first sign-in (had to tap try again) ([9a555a3](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/9a555a358e3cbcd9c09a1b6ba437e33c2301f62e))
+* **profile:** don't open the keyboard by itself when editing the month's salary ([76ecbcc](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/76ecbccb6cd5fadf7581b4bf08657f2a21dfb3e0))
 
 ## [1.22.2](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.22.1...v1.22.2) (2026-07-05)
 
 
 ### Bug Fixes
 
-* **plans:** mensagem propria do Pro e ocultar card sem-anuncio para assinantes Pro ([987a75b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/987a75b3b98d7f2b3bc9036dd1699bf970e00e30))
+* **plans:** Pro's own message and hide the no-ads card for Pro subscribers ([6d02213](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6d022139d03d3ed5e0205e4edab4024bba868e4c))
 
 ## [1.22.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.22.0...v1.22.1) (2026-07-04)
 
 
 ### Bug Fixes
 
-* **docs:** corrigir contraste do card de exclusao no modo escuro ([5458115](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/54581157af081d5372a69352e73f66cfeec1148e))
-* **docs:** corrigir contraste do card de exclusao no modo escuro ([96e9572](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/96e95720a839f6b3c772358d5c8d62177f9a356d))
+* **docs:** fix the deletion card contrast in dark mode ([bad2f97](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/bad2f97a8b657dc371e7e394911d5a02c9f15671))
+* **docs:** fix the contrast of the deletion card in dark mode ([4335700](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/43357005d9d294342dc1fecf5cdd1bd208a9ed7c))
 
 ## [1.22.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.21.0...v1.22.0) (2026-07-04)
 
 
 ### Features
 
-* FAQ na pagina de planos, roadmap Pro realista e remove botao restaurar ([8bd3b69](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/8bd3b69b5296871a544561324a8884ec03dae824))
-* skeletons de carregamento content-aware com crossfade ([5dec6ec](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/5dec6ec67a1a6366021b60ca16b75a759c3de5c9))
+* FAQ on the plans page, realistic Pro roadmap and remove the restore button ([2e9ca2e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2e9ca2e9272ace00739589de62ab5c1ea20c5d72))
+* content-aware loading skeletons with crossfade ([78d6ba9](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/78d6ba99c88aeab85b54fb7e4223e1d637552e21))
 
 
 ### Bug Fixes
 
-* corrige skeleton da home (barra de mes duplicada, vao e largura) ([3d04eb9](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/3d04eb983076ec403c0e31d93cc28b4f1cce9661))
+* fix the home skeleton (duplicate month bar, gap and width) ([768d41c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/768d41c1f5d503cee90ab0ea441cc7fd0698574b))
 
 ## [1.21.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.20.0...v1.21.0) (2026-07-04)
 
 
 ### Features
 
-* implement localization support and appearance settings screen ([6306c90](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6306c905e61e0623d062b2b8780db8749d0c7621))
-* recurso Pro - cor de destaque do app ([6753304](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6753304561c08cac93ea604d86ab2f1e23a4aae3))
-* verificacao de compra no servidor (opcional, anti-fraude) ([1e8bc19](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1e8bc19118e9867c20c01309f0bdbf6fd0fb648e))
+* implement localization support and appearance settings screen ([ae20ea0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ae20ea0da16ada96e32b2e112fd278ba4ebcc296))
+* Pro feature - app accent color ([9a06a26](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/9a06a26e06c0fdb5a4c2e5c9a0208188bb365ec7))
+* server-side purchase verification (optional, anti-fraud) ([db0e7b1](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/db0e7b175dd000992b68dd2f9ea2d40a2cd883a1))
 
 ## [1.20.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.19.1...v1.20.0) (2026-07-04)
 
 
 ### Features
 
-* add navigation drawer with secondary app pages and user profile section ([06f4ce2](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/06f4ce2c2af348a8cad817e4aed34d97830c608b))
-* anuncios (AdMob) + versao premium para remover anuncios ([401298d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/401298db89f6fcf49b7b9f97a304ff81b0b37c31))
-* crash reporting via Firebase Crashlytics + tier Pro (R$9,99) ([1a8705b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1a8705b9c99a234f359029a8e5c560660bb2d318))
-* implement internationalization support and add dashboard, settings, and subscription UI components ([17f6505](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/17f6505fefc13904fab2f09432d7db0c7b86a4b2))
-* implement subscription plans and localize the application with new Settings and Plans screens. ([44df752](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/44df75230cd3cd81e826b05bc475d47701211763))
-* implement user plan persistence in profile domain, repository, and database migration ([0070ab2](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0070ab252edd724e6db0dc7ddbb9a9e888978025))
-* pagina de planos como pagina de vendas + atalho no menu lateral ([19be23c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/19be23c6393f97ec46803dd594343c6eb3caf91b))
-* plano server-side (profiles.plan) + launch.json roda no telefone ([15b9fb6](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/15b9fb694f5a0fd780a98b37015e060a10551b76))
-* upsells de venda (intro pos-onboarding, card no dashboard, Pro dourado) ([e440979](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e440979a9da4c90612870adba401ce22be175442))
+* add navigation drawer with secondary app pages and user profile section ([f5ee76c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f5ee76c99088bf18df461a9992b6510a799400fd))
+* ads (AdMob) + premium version to remove ads ([91fea5e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/91fea5ea49e7ef63a210a989ceeb318ad2a07c13))
+* crash reporting via Firebase Crashlytics + Pro tier (R$9,99) ([f8faa75](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f8faa75dcb44547269b1b85d8ca0b7ea4c00ab37))
+* implement internationalization support and add dashboard, settings, and subscription UI components ([7a4d1ff](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/7a4d1ffc9cc686d065bdabfc8f8980ac1e303244))
+* implement subscription plans and localize the application with new Settings and Plans screens. ([b6a4965](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b6a49651895c838279d312ff2a000d0400a5d93c))
+* implement user plan persistence in profile domain, repository, and database migration ([4589eae](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/4589eae47a00a184df69a8e209422364bb97368f))
+* plans page as a sales page + shortcut in the side menu ([77dcc1f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/77dcc1f1886b497e22516bda78163aeb0f22659c))
+* server-side plan (profiles.plan) + launch.json runs on the phone ([cd71cdd](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/cd71cddfc38f2296f825e44b1f4c80b56e1cb1f4))
+* sales upsells (post-onboarding intro, dashboard card, golden Pro) ([3851422](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/385142257697362de11eb13e2a5c78a077e9aaa4))
 
 
 ### Bug Fixes
 
-* **db:** endurece delete_user() para garantir exclusao dos dados (0012) ([8006318](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/8006318bd77d2ac648dde20d2ba6b3281f4f7e68))
-* **notif:** lembretes de vencimento 29-31 no dia certo ([69a4b66](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/69a4b66433127d8fdc6a22ecbd126477507220f6))
+* **db:** harden delete_user() to guarantee data deletion (0012) ([c2e90ec](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c2e90ece8780400937cf0f46e58c8cfcab90b194))
+* **notif:** due-date reminders for days 29-31 on the right day ([d421c04](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/d421c045b77bea32525198a13d35a63692eb7ec0))
 
 ## [1.19.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.19.0...v1.19.1) (2026-07-04)
 
 
 ### Bug Fixes
 
-* **android:** declarar permissao INTERNET no manifest de release ([e379a97](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e379a971a4a3392ed0a1b5689ce0dcc98a72f8ba))
+* **android:** declare the INTERNET permission in the release manifest ([4e03bf7](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/4e03bf762a97c75d4027a7a51321d054a34b3a7c))
 
 ## [1.19.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.18.0...v1.19.0) (2026-07-04)
 
 
 ### Features
 
-* tutoriais por tela com persistencia no Supabase ([953d69e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/953d69e3230bfa002f44d1c21eb368ac349ee85c))
+* per-screen tutorials persisted in Supabase ([a916d2d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a916d2d569b4f486ae149e1bf0cad1444856ea97))
 
 
 ### Bug Fixes
 
-* bugs da 2a auditoria (app lock, alertas, exportacao, spinner) ([ab27bff](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ab27bff643e34dd008b23f5740a113c48a5b70f7))
-* correcoes de bugs, grafico em carrossel na home, limpeza e testes ([46c6d2b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/46c6d2b064dafc53208e656264f91c5df97dc259))
+* bugs from the 2nd audit (app lock, alerts, export, spinner) ([39c9350](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/39c93504f79c3f900a02b3fbf4606867ca5404f0))
+* bug fixes, chart carousel on the home, cleanup and tests ([6b9d5ff](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6b9d5ffe0f816ef891a7b88c2ad329836086bf40))
 
 ## [1.18.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.17.0...v1.18.0) (2026-07-03)
 
 
 ### Features
 
-* offline-first com espelho local e fila de sincronização ([b9836f9](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b9836f97798ed2c0ef248f6f17d17da30e98bcbe))
-* offline-first com espelho local e fila de sincronização ([219679f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/219679ff113e0428c61a7ecd76feb4f6ab5b81e4))
+* offline-first with a local mirror and sync queue ([2a5a1f9](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2a5a1f908ded1cd689898f9ab85bf44ca86d4f8a))
+* offline-first with a local mirror and a sync queue ([607b7d0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/607b7d01e6e2398c36d4807f5ea3adc7d14abbc0))
 
 ## [1.17.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.16.0...v1.17.0) (2026-07-03)
 
 
 ### Features
 
-* add tags/labels to transactions with filtering ([43e2620](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/43e2620a50fa63d74f9856cd78b67cc461424593))
-* add tags/labels to transactions with filtering ([c8bf346](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c8bf346be5eb525efa4ecd85f6ad717bd9306d67))
+* add tags/labels to transactions with filtering ([bbbfc8b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/bbbfc8b368d3e175590a90784cbec0c6ef54a07b))
+* add tags/labels to transactions with filtering ([982a532](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/982a53250ed014074875d6882357ada79d0c7a12))
 
 ## [1.16.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.15.0...v1.16.0) (2026-07-03)
 
 
 ### Features
 
-* add global error boundary and quick-add home shortcut ([228260b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/228260b94d601eb3b03e9c22c2ed51f262908a9e))
-* add opt-in per-category budget rollover ([9e7f3f5](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/9e7f3f5aae33bffee3161a4846224c0a6074918e))
-* show real all-time balance per account ([b1c9f61](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b1c9f61c53c7529b326eea9dd5e6e00088a71fb4))
+* add global error boundary and quick-add home shortcut ([9d9c398](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/9d9c3987cc27d591573eaf692231a0549353241f))
+* add opt-in per-category budget rollover ([fdc4232](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/fdc4232b75c13135cac647313c274451e565282e))
+* show real all-time balance per account ([308fc24](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/308fc2411fe62caa8e47ebf76237835702cf270c))
 
 ## [1.15.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.14.0...v1.15.0) (2026-07-03)
 
 
 ### Features
 
-* add interactive first-run tutorial with showcaseview ([6ccfba8](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6ccfba816eb3e850c2b6b9af03292927231ca38f))
-* add notifications step to onboarding ([f37318d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f37318dd2b3229486edcc555a42a4d4089cf004f))
-* add privacy policy documentation page ([0bf105b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0bf105b8faf5598b981e5aae5fe6e2f74dd959d7))
-* add web platform support and include showcaseview dependency ([fefb911](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/fefb91199453120d0556cc088a2f3de25843cdf5))
-* implement tutorial_provider to track and manage initial app tour state via SharedPreferences ([22aaad9](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/22aaad951fd24c1723a25a6a072a544194ca46b2))
-* multi-screen guided tutorial with navigation and skip controls ([192da68](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/192da68a5140cf35b3d2c008c44533006d97ef2d))
+* add interactive first-run tutorial with showcaseview ([a1308c7](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a1308c7095a3eb2f8040d3bc770e228ddd859a7e))
+* add notifications step to onboarding ([c43a8d5](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c43a8d5847948195aeb33b4f0c7135e6f56a712e))
+* add privacy policy documentation page ([94d3dfd](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/94d3dfde3d8647f2f33f15d7b3b621e8b3e10b09))
+* add web platform support and include showcaseview dependency ([4e2690d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/4e2690d615405524dc576e96b89a6b48c38948b0))
+* implement tutorial_provider to track and manage initial app tour state via SharedPreferences ([19c1cd0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/19c1cd0caf65cbcc5348c521b0a3b6dcb2da0eaa))
+* multi-screen guided tutorial with navigation and skip controls ([59e3d8e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/59e3d8e015179b1b9bba748a692f19963a14bbe5))
 
 
 ### Bug Fixes
 
-* prevent language and currency dropdowns from overflowing settings card ([5433181](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/543318197df39e6ac317d0743a68ace60cf5653c))
+* prevent language and currency dropdowns from overflowing settings card ([92b70bc](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/92b70bce4da70cec3ecb1f965b1ac3ce49ca882d))
 
 ## [1.14.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.13.0...v1.14.0) (2026-07-02)
 
 
 ### Features
 
-* add insights_controller to calculate and provide financial analysis insights ([88f52c6](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/88f52c6360c8021ac597d44a825b10e2959916c7))
-* **i18n:** localize auth, home/nav, dashboard and transactions ([0b9f656](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0b9f656d127df088c918b169ac2ee86d03ef5470))
-* **i18n:** localize context-free strings (notifications, exports, seeds) ([e1ce5e3](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e1ce5e309405a6bc21d29274283ecbcf64ec4d1e))
-* **i18n:** localize error messages across all locales ([7d13ee8](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/7d13ee8c3f333495df6c18bfc42049dd23eb5cd0))
-* **i18n:** localize onboarding, budget, recurring, accounts, goals, profile ([3350965](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/3350965301b7c884d68e5909e2bf4f93c90748f0))
-* **i18n:** localize reports, calendar, insights, search, about ([4f3b870](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/4f3b87032195b51105801df8b5cb833dd18ed847))
-* implement core feature screens, localization support, and dashboard widgets ([f169ce5](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f169ce5245c7294ead4e8b488655c0f67ce0a98e))
-* set up i18n (pt/en/es) and localize the Settings screen ([de5f06c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/de5f06cff7e98cfdb07327c8cd8f8fa4fc6df0c7))
+* add insights_controller to calculate and provide financial analysis insights ([1ffe319](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1ffe31924aa7043bde9551e1431bad61d5268a44))
+* **i18n:** localize auth, home/nav, dashboard and transactions ([8e2cff6](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/8e2cff6bb2dfa1e2fc71e7df0b274249d761039f))
+* **i18n:** localize context-free strings (notifications, exports, seeds) ([f31805b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f31805b722d29e3fc4158a2ec8cdfba12880dc74))
+* **i18n:** localize error messages across all locales ([94ea5d3](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/94ea5d3f28b75006e13a0eeaf8c6471e8d4a807d))
+* **i18n:** localize onboarding, budget, recurring, accounts, goals, profile ([2c8f486](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2c8f48657a410b50d9db4d5787ab03064d1d006f))
+* **i18n:** localize reports, calendar, insights, search, about ([fd330b7](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/fd330b702ddaba8a786c5bf80628ef2730fcfe41))
+* implement core feature screens, localization support, and dashboard widgets ([a2ae827](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a2ae827c63f90654b0c55e5f959b5fce13d25682))
+* set up i18n (pt/en/es) and localize the Settings screen ([10a19e1](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/10a19e1ef646b75f45fe9504e496301bea381b80))
 
 ## [1.13.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.12.0...v1.13.0) (2026-07-02)
 
 
 ### Features
 
-* account deletion and in-app password change ([1b5652e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1b5652e1bdf90c72c1bec15d58bc18a3c3728919))
-* add privacy policy link (Play Store requirement) ([44e9237](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/44e9237f48e85895e9e791208ed4961edcb27a5b))
-* editable installment plans, linked transfers, custom wallet icons ([eb3506c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/eb3506c7054332183859fa5e947b7800f6fab4a2))
-* implement local notification service and add domain logic tests for accounts and transactions ([12fd356](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/12fd35633cc3f8dd347babf8fe82c8216a8b0532))
-* implement local notification system for bill reminders and budget alerts ([3b20afc](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/3b20afc346474314b782df90a3013a04cbcf393e))
+* account deletion and in-app password change ([fab87fc](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/fab87fc18299760edea9e223e86a64d364a875a0))
+* add privacy policy link (Play Store requirement) ([c97ac6e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c97ac6ee05243513312d804d89098c9730559abe))
+* editable installment plans, linked transfers, custom wallet icons ([a44e11e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a44e11e053478133c8b1fc914705a4c901a1550f))
+* implement local notification service and add domain logic tests for accounts and transactions ([0a0c28f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0a0c28ff36c9a901ef1de1d2b4df383e3ebce4a2))
+* implement local notification system for bill reminders and budget alerts ([fcebf8d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/fcebf8d8756a4306c2cdedee7503429f5a863c10))
 
 ## [1.12.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.11.0...v1.12.0) (2026-07-02)
 
 
 ### Features
 
-* add AuthScaffold widget with animated entrance and branded layout ([9ac84ae](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/9ac84aea6fdf84b49eb88fcd9dd683fdfd4af3d3))
-* add AuthScaffold widget with animated entrance and branded layout for auth pages ([cab3f1a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/cab3f1ab1ad30cde87c2032d09405e5bb5124314))
-* add platform-specific icons and launch assets for Android, iOS, and Web ([21afe5d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/21afe5d3f6353fb8a47acf8a5f9aa6f62230f41b))
-* add project assets and update README with documentation and visual improvements ([0d9c193](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0d9c1934350822a9d1307ecba637c6d4e0a8de29))
-* implement core feature screens, controllers, and MonthRange utility with unit tests ([eb3afef](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/eb3afefaf90fec90af839706ce4b001e427c8607))
-* implement interactive spending category pie chart and register asset directory ([c5b0e10](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c5b0e10966feb58aa5d9552c5bac3c3f40d3c91d))
+* add AuthScaffold widget with animated entrance and branded layout ([f56572e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f56572e182a3f8d41e403989d618d283664ce872))
+* add AuthScaffold widget with animated entrance and branded layout for auth pages ([a374651](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a37465134c2f5fbff4f68fad55a7dfdb9ad13d64))
+* add platform-specific icons and launch assets for Android, iOS, and Web ([9f4dd09](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/9f4dd09e9f1f51d78fc917c2b33aa89fb663098f))
+* add project assets and update README with documentation and visual improvements ([e3e66bb](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e3e66bbfdffc8597eb1ea5a9866ea02ec26f550a))
+* implement core feature screens, controllers, and MonthRange utility with unit tests ([8496e78](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/8496e78a0f90ade85ccc7811fa80725048cae68c))
+* implement interactive spending category pie chart and register asset directory ([1a097e2](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1a097e2302005963618939b302bf0f68d51bec08))
 
 ## [1.11.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.10.0...v1.11.0) (2026-07-02)
 
 
 ### Features
 
-* implement app drawer with user avatar and placeholder profile screen ([e2094be](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e2094beb579aa2b81bdd9837cf8030b4367e2d97))
-* implement app main shell for tab navigation and add user settings screen ([0eb6666](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0eb6666dab01877247db560cc734fb25580a3718))
-* implement bottom sheets for creating and editing accounts and budget categories ([b5fd08f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b5fd08f930b88be58626d8b7757d36ea915eb3e6))
-* implement core UI components, main navigation shell, and onboarding setup flow ([b6916f4](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b6916f438194ceb2d4811afecd381d0a83eb3dcc))
-* implement dashboard and feature screens with budget, credit card, and utility widgets ([2e24c99](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2e24c9983b2245d691640b3ae3e2814f06ce4b85))
-* implement dashboard screen with smart assistant insights, privacy toggling, and period-based spending summaries ([adaf531](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/adaf531aff7c8b13286a60f33d9e375f171e6d90))
-* implement goals overview screen with progress tracking and estimation logic ([c9bc93d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c9bc93d5a2ab93f8ad41024b9891d19a5338804b))
-* implement insights screen, transfer sheet, and calendar screen UI components ([2ec162b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2ec162b4b499d55ede7e3e85db78935e6c7d0312))
-* implement notification system with user preferences and settings screen UI ([6c0045a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6c0045a8cb721219901261c100e34e3d30865728))
-* implement transaction data repository and primary UI features for insights, accounts, search, and navigation. ([e77ef05](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e77ef0508adffb6772132cd545884e8e663140f8))
-* implement UI for savings goals management screen with progress visualization and projections ([c297a53](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c297a532831cc6cfc42886430cdaae15c803da91))
-* implement UI layer including reusable state views and initial feature screens for budget, transactions, and app info. ([7ed12eb](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/7ed12ebba9791e565c76edd638e875747900e8ae))
-* implement UI screens and reusable components for accounts, dashboard, profile, and goals features ([39a6aaf](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/39a6aaf0d070d3d721b6d283f78bcee0229c7a49))
+* implement app drawer with user avatar and placeholder profile screen ([d4433a9](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/d4433a96e8048e0885bf8184d5fe80b32e38f024))
+* implement app main shell for tab navigation and add user settings screen ([9469951](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/94699517a6cd5b7ba7b164f53b7bccb833bd72bc))
+* implement bottom sheets for creating and editing accounts and budget categories ([beac855](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/beac85503d4d6b30e5ff9c9b4fbd56786d85ddbe))
+* implement core UI components, main navigation shell, and onboarding setup flow ([8e80994](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/8e80994dba505efa7c68bba55f3c039d573178f5))
+* implement dashboard and feature screens with budget, credit card, and utility widgets ([3f99fc2](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/3f99fc230179a62c3cded00cdcbe0fc82d8953fb))
+* implement dashboard screen with smart assistant insights, privacy toggling, and period-based spending summaries ([c12dcf0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c12dcf0558a0436f00ef39b8eeb6092a352c40c4))
+* implement goals overview screen with progress tracking and estimation logic ([99089d3](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/99089d330108a9067200abbb1e2e76422e5178c7))
+* implement insights screen, transfer sheet, and calendar screen UI components ([d58f31e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/d58f31eb9632b79017b52853255f01202fbd8855))
+* implement notification system with user preferences and settings screen UI ([900e013](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/900e013a644bcb1e03dd0e8ab038e21f25445d80))
+* implement transaction data repository and primary UI features for insights, accounts, search, and navigation. ([be422c2](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/be422c26d1fbd976539a228375e16a7c1e8413e6))
+* implement UI for savings goals management screen with progress visualization and projections ([e753aef](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e753aef2ea311c54e655748126b7075b997e66b3))
+* implement UI layer including reusable state views and initial feature screens for budget, transactions, and app info. ([3fe8742](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/3fe874278ec9e0a83f8dc3c058243de546274e01))
+* implement UI screens and reusable components for accounts, dashboard, profile, and goals features ([1969213](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1969213f5a667df41f1e12a01c127cf8e9fd67ce))
 
 ## [1.10.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.9.0...v1.10.0) (2026-07-02)
 
 
 ### Features
 
-* add core utilities, error handling, and authentication repository structure ([c6e202c](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c6e202c4523f178b34331d3eb9dda01f9a5cad90))
-* **transactions:** add search and type filters to transactions screen ([6401896](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6401896576c9cdb9d9cac35502adef32dbf1e659))
+* add core utilities, error handling, and authentication repository structure ([df88458](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/df884580b494365051b114e556c3d8e6ae35a0b4))
+* **transactions:** add search and type filters to transactions screen ([547fdbb](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/547fdbbff48b58957bed5e104cecf916b3a51a71))
 
 ## [1.9.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.8.1...v1.9.0) (2026-07-02)
 
 
 ### Features
 
-* **transactions:** add search and type filters to transactions screen ([6401896](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6401896576c9cdb9d9cac35502adef32dbf1e659))
+* **transactions:** add search and type filters to transactions screen ([547fdbb](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/547fdbbff48b58957bed5e104cecf916b3a51a71))
 
 ## [1.8.1](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.8.0...v1.8.1) (2026-07-01)
 
 
 ### Bug Fixes
 
-* destaca botão de excluir com cor destrutiva ([e48bce0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e48bce0f49678349cf93c07b97d12079e08d4dee))
+* highlight the delete button with a destructive color ([e2ca1fb](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e2ca1fba310d907ec51a3bd5830a64eca14c8bde))
 
 ## [1.8.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.7.0...v1.8.0) (2026-07-01)
 
 
 ### Features
 
-* polish the drawer (tinted icon chips, sections, distinct Sair) ([b3debe4](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b3debe485f87b857a68db85925f2509e102cbeb9))
-* redesign login and add motion across the app ([d15bdd0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/d15bdd0fc8db36581c7c4e6e1a7e8ccc222a2725))
+* polish the drawer (tinted icon chips, sections, distinct Sign out) ([c585a64](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c585a64a3200bd9c043e811e94e359d8f424d96b))
+* redesign login and add motion across the app ([b6a3c7d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b6a3c7ddc4b56bbc48382832c78bb64caa5c3b86))
 
 
 ### Bug Fixes
 
-* bugs found in full review ([be9e381](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/be9e3818e589e0d09ab73e470c34013cd12d4bc3))
+* bugs found in full review ([7a11361](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/7a113611d5eece89195445e2760bf5c8b6d2e0cf))
 
 ## [1.7.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.6.0...v1.7.0) (2026-07-01)
 
 
 ### Features
 
-* card closing-cycle invoice, edit transaction, password recovery ([beb4da0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/beb4da05035c35d8efe029ec5dcbc48ece445b6c))
+* card closing-cycle invoice, edit transaction, password recovery ([5696f2d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/5696f2d78a7bae5d7ffb641c962266fca559fd70))
 
 ## [1.6.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.5.0...v1.6.0) (2026-07-01)
 
 
 ### Features
 
-* show credit cards on the home; polish transaction/wallet UI ([77cec1d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/77cec1dc48d5e667ab6e40c617ef99e47c038aa0))
+* show credit cards on the home; polish transaction/wallet UI ([561fcbf](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/561fcbf7e0ee7320e1d6d4590d2906a96f1989c2))
 
 
 ### Bug Fixes
 
-* correctness issues found in review ([b5d749b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b5d749b932759f8e3804dd867128d9986e5b9631))
+* correctness issues found in review ([9d3a4a3](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/9d3a4a3b33386ac2500f93937a807c22b46b400a))
 
 ## [1.5.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.4.0...v1.5.0) (2026-07-01)
 
 
 ### Features
 
-* accounts/wallets and credit cards ([8b99bbf](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/8b99bbf2c9c75a6c04f1697a5cece1bbd23f4cd9))
+* accounts/wallets and credit cards ([a29699b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a29699bad57a9455631d77c9b72d8da04a23458b))
 
 ## [1.4.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.3.0...v1.4.0) (2026-07-01)
 
 
 ### Features
 
-* bill due-date reminders (local notifications) ([65fb865](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/65fb865970c1348f1b37bc955b887338abc1be0a))
-* reports screen with 6-month trend and CSV export ([886cbe9](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/886cbe9b720df14001aa3370586da153816fc2bf))
+* bill due-date reminders (local notifications) ([6ebed34](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6ebed3428dd4b5f5e38f08d067b47814098c00f2))
+* reports screen with 6-month trend and CSV export ([7ef1f01](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/7ef1f01f89e194ac2716793c8ca0947102e1639d))
 
 ## [1.3.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.2.0...v1.3.0) (2026-07-01)
 
 
 ### Features
 
-* recurring bills can be permanent or period-bound; safer UI ([d0bf56a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/d0bf56a5f191b7589ecb737580b021a2b2c5ad53))
+* recurring bills can be permanent or period-bound; safer UI ([5d8a1e4](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/5d8a1e47016274dbf30595514456957dfc6b432c))
 
 ## [1.2.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.1.0...v1.2.0) (2026-07-01)
 
 
 ### Features
 
-* budget counts fixed bills per category; weekly/daily spending ([eab8902](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/eab8902dd7e7a1ec0be918b49e0f89e95e1fdc4b))
-* editable salary, subtract fixed bills from balance, show all budget categories ([dfe9dbc](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/dfe9dbcb410347b97cc6f82216d07ad6ee68e121))
-* hamburger menu with Perfil, Configurações (tema), Sobre ([e2c3892](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e2c3892a53d74e4db30079d73bc2c807788e291b))
-* installment purchases (parcelamento) spread across months ([746caa2](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/746caa293307503a7514d8442bd071f47a80caf6))
-* native Google sign-in on mobile (no leftover browser tab) ([b049ef1](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/b049ef19e32e3a6d65353117159b6b716f8b2dfe))
-* savings goals (metas de economia) ([915304d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/915304df8c7d00cf55615e91a07353e4bb4435a9))
+* budget counts fixed bills per category; weekly/daily spending ([c63b98d](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c63b98d48f8e0314253bed8576b0265752ce2138))
+* editable salary, subtract fixed bills from balance, show all budget categories ([172f11f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/172f11fd95a6fb92c23e2d1ee5d529b277afec58))
+* hamburger menu with Profile, Settings (theme), About ([701e347](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/701e3478b6536e7363294aaf09dd93f441111dc6))
+* installment purchases spread across months ([d049c26](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/d049c260c853e4362e0259749467a7909160f92f))
+* native Google sign-in on mobile (no leftover browser tab) ([389fc22](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/389fc22e00662347b8292e4d6d9db41afc91e81f))
+* savings goals ([9317f29](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/9317f29277743f4d99a6ce8177db186fea84e714))
 
 ## [1.1.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.0.0...v1.1.0) (2026-07-01)
 
 
 ### Features
 
-* add structured logging with the logger package ([7873006](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/7873006668da248e0bebb7ae4a1e70ee3131f6d7))
-* automatic versioning with release-please and in-app version ([0c1b2e3](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0c1b2e374ede8d5d4435ce1a714c3bdffc9675cc))
-* load runtime config from .env via flutter_dotenv ([223d507](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/223d5073d20f691296294124df0d15e9de742ed4))
+* add structured logging with the logger package ([e4ad206](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e4ad206750224b1440c6c68ba9dc0ae0844be3c2))
+* automatic versioning with release-please and in-app version ([1538608](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1538608bb06770936afecc0f266aedb1ec9df093))
+* load runtime config from .env via flutter_dotenv ([360771a](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/360771ae0b009cd404cb3155a25e5eb6f4f90681))
 
 
 ### Bug Fixes
 
-* prevent keyboard overflow in bottom-sheet forms ([fbd4c83](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/fbd4c83cca09d02c757ef61f4806f75b9670ad76))
+* prevent keyboard overflow in bottom-sheet forms ([952eb13](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/952eb13a76ef367b2a4824ba8be59ba9845da02e))
 
 ## [1.0.0] - 2026-07-01
 
 ### Features
 
-- App inicial SaldoCerto (Flutter + Supabase).
-- Autenticação por e-mail/senha e Google (Supabase OAuth).
-- Onboarding: definição de salário mensal + categorias iniciais.
-- Orçamento por categorias personalizadas com limite mensal.
-- Lançamentos (despesas/receitas) por mês, com exclusão.
-- Contas fixas mensais (recorrentes).
-- Painel com saldo, gráfico de gastos por categoria e progresso do orçamento.
+- First version of SaldoCerto (Flutter + Supabase).
+- E-mail/password and Google sign-in (Supabase OAuth).
+- Onboarding: set the monthly salary and the starting categories.
+- Budget by custom categories with a monthly limit.
+- Entries (expenses and income) by month, with deletion.
+- Monthly recurring bills.
+- Dashboard with the balance, a spending-by-category chart and budget progress.
