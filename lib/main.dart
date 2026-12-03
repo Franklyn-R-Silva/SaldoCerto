@@ -21,6 +21,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:saldocerto/app/app.dart';
 import 'package:saldocerto/core/analytics/analytics_service.dart';
 import 'package:saldocerto/core/config/env.dart';
+import 'package:saldocerto/core/config/feature_flags.dart';
 import 'package:saldocerto/core/logging/app_logger.dart';
 import 'package:saldocerto/core/notifications/notification_service.dart';
 import 'package:saldocerto/core/offline/local_store.dart';
@@ -89,8 +90,9 @@ void main() {
       // Local notifications (no-op on web).
       await NotificationService.instance.init();
 
-      // AdMob (mobile only). Init is fire-and-forget; the banner loads later.
-      if (!kIsWeb) {
+      // AdMob (mobile only, and only while ads are on: the SDK reads the
+      // advertising ID even if no banner is ever shown). Fire-and-forget.
+      if (kAdsEnabled && !kIsWeb) {
         unawaited(MobileAds.instance.initialize());
       }
 
