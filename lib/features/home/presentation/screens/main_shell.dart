@@ -13,13 +13,9 @@ import 'package:showcaseview/showcaseview.dart';
 
 // Project imports:
 import 'package:saldocerto/app/theme/app_theme.dart';
-import 'package:saldocerto/core/ads/ad_banner.dart';
-import 'package:saldocerto/core/analytics/analytics_service.dart';
 import 'package:saldocerto/core/notifications/notification_service.dart';
 import 'package:saldocerto/core/notifications/notifications_provider.dart';
 import 'package:saldocerto/core/privacy/privacy_provider.dart';
-import 'package:saldocerto/core/purchases/premium_access.dart';
-import 'package:saldocerto/core/purchases/premium_controller.dart';
 import 'package:saldocerto/core/security/app_lock_provider.dart';
 import 'package:saldocerto/core/support/bug_report.dart';
 import 'package:saldocerto/core/widgets/animations/animated_press_card.dart';
@@ -36,7 +32,6 @@ import 'package:saldocerto/features/dashboard/presentation/screens/dashboard_scr
 import 'package:saldocerto/features/home/application/biometric_prompt_provider.dart';
 import 'package:saldocerto/features/home/application/budget_method_prompt_provider.dart';
 import 'package:saldocerto/features/home/application/first_transaction_provider.dart';
-import 'package:saldocerto/features/home/application/plans_intro_provider.dart';
 import 'package:saldocerto/features/home/application/tutorial_provider.dart';
 import 'package:saldocerto/features/home/presentation/widgets/page_tutorial.dart';
 import 'package:saldocerto/features/home/presentation/widgets/screen_tutorial.dart';
@@ -44,8 +39,6 @@ import 'package:saldocerto/features/profile/data/profile_repository.dart';
 import 'package:saldocerto/features/recurring/application/recurring_controller.dart';
 import 'package:saldocerto/features/recurring/presentation/screens/recurring_screen.dart';
 import 'package:saldocerto/features/recurring/presentation/widgets/recurring_form_sheet.dart';
-import 'package:saldocerto/features/settings/presentation/screens/plans_screen.dart';
-import 'package:saldocerto/features/settings/presentation/screens/premium_screen.dart';
 import 'package:saldocerto/features/transactions/application/transactions_controller.dart';
 import 'package:saldocerto/features/transactions/application/tx_templates_provider.dart';
 import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
@@ -95,10 +88,6 @@ class _MainShellState extends ConsumerState<MainShell> with TickerProviderStateM
   /// Guards the welcome walkthrough so it is scheduled once per "armed" state.
   /// Reset whenever the tour is no longer pending, so replaying from Help works.
   bool _shellTourHandled = false;
-
-  /// The walkthrough step currently on screen (0-based), tracked for the
-  /// `tutorial_dismiss` analytics event (which step the user quit at).
-  int _currentShellStep = 0;
 
   /// Guards the one-time 50/30/20 invite for existing users (who never see the
   /// first-run tour, so the post-onboarding nudge chain wouldn't reach them).
@@ -169,14 +158,8 @@ class _MainShellState extends ConsumerState<MainShell> with TickerProviderStateM
       autoPlay: false,
       enableAutoScroll: false,
       onStart: _onTourStepStart,
-      onFinish: () {
-        unawaited(ref.read(analyticsProvider).tutorialCompleted('shell'));
-        _endTour();
-      },
-      onDismiss: (_) {
-        unawaited(ref.read(analyticsProvider).tutorialDismissed('shell', _currentShellStep));
-        _endTour();
-      },
+      onFinish: _endTour,
+      onDismiss: (_) => _endTour(),
     );
 
     // Wire the launcher quick action (Android/iOS only). Registering the handler
@@ -389,8 +372,6 @@ class _MainShellState extends ConsumerState<MainShell> with TickerProviderStateM
   /// screen. Runs before the overlay measures the (AppBar/nav bar/FAB) target,
   /// and the body swap never moves those targets, so the overlay stays stable.
   void _onTourStepStart(int? index, GlobalKey key) {
-    _currentShellStep = index ?? _currentShellStep;
-    unawaited(ref.read(analyticsProvider).tutorialStep('shell', _currentShellStep));
     final body = _bodyForStep(key);
     if (mounted && _tourBodyIndex != body) {
       setState(() => _tourBodyIndex = body);
@@ -428,10 +409,9 @@ class _MainShellState extends ConsumerState<MainShell> with TickerProviderStateM
         _barController.index = 0;
       }
       await showAddTransactionSheet(context);
-      // Offer the security lock, then the 50/30/20 method, then the plans page.
+      // Offer the security lock, then the 50/30/20 method.
       if (mounted) await _maybePromptBiometric();
       if (mounted) await _maybePromptBudgetMethod();
-      if (mounted) await _maybeShowPlansIntro();
     });
   }
 
@@ -504,18 +484,6 @@ class _MainShellState extends ConsumerState<MainShell> with TickerProviderStateM
     ref.invalidate(profileProvider);
   }
 
-  /// Offers the plans page a single time after onboarding (only for free users),
-  /// then never again. Non-forcing: it's a normal pushed page the user can leave.
-  Future<void> _maybeShowPlansIntro() async {
-    if (await ref.read(plansIntroSeenProvider.notifier).ensureLoaded()) {
-      return; // already seen
-    }
-    if (!mounted || ref.read(isPremiumProvider)) return;
-    await ref.read(plansIntroSeenProvider.notifier).markSeen();
-    if (!mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PlansScreen()));
-  }
-
   /// Starts the interactive tour. Anchors the selection on the Dashboard (where
   /// every target is mounted), wires the navigation/skip controls, then kicks
   /// off the showcase after layout settles.
@@ -576,16 +544,7 @@ class _MainShellState extends ConsumerState<MainShell> with TickerProviderStateM
             child: IconButton(
               tooltip: l10n.homeNewCategory,
               icon: const Icon(Icons.add_circle_outline_rounded),
-              onPressed: () {
-                final container = ProviderScope.containerOf(context, listen: false);
-                final ok = canAddCategory(
-                  premium: container.read(premiumUnlockedProvider),
-                  currentCount: container.read(categoriesControllerProvider).asData?.value.length ?? 0,
-                );
-                if (ensurePremiumAccess(context, allowed: ok)) {
-                  showCategoryFormSheet(context);
-                }
-              },
+              onPressed: () => showCategoryFormSheet(context),
             ),
           ),
         ];
@@ -725,8 +684,6 @@ class _MainShellState extends ConsumerState<MainShell> with TickerProviderStateM
               child: KeyedSubtree(key: ValueKey(displayIndex), child: _pageFor(displayIndex)),
             ),
           ),
-          // Bottom ad banner (hidden for premium users / when unavailable).
-          const AdBanner(),
         ],
       ),
       bottomNavigationBar: Showcase(

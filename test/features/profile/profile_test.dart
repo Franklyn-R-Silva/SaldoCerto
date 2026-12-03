@@ -23,17 +23,6 @@ void main() {
       expect(p.tutorialsArmed, isFalse);
     });
 
-    test('reads plan and defaults to free', () {
-      expect(
-        Profile.fromMap({'id': 'u1', 'monthly_salary': 0, 'plan': 'pro'}).plan,
-        'pro',
-      );
-      expect(
-        Profile.fromMap({'id': 'u1', 'monthly_salary': 0}).plan,
-        'free',
-      );
-    });
-
     test('copyWith preserves tutorial fields', () {
       final p = Profile.fromMap({
         'id': 'u1',

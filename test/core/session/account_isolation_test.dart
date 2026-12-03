@@ -9,7 +9,6 @@ import 'package:saldocerto/features/calendar/application/calendar_view_prefs.dar
 import 'package:saldocerto/features/dashboard/application/dashboard_view_prefs.dart';
 import 'package:saldocerto/features/home/application/biometric_prompt_provider.dart';
 import 'package:saldocerto/features/home/application/first_transaction_provider.dart';
-import 'package:saldocerto/features/home/application/plans_intro_provider.dart';
 import 'package:saldocerto/features/transactions/application/transactions_controller.dart';
 import 'package:saldocerto/features/transactions/application/transactions_view_prefs.dart';
 import 'package:saldocerto/features/transactions/application/tx_templates_provider.dart';
@@ -78,14 +77,12 @@ void main() {
     addTearDown(c.dispose);
     c
       ..listen(firstTransactionPromptProvider, (_, _) {})
-      ..listen(biometricPromptSeenProvider, (_, _) {})
-      ..listen(plansIntroSeenProvider, (_, _) {});
+      ..listen(biometricPromptSeenProvider, (_, _) {});
     await _settle();
 
     // Account A goes through the whole nudge chain.
     await c.read(firstTransactionPromptProvider.notifier).markSeen();
     await c.read(biometricPromptSeenProvider.notifier).markSeen();
-    await c.read(plansIntroSeenProvider.notifier).markSeen();
     expect(c.read(firstTransactionPromptProvider), isTrue);
 
     // Account B must start fresh (false = "still offer it"), not inherit A's
@@ -95,7 +92,6 @@ void main() {
     expect(c.read(firstTransactionPromptProvider), isFalse,
         reason: 'account B must still be offered the first-transaction nudge');
     expect(c.read(biometricPromptSeenProvider), isFalse);
-    expect(c.read(plansIntroSeenProvider), isFalse);
   });
 
   test('selected month resets to the current month on account change', () async {

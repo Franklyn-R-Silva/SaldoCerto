@@ -6,8 +6,8 @@ import 'package:saldocerto/app/theme/app_theme.dart';
 import 'package:saldocerto/core/widgets/animations/shimmer_loading.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
-/// Dashboard-shaped skeleton (month bar, balance card, assistant banner, period
-/// cards, chart) — mirrors the real home so the loading state doesn't jump.
+/// Dashboard-shaped skeleton (month bar, balance card, period cards,
+/// chart) — mirrors the real home so the loading state doesn't jump.
 ///
 /// Pass [showMonthBar] = false when the caller already renders a real month
 /// switcher above the skeleton (the dashboard does), to avoid a doubled bar.
@@ -40,9 +40,6 @@ class LoadingView extends StatelessWidget {
           ],
           // Balance card.
           const ShimmerLoading(height: 150, borderRadius: BorderRadius.all(Radius.circular(AppRadii.xl))),
-          const SizedBox(height: AppSpacing.md),
-          // Assistant banner.
-          const ShimmerLoading(height: 64, borderRadius: BorderRadius.all(Radius.circular(AppRadii.lg))),
           const SizedBox(height: AppSpacing.md),
           // Period spending cards.
           const Row(

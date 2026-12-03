@@ -7,7 +7,7 @@ import 'package:saldocerto/features/company/application/company_providers.dart';
 void main() {
   group('projectAnnualRevenue', () {
     test('scales the run rate to a full year', () {
-      // 21.000 booked over 7 months → 3.000/mês → 36.000/ano.
+      // 21,000 booked over 7 months → 3,000/month → 36,000/year.
       final p = projectAnnualRevenue(21000, 7);
       expect(p.ytdRevenue, 21000);
       expect(p.monthsElapsed, 7);
@@ -75,8 +75,8 @@ void main() {
     final now = DateTime(2026, 7, 15);
 
     test('a finished year reads through December, not the selected month', () {
-      // Regressão: a receita vinha só de jan–mar/2025 enquanto o denominador
-      // era 12, reportando o faturamento de um trimestre como o do ano.
+      // Regression: revenue came only from Jan–Mar/2025 while the denominator
+      // was 12, reporting one quarter's revenue as the whole year's.
       expect(revenueWindowMonth(DateTime(2025, 3), now), DateTime(2025, 12));
     });
 
@@ -86,8 +86,8 @@ void main() {
     });
 
     test('numerator and denominator span the same months', () {
-      // A invariante que o bug quebrava: a janela lida tem exatamente tantos
-      // meses quanto o divisor da projeção.
+      // The invariant the bug broke: the window read has exactly as many
+      // months as the projection's divisor.
       for (final selected in [
         DateTime(2025, 3),
         DateTime(2025, 11),
@@ -97,7 +97,7 @@ void main() {
         expect(
           revenueWindowMonth(selected, now).month,
           monthsElapsedFor(selected, now),
-          reason: 'janela e divisor divergem para $selected',
+          reason: 'window and divisor diverge for $selected',
         );
       }
     });

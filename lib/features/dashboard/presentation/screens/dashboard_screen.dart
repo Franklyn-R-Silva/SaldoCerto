@@ -23,9 +23,7 @@ import 'package:saldocerto/features/dashboard/presentation/widgets/getting_start
 import 'package:saldocerto/features/dashboard/presentation/widgets/method_503020_section.dart';
 import 'package:saldocerto/features/dashboard/presentation/widgets/month_forecast_card.dart';
 import 'package:saldocerto/features/dashboard/presentation/widgets/period_spending_cards.dart';
-import 'package:saldocerto/features/dashboard/presentation/widgets/remove_ads_card.dart';
 import 'package:saldocerto/features/dashboard/presentation/widgets/safe_to_spend_card.dart';
-import 'package:saldocerto/features/dashboard/presentation/widgets/smart_assistant_banner.dart';
 import 'package:saldocerto/features/profile/data/profile_repository.dart';
 import 'package:saldocerto/features/profile/presentation/widgets/edit_salary_sheet.dart';
 import 'package:saldocerto/features/recurring/application/recurring_controller.dart';
@@ -74,42 +72,38 @@ class DashboardScreen extends ConsumerWidget {
           if (txsAsync.isLoading && !txsAsync.hasValue)
             const LoadingView(showMonthBar: false)
           else ...[
-            // ── Hero: a resposta opinativa — quanto posso gastar HOJE sem
-            // furar o mês. É a porta de entrada do app e casa com a promessa
-            // da loja ("saiba quanto pode gastar hoje, sem seu banco"). Some
-            // (SizedBox.shrink) fora do mês atual ou sem renda — e aí o quadro
-            // de saldo abaixo passa a ser o primeiro card — e fica atrás de uma
-            // flag reversível de compilação.
+            // ── Hero: the opinionated answer — how much can I spend TODAY without
+            // breaking the month. It's the app's front door and matches the store
+            // promise ("know how much you can spend today, without your bank").
+            // Hidden (SizedBox.shrink) outside the current month or with no
+            // income — then the balance panel below becomes the first card — and
+            // it sits behind a reversible compile-time flag.
             if (kSafeToSpendToday) const StaggeredItem(index: 1, child: SafeToSpendCard()),
 
-            // ── Situação: o quadro do mês — quanto entrou, saiu e sobrou.
+            // ── Status: the month's panel — how much came in, went out and is left.
             const StaggeredItem(index: 2, child: _BalanceSection()),
             const SizedBox(height: AppSpacing.md),
 
-            // ── Precisa de atenção: itens acionáveis, do mais urgente ao nudge.
+            // ── Needs attention: actionable items, from most urgent to nudges.
             // Activation checklist for new users; hides itself once complete or
             // dismissed (carries its own bottom margin). Forecast/invoices/
-            // assistant each render nothing when not applicable, so this block
+            // render nothing when not applicable, so this block
             // collapses cleanly for an established user with a healthy month.
             const StaggeredItem(index: 2, child: GettingStartedCard()),
             const StaggeredItem(index: 3, child: MonthForecastCard()),
             const StaggeredItem(index: 4, child: CreditCardsSection()),
-            const StaggeredItem(index: 5, child: SmartAssistantBanner()),
             const SizedBox(height: AppSpacing.sm),
 
-            // ── Este mês: visão rápida do ritmo de gastos + gráficos.
+            // ── This month: a quick look at the spending pace + charts.
             const StaggeredItem(index: 6, child: PeriodSpendingCards()),
             const SizedBox(height: AppSpacing.lg),
             const StaggeredItem(index: 7, child: ChartsCarousel()),
             const SizedBox(height: AppSpacing.lg),
 
-            // ── Orçamento: método e limites por categoria (colapsa em "ver mais").
+            // ── Budget: method and per-category limits (collapses behind "ver mais").
             const StaggeredItem(index: 8, child: Method503020Section()),
             const StaggeredItem(index: 9, child: BudgetProgressSection()),
             const SizedBox(height: AppSpacing.md),
-
-            // ── Extras.
-            const StaggeredItem(index: 10, child: RemoveAdsCard()),
           ],
         ],
       ),

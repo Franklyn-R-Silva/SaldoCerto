@@ -1,17 +1,17 @@
--- SaldoCerto — origem da transação (preparação p/ ingestão automática)
--- Rode no SQL Editor do Supabase. Idempotente.
+-- SaldoCerto — transaction source (groundwork for automatic ingestion)
+-- Run it in the Supabase SQL Editor. Idempotent.
 --
--- Motivo: hoje toda transação é digitada à mão. Para não fechar a porta a
--- ingestões automáticas (import OFX/CSV, leitura de notificação e, no futuro,
--- Open Finance via agregador) sem retrabalho de schema, cada linha passa a
--- registrar:
---   * source       — de onde veio (padrão 'manual'; linhas antigas viram 'manual').
---   * external_id  — id da transação no provedor (ou hash do comprovante/OFX),
---                    usado para DEDUP: reimportar/ressincronizar não duplica.
---   * synced_at    — quando foi puxada/sincronizada do provedor (null p/ manual).
+-- Why: today every transaction is typed by hand. To keep the door open to
+-- automatic ingestion (OFX/CSV import, reading notifications and, in the future,
+-- Open Finance through an aggregator) without schema rework, each row now
+-- records:
+--   * source       — where it came from (default 'manual'; old rows become 'manual').
+--   * external_id  — the transaction id at the provider (or a hash of the receipt/OFX),
+--                    used for DEDUP: re-importing/re-syncing does not duplicate.
+--   * synced_at    — when it was pulled/synced from the provider (null for manual).
 --
--- Nenhuma integração é ligada aqui: é só o "não fechar a porta". Continua tudo
--- protegido pela policy existente (auth.uid() = user_id) — nada de RLS novo.
+-- No integration is turned on here: this only keeps the door open. Everything stays
+-- protected by the existing policy (auth.uid() = user_id); no new RLS.
 
 alter table public.transactions
   add column if not exists source text not null default 'manual'
@@ -23,10 +23,10 @@ alter table public.transactions
 alter table public.transactions
   add column if not exists synced_at timestamptz;
 
--- Dedup só para linhas com origem externa: uma transação do provedor (mesmo
--- user + source + external_id) não pode entrar duas vezes. Linhas manuais têm
--- external_id nulo e ficam de fora do índice (nulos não colidem), então não há
--- restrição para quem digita à mão.
+-- Dedup only for rows from an external source: a provider transaction (same
+-- user + source + external_id) cannot come in twice. Manual rows have a
+-- null external_id and stay out of the index (nulls do not collide), so there is
+-- no restriction for whoever types by hand.
 create unique index if not exists transactions_source_external_idx
   on public.transactions (user_id, source, external_id)
   where external_id is not null;

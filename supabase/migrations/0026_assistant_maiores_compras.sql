@@ -1,10 +1,10 @@
--- SaldoCerto — RPC do assistente: maiores COMPRAS individuais (com descrição).
--- Rode no SQL Editor do Supabase. Idempotente. Complementa a 0023/0024.
+-- SaldoCerto — assistant RPC: largest individual PURCHASES (with description).
+-- Run it in the Supabase SQL Editor. Idempotent. Complements 0023/0024.
 --
--- Diferente de assistant_top_gastos (que agrega por CATEGORIA), esta retorna as
--- TRANSAÇÕES individuais mais caras — para responder "qual a compra mais cara?"
--- com o NOME da compra. Mesmo padrão MSLR: `security invoker` + search_path fixo
--- → roda sob a RLS do chamador (auth.uid() = user_id). Exclui transferências.
+-- Unlike assistant_top_gastos (which groups by CATEGORY), this one returns the most
+-- expensive individual TRANSACTIONS, to answer "what was the most expensive purchase?"
+-- with the purchase NAME. Same MSLR pattern: `security invoker` + pinned search_path
+-- → runs under the caller's RLS (auth.uid() = user_id). Excludes transfers.
 
 create or replace function public.assistant_maiores_compras(
   p_start date,

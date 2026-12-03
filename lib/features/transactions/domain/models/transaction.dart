@@ -73,7 +73,7 @@ class Tx {
   final int? installmentNumber;
   final int? installmentTotal;
 
-  /// Free-form labels (e.g. "viagem", "reembolsável") for cross-category
+  /// Free-form labels (e.g. "trip", "refundable") for cross-category
   /// grouping and filtering. Stored as a Postgres `text[]`; never null.
   final List<String> tags;
 
@@ -164,8 +164,8 @@ class Tx {
     }
     if (transferGroup != null) map['transfer_group'] = transferGroup;
     if (tags.isNotEmpty) map['tags'] = tags;
-    // Origem: só enviada quando não é manual, para inserts comuns seguirem
-    // funcionando antes da migration 0021 (a coluna tem default 'manual').
+    // Source: only sent when it isn't manual, so plain inserts keep working
+    // before migration 0021 (the column defaults to 'manual').
     if (source != TxSource.manual) map['source'] = source.wire;
     if (externalId != null) map['external_id'] = externalId;
     if (syncedAt != null) map['synced_at'] = syncedAt.toIso8601String();

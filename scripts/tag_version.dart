@@ -1,11 +1,11 @@
-// Cria a tag semver `vX.Y.Z` a partir do `version:` do pubspec.yaml — padroniza
-// as tags sem digitar o número à mão.
+// Creates the semver tag `vX.Y.Z` from the `version:` in pubspec.yaml, so tags
+// stay consistent without typing the number by hand.
 //
-//   dart run scripts/tag_version.dart           (cria a tag local)
-//   dart run scripts/tag_version.dart --push     (cria e envia para o origin)
+//   dart run scripts/tag_version.dart           (creates the local tag)
+//   dart run scripts/tag_version.dart --push     (creates it and pushes to origin)
 //
-// No dia a dia o bump é feito pelo Release Please. Este script serve para a
-// PRIMEIRA tag (semear o histórico) ou casos manuais.
+// Day to day the bump is done by Release Please. This script is for the
+// FIRST tag (seeding the history) or manual cases.
 import 'dart:io';
 
 String _pubspecVersion() {
@@ -23,13 +23,13 @@ void main(List<String> argv) {
   final tag = 'v${_pubspecVersion()}';
 
   if (_run(['status', '--porcelain']).isNotEmpty) {
-    stderr.writeln('⚠️  Árvore suja — faça commit do bump antes de taggear, '
-        'senão $tag apontará para um commit sem essa versão.');
+    stderr.writeln('⚠️  Dirty tree: commit the bump before tagging, '
+        'or $tag will point to a commit without this version.');
   }
 
   if (_run(['tag', '--list', tag]).isNotEmpty) {
-    stderr.writeln('✗ A tag $tag já existe. Remova com "git tag -d $tag" '
-        'ou suba a versão pelo Release Please.');
+    stderr.writeln('✗ Tag $tag already exists. Remove it with "git tag -d $tag" '
+        'or bump the version through Release Please.');
     exit(1);
   }
 
@@ -38,7 +38,7 @@ void main(List<String> argv) {
     stderr.writeln(created.stderr);
     exit(1);
   }
-  stdout.writeln('✓ Tag $tag criada.');
+  stdout.writeln('✓ Tag $tag created.');
 
   if (argv.contains('--push')) {
     final pushed = Process.runSync('git', ['push', 'origin', tag]);
@@ -46,8 +46,8 @@ void main(List<String> argv) {
       stderr.writeln(pushed.stderr);
       exit(1);
     }
-    stdout.writeln('✓ Tag $tag enviada para o origin.');
+    stdout.writeln('✓ Tag $tag pushed to origin.');
   } else {
-    stdout.writeln('  Envie quando quiser: git push origin $tag');
+    stdout.writeln('  Push it whenever you want: git push origin $tag');
   }
 }

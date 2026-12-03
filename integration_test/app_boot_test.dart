@@ -1,11 +1,11 @@
-// E2E de boot do app (end-to-end real, não widget isolado): monta a árvore
-// inteira do SaldoCerto — MaterialApp.router, go_router, LockGate, temas, i18n —
-// e verifica o caminho do usuário deslogado até a tela de login.
+// App boot E2E (real end-to-end, not an isolated widget): mounts the whole
+// SaldoCerto tree (MaterialApp.router, go_router, LockGate, themes, i18n)
+// and checks the signed-out user's path to the login screen.
 //
-// Determinístico e sem backend: o SupabaseClient é mockado (sessão nula), então
-// o teste roda headless via `flutter test integration_test/` no CI, sem
-// emulador nem rede. Fluxos que exigem sessão real rodam num dispositivo contra
-// um projeto Supabase de teste — ver integration_test/README.md.
+// Deterministic and backend-free: the SupabaseClient is mocked (null session), so
+// the test runs headless via `flutter test integration_test/` in CI, with no
+// emulator or network. Flows that need a real session run on a device against
+// a test Supabase project; see integration_test/README.md.
 
 // Flutter imports:
 import 'package:flutter/material.dart';
@@ -29,8 +29,8 @@ class _MockGoTrueClient extends Mock implements GoTrueClient {}
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('boot deslogado renderiza a tela de login', (tester) async {
-    // Sessão nula + fluxo de auth vazio → o router redireciona para /login.
+  testWidgets('signed-out boot renders the login screen', (tester) async {
+    // Null session + empty auth stream → the router redirects to /login.
     final auth = _MockGoTrueClient();
     when(() => auth.currentUser).thenReturn(null);
     when(() => auth.onAuthStateChange)
@@ -46,9 +46,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Chegou na tela de login com os campos essenciais visíveis.
+    // Reached the login screen with the essential fields visible.
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.byType(TextFormField), findsWidgets); // e-mail
-    expect(find.byType(FilledButton), findsOneWidget); // botão Entrar
+    expect(find.byType(FilledButton), findsOneWidget); // sign-in button
   });
 }

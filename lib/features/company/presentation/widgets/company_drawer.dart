@@ -12,7 +12,6 @@ import 'package:saldocerto/core/widgets/drawer/drawer_model.dart';
 import 'package:saldocerto/features/company/application/company_providers.dart';
 import 'package:saldocerto/features/company/domain/models/company.dart';
 import 'package:saldocerto/features/company/presentation/screens/company_approvals_screen.dart';
-import 'package:saldocerto/features/company/presentation/screens/company_assistant_screen.dart';
 import 'package:saldocerto/features/company/presentation/screens/company_categories_screen.dart';
 import 'package:saldocerto/features/company/presentation/screens/company_cost_centers_screen.dart';
 import 'package:saldocerto/features/company/presentation/screens/company_members_screen.dart';
@@ -47,9 +46,9 @@ const _kCompanyHeroTag = 'company_logo_avatar';
 
 /// The company drawer's identity block: the company's logo, name and CNPJ where
 /// the personal drawer shows the user's photo, name and e-mail. Tapping it opens
-/// the company's cadastro, mirroring "tap the name to edit it" in personal mode.
+/// the company's registration details, mirroring "tap the name to edit it" in personal mode.
 ///
-/// The subtitle falls back down the cadastro (CNPJ → e-mail → telefone →
+/// The subtitle falls back through the registration details (CNPJ → e-mail → phone →
 /// regime) so the line is only blank for a company with nothing filled in yet.
 DrawerHeaderData buildCompanyDrawerHeader(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
   final company = ref.watch(activeCompanyProvider);
@@ -96,12 +95,6 @@ List<DrawerEntry> buildCompanyDrawerSections(BuildContext context, WidgetRef ref
 
   return [
     DrawerSection(l10n.companyTabManage),
-    DrawerLink(
-      id: 'company_assistant',
-      icon: Icons.smart_toy_rounded,
-      label: l10n.companyAssistant,
-      onOpen: (c) => _open(c, const CompanyAssistantScreen()),
-    ),
     DrawerLink(
       id: 'company_approvals',
       icon: Icons.fact_check_outlined,

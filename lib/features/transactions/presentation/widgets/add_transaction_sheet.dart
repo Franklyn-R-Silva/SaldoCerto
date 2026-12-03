@@ -98,7 +98,8 @@ class _AddTransactionFormState extends ConsumerState<_AddTransactionForm> {
 
   /// Installment input mode: false = the amount field is the TOTAL (split evenly
   /// across parcels — interest-free); true = it's the per-parcel value (total =
-  /// parcel × count — the "parcelado com juros" the checkout quotes).
+  /// parcel × count — the "parcelado com juros" (installments with interest) the
+  /// checkout quotes).
   bool _perParcel = false;
 
   /// Optional cash ("à vista") price, used only to reveal the interest of a

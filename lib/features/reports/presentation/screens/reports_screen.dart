@@ -10,7 +10,6 @@ import 'package:saldocerto/app/theme/app_theme.dart';
 import 'package:saldocerto/core/error/error_mapper.dart';
 import 'package:saldocerto/core/formatting/formatters.dart';
 import 'package:saldocerto/core/privacy/privacy_provider.dart';
-import 'package:saldocerto/core/purchases/premium_access.dart';
 import 'package:saldocerto/core/widgets/animations/animated_number.dart';
 import 'package:saldocerto/core/widgets/animations/animated_press_card.dart';
 import 'package:saldocerto/core/widgets/animations/staggered_item.dart';
@@ -25,7 +24,6 @@ import 'package:saldocerto/features/reports/data/pdf_exporter.dart';
 import 'package:saldocerto/features/reports/presentation/screens/annual_recap_screen.dart';
 import 'package:saldocerto/features/reports/presentation/screens/category_trend_screen.dart';
 import 'package:saldocerto/features/reports/presentation/screens/tag_report_screen.dart';
-import 'package:saldocerto/features/settings/presentation/screens/premium_screen.dart';
 import 'package:saldocerto/features/transactions/application/transactions_controller.dart';
 import 'package:saldocerto/features/transactions/domain/models/transaction.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
@@ -78,11 +76,8 @@ class ReportsScreen extends ConsumerWidget {
               _ReportNav(
                 icon: Icons.calendar_month_outlined,
                 label: l10n.annualRecapTitle,
-                onTap: () {
-                  if (ensurePremiumAccess(context, allowed: ref.read(premiumUnlockedProvider))) {
-                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AnnualRecapScreen()));
-                  }
-                },
+                onTap: () =>
+                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AnnualRecapScreen())),
               ),
               const SizedBox(height: AppSpacing.sm),
               _ReportNav(
@@ -543,8 +538,8 @@ class _TrendChart extends StatelessWidget {
     final maxY = maxValue <= 0 ? 100.0 : maxValue * 1.25;
 
     return Semantics(
-      // O gráfico é decorativo para leitores de tela; expomos o resumo textual
-      // (gasto e receita por mês) para os dados não ficarem apenas nas barras.
+      // The chart is decorative for screen readers; we expose a text summary
+      // (spending and income per month) so the data isn't only in the bars.
       label: l10n.reportsTrendSemantics(
         [
           for (final t in totals)

@@ -1,13 +1,13 @@
--- SaldoCerto — remover funções SECURITY DEFINER da API pública (correção do 0018)
--- Rode no SQL Editor do Supabase. Idempotente, não altera dados.
+-- SaldoCerto — remove SECURITY DEFINER functions from the public API (fix for 0018)
+-- Run it in the Supabase SQL Editor. Idempotent, does not change data.
 --
--- Por que a 0018 não bastou: ao criar uma função, o Postgres concede EXECUTE ao
--- papel PUBLIC automaticamente. `anon`/`authenticated` herdam via PUBLIC, então
--- `revoke ... from anon, authenticated` não remove o acesso. É preciso revogar
--- de PUBLIC. (Avisos 0028/0029 do database linter.)
+-- Why 0018 was not enough: when a function is created, Postgres grants EXECUTE to
+-- the PUBLIC role automatically. `anon`/`authenticated` inherit through PUBLIC, so
+-- `revoke ... from anon, authenticated` does not remove the access. It has to be
+-- revoked from PUBLIC. (Database linter warnings 0028/0029.)
 
--- Funções de gatilho/manutenção: NUNCA devem ser chamáveis via /rest/v1/rpc.
--- O trigger continua funcionando — triggers não dependem de GRANT ao chamador.
+-- Trigger/maintenance functions: they must NEVER be callable via /rest/v1/rpc.
+-- The trigger keeps working: triggers do not depend on a GRANT to the caller.
 revoke execute on function public.handle_new_user()            from public;
 revoke execute on function public.set_transaction_competence() from public;
 do $$
@@ -18,8 +18,8 @@ begin
   end if;
 end $$;
 
--- delete_user É chamada pelo app (exclusão de conta), mas não deve ficar aberta
--- ao papel anon nem ao PUBLIC. Revoga de PUBLIC e concede só a authenticated.
--- (A função valida auth.uid() internamente; o aviso 0029 restante é intencional.)
+-- delete_user IS called by the app (account deletion), but it must not be open
+-- to the anon role or to PUBLIC. Revoke from PUBLIC and grant only to authenticated.
+-- (The function checks auth.uid() internally; the remaining 0029 warning is intentional.)
 revoke execute on function public.delete_user() from public;
 grant  execute on function public.delete_user() to authenticated;

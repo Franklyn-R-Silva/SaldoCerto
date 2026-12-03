@@ -83,48 +83,48 @@ class AuthRepository {
   Future<void> signInWithGoogle() async {
     if (kIsWeb) {
       try {
-        log.i('[GoogleSignIn] Iniciando login no Web via Supabase OAuth...');
+        log.i('[GoogleSignIn] Starting web sign-in via Supabase OAuth...');
         await _client.auth.signInWithOAuth(OAuthProvider.google);
       } catch (e, st) {
-        log.e('[GoogleSignIn] Erro no login Google (Web): $e', error: e, stackTrace: st);
+        log.e('[GoogleSignIn] Google sign-in error (web): $e', error: e, stackTrace: st);
         throw mapError(e, st);
       }
       return;
     }
 
     try {
-      log.i('[GoogleSignIn] Iniciando login no Mobile. GOOGLE_WEB_CLIENT_ID=${Env.googleWebClientId}');
+      log.i('[GoogleSignIn] Starting mobile sign-in. GOOGLE_WEB_CLIENT_ID=${Env.googleWebClientId}');
       final googleSignIn = GoogleSignIn.instance;
       if (!_googleInitialized) {
-        log.d('[GoogleSignIn] Inicializando GoogleSignIn com serverClientId...');
+        log.d('[GoogleSignIn] Initializing GoogleSignIn with serverClientId...');
         await googleSignIn.initialize(serverClientId: Env.googleWebClientId);
         _googleInitialized = true;
       }
 
-      log.i('[GoogleSignIn] Chamando googleSignIn.authenticate()...');
+      log.i('[GoogleSignIn] Calling googleSignIn.authenticate()...');
       final account = await googleSignIn.authenticate();
-      log.i('[GoogleSignIn] Conta Google selecionada: ${account.email}. Obtendo tokens...');
+      log.i('[GoogleSignIn] Google account selected: ${account.email}. Fetching tokens...');
       final idToken = account.authentication.idToken;
       if (idToken == null) {
         log.e(
-          '[GoogleSignIn] Token ID retornou nulo! Verifique se o GOOGLE_WEB_CLIENT_ID configurado no .env é do tipo "Cliente Web" (não Android) no Google Cloud Console.',
+          '[GoogleSignIn] ID token is null! Check that the GOOGLE_WEB_CLIENT_ID in .env is a "Web application" client (not Android) in the Google Cloud Console.',
         );
         throw const AuthFailure('Não foi possível obter o token do Google.', FailureCode.authGoogleToken);
       }
 
-      log.i('[GoogleSignIn] Token ID obtido com sucesso. Autenticando no Supabase (signInWithIdToken)...');
+      log.i('[GoogleSignIn] Got the ID token. Signing in to Supabase (signInWithIdToken)...');
       await _client.auth.signInWithIdToken(provider: OAuthProvider.google, idToken: idToken);
-      log.i('[GoogleSignIn] Autenticado com sucesso no Supabase via Google!');
+      log.i('[GoogleSignIn] Signed in to Supabase with Google.');
     } on GoogleSignInException catch (e, st) {
-      log.w('[GoogleSignIn] GoogleSignInException gerada: code=${e.code}, description=${e.description}');
+      log.w('[GoogleSignIn] GoogleSignInException thrown: code=${e.code}, description=${e.description}');
       if (e.code == GoogleSignInExceptionCode.canceled) {
-        log.i('[GoogleSignIn] Fluxo cancelado pelo usuário.');
+        log.i('[GoogleSignIn] Flow canceled by the user.');
         return;
       }
-      log.e('[GoogleSignIn] Falha na exceção do Google: ${e.code} / ${e.description}', error: e, stackTrace: st);
+      log.e('[GoogleSignIn] Google sign-in failed: ${e.code} / ${e.description}', error: e, stackTrace: st);
       throw mapError(e, st);
     } catch (e, st) {
-      log.e('[GoogleSignIn] Erro inesperado ao tentar logar com Google: $e', error: e, stackTrace: st);
+      log.e('[GoogleSignIn] Unexpected error during Google sign-in: $e', error: e, stackTrace: st);
       throw mapError(e, st);
     }
   }

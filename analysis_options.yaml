@@ -19,7 +19,7 @@ analyzer:
     - macos/**
     - linux/**
 
-    # Melhora a análise de tipos (torna o Dart mais rigoroso)
+    # Stricter type analysis
   language:
     strict-casts: true
     strict-inference: true
@@ -33,30 +33,30 @@ linter:
     prefer_const_literals_to_create_immutables: true
     prefer_const_constructors_in_immutables: true
 
-    # --- SEGURANÇA ASYNC
-    # Evita crashes ao usar o Context após um 'await'
+    # --- ASYNC SAFETY
+    # Avoids crashes from using the context after an 'await'
     use_build_context_synchronously: true
     unawaited_futures: true
     avoid_slow_async_io: true
 
-    # --- ESTILO E ORGANIZAÇÃO ---
-    # Força você a usar aspas simples (padrão Dart)
+    # --- STYLE AND ORGANIZATION ---
+    # Single quotes (Dart convention)
     prefer_single_quotes: true
-    # Garante que o 'child' venha por último no widget (melhora leitura)
+    # Keeps 'child' last in widgets (easier to read)
     sort_child_properties_last: true
-    # Remove prints em produção (use log ou debugPrint)
+    # No prints in production (use log or debugPrint)
     avoid_print: true
-    # Força tipagem no retorno de funções
+    # Functions must declare their return type
     always_declare_return_types: true
-    # Exige o uso de 'final' para variáveis que não mudam
+    # Use 'final' for variables that never change
     prefer_final_locals: true
     prefer_final_fields: true
 
-    # --- EVITAR ERROS COMUNS ---
+    # --- COMMON MISTAKES ---
     avoid_void_async: true
     cancel_subscriptions: true
     close_sinks: true
     empty_statements: true
     no_logic_in_create_state: true
-    # Força o uso do nome do pacote em vez de caminhos relativos
+    # Use package imports instead of relative paths
     always_use_package_imports: true

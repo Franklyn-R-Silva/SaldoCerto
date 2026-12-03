@@ -1,8 +1,8 @@
 -- SaldoCerto — migration 0031
--- Convites de empresa por CÓDIGO (sem envio de e-mail). Rode no SQL Editor
--- depois da 0030. Um owner/admin gera um código; outro usuário autenticado o
--- resgata para virar membro. Toda a lógica sensível fica em RPCs SECURITY
--- DEFINER que se auto-validam. É idempotente.
+-- Company invites by CODE (no e-mail sending). Run it in the SQL Editor
+-- after 0030. An owner/admin generates a code; another authenticated user
+-- redeems it to become a member. All the sensitive logic lives in SECURITY
+-- DEFINER RPCs that check permissions themselves. Idempotent.
 
 create table
   if not exists public.company_invites (
@@ -22,14 +22,14 @@ create index if not exists company_invites_company_idx
 
 alter table public.company_invites enable row level security;
 
--- Só owner/admin da empresa enxergam os convites dela (via RPC não é preciso,
--- mas permite listar pendentes no futuro).
+-- Only the company's owner/admin can see its invites (not needed for the RPC,
+-- but it allows listing pending ones in the future).
 drop policy if exists "invites readable by admins" on public.company_invites;
 create policy "invites readable by admins" on public.company_invites for select
   using (public.has_company_role (company_id, array['owner', 'admin']));
 
 -- ---------------------------------------------------------------------------
--- RPC: gerar convite (owner/admin) → retorna o código
+-- RPC: create an invite (owner/admin) → returns the code
 -- ---------------------------------------------------------------------------
 create or replace function public.create_company_invite (cid uuid, invite_role text)
   returns text
@@ -54,7 +54,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- RPC: resgatar convite → vira membro; retorna a company_id
+-- RPC: redeem an invite → become a member; returns the company_id
 -- ---------------------------------------------------------------------------
 create or replace function public.redeem_company_invite (invite_code text)
   returns uuid
@@ -88,7 +88,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- RPC: sair da empresa (qualquer membro, menos o dono)
+-- RPC: leave the company (any member except the owner)
 -- ---------------------------------------------------------------------------
 create or replace function public.leave_company (cid uuid)
   returns void
@@ -106,7 +106,7 @@ begin
 end;
 $$;
 
--- Estas RPCs SÃO chamadas pelo app (diferente das funções de gatilho da 0030).
+-- These RPCs ARE called by the app (unlike the trigger functions in 0030).
 grant execute on function public.create_company_invite (uuid, text) to authenticated;
 grant execute on function public.redeem_company_invite (text) to authenticated;
 grant execute on function public.leave_company (uuid) to authenticated;

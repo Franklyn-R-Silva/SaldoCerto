@@ -9,7 +9,7 @@ import 'package:saldocerto/core/notifications/notification_preferences.dart';
 
 void main() {
   group('NotificationPreferences', () {
-    test('defaults são conservadores (tudo desligado)', () {
+    test('defaults are conservative (everything off)', () {
       const p = NotificationPreferences();
       expect(p.enabled, isFalse);
       expect(p.dailySummaryEnabled, isFalse);
@@ -18,7 +18,7 @@ void main() {
       expect(p.dailySummaryHour, 20);
     });
 
-    test('toMap/fromMap faz round-trip sem perder campos', () {
+    test('toMap/fromMap round-trips without losing fields', () {
       const original = NotificationPreferences(
         enabled: true,
         reminderHour: 7,
@@ -42,14 +42,14 @@ void main() {
       expect(restored.budgetAlertsEnabled, original.budgetAlertsEnabled);
     });
 
-    test('fromMap tolera mapa vazio caindo nos defaults', () {
+    test('fromMap tolerates an empty map, falling back to defaults', () {
       final p = NotificationPreferences.fromMap(<String, dynamic>{});
       expect(p.enabled, isFalse);
       expect(p.reminderHour, 9);
       expect(p.dailySummaryMinute, 0);
     });
 
-    test('getters de horário refletem hora/minuto', () {
+    test('time getters reflect hour/minute', () {
       const p = NotificationPreferences(
         reminderHour: 8,
         reminderMinute: 45,
@@ -60,11 +60,11 @@ void main() {
       expect(p.dailySummaryTime, const TimeOfDay(hour: 22, minute: 5));
     });
 
-    test('copyWith altera só o campo informado', () {
+    test('copyWith changes only the given field', () {
       const p = NotificationPreferences(enabled: false, reminderHour: 9);
       final updated = p.copyWith(enabled: true);
       expect(updated.enabled, isTrue);
-      expect(updated.reminderHour, 9); // preservado
+      expect(updated.reminderHour, 9); // preserved
     });
   });
 }

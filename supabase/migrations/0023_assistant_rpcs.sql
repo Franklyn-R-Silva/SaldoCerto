@@ -1,17 +1,16 @@
--- SaldoCerto — RPCs de cálculo do assistente "Pergunte ao SaldoCerto"
--- Rode no SQL Editor do Supabase. Idempotente. Depende de nada além do schema base.
+-- SaldoCerto — calculation RPCs for the "Ask SaldoCerto" assistant
+-- Run it in the Supabase SQL Editor. Idempotent. Depends on nothing beyond the base schema.
 --
--- O padrão MSLR: a IA (Groq) só classifica a intenção e extrai parâmetros; ESTAS
--- funções fazem TODA a matemática de forma determinística (a IA nunca calcula, nem
--- toca o banco). Todas são `security invoker` + `search_path` fixo → rodam sob a RLS
--- do chamador (auth.uid() = user_id), então nunca retornam dado de outra conta.
--- A persona (Gemini) só formata o JSON já calculado. Ver
--- dev-docs/plano-implementacao/02-ASSISTENTE-IA-MSLR.md.
+-- The MSLR pattern: the AI (Groq) only classifies the intent and extracts parameters;
+-- THESE functions do ALL the math deterministically (the AI never calculates and never
+-- touches the database). All of them are `security invoker` + pinned `search_path`, so
+-- they run under the caller's RLS (auth.uid() = user_id) and never return another
+-- account's data. The persona (Gemini) only formats the already computed JSON.
 --
--- Convenção de mês: o eixo é a COMPETÊNCIA (competence_date), com fallback para
--- occurred_on em linhas antigas — igual ao dashboard/orçamento do app.
+-- Month convention: the axis is the COMPETENCE month (competence_date), falling back to
+-- occurred_on on old rows, same as the app's dashboard/budget.
 
--- SALDO_MES: salário + receitas - despesas da competência do mês de [p_month].
+-- SALDO_MES: salary + income - expenses for the competence month of [p_month].
 create or replace function public.assistant_saldo_mes(p_month date)
 returns table (salario numeric, receitas numeric, despesas numeric, saldo numeric)
 language sql
@@ -40,7 +39,7 @@ as $$
   from sal, agg;
 $$;
 
--- GASTO_POR_CATEGORIA: total e quantidade de despesas de uma categoria no período.
+-- GASTO_POR_CATEGORIA: total and count of expenses in one category over the period.
 create or replace function public.assistant_gasto_categoria(
   p_category_id uuid,
   p_start date,
@@ -60,7 +59,7 @@ as $$
     and coalesce(t.competence_date, t.occurred_on) <  p_end;
 $$;
 
--- GASTO_POR_TAG: total e quantidade de despesas com uma etiqueta no período.
+-- GASTO_POR_TAG: total and count of expenses with one tag over the period.
 create or replace function public.assistant_gasto_tag(
   p_tag text,
   p_start date,
@@ -80,7 +79,7 @@ as $$
     and coalesce(t.competence_date, t.occurred_on) <  p_end;
 $$;
 
--- TOP_GASTOS: as [p_limit] categorias com maior despesa no período.
+-- TOP_GASTOS: the [p_limit] categories with the highest expense over the period.
 create or replace function public.assistant_top_gastos(
   p_start date,
   p_end date,
@@ -102,8 +101,8 @@ as $$
   limit p_limit;
 $$;
 
--- PREVISAO_FIM_MES: projeta o gasto do mês pelo ritmo diário até agora
--- ("neste ritmo, você fecha o mês em R$ X"). Só faz sentido para o mês corrente.
+-- PREVISAO_FIM_MES: projects the month's spending from the daily pace so far
+-- ("at this pace, you end the month at R$ X"). Only makes sense for the current month.
 create or replace function public.assistant_previsao(p_month date)
 returns table (
   despesas_ate_agora numeric,

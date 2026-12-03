@@ -80,8 +80,8 @@ void main() {
       totalMonths: 12,
     );
     final permanent = b.copyWith(clearPeriod: true);
-    // Vira permanente: deixa de expirar, mas segue vigente desde jan/2026 —
-    // zerar o início a faria contar em meses anteriores à sua criação.
+    // It becomes permanent: it stops expiring, but it is still active since Jan/2026;
+    // clearing the start would make it count in months before it was created.
     expect(permanent.startMonth, DateTime(2026, 1, 1));
     expect(permanent.totalMonths, isNull);
     expect(permanent.isPeriod, isFalse);

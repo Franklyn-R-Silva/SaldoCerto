@@ -1,14 +1,14 @@
 -- SaldoCerto — migration 0037
--- Soft delete (arquivar) de empresas. Rode no SQL Editor do Supabase após a 0036.
+-- Soft delete (archive) of companies. Run it in the Supabase SQL Editor after 0036.
 --
--- Arquivar em vez de apagar: mais seguro que um DELETE em cascata irreversível.
--- Uma empresa arquivada some das listas de TODOS os membros (a policy de SELECT
--- de `companies` passa a exigir `deleted_at is null`), mas as linhas continuam no
--- banco para eventual recuperação/auditoria. Só o DONO arquiva, via a RPC
--- `archive_company` (SECURITY DEFINER). É idempotente.
+-- Archive instead of delete: safer than an irreversible cascading DELETE.
+-- An archived company disappears from the lists of ALL members (the SELECT policy
+-- of `companies` now requires `deleted_at is null`), but the rows stay in the
+-- database for possible recovery/audit. Only the OWNER archives, through the
+-- `archive_company` RPC (SECURITY DEFINER). Idempotent.
 
 -- ---------------------------------------------------------------------------
--- 1) Coluna de arquivamento + índice para empresas ativas
+-- 1) Archive column + index for active companies
 -- ---------------------------------------------------------------------------
 alter table public.companies
   add column if not exists deleted_at timestamptz;
@@ -18,20 +18,20 @@ create index if not exists companies_active_idx
   where deleted_at is null;
 
 -- ---------------------------------------------------------------------------
--- 2) A leitura de companies esconde as arquivadas
+-- 2) Reading companies hides the archived ones
 -- ---------------------------------------------------------------------------
--- Substitui a policy da 0030: continua exigindo pertencimento, agora também que
--- a empresa não esteja arquivada. Assim ela desaparece para todos os membros.
+-- Replaces the 0030 policy: it still requires membership, and now also that
+-- the company is not archived. That way it disappears for every member.
 drop policy if exists "companies readable by members" on public.companies;
 create policy "companies readable by members" on public.companies for select
   using (public.is_company_member (id) and deleted_at is null);
 
 -- ---------------------------------------------------------------------------
--- 3) RPC: só o dono arquiva a empresa
+-- 3) RPC: only the owner archives the company
 -- ---------------------------------------------------------------------------
--- SECURITY DEFINER para gravar `deleted_at`, validando explicitamente que quem
--- chama é o dono (a policy de UPDATE da 0030 também restringe ao dono, mas a RPC
--- deixa a regra num único lugar chamável pelo app).
+-- SECURITY DEFINER to write `deleted_at`, explicitly checking that the caller
+-- is the owner (the 0030 UPDATE policy also limits it to the owner, but the RPC
+-- keeps the rule in a single place the app can call).
 create or replace function public.archive_company (cid uuid)
   returns void
   language plpgsql

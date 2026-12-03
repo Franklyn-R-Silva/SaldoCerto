@@ -1,7 +1,7 @@
 // Flutter imports:
 import 'package:flutter/material.dart';
 
-/// Exibe um SnackBar flutuante de erro padronizado com contraste adequado no Material 3.
+/// Shows the standard floating error SnackBar with proper contrast on Material 3.
 void showErrorSnackBar(BuildContext context, String message) {
   final theme = Theme.of(context);
   final colorScheme = theme.colorScheme;
@@ -36,8 +36,8 @@ void showErrorSnackBar(BuildContext context, String message) {
     );
 }
 
-/// Exibe um SnackBar flutuante de sucesso padronizado. Passe [action] para
-/// oferecer uma ação (ex.: "Desfazer").
+/// Shows the standard floating success SnackBar. Pass [action] to offer an
+/// action (e.g. "Desfazer").
 void showSuccessSnackBar(BuildContext context, String message,
     {SnackBarAction? action}) {
   final theme = Theme.of(context);

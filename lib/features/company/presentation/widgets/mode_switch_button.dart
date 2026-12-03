@@ -7,14 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Project imports:
 import 'package:saldocerto/app/theme/app_theme.dart';
 import 'package:saldocerto/core/error/error_mapper.dart';
-import 'package:saldocerto/core/purchases/premium_access.dart';
 import 'package:saldocerto/core/session/app_context.dart';
 import 'package:saldocerto/core/widgets/app_snackbar.dart';
 import 'package:saldocerto/features/company/application/company_providers.dart';
 import 'package:saldocerto/features/company/data/company_repository.dart';
 import 'package:saldocerto/features/company/domain/models/company.dart';
 import 'package:saldocerto/features/company/presentation/screens/company_members_screen.dart' show showJoinCompanySheet;
-import 'package:saldocerto/features/settings/presentation/screens/premium_screen.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// App-bar action that switches between the personal app and the company app
@@ -70,9 +68,7 @@ class ModeSwitchButton extends ConsumerWidget {
               title: Text(l10n.companyNew),
               onTap: () {
                 Navigator.of(sheetContext).pop();
-                if (ensurePremiumAccess(context, allowed: ref.read(premiumUnlockedProvider))) {
-                  showCreateCompanySheet(context, ref);
-                }
+                showCreateCompanySheet(context, ref);
               },
             ),
             ListTile(
@@ -80,9 +76,7 @@ class ModeSwitchButton extends ConsumerWidget {
               title: Text(l10n.companyJoinByCode),
               onTap: () {
                 Navigator.of(sheetContext).pop();
-                if (ensurePremiumAccess(context, allowed: ref.read(premiumUnlockedProvider))) {
-                  showJoinCompanySheet(context, ref);
-                }
+                showJoinCompanySheet(context, ref);
               },
             ),
           ],

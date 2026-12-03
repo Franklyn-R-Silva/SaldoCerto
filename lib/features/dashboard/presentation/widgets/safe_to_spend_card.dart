@@ -14,7 +14,7 @@ import 'package:saldocerto/features/dashboard/application/dashboard_providers.da
 import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// "Saldo seguro hoje" — the opinionated answer to the one question the app is
-/// repositioning around: *quanto ainda posso gastar hoje sem furar o mês?*
+/// repositioning around: *how much can I still spend today without breaking the month?*
 ///
 /// Renders nothing when [safeToSpendTodayProvider] is null (not the current
 /// month, or no income yet). When the month is already in the red it says so

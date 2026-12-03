@@ -17,7 +17,7 @@ if (rootProject.file("app/google-services.json").exists()) {
 
 // Release signing config from a gitignored `android/key.properties`. When the
 // file is absent (fresh clone / CI without secrets) we fall back to debug keys so
-// the build still works. See README ("APK do Android no Release").
+// the build still works. See the README section on the Android APK attached to each release.
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 val hasReleaseSigning = keystorePropertiesFile.exists()

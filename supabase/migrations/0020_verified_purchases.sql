@@ -1,13 +1,14 @@
--- SaldoCerto — antifraude de compra: vínculo purchaseToken → conta
--- Rode no SQL Editor do Supabase. Idempotente.
+-- SaldoCerto — purchase anti-fraud: purchaseToken → account link
+-- Run it in the Supabase SQL Editor. Idempotent.
 --
--- Motivo: a Edge Function `verify-purchase` valida a compra no Google Play, mas
--- sozinha não impede que o MESMO purchaseToken seja reenviado por contas
--- diferentes (compra 1x, libera Pro em várias). Esta tabela registra qual conta
--- resgatou cada token; a function rejeita se o token já pertence a outra conta.
+-- Why: the `verify-purchase` Edge Function validates the purchase with Google Play,
+-- but on its own it does not stop the SAME purchaseToken from being resent by
+-- different accounts (buy once, unlock Pro on many). This table records which
+-- account redeemed each token; the function rejects it if the token already
+-- belongs to another account.
 --
--- Só o service_role (dentro da Edge Function) escreve/lê aqui. RLS habilitado
--- SEM policies = nega tudo para anon/authenticated; o service_role ignora RLS.
+-- Only the service_role (inside the Edge Function) reads/writes here. RLS enabled
+-- WITHOUT policies = deny everything to anon/authenticated; service_role bypasses RLS.
 
 create table if not exists public.verified_purchases (
   purchase_token text primary key,
@@ -21,5 +22,5 @@ create index if not exists verified_purchases_user_idx
   on public.verified_purchases (user_id);
 
 alter table public.verified_purchases enable row level security;
--- Nenhuma policy: clientes (anon/authenticated) não têm acesso; apenas o
--- service_role, que bypassa RLS, manipula esta tabela.
+-- No policy: clients (anon/authenticated) have no access; only the
+-- service_role, which bypasses RLS, touches this table.

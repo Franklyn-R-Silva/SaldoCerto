@@ -82,3 +82,14 @@ graphify-out/
 
 # Gradle build output (reports, intermediates)
 /android/build/
+
+# Supabase CLI local state (project ref, org id)
+supabase/.temp/
+
+# Personal AI-agent and editor tooling (kept local, not part of the project)
+.agents/
+skills-lock.json
+.mcp.json
+mcp.env
+mcp.env.example
+.vscode/settings.json

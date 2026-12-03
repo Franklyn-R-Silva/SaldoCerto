@@ -32,7 +32,7 @@ class NotificationService {
       await _plugin.initialize(settings: settings);
       _ready = true;
     } catch (e) {
-      log.w('Notificações indisponíveis: $e');
+      log.w('Notifications unavailable: $e');
     }
   }
 

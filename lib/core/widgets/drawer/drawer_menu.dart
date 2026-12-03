@@ -9,7 +9,6 @@ import 'package:saldocerto/core/support/bug_report.dart';
 import 'package:saldocerto/core/widgets/drawer/drawer_model.dart';
 import 'package:saldocerto/features/about/presentation/screens/about_screen.dart';
 import 'package:saldocerto/features/accounts/presentation/screens/accounts_screen.dart';
-import 'package:saldocerto/features/assistant/presentation/screens/assistant_screen.dart';
 import 'package:saldocerto/features/calculators/presentation/screens/calculators_screen.dart';
 import 'package:saldocerto/features/calendar/presentation/screens/calendar_screen.dart';
 import 'package:saldocerto/features/goals/presentation/screens/goals_screen.dart';
@@ -23,7 +22,6 @@ import 'package:saldocerto/features/reports/presentation/screens/annual_recap_sc
 import 'package:saldocerto/features/reports/presentation/screens/category_trend_screen.dart';
 import 'package:saldocerto/features/reports/presentation/screens/reports_screen.dart';
 import 'package:saldocerto/features/reports/presentation/screens/tag_report_screen.dart';
-import 'package:saldocerto/features/settings/presentation/screens/plans_screen.dart';
 import 'package:saldocerto/features/settings/presentation/screens/settings_screen.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
@@ -111,12 +109,6 @@ List<DrawerEntry> buildDrawerSections(BuildContext context, WidgetRef ref, AppLo
       badge: warnings > 0 ? DrawerBadge.count(warnings) : null,
       onOpen: (c) => _open(c, const InsightsScreen()),
     ),
-    DrawerLink(
-      id: 'assistant',
-      icon: Icons.forum_outlined,
-      label: l10n.drawerAssistant,
-      onOpen: (c) => _open(c, const AssistantScreen()),
-    ),
     DrawerSection(l10n.drawerSectionTools),
     DrawerLink(
       id: 'calculators',
@@ -125,12 +117,6 @@ List<DrawerEntry> buildDrawerSections(BuildContext context, WidgetRef ref, AppLo
       onOpen: (c) => _open(c, const CalculatorsScreen()),
     ),
     DrawerSection(l10n.drawerSectionApp),
-    DrawerLink(
-      id: 'plans',
-      icon: Icons.workspace_premium_outlined,
-      label: l10n.settingsPlans,
-      onOpen: (c) => _open(c, const PlansScreen()),
-    ),
     DrawerLink(
       id: 'settings',
       icon: Icons.settings_outlined,

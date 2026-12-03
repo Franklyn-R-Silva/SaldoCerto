@@ -9,7 +9,7 @@
 //   1. Create a Resend account, verify a sending domain, get an API key.
 //   2. Store secrets:
 //        supabase secrets set RESEND_API_KEY="re_xxx"
-//        supabase secrets set INVITE_FROM_EMAIL="convites@seu-dominio.com"
+//        supabase secrets set INVITE_FROM_EMAIL="invites@your-domain.com"
 //   3. Deploy:  supabase functions deploy company-invite-email
 //
 // SUPABASE_URL / SUPABASE_ANON_KEY are injected by the platform.

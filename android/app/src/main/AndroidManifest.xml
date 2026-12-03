@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Network access for Supabase (auth + data). Required in release: the
          INTERNET permission in the debug manifest is NOT merged into release
          builds, so it must be declared here or all network calls fail. -->
@@ -8,17 +9,13 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Biometric app lock (local_auth). -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
-    <!-- Advertising ID for AdMob (declare in Play "Data safety"). -->
-    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+    <!-- No ads: strip the advertising ID permission if a dependency merges it in,
+         so the Play "uses advertising ID: No" declaration stays true. -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
     <application
         android:label="SaldoCerto"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
-        <!-- AdMob application id (real, production). The banner ad *unit* id is
-             configured separately via ADMOB_BANNER_ID in .env (see ad_config.dart). -->
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -68,6 +65,17 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- flutter_local_notifications: required for zonedSchedule reminders to
+             fire, and to reschedule them after a reboot or an app update. -->
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

@@ -1,11 +1,11 @@
--- SaldoCerto — RPCs extras do assistente: comparar meses + listar transações
--- Rode no SQL Editor do Supabase. Idempotente. Complementa a 0023.
+-- SaldoCerto — extra assistant RPCs: compare months + list transactions
+-- Run it in the Supabase SQL Editor. Idempotent. Complements 0023.
 --
--- Mesmo padrão MSLR: `security invoker` + search_path fixo → rodam sob a RLS do
--- chamador (auth.uid() = user_id). A IA só classifica a intenção; estas funções
--- fazem a conta exata. Ver dev-docs/plano-implementacao/02-ASSISTENTE-IA-MSLR.md.
+-- Same MSLR pattern: `security invoker` + pinned search_path → they run under the
+-- caller's RLS (auth.uid() = user_id). The AI only classifies the intent; these
+-- functions do the exact math.
 
--- COMPARA_MESES: despesas do mês A vs mês B (competência) e a diferença.
+-- COMPARA_MESES: expenses of month A vs month B (competence month) and the difference.
 create or replace function public.assistant_compara(
   p_month_a date,
   p_month_b date
@@ -33,7 +33,7 @@ as $$
   select a.v, b.v, a.v - b.v from a, b;
 $$;
 
--- LISTA_TRANSACOES: despesas de uma categoria no período, mais recentes primeiro.
+-- LISTA_TRANSACOES: expenses in one category over the period, newest first.
 create or replace function public.assistant_lista_categoria(
   p_category_id uuid,
   p_start date,

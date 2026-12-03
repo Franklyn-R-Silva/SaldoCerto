@@ -7,21 +7,17 @@ import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'package:flutter/material.dart';
 
 // Package imports:
-import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
 import 'package:saldocerto/app/app.dart';
-import 'package:saldocerto/core/analytics/analytics_service.dart';
 import 'package:saldocerto/core/config/env.dart';
-import 'package:saldocerto/core/config/feature_flags.dart';
 import 'package:saldocerto/core/logging/app_logger.dart';
 import 'package:saldocerto/core/notifications/notification_service.dart';
 import 'package:saldocerto/core/offline/local_store.dart';
@@ -51,13 +47,13 @@ void main() {
 
       FlutterError.onError = (details) {
         FlutterError.presentError(details);
-        log.e('Erro de UI não tratado', error: details.exception, stackTrace: details.stack);
+        log.e('Unhandled UI error', error: details.exception, stackTrace: details.stack);
         if (_crashlyticsReady) {
           unawaited(FirebaseCrashlytics.instance.recordFlutterError(details));
         }
       };
       PlatformDispatcher.instance.onError = (error, stack) {
-        log.e('Erro assíncrono não tratado', error: error, stackTrace: stack);
+        log.e('Unhandled async error', error: error, stackTrace: stack);
         unawaited(saveLastCrash(error, stack));
         if (_crashlyticsReady) {
           unawaited(FirebaseCrashlytics.instance.recordError(error, stack, fatal: true));
@@ -65,22 +61,22 @@ void main() {
         return true;
       };
 
-      // Carrega o arquivo .env contendo SUPABASE_URL e SUPABASE_ANON_KEY.
+      // Load the .env file with SUPABASE_URL and SUPABASE_ANON_KEY.
       try {
         await dotenv.load(fileName: '.env');
       } catch (_) {
-        log.w('Arquivo .env não encontrado.');
+        log.w('.env file not found.');
       }
 
-      // Crash reporting (Firebase Crashlytics) — só ativa quando o Firebase está
-      // configurado (google-services.json presente). Sem ele, o app apenas
-      // registra localmente (não é fatal).
+      // Crash reporting (Firebase Crashlytics) — only enabled when Firebase is
+      // configured (google-services.json present). Without it, the app just
+      // logs locally (not fatal).
       if (!kIsWeb) {
         try {
           await Firebase.initializeApp();
           _crashlyticsReady = true;
         } catch (e) {
-          log.w('Crashlytics indisponível (Firebase não configurado): $e');
+          log.w('Crashlytics unavailable (Firebase not configured): $e');
         }
       }
 
@@ -90,14 +86,8 @@ void main() {
       // Local notifications (no-op on web).
       await NotificationService.instance.init();
 
-      // AdMob (mobile only, and only while ads are on: the SDK reads the
-      // advertising ID even if no banner is ever shown). Fire-and-forget.
-      if (kAdsEnabled && !kIsWeb) {
-        unawaited(MobileAds.instance.initialize());
-      }
-
       if (!Env.isConfigured) {
-        log.e('Configuração ausente: verifique seu arquivo .env com SUPABASE_URL e SUPABASE_ANON_KEY.');
+        log.e('Missing configuration: check your .env file for SUPABASE_URL and SUPABASE_ANON_KEY.');
         runApp(const _MisconfiguredApp());
         return;
       }
@@ -107,7 +97,7 @@ void main() {
         // Our key is a publishable (sb_publishable_...) key.
         publishableKey: Env.supabaseAnonKey,
       );
-      log.i('SaldoCerto iniciado.');
+      log.i('SaldoCerto started.');
 
       // Offline persistence: a local SQLite mirror + mutation queue. Only on
       // mobile — web stays online-only (SQLite has no web backend). Failure to
@@ -117,19 +107,7 @@ void main() {
         try {
           localStore = await LocalStore.open();
         } catch (e) {
-          log.w('Cache offline indisponível: $e');
-        }
-      }
-
-      // Product analytics (tutorial funnel). Only when Firebase initialized
-      // (mobile, google-services.json present); a no-op otherwise, so web and
-      // unconfigured builds send nothing.
-      AnalyticsService? analytics;
-      if (_crashlyticsReady) {
-        try {
-          analytics = AnalyticsService(FirebaseAnalytics.instance);
-        } catch (e) {
-          log.w('Analytics indisponível: $e');
+          log.w('Offline cache unavailable: $e');
         }
       }
 
@@ -141,14 +119,13 @@ void main() {
         final prefs = await SharedPreferences.getInstance();
         appLockEnabled = prefs.getBool(appLockPrefKey) ?? false;
       } catch (e) {
-        log.w('Falha ao ler o bloqueio do app: $e');
+        log.w('Failed to read the app lock flag: $e');
       }
 
       runApp(
         ProviderScope(
           overrides: [
             if (localStore != null) localStoreProvider.overrideWithValue(localStore),
-            if (analytics != null) analyticsProvider.overrideWithValue(analytics),
             appLockInitialProvider.overrideWithValue(appLockEnabled),
           ],
           child: const SaldoCertoApp(),
@@ -156,7 +133,7 @@ void main() {
       );
     },
     (error, stack) {
-      log.e('Erro fatal não capturado', error: error, stackTrace: stack);
+      log.e('Uncaught fatal error', error: error, stackTrace: stack);
       unawaited(saveLastCrash(error, stack));
       if (_crashlyticsReady) {
         unawaited(FirebaseCrashlytics.instance.recordError(error, stack, fatal: true));

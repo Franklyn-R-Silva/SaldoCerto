@@ -3,15 +3,16 @@ import 'dart:math';
 
 /// The monthly effective interest rate of an installment plan: a [cashPrice]
 /// (present value) repaid in [count] equal [parcel] payments — the Brazilian
-/// "parcelado com juros". Solves the annuity (Tabela Price) equation
+/// "parcelado com juros" (installments with interest). Solves the annuity
+/// (Tabela Price) equation
 ///
 ///   cashPrice = parcel · (1 − (1 + i)^−count) / i
 ///
-/// for `i` by bisection. `i` is the effective rate per month (0.03 = 3%/mês).
+/// for `i` by bisection. `i` is the effective rate per month (0.03 = 3%/month).
 ///
 /// Returns 0 when there is no interest (the parcels sum to ≤ the cash price) and
 /// null when the inputs can't describe a financing (non-positive values or
-/// count < 1). The search brackets `i` in (0, 100%/mês]; a plan whose rate would
+/// count < 1). The search brackets `i` in (0, 100%/month]; a plan whose rate would
 /// exceed that ceiling returns null (the rate is unreliable — the caller shows
 /// just the interest amount) instead of a misleading pinned "100,0%".
 double? installmentMonthlyRate({
@@ -27,8 +28,8 @@ double? installmentMonthlyRate({
   double presentValueAt(double i) =>
       parcel * (1 - pow(1 + i, -count).toDouble()) / i;
 
-  var low = 1e-9; // ~0%/mês
-  var high = 1.0; // 100%/mês
+  var low = 1e-9; // ~0%/month
+  var high = 1.0; // 100%/month
   for (var k = 0; k < 100; k++) {
     final mid = (low + high) / 2;
     if (presentValueAt(mid) > cashPrice) {
@@ -38,7 +39,7 @@ double? installmentMonthlyRate({
     }
   }
   final rate = (low + high) / 2;
-  // Saturated at the 100%/mês bracket: the true rate is off the chart, so the
+  // Saturated at the 100%/month bracket: the true rate is off the chart, so the
   // bisection can't pin it — don't report a bogus ~100%.
   return rate > 0.99 ? null : rate;
 }

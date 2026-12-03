@@ -7,14 +7,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:saldocerto/core/security/app_lock_provider.dart';
 
 void main() {
-  // SharedPreferences usa platform channel; o mock precisa do binding.
+  // SharedPreferences uses a platform channel; the mock needs the binding.
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('semeia do appLockInitialProvider (correto já no primeiro frame)', () {
-    // Requisito de segurança: o valor precisa estar certo no build(), sem load
-    // assíncrono que deixaria o conteúdo brevemente destravado.
+  test('seeds from appLockInitialProvider (correct from the first frame)', () {
+    // Security requirement: the value must be right in build(), with no async
+    // load that would leave the content briefly unlocked.
     final container = ProviderContainer(overrides: [
       appLockInitialProvider.overrideWithValue(true),
     ]);
@@ -23,14 +23,14 @@ void main() {
     expect(container.read(appLockEnabledProvider), isTrue);
   });
 
-  test('default é destravado quando não há override', () {
+  test('defaults to unlocked when there is no override', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
 
     expect(container.read(appLockEnabledProvider), isFalse);
   });
 
-  test('setEnabled atualiza o estado e persiste em SharedPreferences', () async {
+  test('setEnabled updates the state and persists to SharedPreferences', () async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
 

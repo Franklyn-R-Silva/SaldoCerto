@@ -17,9 +17,9 @@ import 'package:saldocerto/features/company/presentation/widgets/company_avatar.
 import 'package:saldocerto/features/company/presentation/widgets/company_logo_picker_sheet.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
-/// Edits the active company's cadastro: name, CNPJ and tax regime. Only the
+/// Edits the active company's registration details: name, CNPJ and tax regime. Only the
 /// owner or an admin can save — the fields are read-only for other members. The
-/// CNAE field arrives in Fase 2 (migration 0035) and is intentionally absent
+/// CNAE field arrives in Phase 2 (migration 0035) and is intentionally absent
 /// here so this screen needs no schema change.
 class CompanySettingsScreen extends ConsumerStatefulWidget {
   const CompanySettingsScreen({super.key});
@@ -253,7 +253,7 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
           Text(l10n.companyAccessModeTitle, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: AppSpacing.sm),
           // Opt-in, never automatic: switching to hierarchy narrows what every
-          // colaborador can see, so it has to be a deliberate choice.
+          // member ("Colaborador") can see, so it has to be a deliberate choice.
           // RadioGroup.onChanged is non-nullable, so read-only is expressed by
           // swallowing the change and blocking the taps, not by a null handler.
           IgnorePointer(
