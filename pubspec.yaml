@@ -8,7 +8,7 @@ publish_to: "none"
 # Managed by Release Please from Conventional Commits; do not edit by hand.
 # build-name (1.40.0) becomes versionName / CFBundleShortVersionString;
 # build-number (+51) becomes versionCode / CFBundleVersion.
-version: 1.40.0+51
+version: 2.0.0+52
 
 environment:
   sdk: ^3.12.1
