@@ -1031,6 +1031,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get drawerLogoutBody => 'Deberás iniciar sesión de nuevo para acceder a la app.';
 
   @override
+  String drawerLogoutPendingBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios hechos sin conexión aún no se enviaron. Si cierras sesión ahora, se perderán.',
+      one: '1 cambio hecho sin conexión aún no se envió. Si cierras sesión ahora, se perderá.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dashboardBalanceTitle => 'Saldo disponible';
 
   @override

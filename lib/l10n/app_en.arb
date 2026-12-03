@@ -319,6 +319,7 @@
   "drawerLogout": "Log out",
   "drawerLogoutTitle": "Log out?",
   "drawerLogoutBody": "You'll need to sign in again to access the app.",
+  "drawerLogoutPendingBody": "{count, plural, =1{1 change made offline hasn't been sent yet. If you log out now, it will be lost.} other{{count} changes made offline haven't been sent yet. If you log out now, they will be lost.}}",
   "dashboardBalanceTitle": "Available balance",
   "dashboardShowValues": "Show values",
   "dashboardHideValues": "Hide values",

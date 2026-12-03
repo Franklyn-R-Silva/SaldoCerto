@@ -227,4 +227,37 @@ void main() {
       expect(gw.isOfflineCapable, isFalse);
     });
   });
+
+  group('online writes and reads with a non-empty queue', () {
+    test('an update to a row whose insert is still queued goes behind it', () async {
+      final id = await OfflineGateway(client, store, online: false).insert('categories', uid, {'name': 'Food'});
+
+      await OfflineGateway(client, store, online: true).update('categories', uid, id, {'name': 'Groceries'});
+
+      // Sent now it would match 0 rows, and the queued insert would replay the
+      // old name afterwards.
+      expectClientUntouched();
+      final ops = await store.pendingOps();
+      expect(ops.map((o) => o.kind), [OpKind.insert, OpKind.update]);
+    });
+
+    test('a row with a queued op keeps its local version over the server copy', () async {
+      await store.putRecord('categories', 'c1', uid, {'id': 'c1', 'name': 'Old'});
+      await OfflineGateway(client, store, online: false).update('categories', uid, 'c1', {'name': 'Edited'});
+
+      final result = await OfflineGateway(client, store, online: true).readList<Map<String, dynamic>>(
+        entity: 'categories',
+        userId: uid,
+        remote: () async => [
+          {'id': 'c1', 'name': 'Old'},
+          {'id': 'c2', 'name': 'B'},
+        ],
+        cached: () => store.allDocs('categories', uid),
+        fromMap: _identity,
+        idOf: _idOf,
+      );
+
+      expect({for (final r in result) r['id']: r['name']}, {'c1': 'Edited', 'c2': 'B'});
+    });
+  });
 }

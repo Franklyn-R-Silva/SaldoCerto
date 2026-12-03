@@ -330,6 +330,8 @@
   "drawerLogout": "Sair",
   "drawerLogoutTitle": "Sair da conta?",
   "drawerLogoutBody": "Você precisará entrar novamente para acessar o app.",
+  "drawerLogoutPendingBody": "{count, plural, =1{1 alteração feita sem internet ainda não foi enviada. Se sair agora, ela será perdida.} other{{count} alterações feitas sem internet ainda não foram enviadas. Se sair agora, elas serão perdidas.}}",
+  "@drawerLogoutPendingBody": { "placeholders": { "count": { "type": "int" } } },
   "dashboardBalanceTitle": "Saldo disponível",
   "dashboardShowValues": "Mostrar valores",
   "dashboardHideValues": "Ocultar valores",

@@ -319,6 +319,7 @@
   "drawerLogout": "Salir",
   "drawerLogoutTitle": "¿Cerrar sesión?",
   "drawerLogoutBody": "Deberás iniciar sesión de nuevo para acceder a la app.",
+  "drawerLogoutPendingBody": "{count, plural, =1{1 cambio hecho sin conexión aún no se envió. Si cierras sesión ahora, se perderá.} other{{count} cambios hechos sin conexión aún no se enviaron. Si cierras sesión ahora, se perderán.}}",
   "dashboardBalanceTitle": "Saldo disponible",
   "dashboardShowValues": "Mostrar valores",
   "dashboardHideValues": "Ocultar valores",

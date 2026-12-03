@@ -42,4 +42,18 @@ class SaldoHomeWidget {
       log.d('Home widget update skipped: $e');
     }
   }
+
+  /// Blanks the widget (the native side shows "—") so a signed-out account's
+  /// balance doesn't stay on the home screen.
+  static Future<void> clear() async {
+    if (!_supported) return;
+    try {
+      for (final key in [_kValue, _kMonth, _kLabel]) {
+        await HomeWidget.saveWidgetData<String>(key, null);
+      }
+      await HomeWidget.updateWidget(androidName: 'SaldoWidgetProvider', qualifiedAndroidName: _androidProvider);
+    } catch (e) {
+      log.d('Home widget clear skipped: $e');
+    }
+  }
 }

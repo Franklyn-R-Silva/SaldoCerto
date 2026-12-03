@@ -1030,6 +1030,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get drawerLogoutBody => 'Você precisará entrar novamente para acessar o app.';
 
   @override
+  String drawerLogoutPendingBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alterações feitas sem internet ainda não foram enviadas. Se sair agora, elas serão perdidas.',
+      one: '1 alteração feita sem internet ainda não foi enviada. Se sair agora, ela será perdida.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dashboardBalanceTitle => 'Saldo disponível';
 
   @override

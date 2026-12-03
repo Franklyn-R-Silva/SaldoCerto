@@ -91,8 +91,16 @@ class OfflineGateway {
     }
     try {
       final rows = await remote();
-      await store.putRecords(entity, userId, rows, idOf: idOf);
-      return rows.map(fromMap).toList();
+      final pending = await store.pendingIds(entity);
+      if (pending.isEmpty) {
+        await store.putRecords(entity, userId, rows, idOf: idOf);
+        return rows.map(fromMap).toList();
+      }
+      // Rows with queued ops keep their local version (an insert the server
+      // hasn't seen, an edit, a delete tombstone): the server copy is stale for
+      // them. Mirror the rest and serve the merged cache.
+      await store.putRecords(entity, userId, [for (final r in rows) if (!pending.contains(idOf(r))) r], idOf: idOf);
+      return (await cached()).map(fromMap).toList();
     } catch (e) {
       final failure = mapError(e);
       if (!_isOffline(failure)) throw failure;
@@ -210,7 +218,10 @@ class OfflineGateway {
       onQueued?.call();
     }
 
-    if (!online) {
+    // A row with queued ops goes behind them: sent now, the patch could hit a
+    // row whose insert hasn't reached the server (0 rows, no error) or be
+    // overwritten when an older queued patch replays.
+    if (!online || (await store.pendingIds(entity)).contains(id)) {
       await queueAndMirror();
       return;
     }
@@ -290,7 +301,10 @@ class OfflineGateway {
       }
     }
 
-    if (!online) {
+    // Members with queued ops (e.g. a plan whose inserts are still queued) are
+    // handled row by row, so their queued inserts are cancelled, not replayed.
+    final pending = await store.pendingIds(entity);
+    if (!online || members.any((m) => pending.contains(m['id']))) {
       await queueAndTombstone();
       return;
     }

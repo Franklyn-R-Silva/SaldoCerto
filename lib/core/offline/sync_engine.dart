@@ -34,7 +34,10 @@ class SyncOutcome {
 Future<void> applyOutboxOp(SupabaseClient client, OutboxOp op) async {
   switch (op.kind) {
     case OpKind.insert:
-      await client.from(op.entity).insert(op.payload!);
+      // The insert may already be on the server (the request landed but the
+      // response was lost, so it was queued). A plain insert would fail on the
+      // duplicate id on every replay and block the whole queue behind it.
+      await client.from(op.entity).upsert(op.payload!, onConflict: 'id', ignoreDuplicates: true);
     case OpKind.update:
       await client.from(op.entity).update(op.payload!).eq('id', op.id);
     case OpKind.delete:
