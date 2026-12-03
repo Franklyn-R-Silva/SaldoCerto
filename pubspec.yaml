@@ -18,9 +18,8 @@ dependencies:
   connectivity_plus: ^7.2.0
   convex_bottom_bar: ^3.2.0
   csv: ^8.0.0
-  cupertino_icons: ^1.0.8
-  firebase_core: ^4.11.0
-  firebase_crashlytics: ^5.2.4
+  firebase_core: ^5.2.0
+  firebase_crashlytics: ^6.1.0
   fl_chart: ^1.2.0
   flutter:
     sdk: flutter
@@ -32,7 +31,7 @@ dependencies:
   go_router: ^17.3.0
   google_fonts: ^8.1.0
   google_sign_in: ^7.2.0
-  home_widget: ^0.9.3
+  home_widget: ^0.10.0
   image_picker: ^1.2.0
   intl: ^0.20.2
   local_auth: ^3.0.1
@@ -59,7 +58,7 @@ dev_dependencies:
     sdk: flutter
   mocktail: ^1.0.5
   sqflite_common_ffi: ^2.3.3 # In-memory SQLite for the offline store tests
-  tidy_imports: ^2.6.0
+  tidy_imports: ^2.11.0
 
 flutter:
   uses-material-design: true
