@@ -7,21 +7,17 @@ import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'package:flutter/material.dart';
 
 // Package imports:
-import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Project imports:
 import 'package:saldocerto/app/app.dart';
-import 'package:saldocerto/core/analytics/analytics_service.dart';
 import 'package:saldocerto/core/config/env.dart';
-import 'package:saldocerto/core/config/feature_flags.dart';
 import 'package:saldocerto/core/logging/app_logger.dart';
 import 'package:saldocerto/core/notifications/notification_service.dart';
 import 'package:saldocerto/core/offline/local_store.dart';
@@ -90,12 +86,6 @@ void main() {
       // Local notifications (no-op on web).
       await NotificationService.instance.init();
 
-      // AdMob (mobile only, and only while ads are on: the SDK reads the
-      // advertising ID even if no banner is ever shown). Fire-and-forget.
-      if (kAdsEnabled && !kIsWeb) {
-        unawaited(MobileAds.instance.initialize());
-      }
-
       if (!Env.isConfigured) {
         log.e('Configuração ausente: verifique seu arquivo .env com SUPABASE_URL e SUPABASE_ANON_KEY.');
         runApp(const _MisconfiguredApp());
@@ -121,18 +111,6 @@ void main() {
         }
       }
 
-      // Product analytics (tutorial funnel). Only when Firebase initialized
-      // (mobile, google-services.json present); a no-op otherwise, so web and
-      // unconfigured builds send nothing.
-      AnalyticsService? analytics;
-      if (_crashlyticsReady) {
-        try {
-          analytics = AnalyticsService(FirebaseAnalytics.instance);
-        } catch (e) {
-          log.w('Analytics indisponível: $e');
-        }
-      }
-
       // App lock: preload the persisted flag so the lock gate can lock on the
       // very first frame. Reading it async (as before) briefly left balances
       // visible without authentication on cold start.
@@ -148,7 +126,6 @@ void main() {
         ProviderScope(
           overrides: [
             if (localStore != null) localStoreProvider.overrideWithValue(localStore),
-            if (analytics != null) analyticsProvider.overrideWithValue(analytics),
             appLockInitialProvider.overrideWithValue(appLockEnabled),
           ],
           child: const SaldoCertoApp(),

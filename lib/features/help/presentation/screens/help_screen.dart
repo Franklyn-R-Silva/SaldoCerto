@@ -6,8 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import 'package:saldocerto/app/theme/app_theme.dart';
-import 'package:saldocerto/features/help/data/help_ai_repository.dart';
-import 'package:saldocerto/features/help/presentation/widgets/help_navigation.dart';
 import 'package:saldocerto/features/home/application/tutorial_provider.dart';
 import 'package:saldocerto/features/home/presentation/widgets/page_tutorial.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
@@ -159,8 +157,6 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                           l10n.helpSubtitle,
                           style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
                         ),
-                        const SizedBox(height: AppSpacing.md),
-                        const _HelpAiCard(),
                         const SizedBox(height: AppSpacing.lg),
                       ],
                       if (visibleFaqs.isNotEmpty) ...[
@@ -199,128 +195,6 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
 /// A tappable row that previews one page's tutorial on demand, plus a "watch
 /// again" action that re-arms it so its in-context version fires on the next
 /// visit to that screen.
-/// "Ask the AI about the app": a text field + send, answering how-to questions
-/// via the `help` Edge Function (no personal data). Self-contained state.
-class _HelpAiCard extends ConsumerStatefulWidget {
-  const _HelpAiCard();
-
-  @override
-  ConsumerState<_HelpAiCard> createState() => _HelpAiCardState();
-}
-
-class _HelpAiCardState extends ConsumerState<_HelpAiCard> {
-  final _controller = TextEditingController();
-  String? _answer;
-  String? _screen;
-  bool _busy = false;
-  bool _error = false;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _ask() async {
-    final q = _controller.text.trim();
-    if (q.isEmpty || _busy) return;
-    FocusScope.of(context).unfocus();
-    setState(() {
-      _busy = true;
-      _error = false;
-      _answer = null;
-      _screen = null;
-    });
-    try {
-      final res = await ref.read(helpAiRepositoryProvider).ask(q);
-      if (mounted) {
-        setState(() {
-          _answer = res.answer;
-          _screen = res.screen;
-        });
-      }
-    } catch (_) {
-      if (mounted) setState(() => _error = true);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: scheme.primaryContainer.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.smart_toy_rounded, size: 20, color: scheme.primary),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(l10n.helpAiTitle, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(l10n.helpAiSubtitle, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-          const SizedBox(height: AppSpacing.sm),
-          TextField(
-            controller: _controller,
-            textInputAction: TextInputAction.send,
-            onSubmitted: (_) => _ask(),
-            decoration: InputDecoration(
-              hintText: l10n.helpAiHint,
-              filled: true,
-              fillColor: scheme.surface,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadii.md), borderSide: BorderSide.none),
-              suffixIcon: _busy
-                  ? const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                    )
-                  : IconButton(icon: const Icon(Icons.send_rounded), onPressed: _ask),
-            ),
-          ),
-          if (_answer != null && _answer!.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            SelectableText(_answer!, style: theme.textTheme.bodyMedium?.copyWith(height: 1.4)),
-          ],
-          if (_screen != null)
-            Builder(
-              builder: (context) {
-                final dest = helpDestinationFor(_screen!, l10n);
-                if (dest == null) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.sm),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: FilledButton.tonalIcon(
-                      onPressed: () => dest.open(context),
-                      icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                      label: Text(dest.label),
-                    ),
-                  ),
-                );
-              },
-            ),
-          if (_error) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(l10n.helpAiError, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.expense)),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 class _PageTutorialTile extends ConsumerWidget {
   const _PageTutorialTile({required this.id});
 

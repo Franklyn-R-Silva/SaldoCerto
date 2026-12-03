@@ -44,9 +44,8 @@
 - 📴 **Offline-first**: espelho local **sqflite** + fila de sincronização; **connectivity_plus**
 - 📊 **fl_chart** (gráficos), 🔤 **google_fonts** (IBM Plex Sans), 🌎 **intl** (pt-BR / en / es)
 - 🔒 **local_auth** (bloqueio biométrico), 🔔 **flutter_local_notifications**
-- 💳 **Freemium via Pix/Stripe** (0% de corte, **sem anúncios**) — `in_app_purchase`/AdMob legados, desligados por padrão
+- 💚 **100% gratuito e open source** — sem anúncios, sem compras no app, sem IA
 - 🐞 **firebase_crashlytics** (relatório de erros — grátis; ativado com `google-services.json`)
-- 🤖 **Assistente de IA** ("Pergunte ao SaldoCerto") — cascata de LLMs grátis (Groq → OpenRouter → palavra-chave) + cálculo determinístico sob RLS ([seção dedicada](#assistente-de-ia--pergunte-ao-saldocerto))
 
 ## Arquitetura
 
@@ -95,14 +94,6 @@ cp .env.example .env
 SUPABASE_URL=https://<seu-ref>.supabase.co
 SUPABASE_ANON_KEY=sb_publishable_...      # chave PUBLICÁVEL (anon), nunca a secret
 GOOGLE_WEB_CLIENT_ID=...apps.googleusercontent.com   # opcional (login Google)
-ADMOB_BANNER_ID=                          # anúncios DESATIVADOS (kAdsEnabled=false); só usado se religados
-LAUNCH_OFFER=                             # opcional (true) — badge "Oferta de lançamento" na página de planos
-# Freemium via Pix/Stripe (0% de corte de loja). A chave Pix não é segredo (é um
-# endereço de recebimento) — tem default no código; sobrescreva aqui se quiser.
-PIX_KEY=                                  # chave Pix que recebe o Premium (EVP/e-mail/telefone/CPF)
-PIX_MERCHANT_NAME=                        # nome do recebedor (ASCII, ≤25 chars) mostrado no app do banco
-PIX_MERCHANT_CITY=                        # cidade do recebedor (ASCII, ≤15 chars)
-STRIPE_PAYMENT_LINK=                      # opcional — Stripe Payment Link (vazio esconde o botão de cartão)
 ```
 
 > Crash reporting usa **Firebase Crashlytics** (grátis) — não vai no `.env`; é
@@ -254,108 +245,6 @@ Google não reconhece o app até você **cadastrar o SHA-1 daquele PC** no clien
 > SHA-1 fica **igual em todas as máquinas** e você cadastra uma vez só. É seguro para uma
 > keystore de *debug* (não é a de release). Peça ajuda se quiser configurar isso.
 
-## Versão premium (freemium via Pix/Stripe)
-
-O modelo de receita segue o **Conselho de LLMs** (ver `conselho-monetizacao-saldocerto.md`):
-**sem anúncios** e cobrança direta **fora da loja** (Pix/Stripe, 0% de corte),
-não Play Billing.
-
-- **Anúncios desativados** — `kAdsEnabled = false` em `lib/core/config/feature_flags.dart`.
-  O banner (`lib/core/ads/`) e o card de upsell renderizam nada. Religar = inverter o booleano.
-- **Premium é cobrado por Pix** (Copia-e-Cola gerado em código, `lib/core/purchases/pix_payload.dart`,
-  com CRC16 válido) **ou Stripe Payment Link** opcional. Preço-âncora de validação: **R$ 9,90**
-  (pagamento único). Tela em `lib/features/settings/presentation/screens/premium_screen.dart`.
-- **Concessão manual (MVP):** após o Pix cair, marque `profiles.plan = 'pro'` no Supabase.
-  O entitlement (`premiumUnlockedProvider` em `core/purchases/premium_access.dart`) lê
-  `profiles.plan == 'pro'` **ou** uma compra de loja legada — então os gates liberam sozinhos.
-- **Gatilhos de paywall (grátis × pago):** relatórios anuais / histórico completo, metas
-  ilimitadas (grátis = 1), categorias ilimitadas (grátis = 8), export. Limites em
-  `premium_access.dart` (`kFreeGoalLimit`/`kFreeCategoryLimit`).
-- **Kill switch:** `kFreemiumEnabled = false` desbloqueia tudo para todos (reverter o paywall).
-
-> A chave Pix é um **endereço de recebimento** (não é segredo): tem default no código e
-> pode ser sobrescrita por `PIX_KEY`/`PIX_MERCHANT_NAME`/`PIX_MERCHANT_CITY` no `.env`.
-> O Stripe entra com `STRIPE_PAYMENT_LINK`.
-
-### Play Billing legado (opcional)
-
-A infra de **in-app purchase** (`lib/core/purchases/premium_controller.dart`,
-`premium_remove_ads`/`premium_pro`) continua no código e é honrada pelo entitlement,
-mas **não é o caminho primário** — o Conselho preferiu Pix/Stripe. Os detalhes de
-AdMob/Play Billing abaixo valem só se você religar esse caminho.
-
-<details>
-<summary>Detalhes AdMob + Play Billing (legado)</summary>
-
-**AdMob** (`google_mobile_ads`):
-- O **App ID** fica no `AndroidManifest.xml` (`com.google.android.gms.ads.APPLICATION_ID`)
-  e já é o **App ID real** da conta AdMob (não mais o de teste).
-- O **ad unit** do banner vem de `ADMOB_BANNER_ID` no `.env`. Vazio → anúncio de
-  **teste** no debug e **nenhum** no release (nunca sobe anúncio de teste para produção).
-- Crie uma conta em [AdMob](https://admob.google.com), registre o app, e gere um
-  ad unit de banner. Vincule ao AdMob na Play Console.
-
-**Compra premium** (`in_app_purchase` / Google Play Billing):
-- Na **Play Console → Monetização → Produtos → Produtos no app**, crie **dois
-  produtos não consumíveis** com os IDs exatos **`premium_remove_ads`** (R$ 4,99)
-  e **`premium_pro`** (R$ 9,99).
-- Play Billing é a fonte da verdade: as compras ficam atreladas à conta Google e
-  são **restauráveis** (botão "Restaurar compra" no paywall).
-- **Teste**: só funciona num **build assinado** enviado a uma **faixa de teste**
-  (interna) com um **testador de licença** cadastrado — não roda no emulador comum.
-
-**Verificação no servidor (opcional, anti-fraude)** — `supabase/functions/verify-purchase`:
-- Por padrão o app grava `profiles.plan` no cliente (simples, ok para MVP, mas
-  spoofável). Para validar de verdade, deploie a edge function e ligue `VERIFY_PURCHASES=true`.
-- A função valida o *purchase token* na **Google Play Developer API** e grava
-  `profiles.plan` com a service role; o cliente para de gravar o plano.
-- **Antifraude:** cada `purchaseToken` é vinculado a uma conta em `verified_purchases`
-  (migração `0020`); reapresentar o mesmo token em outra conta é recusado (`409`).
-- Setup: no Google Cloud vinculado à Play, ative a **Android Publisher API**, crie
-  uma **service account** com acesso ao app e guarde a chave:
-  `supabase secrets set GOOGLE_SERVICE_ACCOUNT_JSON="$(cat sa.json)"`, depois
-  `supabase functions deploy verify-purchase`. (Detalhes no cabeçalho do arquivo.)
-
-</details>
-
-## Assistente de IA — "Pergunte ao SaldoCerto"
-
-Um chat que responde perguntas em linguagem natural sobre suas finanças
-(*"quanto gastei com mercado esse mês?"*, *"qual meu saldo?"*, *"neste ritmo,
-fecho o mês no vermelho?"*). Arquitetura **MSLR** — a IA **nunca erra um número
-porque não faz conta**:
-
-1. **Roteador (IA):** classifica a intenção e extrai os parâmetros da pergunta.
-2. **Cálculo (RPCs sob RLS):** as funções `assistant_*` no Postgres (migração
-   `0023`) fazem a conta exata — a IA **nunca** toca o banco.
-3. **Resposta (template):** o texto pt-BR é montado **em código**, então nenhum
-   número financeiro sai para uma LLM (privado e determinístico).
-
-O roteador é uma **cascata de LLMs gratuitas** com fallback: cai para a próxima
-quando uma estoura a cota e termina num roteador **por palavra-chave** (sem LLM).
-Assim **nunca é cobrado e nunca falha 100%** — `Groq → OpenRouter → palavra-chave`.
-Para **economizar token**, o roteador tenta o match por palavra-chave **primeiro**
-(0 token nas perguntas comuns) e só chama a LLM nas ambíguas/novas.
-O app mostra qual respondeu (*"via …"*) e guarda um **histórico de conversas** por
-conta — salvo no dispositivo (offline) e **sincronizado entre aparelhos** via
-`assistant_conversations` (RLS, migração `0025`; last-write-wins por conversa).
-Código em `lib/features/assistant/`; orquestração na edge function
-`supabase/functions/ask/`.
-
-### Onde pegar as API keys (grátis)
-
-Guarde-as **apenas nos secrets da Edge Function** (Supabase → **Edge Functions →
-Secrets**) — **nunca** no `.env` do app, pois o roteador roda no servidor:
-
-| Secret | Onde pegar (grátis) | Papel |
-|---|---|---|
-| `GROQ_API_KEY` | [console.groq.com/keys](https://console.groq.com/keys) | Roteador (rápido, ~14.400 req/dia) |
-| `OPENROUTER_API_KEY` | [openrouter.ai/keys](https://openrouter.ai/keys) | Fallback com modelos `:free` — **opcional** |
-| `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | **Opcional** (persona/embeddings; o free tier pode vir com cota 0) |
-
-Deploy: `supabase functions deploy ask` (depende das migrações `0022` e `0023`).
-Sem `OPENROUTER_API_KEY`, a cascata usa só **Groq → palavra-chave** — já funciona.
-
 ## Publicar na Play Store (Android)
 
 ### Gerar o App Bundle assinado
@@ -388,8 +277,6 @@ flutter build appbundle --release
 |---|---|
 | Migração **`0020`** (e todas anteriores) aplicadas no Supabase + **Advisors sem alertas** | SQL Editor / Advisors |
 | **Leaked Password Protection** ativado (Auth → Providers → Email) | Supabase |
-| **AdMob**: App ID real no manifest + `ADMOB_BANNER_ID` no `.env` | AdMob + `.env` |
-| Produtos **`premium_remove_ads`** (R$ 4,99) e **`premium_pro`** (R$ 9,99), não consumíveis | Play Console → Monetização |
 | Crashlytics: `android/app/google-services.json` do projeto Firebase (opcional) | Firebase Console |
 | SHA-1 do **Play App Signing** + chave de upload cadastrados no OAuth Android + Supabase | Google Cloud / Supabase (necessário para o **login Google** em produção) |
 | **Política de Privacidade** hospedada e no ar (link em `about_screen.dart`) | `docs/privacy-policy.html` via GitHub Pages |
@@ -436,7 +323,6 @@ Para o build encontrar a configuração, adicione estes **secrets** do repositó
 | `SUPABASE_URL` | `https://<seu-ref>.supabase.co` |
 | `SUPABASE_ANON_KEY` | `sb_publishable_...` |
 | `GOOGLE_WEB_CLIENT_ID` | `...apps.googleusercontent.com` (ou vazio) |
-| `ADMOB_BANNER_ID` | ad unit do banner (ou vazio) |
 
 ```bash
 dart run scripts/gen_version.dart        # gera version.json (metadados de git; gitignored)
@@ -509,15 +395,14 @@ lib/
 ├── app/            # MaterialApp, tema, router
 ├── core/           # supabase, config, logging, formatação, erros, versão, widgets
 │   ├── offline/    # espelho SQLite + outbox + sync (offline-first)
-│   ├── ads/        # banner AdMob        · purchases/  # in-app purchase
 │   ├── security/   # bloqueio biométrico · session/    # scoping por conta
-│   └── notifications/ · analytics/ · privacy/
-└── features/       # auth, onboarding, budget, transactions, recurring, dashboard, assistant, ...
+│   └── notifications/ · privacy/
+└── features/       # auth, onboarding, budget, transactions, recurring, dashboard, company, ...
 test/               # unitários/widget (espelha lib/)
 integration_test/   # E2E (pacote oficial integration_test)
 supabase/
 ├── migrations/     # SQL do schema + RLS (0001–0023)
-└── functions/      # edge functions (verify-purchase, ask)
+└── functions/      # edge functions
 docs/               # política de privacidade + exclusão de conta (GitHub Pages)
 scripts/            # gen_version.dart, tag_version.dart
 ```

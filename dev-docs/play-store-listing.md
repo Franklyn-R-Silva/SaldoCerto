@@ -1,12 +1,13 @@
-# Ficha da Play Store — SaldoCerto (rascunho)
+# Play Store listing — SaldoCerto (draft)
 
-Textos e recursos para a ficha na Google Play Console. Limites: **título** ≤ 30
-caracteres, **descrição curta** ≤ 80, **descrição completa** ≤ 4000. Idioma
-padrão sugerido: **pt-BR**; en/es como traduções.
+Copy and assets for the Google Play Console listing. Limits: **title** ≤ 30
+characters, **short description** ≤ 80, **full description** ≤ 4000. Default
+language: **pt-BR**, with en/es as translations. The listing copy below is in the
+store's languages on purpose.
 
 ---
 
-## Português (pt-BR) — idioma padrão
+## Portuguese (pt-BR) — default language
 
 **Título** (≤30)
 ```
@@ -36,7 +37,7 @@ RECURSOS
 • Calendário financeiro e insights automáticos sobre seus hábitos.
 • Funciona offline: registre sem internet e sincronize depois.
 • Bloqueio por biometria e modo privado para ocultar valores.
-• Sem anúncios com uma compra única (opcional).
+• 100% gratuito e de código aberto: sem anúncios e sem compras no app.
 • Disponível em português, inglês e espanhol.
 
 Seus dados ficam protegidos com autenticação e regras de acesso por usuário (Row Level Security). Você pode excluir sua conta e todos os dados a qualquer momento, direto no app.
@@ -76,7 +77,7 @@ FEATURES
 • Financial calendar and automatic insights about your habits.
 • Works offline: log without a connection and sync later.
 • Biometric lock and private mode to hide amounts.
-• Ad-free with a one-time purchase (optional).
+• 100% free and open source: no ads and no in-app purchases.
 • Available in Portuguese, English and Spanish.
 
 Your data is protected with authentication and per-user access rules (Row Level Security). You can delete your account and all data anytime, right in the app.
@@ -86,7 +87,7 @@ Download SaldoCerto and take control of your money.
 
 ---
 
-## Español (es)
+## Spanish (es)
 
 **Título**
 ```
@@ -116,7 +117,7 @@ FUNCIONES
 • Calendario financiero e insights automáticos sobre tus hábitos.
 • Funciona sin conexión: registra sin internet y sincroniza después.
 • Bloqueo biométrico y modo privado para ocultar importes.
-• Sin anuncios con una compra única (opcional).
+• 100% gratis y de código abierto: sin anuncios ni compras en la app.
 • Disponible en portugués, inglés y español.
 
 Tus datos están protegidos con autenticación y reglas de acceso por usuario (Row Level Security). Puedes eliminar tu cuenta y todos los datos cuando quieras, desde la app.
@@ -126,50 +127,28 @@ Descarga SaldoCerto y toma el control de tu dinero.
 
 ---
 
-## Recursos gráficos necessários (Play Console)
+## Graphic assets (Play Console)
 
-| Recurso | Especificação | Status |
+| Asset | Spec | Status |
 |---|---|---|
-| Ícone do app | PNG 512×512, 32-bit | Gerar a partir de `assets/images/` |
-| Feature graphic | PNG/JPG 1024×500 | **Falta criar** |
-| Screenshots de celular | 2 a 8, PNG/JPG, min. 320px, proporção 16:9 ou 9:16 | Capturar (Dashboard, Transações, Orçamento, Relatórios, Metas) |
-| Screenshots de tablet (opcional) | 7" e 10" | Opcional |
+| App icon | PNG 512×512, 32-bit | Generate from `assets/images/` |
+| Feature graphic | PNG/JPG 1024×500 | **To do** |
+| Phone screenshots | 2 to 8, PNG/JPG, min. 320px, 16:9 or 9:16 | Capture (Dashboard, Transactions, Budget, Reports, Goals) |
+| Tablet screenshots (optional) | 7" and 10" | Optional |
 
-> Dica: capture os screenshots com dados de exemplo representativos (não vazios) e
-> com o **modo privado desligado** para os valores aparecerem.
+> Tip: capture screenshots with realistic sample data (not empty screens) and with
+> **private mode off** so the amounts show.
 
-## Categorização e formulários
+## Category and forms
 
-- **Categoria**: Finanças.
-- **Tags**: orçamento, controle financeiro, gastos, despesas, economia.
-- **Público-alvo / anúncios**: sem anúncios; público adulto geral.
-- **Classificação de conteúdo**: responda o questionário (app financeiro, sem
-  conteúdo sensível → tende a "Livre / Everyone").
-
-## Segurança dos dados (Data Safety) — o que declarar
-
-- **Dados coletados**: e-mail (autenticação); informações financeiras inseridas
-  pelo usuário (salário, transações, orçamentos, metas).
-- **ID de publicidade (Advertising ID)**: **sim** — o AdMob usa para exibir
-  anúncios (a permissão `AD_ID` está no manifest). Declare em "IDs de dispositivo
-  ou outros".
-- **Finalidade**: funcionalidade do app / conta; e **publicidade/marketing** para
-  o advertising ID.
-- **Compartilhamento com terceiros**: o AdMob (Google) recebe o advertising ID
-  para anúncios; se o Firebase Crashlytics estiver ativo, relatórios de erro — sem
-  dados financeiros — vão para o Google (declarar "diagnósticos/crash logs"). Os
-  dados financeiros ficam no Supabase do desenvolvedor.
-- **Criptografia em trânsito**: sim (HTTPS/Supabase).
-- **Exclusão de dados**: o usuário pode excluir a conta e os dados no próprio app
-  (Configurações → Conta → Excluir conta) — informe também o link/rota no
-  formulário de exclusão de dados.
-- **Política de Privacidade**: URL pública de `docs/privacy-policy.html` — **precisa
-  mencionar anúncios (AdMob) e a compra dentro do app**.
-
-## Compra dentro do app
-
-- **`premium_remove_ads`** — não consumível — **R$ 4,99** (remove os anúncios).
-- **`premium_pro`** — não consumível — **R$ 9,99** (remove os anúncios + recursos
-  futuros).
-- Criar em **Play Console → Monetização → Produtos no app**; testar numa faixa
-  interna com testador de licença.
+- **Category**: Finance.
+- **Tags**: budget, money management, spending, expenses, savings.
+- **Target audience / ads**: no ads; general adult audience. Answer "No" to
+  "Does your app contain ads?".
+- **Content rating**: fill in the questionnaire (finance app, no sensitive
+  content → usually "Everyone").
+- **Data safety**: see [`data-safety.md`](data-safety.md).
+- **Privacy policy**: https://saldocerto.devfrs.com/privacy-policy.html
+  (`docs/privacy-policy.html`).
+- **Account deletion URL**: https://saldocerto.devfrs.com/account-deletion.html
+  (`docs/account-deletion.html`).

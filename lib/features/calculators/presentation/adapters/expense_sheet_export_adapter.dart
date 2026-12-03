@@ -12,8 +12,7 @@ import 'package:saldocerto/l10n/app_localizations.dart';
 
 /// Export adapter for "Despesas": opens the regular add-transaction sheet
 /// pre-filled from the draft, so the user picks category/account and confirms
-/// with every validation of the manual flow (same pattern as the assistant's
-/// "edit draft"). The only file of the calculators that knows `transactions`.
+/// with every validation of the manual flow. The only file of the calculators that knows `transactions`.
 class ExpenseSheetExportAdapter implements CalculationExportPort {
   const ExpenseSheetExportAdapter(this._context);
 

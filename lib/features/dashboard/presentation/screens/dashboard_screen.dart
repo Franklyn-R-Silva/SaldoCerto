@@ -23,9 +23,7 @@ import 'package:saldocerto/features/dashboard/presentation/widgets/getting_start
 import 'package:saldocerto/features/dashboard/presentation/widgets/method_503020_section.dart';
 import 'package:saldocerto/features/dashboard/presentation/widgets/month_forecast_card.dart';
 import 'package:saldocerto/features/dashboard/presentation/widgets/period_spending_cards.dart';
-import 'package:saldocerto/features/dashboard/presentation/widgets/remove_ads_card.dart';
 import 'package:saldocerto/features/dashboard/presentation/widgets/safe_to_spend_card.dart';
-import 'package:saldocerto/features/dashboard/presentation/widgets/smart_assistant_banner.dart';
 import 'package:saldocerto/features/profile/data/profile_repository.dart';
 import 'package:saldocerto/features/profile/presentation/widgets/edit_salary_sheet.dart';
 import 'package:saldocerto/features/recurring/application/recurring_controller.dart';
@@ -89,12 +87,11 @@ class DashboardScreen extends ConsumerWidget {
             // ── Precisa de atenção: itens acionáveis, do mais urgente ao nudge.
             // Activation checklist for new users; hides itself once complete or
             // dismissed (carries its own bottom margin). Forecast/invoices/
-            // assistant each render nothing when not applicable, so this block
+            // render nothing when not applicable, so this block
             // collapses cleanly for an established user with a healthy month.
             const StaggeredItem(index: 2, child: GettingStartedCard()),
             const StaggeredItem(index: 3, child: MonthForecastCard()),
             const StaggeredItem(index: 4, child: CreditCardsSection()),
-            const StaggeredItem(index: 5, child: SmartAssistantBanner()),
             const SizedBox(height: AppSpacing.sm),
 
             // ── Este mês: visão rápida do ritmo de gastos + gráficos.
@@ -107,9 +104,6 @@ class DashboardScreen extends ConsumerWidget {
             const StaggeredItem(index: 8, child: Method503020Section()),
             const StaggeredItem(index: 9, child: BudgetProgressSection()),
             const SizedBox(height: AppSpacing.md),
-
-            // ── Extras.
-            const StaggeredItem(index: 10, child: RemoveAdsCard()),
           ],
         ],
       ),

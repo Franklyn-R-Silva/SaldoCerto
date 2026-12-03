@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:saldocerto/app/theme/app_theme.dart';
 import 'package:saldocerto/core/error/error_mapper.dart';
 import 'package:saldocerto/core/formatting/formatters.dart';
-import 'package:saldocerto/core/purchases/premium_access.dart';
 import 'package:saldocerto/core/widgets/async_value_view.dart';
 import 'package:saldocerto/core/widgets/form_fields/date_picker_tile.dart';
 import 'package:saldocerto/core/widgets/form_fields/form_type_segment.dart';
@@ -22,7 +21,6 @@ import 'package:saldocerto/features/company/presentation/screens/company_calenda
 import 'package:saldocerto/features/company/presentation/screens/company_home_screen.dart';
 import 'package:saldocerto/features/company/presentation/widgets/company_drawer.dart';
 import 'package:saldocerto/features/company/presentation/widgets/mode_switch_button.dart';
-import 'package:saldocerto/features/settings/presentation/screens/premium_screen.dart';
 import 'package:saldocerto/features/transactions/domain/models/transaction.dart' show TxType;
 import 'package:saldocerto/l10n/app_localizations.dart';
 
@@ -113,11 +111,7 @@ class _NoCompanyView extends ConsumerWidget {
             Text(l10n.companyNoneBody, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: AppSpacing.lg),
             FilledButton.icon(
-              onPressed: () {
-                if (ensurePremiumAccess(context, allowed: ref.read(premiumUnlockedProvider))) {
-                  showCreateCompanySheet(context, ref);
-                }
-              },
+              onPressed: () => showCreateCompanySheet(context, ref),
               icon: const Icon(Icons.add_business_rounded),
               label: Text(l10n.companyCreate),
             ),

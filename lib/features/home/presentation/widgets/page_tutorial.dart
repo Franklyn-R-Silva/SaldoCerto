@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import 'package:saldocerto/app/theme/app_theme.dart';
-import 'package:saldocerto/core/analytics/analytics_service.dart';
 import 'package:saldocerto/core/widgets/app_bottom_sheet.dart';
 import 'package:saldocerto/features/home/application/tutorial_provider.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
@@ -135,7 +134,6 @@ class _PageTutorialState extends ConsumerState<PageTutorial> {
     // Record it before showing so a force-close can never make it re-appear.
     await ref.read(tutorialControllerProvider.notifier).markSeen(widget.id);
     if (!mounted) return;
-    unawaited(ref.read(analyticsProvider).tutorialPageViewed(widget.id));
     await showPageTutorialSheet(context, widget.contentBuilder(AppLocalizations.of(context)));
   }
 }

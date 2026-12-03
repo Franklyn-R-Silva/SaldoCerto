@@ -12,7 +12,6 @@ import 'package:saldocerto/core/widgets/drawer/drawer_model.dart';
 import 'package:saldocerto/features/company/application/company_providers.dart';
 import 'package:saldocerto/features/company/domain/models/company.dart';
 import 'package:saldocerto/features/company/presentation/screens/company_approvals_screen.dart';
-import 'package:saldocerto/features/company/presentation/screens/company_assistant_screen.dart';
 import 'package:saldocerto/features/company/presentation/screens/company_categories_screen.dart';
 import 'package:saldocerto/features/company/presentation/screens/company_cost_centers_screen.dart';
 import 'package:saldocerto/features/company/presentation/screens/company_members_screen.dart';
@@ -96,12 +95,6 @@ List<DrawerEntry> buildCompanyDrawerSections(BuildContext context, WidgetRef ref
 
   return [
     DrawerSection(l10n.companyTabManage),
-    DrawerLink(
-      id: 'company_assistant',
-      icon: Icons.smart_toy_rounded,
-      label: l10n.companyAssistant,
-      onOpen: (c) => _open(c, const CompanyAssistantScreen()),
-    ),
     DrawerLink(
       id: 'company_approvals',
       icon: Icons.fact_check_outlined,

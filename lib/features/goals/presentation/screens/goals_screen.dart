@@ -9,7 +9,6 @@ import 'package:saldocerto/app/theme/app_theme.dart';
 import 'package:saldocerto/core/error/error_mapper.dart';
 import 'package:saldocerto/core/formatting/formatters.dart';
 import 'package:saldocerto/core/privacy/privacy_provider.dart';
-import 'package:saldocerto/core/purchases/premium_access.dart';
 import 'package:saldocerto/core/widgets/animations/animated_number.dart';
 import 'package:saldocerto/core/widgets/animations/animated_press_card.dart';
 import 'package:saldocerto/core/widgets/animations/staggered_item.dart';
@@ -24,7 +23,6 @@ import 'package:saldocerto/features/goals/application/goals_controller.dart';
 import 'package:saldocerto/features/goals/domain/goal_pace.dart';
 import 'package:saldocerto/features/goals/domain/models/savings_goal.dart';
 import 'package:saldocerto/features/goals/presentation/widgets/goal_form_sheet.dart';
-import 'package:saldocerto/features/settings/presentation/screens/premium_screen.dart';
 import 'package:saldocerto/l10n/app_localizations.dart';
 
 class GoalsScreen extends ConsumerWidget {
@@ -43,15 +41,7 @@ class GoalsScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.goalsTitle), centerTitle: true),
       floatingActionButton: AnimatedPressCard(
         child: FloatingActionButton.extended(
-          onPressed: () {
-            final ok = canAddGoal(
-              premium: ref.read(premiumUnlockedProvider),
-              currentCount: ref.read(goalsControllerProvider).asData?.value.length ?? 0,
-            );
-            if (ensurePremiumAccess(context, allowed: ok)) {
-              showGoalFormSheet(context);
-            }
-          },
+          onPressed: () => showGoalFormSheet(context),
           icon: const Icon(Icons.add_rounded),
           label: Text(l10n.goalsNewGoal),
         ),
@@ -66,15 +56,7 @@ class GoalsScreen extends ConsumerWidget {
               icon: Icons.savings_outlined,
               message: l10n.goalsEmpty,
               action: FilledButton.icon(
-                onPressed: () {
-                  final ok = canAddGoal(
-                    premium: ref.read(premiumUnlockedProvider),
-                    currentCount: ref.read(goalsControllerProvider).asData?.value.length ?? 0,
-                  );
-                  if (ensurePremiumAccess(context, allowed: ok)) {
-                    showGoalFormSheet(context);
-                  }
-                },
+                onPressed: () => showGoalFormSheet(context),
                 icon: const Icon(Icons.add_rounded),
                 label: Text(l10n.goalsNewGoal),
               ),
