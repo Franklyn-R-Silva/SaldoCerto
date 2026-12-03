@@ -8,6 +8,64 @@ the project uses [Semantic Versioning](https://semver.org/). From here on,
 `## [X.Y.Z]` sections automatically from Conventional Commits — don't edit this
 file by hand.
 
+## [2.0.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.40.0...v2.0.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* paid plans, ads and the AI assistants are gone. The old SQL migrations for them stay because they are already applied. The deployed ask, ask-company, help and verify-purchase Edge Functions should be deleted from the Supabase project.
+
+### Features
+
+* add company members management screen with invite code generation and leave functionality ([a43023b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a43023b938cb5741d29b5ab8a4d79d647553bf18))
+* add ModeSwitchButton to handle application context switching between personal and company modes ([e67c6df](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e67c6dfc8f12e6a5a1b22c17812cf7bca6b2aa37))
+* **calculators:** domain for the grocery and fuel calculators ([0fbbcd1](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/0fbbcd1e30df577f00f5c854434eea7de1d460d7))
+* **calculators:** Grocery and Fuel screens with export to expenses ([ab3005e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ab3005e0b7b6190073b5fc52554fde6c1da6ad17))
+* company categories (screen + controller) and entry category picker ([13d88c1](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/13d88c15bc12cce499b7e752873fb627dee120a0))
+* **company:** calendar, AI assistant, archive company and reports with chart ([a8ac5e8](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a8ac5e8650f5afbb9b5e2edf1240c8ee565a71b1))
+* **company:** category limits + projected cash flow ([68849f9](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/68849f91b2eaebc5524f01a23cc8e750f06286b6))
+* **company:** company identity in the drawer (logo + registration details) ([4501d15](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/4501d15db2dffbbcfc15f301484e1d51dce431aa))
+* **company:** drawer identical to the personal one (same chrome, company sections) ([9e2a7c5](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/9e2a7c5806e9d68dbf9f05b66895225d5fa3e15a))
+* **company:** payment method + pro-labore on the entry ([1bee609](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/1bee6096551cec12ee4dd988f066fea5392bb589))
+* **company:** recurring bills, DRE and fix for the Material bug in Members ([d622a19](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/d622a1914ce353f76eb438147b9dd6d9dbe736ac))
+* **company:** role hierarchy, cost centers and approval flow ([367ab7e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/367ab7e14e4cabd3e59bbf041218551f78d4d8a1))
+* **company:** run-rate (YTD) annual projection and ceiling warning ([e00e025](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e00e025c9cb7b1abb9c4b011b3111f180dd7b540))
+* **company:** side menu + settings screen and Phase 1 review ([6fe209e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/6fe209e2e223cecbe39c607b4376bd2021a09114))
+* **company:** tax engine (tax_rates) + CNAE — PR3 ([248569e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/248569e137db9138030efb66da082a6a14d138a6))
+* edit company entries ([ea295e2](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ea295e297c3779eeefb2a60330e63a2bb2ec36db))
+* gate company mode behind premium (create/join) ([900aa30](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/900aa302f002048d859c1ed4d811aa3bc337b985))
+* implement company management system with multi-tenancy, invite codes, and localization support ([c10b22b](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/c10b22bd91e4dc1eb383019732ad7ba5628326ef))
+* implement CompanyShell with multi-tab navigation and transaction management ([d7d314f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/d7d314f7c1b0225ef20abdb2ab810c44de3c516b))
+* initialize project structure with core features, localization, and dashboard UI components ([a1477ed](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a1477edbd7b18b7b00e5a90f283cec5de3d09136))
+* invite company members by e-mail via Edge Function ([daf17fe](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/daf17fedc1cfba2baba0354b92525492e485cb20))
+* make SaldoCerto free and open source ([e71eb39](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e71eb392a2dab81482dce3d5a605e6adb7dd3b70))
+* offline mirror for company data (companies, categories, transactions) ([2947ff0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/2947ff08254f6dda943e38a6effcf185561c0660))
+* show company member emails in roster via identity RPC ([52ee234](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/52ee2342c986da9a298e5da66cf9aae563549b0f))
+
+
+### Bug Fixes
+
+* allow company owner to read own company so insert+RETURNING passes RLS ([a424318](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/a4243183297e5c5103651598c01ed6685319eae8))
+* **balance:** fix safe-to-spend, installment, rollover and pasted-amount calculations ([218b392](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/218b3920698b589f7c31d8b6b114fa194e0578ce))
+* **card:** show the statement actually due between the turn of the month and the closing date ([e01946e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/e01946e640b0ab71e72f757b786be76b6498f34d))
+* **company:** align the revenue window with the annual projection divisor ([ef973b2](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ef973b29eac9776d20957a1e6ef2f30b3bf29c70))
+* **company:** bill aging, confirmation on delete and month navigation ([65699bb](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/65699bb33e333d7ea8e3857f60ed0409243ccf61))
+* **company:** separate overdue payables from overdue receivables ([784c63e](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/784c63e51c2ce3cf7d9cbe8785bd828478a7b9f4))
+* **data:** dispose the backup paste sheet's TextEditingController ([6758575](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/67585757cb49e08fc7fb0992c88177d982adac4d))
+* **insights:** take rollover into account in the category limit alert ([09c8423](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/09c8423940cc89d87497d3a4be21ad82109f384c))
+* make company roster resilient when identity RPC is absent ([f1560b0](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f1560b0cb1d2c2107c59a0900ddfb48a971ac55f))
+* **notifications:** register the scheduled-notification receivers ([58922f3](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/58922f36f394c0cb983088f6fea1627097792c28))
+* **offline:** queue no longer stalls or loses edits; sign-out clears the device ([40d701f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/40d701f1e1b3fc793c820eeee5302019c19ba1fd))
+* **profile:** blank avatar when the name has a leading space ([f575881](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/f575881ec4af111e0e65ec458aac1bc159c1af56))
+* **recurring:** permanent recurring bill now has a start month ([174679f](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/174679fc316237346ff6a0057ac2dc79bb79e1c1))
+* **security:** plan, approval and members only change on the server ([291f2bd](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/291f2bd3d64a8c9096a66acd24af7da34b4392b7))
+* **ui:** avoid overflow in label-and-value rows with large fonts ([ca559a8](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/ca559a8211b7bb13a7090b25f6a01bddddf547cb))
+
+
+### Reverts
+
+* **db:** drop company_members_detailed function (undo 0032) ([84b0898](https://github.com/Franklyn-R-Silva/SaldoCerto/commit/84b0898a7c0e2bc43f117638f6de50d5e666ee6c))
+
 ## [1.40.0](https://github.com/Franklyn-R-Silva/SaldoCerto/compare/v1.39.1...v1.40.0) (2026-07-17)
 
 
