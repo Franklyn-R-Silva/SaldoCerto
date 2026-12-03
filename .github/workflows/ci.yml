@@ -2,10 +2,27 @@ name: CI
 
 # Garante qualidade em cada PR/push para main: análise estática limpa e testes
 # verdes. Não builda nem publica nada (isso é papel do release-please.yml).
+# Mudança só de documentação não compila nada: pular economiza minutos (o repo
+# é privado e a cota grátis de Actions já acabou uma vez, em jul/2026).
 on:
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'dev-docs/**'
+      - '.claude/**'
+      - '.agents/**'
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'dev-docs/**'
+      - '.claude/**'
+      - '.agents/**'
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -16,11 +33,16 @@ jobs:
     name: Analyze & Test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          # Fixo: o stable 3.50 tornou obsoleto `package:flutter/material.dart`
+          # (agora `material_ui`) e o `flutter analyze` reprova os 137 avisos.
+          # Subir de versão junto com essa migração.
+          flutter-version: 3.47.7
+          cache: true
 
       # `.env` é declarado como asset no pubspec.yaml, então precisa existir em
       # tempo de build/test. Usamos placeholders do .env.example (o app não
@@ -68,7 +90,7 @@ jobs:
 
       - name: Upload coverage
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage
           path: coverage/lcov.info
