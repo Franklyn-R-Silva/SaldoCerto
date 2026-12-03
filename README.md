@@ -1,408 +1,250 @@
 <div align="center">
 
-  <img src="assets/images/saldocerto_logo.png" alt="Logo do SaldoCerto" width="160" />
+  <img src="assets/images/saldocerto_logo.png" alt="SaldoCerto logo" width="140" />
 
   <h1>SaldoCerto</h1>
 
   <p>
-    App Flutter para organizar sua vida financeira a partir do salário: defina sua renda
-    mensal, distribua em categorias de orçamento, registre despesas e contas fixas, e
-    acompanhe quanto ainda sobra (o <b>"saldo certo"</b>) em um painel com gráficos.
+    A free, open-source personal finance app built with Flutter and Supabase.<br />
+    Set your salary, split it into budgets, log what you spend, and always know
+    how much is really left this month.
   </p>
-
-  <p><b>Backend:</b> Supabase (auth + Postgres com RLS) &middot; <b>UI</b> em pt-BR</p>
 
   <p>
-    <img src="https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter" />
-    <img src="https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white" alt="Dart" />
-    <img src="https://img.shields.io/badge/Riverpod-1867C0?style=for-the-badge&logo=flutter&logoColor=white" alt="Riverpod" />
-    <img src="https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
-    <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
-    <img src="https://img.shields.io/badge/Material%203-757575?style=for-the-badge&logo=materialdesign&logoColor=white" alt="Material 3" />
+    <a href="https://github.com/Franklyn-R-Silva/SaldoCerto/actions/workflows/ci.yml"><img src="https://github.com/Franklyn-R-Silva/SaldoCerto/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
+    <img src="https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white" alt="Flutter 3.47" />
+    <img src="https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white" alt="Supabase" />
   </p>
+
+  <p><b>No ads. No in-app purchases. No tracking.</b></p>
 
 </div>
 
-## Links
+## Features
 
-- **App (web):** _preencha aqui a URL do deploy quando existir_
-- **Repositório:** https://github.com/Franklyn-R-Silva/SaldoCerto
-- **Supabase (painel do projeto):** https://supabase.com/dashboard/project/your-project-ref
-- **Google Cloud (credenciais OAuth):** https://console.cloud.google.com/apis/credentials
-- **Política de Privacidade:** `docs/privacy-policy.html` — publique via GitHub Pages
-  (Settings → Pages → branch `main`, pasta `/docs`) no domínio custom fixado em
-  `docs/CNAME`. Fica em
-  `https://saldocerto.devfrs.com/privacy-policy.html`, o link usado no app
-  (`about_screen.dart`). Requer um registro DNS CNAME `saldocerto` → `franklyn-r-silva.github.io`.
+- **Month balance up front**: salary + income − expenses − bills, plus how much
+  you can safely spend today.
+- **Budgets by category** with limits, colors and icons, an over-budget alert and
+  an optional 50/30/20 method.
+- **Bills and recurring income** with reminders before the due date.
+- **Installments and credit cards**: split a purchase and see each installment in
+  the month its card statement is due.
+- **Wallets, cards and transfers** that don't inflate your spending.
+- **Savings goals** with a target date and a suggested monthly deposit.
+- **Reports, charts, a financial calendar and insights** about your habits, with
+  CSV/PDF export.
+- **Company mode**: a separate space for a small business, with members and roles,
+  cost centers, expense approval, taxes and invites.
+- **Works offline**: everything is saved locally and synced when you're back online.
+- **Privacy**: biometric lock, a private mode that hides amounts, and full account
+  deletion from inside the app.
+- **Home-screen widget** (Android) and calculators for fuel and supermarket prices.
+- Available in **Brazilian Portuguese, English and Spanish**.
 
-## Stack
+## Tech stack
 
-- 💙 **Flutter 3.44+ / Dart 3.12+**
-- 🧩 **Riverpod** (`flutter_riverpod`) para estado
-- 🧭 **go_router** para navegação (com guard de autenticação)
-- ⚡ **supabase_flutter** (auth por e-mail/senha + Google, dados via PostgREST)
-- 📴 **Offline-first**: espelho local **sqflite** + fila de sincronização; **connectivity_plus**
-- 📊 **fl_chart** (gráficos), 🔤 **google_fonts** (IBM Plex Sans), 🌎 **intl** (pt-BR / en / es)
-- 🔒 **local_auth** (bloqueio biométrico), 🔔 **flutter_local_notifications**
-- 💚 **100% gratuito e open source** — sem anúncios, sem compras no app, sem IA
-- 🐞 **firebase_crashlytics** (relatório de erros — grátis; ativado com `google-services.json`)
+| | |
+|---|---|
+| App | Flutter, Dart, Material 3 |
+| State and navigation | Riverpod 3, go_router |
+| Backend | Supabase: Auth, Postgres with Row Level Security, Storage, one Edge Function |
+| Offline | SQLite mirror (`sqflite`) + a mutation outbox |
+| Crash reports | Firebase Crashlytics (optional) |
+| Charts and fonts | fl_chart, google_fonts |
 
-## Arquitetura
+The code is feature-first, with four layers per feature
+(`presentation → application → data → domain`). See
+[ARCHITECTURE.md](ARCHITECTURE.md) for the details.
 
-Organização por feature (`lib/features/<feature>/{data,domain,presentation}`) com
-uma camada `core` compartilhada, estado com Riverpod e repositórios sobre o
-Supabase. Veja **`ARCHITECTURE.md`** para o mapa completo e `CLAUDE.md` para as
-convenções de código.
+## Getting started
 
-### Offline-first
+### Prerequisites
 
-Em `lib/core/offline/`: um **espelho SQLite** (`sqflite`) dos dados do Supabase +
-uma **fila de mutações** (outbox). Os repositórios passam pelo `OfflineGateway`,
-que decide por chamada se lê do servidor (atualizando o cache), serve o espelho
-local, ou enfileira a escrita para replay. O `SyncController` drena a fila no
-login e ao reconectar, e limpa o cache no logout. Sem rede, o app mostra os
-últimos dados e aceita criar/editar/excluir; ao voltar a conexão, tudo sincroniza.
-Um banner discreto indica o estado offline. (Web roda online-only — SQLite não tem
-backend web.)
+- Flutter 3.47 or newer (`flutter --version`)
+- A free [Supabase](https://supabase.com) project
+- An Android device/emulator, or Chrome for the web build
 
-### Tutoriais
+### 1. Install
 
-Tour interativo (spotlight, `showcaseview`) + tutoriais por tela, exibidos **uma
-vez** para usuários novos e re-assistíveis na tela de **Ajuda**. O progresso
-(`tutorials_seen`/`tutorials_armed`) fica em `profiles` (Supabase), então acompanha
-a conta entre aparelhos e anda no espelho offline.
+```bash
+git clone https://github.com/Franklyn-R-Silva/SaldoCerto.git
+cd SaldoCerto
+flutter pub get
+```
 
-## Pré-requisitos
+### 2. Create the database
 
-- Flutter SDK instalado (`flutter doctor`)
-- Um projeto Supabase
+In your Supabase project, open the **SQL Editor** and run every file in
+[`supabase/migrations/`](supabase/migrations) **in order** (`0001` → latest).
+They create the tables, the Row Level Security policies, the RPCs and the
+trigger that creates a profile on sign-up. Some old migrations belong to
+features that were removed; run them anyway, later files build on them.
 
-## Configuração
+After that, check **Advisors** in the Supabase dashboard for warnings.
 
-### 1. Variáveis de ambiente
-
-A configuração é lida em tempo de execução — **nunca** fica hardcoded no código. Há
-duas formas (a primeira é a recomendada):
-
-**Opção A — arquivo `.env` (recomendada).** Copie o exemplo e preencha:
+### 3. Configure
 
 ```bash
 cp .env.example .env
 ```
 
 ```dotenv
-SUPABASE_URL=https://<seu-ref>.supabase.co
-SUPABASE_ANON_KEY=sb_publishable_...      # chave PUBLICÁVEL (anon), nunca a secret
-GOOGLE_WEB_CLIENT_ID=...apps.googleusercontent.com   # opcional (login Google)
+SUPABASE_URL=https://<your-project-ref>.supabase.co
+SUPABASE_ANON_KEY=sb_publishable_...                  # the publishable (anon) key only
+GOOGLE_WEB_CLIENT_ID=...apps.googleusercontent.com    # optional, enables Google sign-in
 ```
 
-> Crash reporting usa **Firebase Crashlytics** (grátis) — não vai no `.env`; é
-> ativado colocando `android/app/google-services.json` (do seu projeto Firebase).
+> [!IMPORTANT]
+> Only ever use the **publishable/anon** key. Row Level Security protects the
+> data. Never put the `service_role`/secret key in the app or in git.
 
-Com isso você roda só com `flutter run` (o `.env` é lido via `flutter_dotenv`).
+`.env` is bundled as an asset, so it must exist before you build, and changes need
+a rebuild (not a hot reload). You can also pass the same keys with
+`--dart-define-from-file=env.json`.
 
-**Opção B — `--dart-define-from-file`.** Copie `env.example.json` → `env.json` e
-passe `--dart-define-from-file=env.json` ao rodar/buildar. Útil em CI.
-
-> ⚠️ **Segurança:** use apenas a chave **publishable/anon**. A `service_role` /
-> `secret` key jamais deve ir para o app ou para o git. `.env` e `env.json` estão
-> no `.gitignore`.
-
-### 2. Banco de dados (rode uma vez)
-
-No painel do Supabase → **SQL Editor** → New query, cole e execute **na ordem** o
-conteúdo de cada arquivo em `supabase/migrations/`:
-
-| Migração | O que adiciona |
-|---|---|
-| `0001_init.sql` | Tabelas base (`profiles`, `categories`, `transactions`, `recurring_bills`) + **RLS** + trigger que cria o perfil no cadastro |
-| `0002_installments_and_goals.sql` | Colunas de parcelamento em `transactions` + tabela `savings_goals` (metas) |
-| `0003_recurring_period.sql` | `start_month`/`total_months` em `recurring_bills` (contas fixas permanentes ou por período) |
-| `0004_accounts.sql` | `accounts` (carteiras/cartões) + `account_id` em `transactions` |
-| `0005_delete_account.sql` | RPC `delete_user()` (o usuário exclui a própria conta, cascade) |
-| `0006_transfer_group.sql` | `transfer_group` em `transactions` (vincula as duas pernas de uma transferência) |
-| `0007_account_opening_balance.sql` | `opening_balance` em `accounts` + view `account_balances` |
-| `0008_category_rollover.sql` | `rollover_enabled` em `categories` (saldo que sobra passa para o mês seguinte) |
-| `0009_transaction_tags.sql` | `tags` (`text[]`) em `transactions` |
-| `0010_recurring_type.sql` | `type` em `recurring_bills` (despesa fixa vs. receita recorrente) |
-| `0011_tutorial_progress.sql` | `tutorials_seen`/`tutorials_armed` em `profiles` (progresso dos tutoriais, cross-device) |
-| `0012_fix_delete_account.sql` | Endurece `delete_user()`: apaga os dados de todas as tabelas explicitamente (LGPD) |
-| `0013_profile_plan.sql` | `plan` em `profiles` (espelho do plano comprado: `free`/`no_ads`/`pro`, server-side) |
-| `0014_budget_method.sql` | `budget_method` em `profiles` + `bucket` em `categories` (método **50/30/20**) |
-| `0015_goal_target_date.sql` | `target_date` em `savings_goals` (prazo da meta + depósito mensal sugerido) |
-| `0016_transaction_competence.sql` | `competence_date` em `transactions` — mês em que a compra **conta** (fatura do cartão), separado da data da compra |
-| `0017_competence_never_null.sql` | Trigger que garante `competence_date` nunca nulo (preenche com `occurred_on`) — evita transação sumir do painel em clientes antigos |
-| `0018_security_and_perf_hardening.sql` | Endurecimento: RLS via `(select auth.uid())` (perf), índices de FK, `search_path` fixo em função |
-| `0019_revoke_definer_from_public.sql` | Revoga `execute` de `public` nas funções `SECURITY DEFINER` de gatilho (fecha os avisos do linter) |
-| `0020_verified_purchases.sql` | Tabela `verified_purchases` — antifraude: vincula cada `purchaseToken` a uma conta (usada pela edge function) |
-| `0021_transaction_source.sql` | `source`/`external_id`/`synced_at` em `transactions` — preparação p/ ingestão automática (import/notificação/Open Finance) + dedup |
-| `0022_pgvector.sql` | Extensão `vector` + coluna `embedding` + índice HNSW + `match_transactions` (busca semântica sob RLS) — base do assistente de IA |
-| `0023_assistant_rpcs.sql` | RPCs `assistant_*` (saldo, gasto por categoria/tag, top, previsão), `security invoker` — cálculo determinístico do assistente |
-| `0024_assistant_more_intents.sql` | RPCs `assistant_compara` (comparar 2 meses) e `assistant_lista_categoria` (listar transações) — intents extras do assistente |
-| `0025_assistant_conversations.sql` | Tabela `assistant_conversations` + RLS — sincroniza o histórico do assistente entre dispositivos (o app também guarda local) |
-
-> Rode **todas, em ordem**, antes de usar o app. Não há `supabase db push` — a
-> aplicação é manual pelo SQL Editor.
->
-> Após aplicar mudanças de schema, rode o **Database Linter** (Supabase → Advisors,
-> ou o MCP do Supabase) para pegar RLS faltante e gargalos de performance.
-
-### 3. Rodar (modo desenvolvimento)
-
-Checklist rápido ao clonar / trocar de computador:
+### 4. Run
 
 ```bash
-flutter pub get              # baixa as dependências
-cp .env.example .env         # crie o .env e preencha (passo 1) — sem ele o build falha
-flutter run                  # roda no celular/emulador usando o .env
+flutter run                                # Android device/emulator
+flutter run -d chrome --web-port=8080      # web (online only, no offline mirror)
 ```
 
-> ℹ️ O `.env` é empacotado como **asset** (`pubspec.yaml`), então ele **precisa existir**
-> antes do build e uma mudança nele só vale com **rebuild** (`flutter run` de novo, não
-> hot reload).
+Without a valid configuration the app shows a "missing configuration" screen
+instead of crashing.
 
-Outras formas de rodar:
+## Optional setup
 
-```bash
-# no navegador com porta fixa (para testar o login Google no web):
-flutter run -d chrome --web-port=8080
-# usando a Opção B (env.json) em vez do .env:
-flutter run --dart-define-from-file=env.json
-```
+<details>
+<summary><b>Google sign-in</b></summary>
 
-> ⚠️ **Login com Google no celular parou de funcionar ao trocar de PC?** Isso é
-> esperado — cada computador tem uma `debug.keystore` diferente. Veja
-> [Trocou de computador?](#trocou-de-computador-erro-16-account-reauth-failed) abaixo.
+Email/password works right after the migrations. Google sign-in uses the native
+account picker on Android (`google_sign_in` + `signInWithIdToken`) and OAuth in the
+browser on web. You need **two** OAuth clients in the
+[Google Cloud Console](https://console.cloud.google.com/apis/credentials):
 
-## Login com Google (opcional)
-
-O login por e-mail/senha funciona assim que a migração roda. O Google usa **sign-in
-nativo no celular** (seletor de contas do Android, sem navegador, via `google_sign_in` +
-`signInWithIdToken`) e **OAuth por navegador na web**. Para habilitar:
-
-São necessários **dois clientes OAuth diferentes** no [Google Cloud Console](https://console.cloud.google.com/apis/credentials), cada um com um papel — **os dois precisam existir ao mesmo tempo**:
-
-| Cliente OAuth | Para que serve | O ID dele vai onde |
+| Client | Purpose | Where its ID goes |
 |---|---|---|
-| **Aplicativo da Web** | Gera o token (`idToken`) que o Supabase aceita | `GOOGLE_WEB_CLIENT_ID` no `.env` **e** Client ID + Secret no Supabase |
-| **Android** | Faz o Google confiar no app pela assinatura (package + SHA-1) | **Em lugar nenhum do código** — só existe no Console |
+| **Web application** | Issues the ID token Supabase accepts | `GOOGLE_WEB_CLIENT_ID` in `.env`, and Client ID + Secret in Supabase |
+| **Android** | Trusts the app by package + SHA-1 | Only in the Console |
 
-> 🔑 **Mesmo rodando sempre no Android**, o `GOOGLE_WEB_CLIENT_ID` é sempre o ID do
-> cliente **Web** (é o `serverClientId` do `google_sign_in`). O "WEB" no nome **não**
-> significa "versão web do app". Nunca use o ID do cliente Android no `.env`.
-
-Passos:
-
-1. **Cliente Aplicativo da Web** — anote o **Client ID** e gere o **Client Secret** (`GOCSPX-...`).
-   Em **URIs de redirecionamento autorizados**, adicione `https://<seu-ref>.supabase.co/auth/v1/callback`;
-   para testar no Chrome, adicione `http://localhost:8080` em **Origens JavaScript autorizadas**.
-2. **Cliente Android** — com o **package** `com.franklyn.saldocerto` e o **SHA-1** da sua
-   máquina (veja [Trocou de computador?](#trocou-de-computador-erro-16-account-reauth-failed)).
-   Para release/Play Store, adicione depois o SHA-1 da chave de release.
-3. No **Supabase → Authentication → Providers → Google**: habilite, informe o **Client ID
-   e o Client Secret do cliente Web**, e **ative "Skip nonce checks"** (o fluxo nativo não
-   envia nonce — sem isso o login no celular falha).
-4. Preencha `GOOGLE_WEB_CLIENT_ID` no `.env` com o **Client ID do cliente Web**. O botão do
-   Google só aparece quando esse valor está definido.
-5. Para o login Google **na web**, adicione `http://localhost:8080` em
-   **Authentication → URL Configuration → Redirect URLs** e rode com `--web-port=8080`.
-
-> No **celular** abre a folha nativa de contas (nenhum navegador). Na **web**, o retorno é
-> pela origem `http://localhost:8080`.
-
-### Trocou de computador? (erro `[16] Account reauth failed`)
-
-Se o login com Google no celular **para de funcionar numa máquina nova** — o log mostra
-`GoogleSignInException: code=canceled, description=[16] Account reauth failed` — a causa é
-quase sempre esta: **cada computador gera a sua própria `~/.android/debug.keystore`, com um
-SHA-1 diferente**. Como o build de desenvolvimento é assinado com essa chave de debug, o
-Google não reconhece o app até você **cadastrar o SHA-1 daquele PC** no cliente OAuth Android.
-
-**Correção (uma vez por computador):**
-
-1. Descubra o SHA-1 de debug da máquina atual:
-
+1. Web client: add `https://<your-project-ref>.supabase.co/auth/v1/callback` as a
+   redirect URI (and `http://localhost:8080` as a JavaScript origin for web).
+2. Android client: package `com.franklyn.saldocerto` and the SHA-1 of the key that
+   signs your build. For debug builds, every computer has its own
+   `~/.android/debug.keystore`, so register each machine's SHA-1:
    ```bash
-   # Linux/macOS (keytool no PATH):
    keytool -list -v -keystore ~/.android/debug.keystore \
-     -alias androiddebugkey -storepass android -keypass android | grep SHA1
-
-   # Windows (keytool costuma vir só com o Android Studio):
-   & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -v \
-     -keystore "$env:USERPROFILE\.android\debug.keystore" \
      -alias androiddebugkey -storepass android -keypass android
    ```
+   A missing SHA-1 shows up as `[16] Account reauth failed`. For Play Store builds,
+   add the Play App Signing SHA-1.
+3. Supabase → **Authentication → Providers → Google**: enable it, paste the Web
+   client's ID and secret, and turn on **Skip nonce checks** (the native flow sends
+   no nonce).
+4. Set `GOOGLE_WEB_CLIENT_ID` to the **Web** client ID, even on Android. The Google
+   button only appears when it is set.
 
-2. No [Google Cloud Console → Credenciais](https://console.cloud.google.com/apis/credentials),
-   abra o **cliente OAuth do tipo Android** (package `com.franklyn.saldocerto`) e **adicione
-   o novo SHA-1**. Um mesmo cliente aceita vários SHA-1, então você pode ir acumulando o de
-   cada PC — ou criar um cliente Android por máquina. **Não mexa no `.env`.**
-3. Aguarde alguns minutos (pode levar de 5 min a horas para propagar), **desinstale** o app
-   do celular e rode `flutter run` de novo.
+</details>
 
-> 💡 **Cansou de repetir isso a cada PC?** Uma alternativa é versionar uma `debug.keystore`
-> fixa no repositório e apontar o `signingConfig` de debug do Gradle para ela — assim o
-> SHA-1 fica **igual em todas as máquinas** e você cadastra uma vez só. É seguro para uma
-> keystore de *debug* (não é a de release). Peça ajuda se quiser configurar isso.
+<details>
+<summary><b>Crash reports (Firebase Crashlytics)</b></summary>
 
-## Publicar na Play Store (Android)
+Put `android/app/google-services.json` from your Firebase project in place and
+rebuild. Without it the app works the same and only logs errors locally. The web
+build never uses Firebase.
 
-### Gerar o App Bundle assinado
+</details>
 
-A Play Store exige **App Bundle** (`.aab`), não APK:
+<details>
+<summary><b>Company invite e-mails</b></summary>
 
-```bash
-flutter build appbundle --release
-# saída: build/app/outputs/bundle/release/app-release.aab
-```
-
-- **Assinatura**: a config lê `android/key.properties` (gitignored) apontando para
-  a keystore de release (`android/app/*.keystore`). Sem esse arquivo o build cai
-  para a chave de debug (que **não** serve para a Play). Modelo em
-  `android/key.properties.example`. **Guarde a keystore e as senhas com cuidado —
-  perdê-las impede publicar atualizações** (a menos que use o Play App Signing).
-- **R8/minify**: o build de release encolhe e ofusca a camada Android/Java
-  (`isMinifyEnabled`/`isShrinkResources`), com regras de keep em
-  `android/app/proguard-rules.pro`. O `.aab` universal parece grande porque inclui
-  libs nativas de todas as ABIs — a Play entrega bem menos por dispositivo.
-- **`.env` no build**: as credenciais (URL + chave **publishable**) são embutidas
-  como asset; o `.env` precisa existir na hora do build.
-- **Crash reporting (opcional)**: adicione `android/app/google-services.json` (do
-  seu projeto Firebase) para ligar o **Crashlytics** — grátis e ilimitado. Sem o
-  arquivo, o build funciona e o app só registra erros localmente.
-
-### Checklist antes do primeiro envio
-
-| Item | Onde |
-|---|---|
-| Migração **`0020`** (e todas anteriores) aplicadas no Supabase + **Advisors sem alertas** | SQL Editor / Advisors |
-| **Leaked Password Protection** ativado (Auth → Providers → Email) | Supabase |
-| Crashlytics: `android/app/google-services.json` do projeto Firebase (opcional) | Firebase Console |
-| SHA-1 do **Play App Signing** + chave de upload cadastrados no OAuth Android + Supabase | Google Cloud / Supabase (necessário para o **login Google** em produção) |
-| **Política de Privacidade** hospedada e no ar (link em `about_screen.dart`) | `docs/privacy-policy.html` via GitHub Pages |
-| Formulário **Segurança dos dados** (coleta e-mail + dados financeiros) | Play Console |
-| **Classificação de conteúdo** (questionário) e público-alvo | Play Console |
-| **Ficha da loja**: título, descrições, screenshots, feature graphic 1024×500, ícone 512×512 | Play Console — rascunhos em [`dev-docs/play-store-listing.md`](dev-docs/play-store-listing.md) |
-| Testar o `.aab` numa **faixa de teste interno** antes da produção | Play Console |
-
-> Só o **login com Google** depende do SHA-1 de release; e-mail/senha funciona
-> assim que as migrações rodam.
-
-## Versionamento (automático)
-
-Versão gerida por [Release Please](https://github.com/googleapis/release-please) a
-partir de **Conventional Commits** — a fonte da verdade é o `version:` do
-`pubspec.yaml`:
-
-| Prefixo do commit | Efeito |
-|---|---|
-| `fix: ...` | patch (x.y.**Z**) |
-| `feat: ...` | minor (x.**Y**.0) |
-| `feat!:` / `BREAKING CHANGE:` | major (**X**.0.0) |
-| `chore:`/`docs:`/`refactor:`/`test:`/`ci:` | não sobe versão |
-
-A cada push no `main`, a action mantém um **"Release PR"** com o bump + `CHANGELOG.md`.
-Ao **dar merge** nele, cria a tag `vX.Y.Z` e o GitHub Release. Requer, em
-**Settings → Actions → General → Workflow permissions**, "Read and write" + permitir
-criar PRs. O app mostra a versão no rodapé do menu lateral (via `package_info_plus`).
-
-### APK do Android no Release
-
-No mesmo workflow, quando uma release é criada, o GitHub Actions **builda o APK
-(`flutter build apk --release`) e anexa ao Release** (`SaldoCerto-vX.Y.Z.apk`) para
-instalar direto no celular (ative "Fontes desconhecidas" no Android). O APK é assinado
-com a chave de debug (bom para uso pessoal; para a Play Store, configure uma chave de
-release).
-
-Para o build encontrar a configuração, adicione estes **secrets** do repositório em
-**Settings → Secrets and variables → Actions → New repository secret** (são as chaves
-**publishable/anon**, não a secret):
-
-| Secret | Valor |
-|---|---|
-| `SUPABASE_URL` | `https://<seu-ref>.supabase.co` |
-| `SUPABASE_ANON_KEY` | `sb_publishable_...` |
-| `GOOGLE_WEB_CLIENT_ID` | `...apps.googleusercontent.com` (ou vazio) |
+Invites always produce a code you can share by hand. To also send them by e-mail,
+deploy the Edge Function and set its secrets (it uses [Resend](https://resend.com)):
 
 ```bash
-dart run scripts/gen_version.dart        # gera version.json (metadados de git; gitignored)
-dart run scripts/tag_version.dart --push # cria/empurra a tag da versão atual (uso pontual)
+supabase secrets set RESEND_API_KEY=re_... INVITE_FROM_EMAIL="SaldoCerto <invites@your-domain.com>"
+supabase functions deploy company-invite-email
 ```
 
-## Servidores MCP (para agentes de IA — opcional)
+</details>
 
-Para trabalhar o projeto com um agente de IA (ex.: Claude Code), o `.mcp.json`
-configura vários servidores **MCP** rodando **local** via `npx` (requer Node):
-
-| Servidor | Para que serve |
-|---|---|
-| **supabase** | Inspecionar o banco em **somente leitura** (`--read-only`): schema, dados, **Advisors** (segurança/perf) |
-| **dart** | Análise, testes e ferramentas Dart/Flutter |
-| **context7** | Documentação atualizada de bibliotecas (Flutter, Riverpod, Supabase…) |
-| **github** | Ler/gerenciar issues, PRs e o repositório |
-| **playwright** / **puppeteer** / **browsermcp** | Automação de navegador (testes web, screenshots) |
-| **filesystem** | Acesso a arquivos do projeto |
-| **sequentialthinking** | Raciocínio estruturado em passos |
-
-**Segredos (leia antes):**
-
-- 🔴 Tokens **não** vão no `.env` do app. Aquele `.env` é empacotado como asset
-  (`pubspec.yaml`), então um token de admin lá viajaria **dentro do APK**. Os
-  segredos de MCP ficam em **`mcp.env`**, gitignored (`*.env`) e **não** asset —
-  só na sua máquina. O `.mcp.json` os carrega com `dotenv-cli`.
-- ⚠️ Um **Personal Access Token** (Supabase ou GitHub) dá acesso amplo à sua conta.
-  Mantenha local e **revogue** no painel quando não precisar mais.
-
-**Setup:**
+## Development
 
 ```bash
-cp mcp.env.example mcp.env
-# 1. Supabase: gere um token em https://supabase.com/dashboard/account/tokens
-# 2. GitHub:   gere um token em https://github.com/settings/tokens
-# 3. Cole os dois em mcp.env (SUPABASE_ACCESS_TOKEN=... / GITHUB_PERSONAL_ACCESS_TOKEN=...)
-# 4. Reinicie o Claude Code e aprove os servidores MCP (confiança local)
+flutter analyze                      # must stay at zero issues
+flutter test                         # unit and widget tests
+flutter test integration_test/       # end-to-end tests (needs a device), see integration_test/README.md
+dart run tidy_imports                # sort imports (CI fails if they're unsorted)
+dart run tidy_imports --report       # import graph: cycles, dead files, coupling
+flutter gen-l10n                     # regenerate translations after editing lib/l10n/*.arb
 ```
 
-## Testes e verificação
+- UI text lives in `lib/l10n/app_pt.arb` (the template) with `app_en.arb` and
+  `app_es.arb`. Never hardcode user-facing strings.
+- Imports are absolute (`package:saldocerto/...`) and grouped by
+  [tidy_imports](https://pub.dev/packages/tidy_imports).
+- [CLAUDE.md](CLAUDE.md) lists the project conventions, including the rules that
+  keep two accounts on the same device fully isolated.
+
+CI (`.github/workflows/ci.yml`) runs tidy_imports, `flutter analyze`,
+`flutter test` and a web build on every pull request.
+
+## Releases
+
+Versions are automatic. [Release Please](https://github.com/googleapis/release-please)
+reads [Conventional Commits](https://www.conventionalcommits.org) on `main`
+(`fix:` → patch, `feat:` → minor, `feat!:` → major), keeps a release PR with the
+version bump and `CHANGELOG.md`, and creates the tag and GitHub Release when that
+PR is merged. The release workflow then builds a signed APK and attaches it to the
+release. It needs these repository secrets: `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+`GOOGLE_WEB_CLIENT_ID`, `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`,
+`ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`.
+
+For the Play Store:
 
 ```bash
-flutter analyze                     # deve ficar zerado antes de commitar
-flutter test                        # testes unitários/widget (test/, espelha lib/)
-flutter test --coverage             # gera coverage/lcov.info
-flutter test integration_test/      # E2E (precisa de device/emulador) — ver integration_test/README.md
-flutter build web                   # valida a compilação completa (usa o .env)
+flutter build appbundle --release    # build/app/outputs/bundle/release/app-release.aab
 ```
 
-- **Unitários/widget** em `test/`, organizados espelhando `lib/` (`test/core/<subsistema>/`,
-  `test/features/<feature>/`).
-- **E2E** em `integration_test/` com o pacote oficial `integration_test`: montam o
-  app inteiro (router, temas, i18n). Rodam em emulador no CI (`.github/workflows/e2e.yml`).
-- CI (`.github/workflows/ci.yml`): `analyze` + `test --coverage` + `build web` a cada PR/push.
+Release signing reads `android/key.properties` (template:
+`android/key.properties.example`); without it the build falls back to the debug
+key, which the Play Store rejects. Listing copy and the Data safety answers are in
+[`dev-docs/`](dev-docs).
 
-## Documentação
-
-- **`ARCHITECTURE.md`** — arquitetura detalhada (camadas, estado, navegação, dados).
-- **`CLAUDE.md`** — convenções e comandos para desenvolvimento.
-- **`CHANGELOG.md`** — histórico de versões (gerado pelo Release Please).
-- **`dev-docs/play-store-listing.md`** — rascunhos da ficha da Play Store (pt/en/es) + gráficos.
-- **`docs/privacy-policy.html`** — política de privacidade (publique via GitHub Pages).
-- **`integration_test/README.md`** — como rodar os testes E2E (local, CI, fluxos autenticados).
-
-## Estrutura
+## Project structure
 
 ```
 lib/
-├── app/            # MaterialApp, tema, router
-├── core/           # supabase, config, logging, formatação, erros, versão, widgets
-│   ├── offline/    # espelho SQLite + outbox + sync (offline-first)
-│   ├── security/   # bloqueio biométrico · session/    # scoping por conta
-│   └── notifications/ · privacy/
-└── features/       # auth, onboarding, budget, transactions, recurring, dashboard, company, ...
-test/               # unitários/widget (espelha lib/)
-integration_test/   # E2E (pacote oficial integration_test)
+├── app/            # MaterialApp.router, theme, router
+├── core/           # shared code: Supabase, offline sync, notifications, security, widgets
+├── features/       # one folder per feature (auth, dashboard, budget, company, ...)
+└── l10n/           # translations (ARB) and generated localizations
+test/               # unit and widget tests, mirroring lib/
+integration_test/   # end-to-end tests
 supabase/
-├── migrations/     # SQL do schema + RLS (0001–0023)
-└── functions/      # edge functions
-docs/               # política de privacidade + exclusão de conta (GitHub Pages)
-scripts/            # gen_version.dart, tag_version.dart
+├── migrations/     # schema, RLS and RPCs, applied in order
+└── functions/      # company-invite-email Edge Function
+docs/               # GitHub Pages: privacy policy and account deletion
+dev-docs/           # Play Store listing and Data safety notes
 ```
+
+## Contributing
+
+Issues and pull requests are welcome. Please open an issue first for anything
+bigger than a small fix, write commits as Conventional Commits, and make sure
+`flutter analyze`, `flutter test` and `dart run tidy_imports --exit-if-changed`
+pass before you push.
+
+## Security and privacy
+
+Found a vulnerability? Please don't open a public issue. E-mail
+**franklyn.dev.mobile@gmail.com** instead.
+
+Data is stored in Supabase and isolated per user by Row Level Security. The app
+has no ads, analytics or tracking. See the
+[privacy policy](https://saldocerto.devfrs.com/privacy-policy.html).
+
+## License
+
+[MIT](LICENSE) © 2026 Franklyn R. Silva
