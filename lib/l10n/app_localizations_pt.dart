@@ -9,9 +9,6 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
-  String get appName => 'SaldoCerto';
-
-  @override
   String get commonGotIt => 'Entendi';
 
   @override
@@ -944,9 +941,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get homeHideValues => 'Ocultar valores';
 
   @override
-  String get homeSearchTooltip => 'Busca avançada e filtros';
-
-  @override
   String get homeNewCategory => 'Nova categoria';
 
   @override
@@ -974,7 +968,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get drawerCalendar => 'Calendário Financeiro';
 
   @override
-  String get drawerInsights => 'Assistente & Insights';
+  String get drawerInsights => 'Insights';
 
   @override
   String get drawerSectionApp => 'App';
@@ -1386,11 +1380,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String txInstallmentCount(int count) {
     return '${count}x no cartão/mensal';
-  }
-
-  @override
-  String txInstallmentPreview(int count, String value) {
-    return 'Serão $count parcelas de $value por mês';
   }
 
   @override
@@ -1962,16 +1951,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String accountsClosingDaySuffix(int day) {
-    return ' · fecha dia $day';
-  }
-
-  @override
-  String accountsDueDaySuffix(int day) {
-    return ' · vence dia $day';
-  }
-
-  @override
   String get accountsEditTitle => 'Editar Conta';
 
   @override
@@ -2079,10 +2058,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get accountsCreate => 'Criar Conta';
 
   @override
-  String get insightsTitle => 'Assistente & Insights';
+  String get insightsTitle => 'Insights';
 
   @override
-  String get insightsAssistantTitle => 'Assistente Inteligente';
+  String get insightsAssistantTitle => 'Alertas e dicas';
 
   @override
   String get insightsAssistantSubtitle =>
@@ -2093,39 +2072,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get insightsEmpty => 'Nenhuma análise para este mês ainda. Registre lançamentos e os insights aparecem aqui.';
-
-  @override
-  String get searchHint => 'Buscar por descrição, valor...';
-
-  @override
-  String get searchFilterIncomes => 'Receitas';
-
-  @override
-  String get searchFilterExpenses => 'Despesas';
-
-  @override
-  String get searchWalletHint => 'Carteira';
-
-  @override
-  String get searchAllWallets => 'Todas carteiras';
-
-  @override
-  String get searchCategoryHint => 'Categoria';
-
-  @override
-  String get searchAllCategories => 'Todas categorias';
-
-  @override
-  String get searchEmpty => 'Nenhum lançamento encontrado.\nTente alterar os filtros ou o texto buscado.';
-
-  @override
-  String get searchClearFilters => 'Limpar Filtros';
-
-  @override
-  String searchResultCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count resultados', one: '1 resultado');
-    return '$_temp0';
-  }
 
   @override
   String get aboutTitle => 'Sobre o SaldoCerto';
@@ -2751,10 +2697,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Toque em qualquer dia para ver, aqui embaixo, as contas que vencem e as transações lançadas naquela data. Toque em um item para editá-lo na hora.';
 
   @override
-  String get tutorialPageInsightsTitle => 'Assistente & Insights';
+  String get tutorialPageInsightsTitle => 'Insights';
 
   @override
-  String get tutorialInsightsBannerTitle => 'Seu assistente financeiro';
+  String get tutorialInsightsBannerTitle => 'Seus insights financeiros';
 
   @override
   String get tutorialInsightsBannerDesc =>
@@ -2778,21 +2724,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tutorialPageSearchTitle => 'Busca avançada';
 
   @override
-  String get tutorialSearchFieldTitle => 'Busque por texto ou valor';
-
-  @override
   String get tutorialSearchFieldDesc =>
       'Digite parte da descrição ou um valor para encontrar qualquer transação, de qualquer mês. A busca ignora acentos e maiúsculas, então \'mercado\' encontra \'Mercado\'.';
 
   @override
-  String get tutorialSearchTypeTitle => 'Filtre por tipo';
-
-  @override
   String get tutorialSearchTypeDesc =>
       'Toque em Receitas ou Despesas para restringir os resultados a apenas um tipo. Toque de novo para remover o filtro.';
-
-  @override
-  String get tutorialSearchFiltersTitle => 'Combine filtros e edite';
 
   @override
   String get tutorialSearchFiltersDesc =>
@@ -2849,9 +2786,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get reportCrashPrompt => 'O app fechou inesperadamente na última vez.';
-
-  @override
-  String get reportThanks => 'Abrindo o e-mail para o report…';
 
   @override
   String get companySwitchTooltip => 'Alternar Pessoal / Empresa';
@@ -3071,9 +3005,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get companyCostCenterCodeLabel => 'Código (opcional)';
 
   @override
-  String get companyCostCenterKindLabel => 'Tipo';
-
-  @override
   String get companyCostCenterKindDepartment => 'Departamento';
 
   @override
@@ -3172,9 +3103,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get companyApprovalStatusPaid => 'Paga';
-
-  @override
-  String get companyApprovalHistoryTitle => 'Histórico';
 
   @override
   String get companyMyExpensesTitle => 'Minhas despesas';
@@ -3283,9 +3211,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get companySwitchCompany => 'Trocar empresa';
-
-  @override
-  String get companyComingSoon => 'Em breve';
 
   @override
   String get companySettingsSaved => 'Empresa atualizada.';

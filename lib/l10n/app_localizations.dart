@@ -93,12 +93,6 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('es'), Locale('pt')];
 
-  /// No description provided for @appName.
-  ///
-  /// In pt, this message translates to:
-  /// **'SaldoCerto'**
-  String get appName;
-
   /// No description provided for @commonGotIt.
   ///
   /// In pt, this message translates to:
@@ -1815,12 +1809,6 @@ abstract class AppLocalizations {
   /// **'Ocultar valores'**
   String get homeHideValues;
 
-  /// No description provided for @homeSearchTooltip.
-  ///
-  /// In pt, this message translates to:
-  /// **'Busca avançada e filtros'**
-  String get homeSearchTooltip;
-
   /// No description provided for @homeNewCategory.
   ///
   /// In pt, this message translates to:
@@ -1878,7 +1866,7 @@ abstract class AppLocalizations {
   /// No description provided for @drawerInsights.
   ///
   /// In pt, this message translates to:
-  /// **'Assistente & Insights'**
+  /// **'Insights'**
   String get drawerInsights;
 
   /// No description provided for @drawerSectionApp.
@@ -2624,12 +2612,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count}x no cartão/mensal'**
   String txInstallmentCount(int count);
-
-  /// No description provided for @txInstallmentPreview.
-  ///
-  /// In pt, this message translates to:
-  /// **'Serão {count} parcelas de {value} por mês'**
-  String txInstallmentPreview(int count, String value);
 
   /// No description provided for @txInstallmentEndsOn.
   ///
@@ -3597,18 +3579,6 @@ abstract class AppLocalizations {
   /// **'Limite {amount}'**
   String accountsLimit(String amount);
 
-  /// No description provided for @accountsClosingDaySuffix.
-  ///
-  /// In pt, this message translates to:
-  /// **' · fecha dia {day}'**
-  String accountsClosingDaySuffix(int day);
-
-  /// No description provided for @accountsDueDaySuffix.
-  ///
-  /// In pt, this message translates to:
-  /// **' · vence dia {day}'**
-  String accountsDueDaySuffix(int day);
-
   /// No description provided for @accountsEditTitle.
   ///
   /// In pt, this message translates to:
@@ -3774,13 +3744,13 @@ abstract class AppLocalizations {
   /// No description provided for @insightsTitle.
   ///
   /// In pt, this message translates to:
-  /// **'Assistente & Insights'**
+  /// **'Insights'**
   String get insightsTitle;
 
   /// No description provided for @insightsAssistantTitle.
   ///
   /// In pt, this message translates to:
-  /// **'Assistente Inteligente'**
+  /// **'Alertas e dicas'**
   String get insightsAssistantTitle;
 
   /// No description provided for @insightsAssistantSubtitle.
@@ -3800,66 +3770,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Nenhuma análise para este mês ainda. Registre lançamentos e os insights aparecem aqui.'**
   String get insightsEmpty;
-
-  /// No description provided for @searchHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Buscar por descrição, valor...'**
-  String get searchHint;
-
-  /// No description provided for @searchFilterIncomes.
-  ///
-  /// In pt, this message translates to:
-  /// **'Receitas'**
-  String get searchFilterIncomes;
-
-  /// No description provided for @searchFilterExpenses.
-  ///
-  /// In pt, this message translates to:
-  /// **'Despesas'**
-  String get searchFilterExpenses;
-
-  /// No description provided for @searchWalletHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Carteira'**
-  String get searchWalletHint;
-
-  /// No description provided for @searchAllWallets.
-  ///
-  /// In pt, this message translates to:
-  /// **'Todas carteiras'**
-  String get searchAllWallets;
-
-  /// No description provided for @searchCategoryHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Categoria'**
-  String get searchCategoryHint;
-
-  /// No description provided for @searchAllCategories.
-  ///
-  /// In pt, this message translates to:
-  /// **'Todas categorias'**
-  String get searchAllCategories;
-
-  /// No description provided for @searchEmpty.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhum lançamento encontrado.\nTente alterar os filtros ou o texto buscado.'**
-  String get searchEmpty;
-
-  /// No description provided for @searchClearFilters.
-  ///
-  /// In pt, this message translates to:
-  /// **'Limpar Filtros'**
-  String get searchClearFilters;
-
-  /// No description provided for @searchResultCount.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, one{1 resultado} other{{count} resultados}}'**
-  String searchResultCount(int count);
 
   /// No description provided for @aboutTitle.
   ///
@@ -4866,13 +4776,13 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialPageInsightsTitle.
   ///
   /// In pt, this message translates to:
-  /// **'Assistente & Insights'**
+  /// **'Insights'**
   String get tutorialPageInsightsTitle;
 
   /// No description provided for @tutorialInsightsBannerTitle.
   ///
   /// In pt, this message translates to:
-  /// **'Seu assistente financeiro'**
+  /// **'Seus insights financeiros'**
   String get tutorialInsightsBannerTitle;
 
   /// No description provided for @tutorialInsightsBannerDesc.
@@ -4911,35 +4821,17 @@ abstract class AppLocalizations {
   /// **'Busca avançada'**
   String get tutorialPageSearchTitle;
 
-  /// No description provided for @tutorialSearchFieldTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Busque por texto ou valor'**
-  String get tutorialSearchFieldTitle;
-
   /// No description provided for @tutorialSearchFieldDesc.
   ///
   /// In pt, this message translates to:
   /// **'Digite parte da descrição ou um valor para encontrar qualquer transação, de qualquer mês. A busca ignora acentos e maiúsculas, então \'mercado\' encontra \'Mercado\'.'**
   String get tutorialSearchFieldDesc;
 
-  /// No description provided for @tutorialSearchTypeTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Filtre por tipo'**
-  String get tutorialSearchTypeTitle;
-
   /// No description provided for @tutorialSearchTypeDesc.
   ///
   /// In pt, this message translates to:
   /// **'Toque em Receitas ou Despesas para restringir os resultados a apenas um tipo. Toque de novo para remover o filtro.'**
   String get tutorialSearchTypeDesc;
-
-  /// No description provided for @tutorialSearchFiltersTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Combine filtros e edite'**
-  String get tutorialSearchFiltersTitle;
 
   /// No description provided for @tutorialSearchFiltersDesc.
   ///
@@ -5042,12 +4934,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'O app fechou inesperadamente na última vez.'**
   String get reportCrashPrompt;
-
-  /// No description provided for @reportThanks.
-  ///
-  /// In pt, this message translates to:
-  /// **'Abrindo o e-mail para o report…'**
-  String get reportThanks;
 
   /// No description provided for @companySwitchTooltip.
   ///
@@ -5463,12 +5349,6 @@ abstract class AppLocalizations {
   /// **'Código (opcional)'**
   String get companyCostCenterCodeLabel;
 
-  /// No description provided for @companyCostCenterKindLabel.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tipo'**
-  String get companyCostCenterKindLabel;
-
   /// No description provided for @companyCostCenterKindDepartment.
   ///
   /// In pt, this message translates to:
@@ -5666,12 +5546,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Paga'**
   String get companyApprovalStatusPaid;
-
-  /// No description provided for @companyApprovalHistoryTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Histórico'**
-  String get companyApprovalHistoryTitle;
 
   /// No description provided for @companyMyExpensesTitle.
   ///
@@ -5888,12 +5762,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Trocar empresa'**
   String get companySwitchCompany;
-
-  /// No description provided for @companyComingSoon.
-  ///
-  /// In pt, this message translates to:
-  /// **'Em breve'**
-  String get companyComingSoon;
 
   /// No description provided for @companySettingsSaved.
   ///

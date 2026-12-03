@@ -382,8 +382,7 @@ List<InsightCardData> buildInsights({
   }
 
   // 6. Atypical expense: a single purchase that is >= 3x the category's average
-  // for the month. Same rule the assistant exposes via assistant_anomalias, now
-  // surfaced as an on-screen card. Needs at least 3 variable expenses in the
+  // for the month, shown as an on-screen card. Needs at least 3 variable expenses in the
   // category for the average to mean anything, and we show only the single most
   // extreme outlier (highest multiple) so the screen doesn't stack cards.
   {
